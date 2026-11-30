@@ -3,47 +3,57 @@
 Built from the Figma file **PRS_Rebranding** (pages *01_Style Guide*, *02_Components*, *03_Web Design*).
 Static Astro sites in German (default), English and Spanish.
 
-The repository holds **two versions side by side**, so they can be compared page by page:
+The repository holds **four versions side by side**, so they can be compared page by page:
 
 | | Where | URL | What it is |
 | --- | --- | --- | --- |
 | **v1** | repository root (`src/`, `public/`) | `/` | the current site, unchanged |
 | **v2** | `v2/` (`v2/src/`, `v2/public/`) | `/v2/` | the redesign |
+| **v3** | `v3/` | `/v3/` | the Figma file (*03_Web Design*) built 1:1, with the review comments applied — see *v3* |
+| **v4** | `v4/` | `/v4/` | v3 plus improvements — see *v4* |
 
-Both footers carry a **Version** switch (v1 · v2) that opens the same page and language in the other version.
+Every footer carries a **Version** switch (v1 · v2 · v3 · v4) that opens the same page and language in another
+version (v1/v2's news page opens the start page of v3/v4, which have no news).
 
 ```bash
 npm install
 npm run dev       # v1 → http://localhost:4321
 npm run dev:v2    # v2 → http://localhost:4322/v2/
-npm run build     # builds v1 into dist/ and v2 into dist/v2/
-npm run preview   # serves dist/ → http://localhost:4321 (v1) and /v2/ (v2); the switch works here
+npm run dev:v3    # v3 → http://localhost:4323/v3/
+npm run dev:v4    # v4 → http://localhost:4324/v4/
+npm run build     # builds v1 into dist/ and the others into dist/v2/, dist/v3/, dist/v4/
+npm run preview   # serves dist/ → http://localhost:4321 (v1), /v2/, /v3/, /v4/; the switch works here
 ```
 
-In `dev` mode the two versions run on their own ports, and the switch points to the other port.
+In `dev` mode every version runs on its own port, and the switch points to the other ports.
 
 ## Preview deployment
 
-Every push to `main` builds both versions and publishes them to GitHub Pages (`.github/workflows/pages.yml`):
-**https://alyloutfy.github.io/PRS/** (v1) and **https://alyloutfy.github.io/PRS/v2/** (v2). Pages serves the site
+Every push to `main` builds all versions and publishes them to GitHub Pages (`.github/workflows/pages.yml`):
+**https://alyloutfy.github.io/PRS/** (v1), **…/PRS/v2/**, **…/PRS/v3/** and **…/PRS/v4/**. Pages serves the site
 under `/PRS/`, so the workflow sets `BASE_PATH` and `SITE_URL`, and every internal URL goes through `withBase()`
-(`src/lib/url.ts`, `v2/src/lib/url.ts`). It also sets `PUBLIC_NOINDEX=true`, which adds a `noindex` tag so search
+(`src/lib/url.ts` in each version). It also sets `PUBLIC_NOINDEX=true`, which adds a `noindex` tag so search
 engines skip the preview. Locally, and on a host that serves the site from the domain root, leave all three unset.
 
 ## Choosing a version
 
-- **Keep v1:** delete `v2/`, the `dev:v2` / `build:v2` scripts in `package.json`, and `src/components/VersionSwitch.astro`
-  with its call in `src/components/Footer.astro`.
-- **Go with v2:** replace `src/` and `public/` with `v2/src/` and `v2/public/`, move `v2/scripts/` to `scripts/`,
-  delete `v2/` and the version switch, and drop the `v2` lines from `package.json`. `withBase()` then resolves to the root again.
+- **Keep v1:** delete `v2/`, `v3/`, `v4/`, their `dev:` / `build:` scripts in `package.json`, and
+  `src/components/VersionSwitch.astro` with its call in `src/components/Footer.astro`.
+- **Go with v2, v3 or v4:** replace `src/` and `public/` with that version's `src/` and `public/`, move its `scripts/`
+  to `scripts/`, keep the root `astro.config.mjs`, delete the version folders and the version switch
+  (`src/components/VersionSwitch.astro` and its call in `Footer.astro`), and drop the extra lines from `package.json`.
+  `withBase()` then resolves to the root again. v3 and v4 need neither GSAP, Lenis, the globe packages nor Crimson Pro,
+  so those dependencies can go too; `scripts/figma-assets.mjs` copies the portraits from `v2/public/`, so point it at
+  `public/` if v2 is deleted.
 
 ## Stack
 
 Astro 7 (static output) · TypeScript · GSAP 3.15 (ScrollTrigger, SplitText, in v2 also Flip) · Lenis smooth scroll ·
 self-hosted variable fonts via Fontsource (stand-ins, see *Fonts*) · WebGL2 (hero) · Canvas 2D (illustrations, globe).
-v2 has its own `astro.config.mjs` and shares the root `node_modules`.
+v2, v3 and v4 have their own `astro.config.mjs` and share the root `node_modules`. v3 and v4 use no animation
+library: their few scripts are plain TypeScript (`src/scripts/main.ts`).
 
-## Pages (both versions)
+## Pages (v1 and v2; v3 and v4 have the same routes except `/news/`)
 
 | Route | Figma frame |
 | --- | --- |
@@ -172,18 +182,93 @@ Unfinished entries survive a reload (sessionStorage) and are cleared after sendi
 - **Copy**: all German text, names (with diacritics as in the layers), testimonials, offices, 19 curriculum topics,
   upcoming IFRS 17 event.
 
-The Figma file contains no PRS layouts for phones or tablets (its phone frames are reference captures of other
-sites); the small-screen layouts are designed here.
+When v1 and v2 were built, the Figma file had no PRS layouts for phones or tablets (its phone frames were reference
+captures of other sites), so their small-screen layouts are designed here. The file now has iPad and phone frames;
+v3 and v4 follow them.
 
 ## Fonts
 
 The Figma styles use **SangBleu Republic** (headings, Medium) and **Suisse Int'l** (text, Regular/Book) by Swiss
 Typefaces — as *Trial* versions, which are not licensed for websites. The CSS already lists `'SangBleu Republic'`
 and `'Suisse Intl'` first; once PRS buys web licences, add the `@font-face` rules under those names and they take
-over. Until then the site falls back to Crimson Pro and Inter (free, self-hosted). v2 tightens heading line-height
-(1.16–1.3 instead of 1.5) for the stand-in serif; revisit with the licensed fonts.
+over. Until then the sites fall back to free, self-hosted fonts:
 
-## Added on top of the design (both versions)
+- v1 and v2: Crimson Pro and Inter. v2 tightens heading line-height (1.16–1.3 instead of 1.5) for the stand-in serif;
+  revisit with the licensed fonts.
+- v3 and v4: **Source Serif 4** (Medium) and **Inter** (Regular), chosen by setting the design's texts in candidate
+  fonts and comparing the widths with the Figma text boxes, so lines break where they break in the design. Sizes and
+  line heights are the style guide's (H1 45/150 %, H2 26/150 %, H4 20/160 %, B1–B6 26 · 22 · 18 · 16 · 12 / 160 %).
+
+## v3 — the Figma file, 1:1
+
+Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
+colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
+the Figma renders at the three sizes. Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
+from 640 to 1099 px, the phone layout below 640 px.
+
+**Review comments applied** (v4 has them too)
+- German is the default language (`/` opens `/de/`).
+- Hero: pictures A, B and D rotate every 6.5 s; the grey dashes from the design show the position and switch the
+  picture on click. The red on the iPad home frame is treated as a mistake (not used).
+- Buttons fill with the style-guide green and grow slightly on hover, like swissre.com (no bottom-up wipe). The
+  testimonial arrows and the back-to-top arrow do the same; arrows that cannot be pressed are grey.
+- Names in the top bar turn green on hover; in the menu the text and its dash turn green (no blue).
+- The menu unrolls downwards out of the bar (Swiss Re style).
+- Navigation as in the *V2* map in Figma (blue rectangles): Expertise → Unsere Leistung, Unsere Arbeitsweise,
+  PRS Academy, Lehrplan, Unsere Kunden; Über uns → Über uns, Unser Team (and Kontakt on phones).
+- Client logos scroll slowly and continuously.
+- Kept from v2: the count-up figures (Academy) and the moving illustrations for Modelle, Produkte & Prozesse and
+  Standards.
+- No picture animations on scroll; the team page shows plain photos (no zoom).
+- Paintings: title, painter and year always bottom-left.
+- Team: 12 people with the v2 portraits (Carla Bellido Balbuena removed), in a new random order on every load.
+  *E-Mail* writes to the person; *Lebenslauf* opens the PRS LinkedIn page until personal profile URLs are added
+  (`linkedin` in `src/data/team.ts`).
+- No news: no news page or section and no "Aktuelles" in the menu; v2's event notice (bottom left) is removed. The
+  event card stays on the Academy and Lehrplan pages.
+- "Experts for Experts. In Zug since 2011." is removed from the footer ("Experts for Experts" stays as the label of
+  the homepage introduction, as in the design).
+- Curriculum kept: the 19 topics in the Figma grid.
+
+**Where the design was open or inconsistent**
+- Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations.
+- The red texts on the Expertise and Academy pages are kept as designed.
+- Hero picture B is stretched by about 15 % in Figma; it is shown undistorted with the same framing.
+- Copy: Rebeca Juárez is "Aktuarin" (Figma: "Aktuar"); the phone Academy frame repeats the Expertise introduction, so
+  the Academy text is used; "Unsere Angebot" → "Unser Angebot"; the Academy testimonials in Figma are three copies of
+  one quote, so the three real ones are shown.
+- The phone frames leave out the testimonials, so v3 does too (v4 shows them).
+- "Leistungsüberblick ansehen" (Über uns) opens the Expertise page; there is no track-record page yet.
+- The bar keeps its height (62 px) when the menu opens (56.71 px in the Figma frame), so it does not jump.
+
+**Pictures** come from the original files in the Figma file, cut exactly as the design frames them, with a separate
+crop per screen size where the design has one (hero, lake, glacier). `node v3/scripts/figma-assets.mjs <folder>`
+rebuilds them from the downloaded image fills (see the comment at the top of the script); the results are committed.
+
+## v4 — v3 plus improvements
+
+Everything in v3, plus:
+
+1. **The bar stays at hand:** it sticks to the top, slides away while scrolling down and comes back on the way up.
+2. **Kontakt** is always in the desktop bar; the current section and language are underlined; the footer links to
+   the contact page too.
+3. **Hero:** the current dash fills up while its picture is shown, so the rotation is visible; pause/play button;
+   it pauses on hover and keyboard focus; swipe on touch screens; arrow keys on the dashes.
+4. **Enquiry form** on the contact page (`/de/contact/#anfrage`): every "anfragen" button (Academy formats, topics,
+   event) opens it with the subject filled in, instead of an empty e-mail. See *Enquiry form (v4)*.
+5. **Testimonials on phones** too, one at a time, with swipe and arrows.
+6. The **upcoming-event card** removes itself once the event is over (`event.end` in `src/i18n/*.ts`).
+
+## Enquiry form (v4)
+
+Files: `v4/src/components/EnquiryForm.astro`, `v4/src/scripts/form.ts`. Fields: subject (filled in by the button that
+led there), name, e-mail, company and phone (optional), message, consent. It uses the same variable as v2: without
+`PUBLIC_LEAD_ENDPOINT` it opens the visitor's e-mail app with the enquiry written out and says so on the page (with a
+copy button); with it, it POSTs
+`{ topic, name, email, company, phone, message, consent, language, page, submittedAt }` as JSON. CORS and the
+`website` bot trap work as described for v2.
+
+## Added on top of the design (v1 and v2)
 
 - **Hero, "model → reality":** on first visit a generative Swiss-style relief (hillshading, contours, lakes) rises from
   the valleys, then the design's photograph replaces it from the valleys up. Afterwards a surveyor's loupe lays the
@@ -217,12 +302,27 @@ over. Until then the site falls back to Crimson Pro and Inter (free, self-hosted
 12. **Production hosting:** the GitHub Pages site is a preview. Build production at the domain root without
     `BASE_PATH` and `PUBLIC_NOINDEX`, with `SITE_URL` set to the real domain, and ship one version only.
 
+For v3 and v4 also:
+
+13. **LinkedIn profiles:** add each person's URL as `linkedin` in `v3/src/data/team.ts` / `v4/src/data/team.ts`;
+    until then *Lebenslauf* opens the PRS company page.
+14. **Pictures still missing in Figma:** the grey placeholders (Arbeitsweise, Academy formats, event card) and
+    Rebeca Juárez's portrait (she shows her initials).
+15. **Track record:** decide whether "Leistungsüberblick ansehen" gets its own page; it opens the Expertise page now.
+16. **Green and contrast:** the style-guide green `#5E8A68` reaches 3.95 : 1 against white, below the 4.5 : 1 that
+    WCAG AA asks for small text (white button labels on green, green text on white). A slightly darker green
+    (for example `#557D5E`, 4.7 : 1) would pass; v3 and v4 keep the style-guide colour until that is decided.
+
 ## Where things live
 
-Paths are relative to the version's folder (`./` for v1, `v2/` for v2).
+Paths are relative to the version's folder (`./` for v1, `v2/`, `v3/`, `v4/`).
 
 - Copy: `src/i18n/{de,en,es}.ts` · data: `src/data/` (courses, team, offices, photos, art)
 - Pages: `src/pages/[lang]/` · components: `src/components/` · layout: `src/layouts/Base.astro`
 - Motion & interactions: `src/scripts/main.ts` · hero: `src/scripts/hero.ts` ·
   illustrations: `src/scripts/illustrations.ts` · globe: `src/scripts/globe.ts`
 - v2 only: enquiry form `src/scripts/form.ts` + `lead-store.ts` · painting import `scripts/fetch-art.mjs`
+- v3 and v4: all styles in `src/styles/global.css` (tokens at the top, one block per Figma component, the iPad and
+  phone layouts in two media queries; v4's additions are in the last block) · behaviour in `src/scripts/main.ts`
+  (no hero, globe or animation library) · clients `src/data/clients.ts` · picture crops `src/data/photos.ts`,
+  `scripts/figma-assets.mjs` · v4 only: enquiry form `src/components/EnquiryForm.astro` + `src/scripts/form.ts`

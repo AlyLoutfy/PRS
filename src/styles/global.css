@@ -628,6 +628,7 @@ html:not(.js) .intro, .intro.is-done { display: none; }
   font-size: 0.9375rem; white-space: nowrap; color: var(--sage-deep); transition: background-color 0.3s, color 0.3s;
 }
 @media (max-width: 359px) { .version-switch a { padding: 0 12px; } }
+@media (max-width: 559px) { .version-switch a span { display: none; } }
 .version-switch a b { font-weight: 600; }
 .version-switch a:hover { background: color-mix(in srgb, var(--sage) 14%, white); color: var(--sage-deep); }
 .version-switch a[aria-current='true'], .version-switch a[aria-current='true']:hover { background: var(--sage-deep); color: #fff; }

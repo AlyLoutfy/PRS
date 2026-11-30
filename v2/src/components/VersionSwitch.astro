@@ -1,15 +1,16 @@
 ---
-// Compare switch: the same page in the current site (v1, the project in the repository root) and in this
-// redesign (v2). Remove this component and its call in Footer.astro once one version has been chosen.
+// Compare switch: the same page in the current site (v1, the project in the repository root), this redesign
+// (v2), the Figma file built 1:1 (v3) and the Figma file with improvements (v4). Remove this component and its
+// call in Footer.astro once one version has been chosen.
 import type { Locale } from '../i18n';
 import { V1_BASE } from '../lib/url';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const labels = {
-  de: { group: 'Version', v1: 'Aktuell', v2: 'Redesign' },
-  en: { group: 'Version', v1: 'Current', v2: 'Redesign' },
-  es: { group: 'Versión', v1: 'Actual', v2: 'Rediseño' },
+  de: { group: 'Version', v1: 'Aktuell', v2: 'Redesign', v3: 'Figma 1:1', v4: 'Figma +' },
+  en: { group: 'Version', v1: 'Current', v2: 'Redesign', v3: 'Figma 1:1', v4: 'Figma +' },
+  es: { group: 'Versión', v1: 'Actual', v2: 'Rediseño', v3: 'Figma 1:1', v4: 'Figma +' },
 }[lang];
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -18,13 +19,17 @@ if (BASE && rel.startsWith(BASE)) rel = rel.slice(BASE.length);
 // Pages outside a language folder ("/", 404) lead to the other version's start page.
 if (!/^\/(de|en|es)(\/|$)/.test(rel)) rel = '/';
 else if (!rel.endsWith('/')) rel += '/';
-// With "astro dev" the two projects run on their own ports (npm run dev / npm run dev:v2).
-const v1Origin = import.meta.env.DEV ? 'http://127.0.0.1:4321' : '';
+// v3 and v4 have no news page: from there they open at the start page.
+const relNoNews = rel.replace(/^(\/(?:de|en|es)\/)news\/$/, '$1');
+// With "astro dev" every project runs on its own port (npm run dev, dev:v2, dev:v3, dev:v4).
+const origin = (port: number) => (import.meta.env.DEV ? `http://127.0.0.1:${port}` : '');
 ---
 <nav class="version-switch" aria-label={labels.group}>
   <span class="meta">{labels.group}</span>
   <span class="version-switch__options">
-    <a href={`${v1Origin}${V1_BASE}${rel}`}><b>v1</b> {labels.v1}</a>
-    <a href={`${BASE}${rel}`} aria-current="true"><b>v2</b> {labels.v2}</a>
+    <a href={`${origin(4321)}${V1_BASE}${rel}`}><b>v1</b> <span>{labels.v1}</span></a>
+    <a href={`${BASE}${rel}`} aria-current="true"><b>v2</b> <span>{labels.v2}</span></a>
+    <a href={`${origin(4323)}${V1_BASE}/v3${relNoNews}`}><b>v3</b> <span>{labels.v3}</span></a>
+    <a href={`${origin(4324)}${V1_BASE}/v4${relNoNews}`}><b>v4</b> <span>{labels.v4}</span></a>
   </span>
 </nav>

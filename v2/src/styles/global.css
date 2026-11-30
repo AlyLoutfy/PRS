@@ -1010,6 +1010,7 @@ textarea.field__control { resize: vertical; min-height: 124px; field-sizing: con
 @media (hover: hover) { .version-switch a:not([aria-current='true']):hover { background: color-mix(in srgb, var(--sage) 16%, white); } }
 @media (pointer: coarse) { .version-switch a { min-height: 44px; } }
 @media (max-width: 359px) { .version-switch a { padding: 0 12px; } }
+@media (max-width: 559px) { .version-switch a span { display: none; } }
 
 /* ==========================================================================
    Search overlay (⌘K)

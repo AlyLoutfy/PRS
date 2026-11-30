@@ -1,0 +1,70 @@
+---
+// PRS Academy — Figma 03_Web Design / "PRS Academy" and "Phone PRS Academy". Red text exactly where the design
+// has it. The Workshop / Seminar pictures are still placeholders in the design (grey boxes here). The design
+// repeats one quote three times as a placeholder; the three client quotes of the home page are shown instead.
+import Base from '../../layouts/Base.astro';
+import Intro from '../../components/Intro.astro';
+import TitleBlock from '../../components/TitleBlock.astro';
+import Button from '../../components/Button.astro';
+import EventCard from '../../components/EventCard.astro';
+import Quotes from '../../components/Quotes.astro';
+import { getContent, href, mailto, staticLangPaths, type Locale } from '../../i18n';
+import { courses } from '../../data/courses';
+
+export function getStaticPaths() {
+  return staticLangPaths();
+}
+const lang = Astro.params.lang as Locale;
+const c = getContent(lang);
+const a = c.academy;
+---
+<Base lang={lang} page="academy" title={a.title} description={a.intro.text}>
+  <Intro label={a.intro.label} labelTag="h1">
+    <p class="intro__text">{a.intro.text}</p>
+    <Button href={href(lang, 'curriculum')} label={c.buttons.curriculum} />
+  </Intro>
+
+  <section class="stats gutter" aria-label={a.title}>
+    <ul class="stats__grid">
+      {a.stats.map((s) => (
+        <li class="stat">
+          <span class="line"></span>
+          <p class="h1 stat__num" data-count={s.value} data-suffix={s.suffix}>{s.value}{s.suffix}</p>
+          <p class="b3">{s.label}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <TitleBlock title={a.offer} red />
+  <section class="cards-section gutter" aria-label={a.offer}>
+    <div class="cards cards--duo">
+      {a.formats.map((f) => (
+        <article class="card">
+          <span class="line"></span>
+          <h3 class="h2">{f.title}</h3>
+          <div class="placeholder card__media" role="img" aria-label={c.ui.placeholder}></div>
+          <p class="card__text">{f.text}</p>
+          <Button class="card__cta" href={mailto(`${c.mail.subject} – ${f.title}`)} label={f.key === 'workshop' ? c.buttons.workshop : c.buttons.seminar} />
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <TitleBlock title={a.curriculum.title} red />
+  <Intro label={a.curriculum.label} red largeLabel>
+    <ul class="intro__list">
+      {courses.map((k) => (
+        <li><a href={href(lang, 'curriculum', k.id)}>{k.title[lang]}</a></li>
+      ))}
+    </ul>
+  </Intro>
+
+  <EventCard lang={lang} />
+  <Quotes lang={lang} label={c.ui.voices} red />
+
+  <Intro label={a.enquiry.label} space={90} largeLabel>
+    <p class="intro__text">{a.enquiry.text}</p>
+    <Button href={mailto(`${c.mail.subject} – PRS Academy`)} label={c.buttons.enquiry} />
+  </Intro>
+</Base>

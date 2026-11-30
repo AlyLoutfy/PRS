@@ -1,0 +1,39 @@
+---
+// Kontakt — Figma 03_Web Design / "Kontakt" and "Phone Kontakt": the three offices, then the footer.
+// v4 adds the enquiry form above the offices (#anfrage); every "anfragen" button of the site opens it with the
+// subject filled in.
+import Base from '../../layouts/Base.astro';
+import Intro from '../../components/Intro.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import { getContent, staticLangPaths, type Locale } from '../../i18n';
+import { offices, EMAIL, telHref } from '../../data/offices';
+
+export function getStaticPaths() {
+  return staticLangPaths();
+}
+const lang = Astro.params.lang as Locale;
+const c = getContent(lang);
+---
+<Base lang={lang} page="contact" title={c.contact.title} offices={false}>
+  <h1 class="sr-only">{c.contact.title}</h1>
+  <Intro label={c.form.label} id="anfrage" space={90}>
+    <p class="intro__text">{c.form.intro}</p>
+    <EnquiryForm lang={lang} />
+  </Intro>
+  <section class="offices offices--page gutter" aria-label={c.contact.title}>
+    <div class="offices__grid">
+      {offices.map((o) => (
+        <div class="office">
+          <span class="line"></span>
+          <h2 class="h4">{c.footer.offices[o.key]}</h2>
+          <p class="office__lines">
+            {o.address && o.address.map((l) => <>{l}<br /></>)}
+            {o.address && <>{c.footer.country}<br /></>}
+            <a href={telHref(o.phone)}>T {o.phone}</a>
+            <span class:list={[{ 'phone-email': o.key !== 'ch' }]}><br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></span>
+          </p>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

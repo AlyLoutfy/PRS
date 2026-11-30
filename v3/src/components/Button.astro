@@ -1,0 +1,11 @@
+---
+// Figma "Button" (Primary): white pill with a 0.6 px green outline; green with white text on hover.
+interface Props {
+  href: string;
+  label: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const { href, label, class: cls, ...rest } = Astro.props;
+---
+<a class:list={['btn', cls]} href={href} {...rest}>{label}</a>

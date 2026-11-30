@@ -1,0 +1,67 @@
+---
+// Figma "Hero": three slides (the homepage hero and the two frames to its right), rotating automatically;
+// the three dashes at the bottom show the current slide and move to a slide when pressed.
+// Each slide has the photograph cropped as in the design for desktop, iPad and phone.
+// v4: the current dash fills while its slide is shown (the timing is that animation), rotation pauses while the
+// pointer or keyboard focus is on the hero and with the pause button, slides can be swiped and changed with
+// the arrow keys, and nothing rotates with reduced motion.
+import { getContent, type Locale } from '../i18n';
+import { heroSources, heroTone, type HeroKey } from '../data/photos';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const c = getContent(lang);
+const slides = c.home.slides;
+---
+<section class="hero" data-hero aria-roledescription="carousel" aria-label={c.home.title} style={`background:${heroTone[slides[0].photo as HeroKey]}`}>
+  {slides.map((s, i) => {
+    const src = heroSources(s.photo as HeroKey);
+    return (
+      <div
+        class:list={['hero__slide', { 'is-active': i === 0 }]}
+        id={`hero-slide-${i + 1}`}
+        data-slide
+        role="group"
+        aria-roledescription={c.ui.slide}
+        aria-label={`${i + 1} / ${slides.length}`}
+        aria-hidden={i === 0 ? undefined : 'true'}
+        style={`background:${heroTone[s.photo as HeroKey]}`}
+      >
+        <picture>
+          <source media="(max-width: 639px)" srcset={src.phone} sizes="100vw" />
+          <source media="(max-width: 1099px)" srcset={src.ipad} sizes="100vw" />
+          <img
+            src={src.fallback}
+            srcset={src.desktop}
+            sizes="100vw"
+            alt=""
+            width="1520"
+            height="792"
+            loading="eager"
+            fetchpriority={i === 0 ? 'high' : 'low'}
+            decoding="async"
+          />
+        </picture>
+        <div class="hero__text">
+          {i === 0 ? <h1 class="h1 hero__title">{s.title}</h1> : <p class="h1 hero__title">{s.title}</p>}
+          <p class="b2 hero__sub">{s.sub}</p>
+        </div>
+      </div>
+    );
+  })}
+  <div class="hero__dots" role="group" aria-label={c.ui.slides}>
+    {slides.map((_, i) => (
+      <button
+        class="hero__dot"
+        type="button"
+        data-dot={i}
+        aria-controls={`hero-slide-${i + 1}`}
+        aria-current={i === 0 ? 'true' : 'false'}
+        aria-label={`${c.ui.slide} ${i + 1} / ${slides.length}`}
+      ></button>
+    ))}
+    <button class="hero__pause" type="button" data-hero-pause aria-pressed="false" aria-label={c.hero.pause} data-label-pause={c.hero.pause} data-label-play={c.hero.play}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3.5v9M11 3.5v9" /><path class="i-play" d="M5 3.2v9.6L12.6 8z" /></svg>
+    </button>
+  </div>
+</section>

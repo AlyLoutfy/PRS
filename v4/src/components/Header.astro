@@ -1,0 +1,105 @@
+---
+// Figma "Navigation" + "Drop-down" (desktop) / "Phone Drop-down". Desktop bar: logo · Expertise, Über uns ·
+// Kontakt, DE EN ES, search, menu. iPad and phone bars: logo · languages (phone: only the other two), search, menu.
+// Open menu: the bar shows a close icon; the panel unrolls downwards out of the bar.
+// v4: the bar stays at hand — it slides away while scrolling down and comes back on the way up — "Kontakt" is
+// always in the desktop bar, and the current section and language are underlined.
+import Icon from './Icon.astro';
+import { getContent, href, locales, type Locale, type PageSlug } from '../i18n';
+import { withBase } from '../lib/url';
+import { courses } from '../data/courses';
+import { team, personTitle } from '../data/team';
+
+interface Props {
+  lang: Locale;
+  page: PageSlug;
+}
+const { lang, page } = Astro.props;
+const c = getContent(lang);
+const isCurrent = (p: string, hash?: string) => !hash && p === page;
+
+// search index (pages, curriculum topics, people)
+type Entry = { g: 'pages' | 'courses' | 'people'; t: string; d: string; u: string; m?: string };
+const pages: [PageSlug, string, string][] = [
+  ['', c.ui.home, c.home.slides[0].title],
+  ['expertise', c.expertise.title, c.expertise.intro.text],
+  ['academy', c.academy.title, c.academy.intro.text],
+  ['curriculum', c.curriculum.title, c.curriculum.text],
+  ['about', c.about.title, c.about.intro.text],
+  ['team', c.team.title, c.team.text],
+  ['contact', c.contact.title, 'solutions@prs-zug.com'],
+];
+const index: Entry[] = [
+  ...pages.map(([slug, t, d]) => ({ g: 'pages' as const, t, d, u: href(lang, slug) })),
+  ...c.expertise.services.map((s) => ({ g: 'pages' as const, t: s.title, d: `${s.text} ${s.bullets.join(' · ')}`, u: href(lang, 'expertise', 'leistungen'), m: c.expertise.title })),
+  ...courses.map((k) => ({ g: 'courses' as const, t: k.title[lang], d: k.text[lang], u: href(lang, 'curriculum', k.id), m: `${c.ui.format[k.format]} · ${k.hours} ${c.ui.format.hours}` })),
+  ...team.map((p) => ({ g: 'people' as const, t: p.name, d: personTitle(p, lang), u: href(lang, 'team'), m: c.ui.countries[p.country] })),
+];
+const searchData = JSON.stringify({ groups: c.ui.groups, empty: c.ui.searchEmpty, items: index });
+---
+<header class="site-header" data-header>
+  <div class="bar">
+    <a class="bar__logo" href={href(lang)} aria-label={`PRS Prime Re Solutions – ${c.ui.home}`}>
+      <img src={withBase('/brand/prs-logo.png')} alt="PRS" width="102" height="37" />
+    </a>
+
+    <nav class="bar__nav" aria-label={c.ui.menu}>
+      <a href={href(lang, 'expertise')} aria-current={['expertise', 'academy', 'curriculum'].includes(page) ? 'page' : undefined}>{c.nav.expertise}</a>
+      <a href={href(lang, 'about')} aria-current={['about', 'team'].includes(page) ? 'page' : undefined}>{c.nav.about}</a>
+    </nav>
+
+    <div class="bar__tools">
+      <a class="bar__contact" href={href(lang, 'contact')} aria-current={page === 'contact' ? 'page' : undefined}>{c.nav.contact}</a>
+      <nav class="lang" aria-label={c.ui.language}>
+        {locales.map((l) => (
+          <a
+            class:list={[{ 'is-current': l === lang }]}
+            href={href(l, page)}
+            hreflang={l}
+            lang={l}
+            aria-current={l === lang ? 'true' : undefined}
+            title={getContent(l).name}
+          >{l.toUpperCase()}</a>
+        ))}
+      </nav>
+      <button class="icon-btn icon-search" type="button" data-search-toggle aria-expanded="false" aria-controls="search" aria-label={c.ui.searchOpen} data-label-open={c.ui.searchOpen} data-label-close={c.ui.searchClose}>
+        <Icon name="search" />
+      </button>
+      <button class="icon-btn icon-menu" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu" aria-label={c.ui.menuOpen} data-label-open={c.ui.menuOpen} data-label-close={c.ui.menuClose}>
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+
+  <div class="menu" id="menu" data-menu>
+    <nav class="menu__cols" aria-label={c.ui.menu}>
+      {c.nav.groups.map((g) => (
+        <div class="menu__col">
+          <span class="line"></span>
+          <p class="menu__title h4"><a href={href(lang, g.page as PageSlug)}>{g.title}</a></p>
+          <ul class="menu__links">
+            {g.links.map((l) => (
+              <li class:list={[{ 'phone-only': 'phoneOnly' in l && l.phoneOnly }]}>
+                <a
+                  href={href(lang, l.page as PageSlug, 'hash' in l ? (l.hash as string) : undefined)}
+                  aria-current={isCurrent(l.page, 'hash' in l ? (l.hash as string) : undefined) ? 'page' : undefined}
+                >{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  </div>
+
+  <div class="search" id="search" data-search role="search">
+    <div class="search__row">
+      <Icon name="search" />
+      <label class="sr-only" for="search-q">{c.ui.search}</label>
+      <input id="search-q" type="search" placeholder={c.ui.searchPlaceholder} autocomplete="off" spellcheck="false" enterkeyhint="search" data-search-input />
+    </div>
+    <div class="search__results" data-search-results aria-live="polite"></div>
+    <script type="application/json" data-search-index set:html={searchData} />
+  </div>
+</header>
+<div class="scrim" data-scrim></div>

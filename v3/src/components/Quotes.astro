@@ -1,0 +1,27 @@
+---
+// Figma "Testimonials": three quotes side by side with the two round arrows below. The arrows move the row by
+// one quote; an arrow that cannot be pressed is grey. (With three quotes all of them fit on a desktop screen,
+// so both arrows are grey there.) The phone frames have no testimonials.
+import Icon from './Icon.astro';
+import { getContent, type Locale } from '../i18n';
+interface Props { lang: Locale; label: string; red?: boolean }
+const { lang, label, red = false } = Astro.props;
+const c = getContent(lang);
+---
+<section class="quotes gutter" data-quotes aria-roledescription="carousel" aria-label={label}>
+  <div class="quotes__viewport">
+    <ul class="quotes__track" data-quotes-track>
+      {c.testimonials.map((q) => (
+        <li class:list={['quote', { 'is-red': red }]}>
+          <span class="line"></span>
+          <blockquote class:list={['quote__text', { 'is-red': red }]}>“{q.quote}”</blockquote>
+          <p class:list={['quote__by', { 'is-red': red }]}>{q.by}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="quotes__nav">
+    <button class="arrow" type="button" data-quotes-prev aria-label={c.ui.prev} disabled><Icon name="chevron-left" /></button>
+    <button class="arrow" type="button" data-quotes-next aria-label={c.ui.next} disabled><Icon name="chevron-right" /></button>
+  </div>
+</section>

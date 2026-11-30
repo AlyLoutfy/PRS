@@ -1,0 +1,268 @@
+// v4 behaviour: v3 (menu and search panels, hero rotation, testimonial arrows, client-logo marquee, count-up
+// figures, back-to-top button, service illustrations) plus: the bar hides while scrolling down and returns on
+// the way up; hero timing follows the filling dash, with pause, swipe and arrow keys; testimonials can be
+// swiped; the enquiry form. No scroll-triggered picture effects.
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<T>(s);
+const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => Array.from(el.querySelectorAll<T>(s));
+
+/* ------------------------------------------------------------------ menu + search */
+const header = $('[data-header]');
+const scrim = $('[data-scrim]');
+const menuBtn = $<HTMLButtonElement>('[data-menu-toggle]');
+const searchBtn = $<HTMLButtonElement>('[data-search-toggle]');
+const searchInput = $<HTMLInputElement>('[data-search-input]');
+let panel: 'menu' | 'search' | null = null;
+
+function setPanel(next: 'menu' | 'search' | null) {
+  if (!header) return;
+  panel = next;
+  header.classList.toggle('is-open', next === 'menu');
+  header.classList.toggle('is-search', next === 'search');
+  scrim?.classList.toggle('is-on', next !== null);
+  for (const [btn, key] of [[menuBtn, 'menu'], [searchBtn, 'search']] as const) {
+    if (!btn) continue;
+    const open = next === key;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', (open ? btn.dataset.labelClose : btn.dataset.labelOpen) ?? '');
+  }
+  document.documentElement.style.overflow = next && matchMedia('(max-width: 639px)').matches ? 'hidden' : '';
+  if (next === 'search') setTimeout(() => searchInput?.focus(), 60);
+}
+menuBtn?.addEventListener('click', () => setPanel(panel === 'menu' ? null : 'menu'));
+searchBtn?.addEventListener('click', () => setPanel(panel === 'search' ? null : 'search'));
+scrim?.addEventListener('click', () => setPanel(null));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && panel) {
+    const was = panel;
+    setPanel(null);
+    (was === 'menu' ? menuBtn : searchBtn)?.focus();
+  }
+  if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !/input|textarea/i.test((e.target as HTMLElement).tagName))) {
+    e.preventDefault();
+    setPanel('search');
+  }
+});
+// links to a section of the current page close the menu
+$$<HTMLAnchorElement>('.menu a').forEach((a) => a.addEventListener('click', () => setPanel(null)));
+
+/* the bar slides away while scrolling down and comes back on the way up */
+if (header) {
+  let lastY = window.scrollY;
+  const onScroll = () => {
+    const y = window.scrollY;
+    header.classList.toggle('is-stuck', y > 2);
+    if (!panel && Math.abs(y - lastY) > 4) header.classList.toggle('is-hidden', y > lastY && y > 320);
+    lastY = y;
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+  onScroll();
+}
+
+/* search: pages, curriculum topics, people */
+type Item = { g: 'pages' | 'courses' | 'people'; t: string; d: string; u: string; m?: string };
+const searchIndex = $('[data-search-index]');
+const results = $('[data-search-results]');
+const data: { groups: Record<string, string>; empty: string; items: Item[] } | null = searchIndex ? JSON.parse(searchIndex.textContent || 'null') : null;
+const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
+let hits: Item[] = [];
+let active = -1;
+function runSearch(q: string) {
+  if (!results || !data) return;
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  active = -1;
+  if (!words.length) { results.innerHTML = ''; hits = []; return; }
+  hits = data.items
+    .map((it) => {
+      const t = norm(it.t), d = norm(`${it.d} ${it.m ?? ''}`);
+      let score = 0;
+      for (const w of words) {
+        if (t.startsWith(w)) score += 6; else if (t.includes(w)) score += 4; else if (d.includes(w)) score += 1; else return null;
+      }
+      return { it, score };
+    })
+    .filter((x): x is { it: Item; score: number } => !!x)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 12)
+    .map((x) => x.it);
+  if (!hits.length) { results.innerHTML = `<p class="search__empty">${esc(data.empty)} «${esc(q)}»</p>`; return; }
+  const order: Item['g'][] = ['pages', 'courses', 'people'];
+  results.innerHTML = order
+    .filter((g) => hits.some((h) => h.g === g))
+    .map((g) => `<div class="search__group"><p>${esc(data.groups[g])}</p><ul>${hits
+      .filter((h) => h.g === g)
+      .map((h) => `<li class="search__item"><a href="${h.u}">${esc(h.t)}${h.m ? `<small>${esc(h.m)}</small>` : ''}</a></li>`)
+      .join('')}</ul></div>`)
+    .join('');
+}
+searchInput?.addEventListener('input', () => runSearch(searchInput.value));
+searchInput?.addEventListener('keydown', (e) => {
+  const links = $$<HTMLAnchorElement>('a', results ?? document.body);
+  if (!links.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    active = (active + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+    links.forEach((l, i) => l.classList.toggle('is-active', i === active));
+    links[active].scrollIntoView({ block: 'nearest' });
+  }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    links[Math.max(active, 0)].click();
+  }
+});
+
+/* ------------------------------------------------------------------ hero: 3 slides, auto-rotating */
+// The current dash fills over INTERVAL (CSS animation); when it is full the next slide comes. Hover, keyboard
+// focus and the pause button pause that animation, so the timing pauses with it. Reduced motion: no rotation.
+const hero = $('[data-hero]');
+if (hero) {
+  const slides = $$('[data-slide]', hero);
+  const dots = $$<HTMLButtonElement>('[data-dot]', hero);
+  const pauseBtn = $<HTMLButtonElement>('[data-hero-pause]', hero);
+  const INTERVAL = 6500;
+  hero.style.setProperty('--interval', `${INTERVAL}ms`);
+  let current = 0;
+  const show = (i: number) => {
+    current = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => {
+      s.classList.toggle('is-active', k === current);
+      if (k === current) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+    });
+    dots.forEach((d, k) => d.setAttribute('aria-current', String(k === current)));
+  };
+  dots.forEach((d) => {
+    d.addEventListener('click', () => show(Number(d.dataset.dot)));
+    d.addEventListener('animationend', (e) => { if (!reduced && e.animationName === 'dot-fill') show(current + 1); });
+    d.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        show(current + (e.key === 'ArrowRight' ? 1 : -1));
+        dots[current].focus();
+      }
+    });
+  });
+  pauseBtn?.addEventListener('click', () => {
+    const paused = hero.classList.toggle('is-paused');
+    pauseBtn.setAttribute('aria-pressed', String(paused));
+    pauseBtn.setAttribute('aria-label', (paused ? pauseBtn.dataset.labelPlay : pauseBtn.dataset.labelPause) ?? '');
+  });
+  // swipe
+  let x0 = 0, y0 = 0, tracking = false;
+  hero.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { tracking = true; x0 = e.clientX; y0 = e.clientY; } });
+  hero.addEventListener('pointerup', (e) => {
+    if (!tracking) return;
+    tracking = false;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+  });
+  hero.addEventListener('pointercancel', () => (tracking = false));
+}
+
+/* ------------------------------------------------------------------ testimonials: move by one quote */
+$$('[data-quotes]').forEach((root) => {
+  const track = $('[data-quotes-track]', root);
+  const prev = $<HTMLButtonElement>('[data-quotes-prev]', root);
+  const next = $<HTMLButtonElement>('[data-quotes-next]', root);
+  if (!track || !prev || !next) return;
+  const items = Array.from(track.children) as HTMLElement[];
+  let index = 0;
+  const perView = () => {
+    const w = (track.parentElement as HTMLElement).clientWidth;
+    const item = items[0]?.getBoundingClientRect().width || w;
+    return Math.max(1, Math.round((w + 30) / (item + 30)));
+  };
+  const update = () => {
+    const max = Math.max(0, items.length - perView());
+    index = Math.min(Math.max(index, 0), max);
+    const x = items[index] ? items[index].offsetLeft - items[0].offsetLeft : 0;
+    track.style.transform = `translateX(${-x}px)`;
+    prev.disabled = index <= 0;
+    next.disabled = index >= max;
+    items.forEach((it, i) => it.toggleAttribute('inert', i < index || i >= index + perView()));
+  };
+  prev.addEventListener('click', () => { index--; update(); });
+  next.addEventListener('click', () => { index++; update(); });
+  // swipe (phones show one quote at a time)
+  const vp = track.parentElement as HTMLElement;
+  vp.style.touchAction = 'pan-y';
+  let sx = 0, sy = 0, on = false;
+  vp.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { on = true; sx = e.clientX; sy = e.clientY; } });
+  vp.addEventListener('pointerup', (e) => {
+    if (!on) return;
+    on = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { index += dx < 0 ? 1 : -1; update(); }
+  });
+  vp.addEventListener('pointercancel', () => (on = false));
+  new ResizeObserver(update).observe(track.parentElement as HTMLElement);
+  update();
+});
+
+/* ------------------------------------------------------------------ client logos: slow endless scroll */
+$$('[data-marquee]').forEach((track) => {
+  const set = track.firstElementChild as HTMLElement | null;
+  if (!set) return;
+  const SPEED = 32; // px per second — slow
+  const measure = () => {
+    const w = set.getBoundingClientRect().width;
+    track.style.setProperty('--shift', `${-w}px`);
+    track.style.setProperty('--dur', `${(w / SPEED).toFixed(1)}s`);
+  };
+  measure();
+  new ResizeObserver(measure).observe(set);
+  $$<HTMLImageElement>('img', set).forEach((img) => img.complete || img.addEventListener('load', measure, { once: true }));
+});
+
+/* ------------------------------------------------------------------ figures count up when they come into view */
+const counters = $$('[data-count]');
+if (counters.length) {
+  const fmt = (v: number, suffix: string) => `${Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '’')}${suffix}`;
+  const run = (el: HTMLElement) => {
+    const end = Number(el.dataset.count);
+    const suffix = el.dataset.suffix ?? '';
+    if (reduced) { el.textContent = fmt(end, suffix); return; }
+    const t0 = performance.now();
+    const D = 2000;
+    const frame = (now: number) => {
+      const p = Math.min(1, (now - t0) / D);
+      const e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p); // expo out
+      el.textContent = fmt(end * e, suffix);
+      if (p < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  };
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { io.unobserve(en.target); run(en.target as HTMLElement); }
+    }),
+    { rootMargin: '0px 0px -8% 0px' },
+  );
+  counters.forEach((el) => {
+    if (!reduced) el.textContent = `0${el.dataset.suffix ?? ''}`;
+    io.observe(el);
+  });
+}
+
+/* ------------------------------------------------------------------ back to top (Figma "Moving Up") */
+const toTop = $<HTMLButtonElement>('[data-to-top]');
+if (toTop) {
+  const onScroll = () => toTop.classList.toggle('is-on', window.scrollY > window.innerHeight * 0.8);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  toTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    ($('.bar__logo') as HTMLElement | null)?.focus({ preventScroll: true });
+  });
+}
+
+/* ------------------------------------------------------------------ service illustrations (canvas) */
+const canvases = $$<HTMLCanvasElement>('canvas[data-illo]');
+if (canvases.length) {
+  import('./illustrations').then(({ initIllustrations }) => initIllustrations(canvases, { reduced }));
+}
+
+/* ------------------------------------------------------------------ enquiry form (contact page) */
+const form = $<HTMLFormElement>('[data-form]');
+if (form) import('./form').then(({ initForm }) => initForm(form));

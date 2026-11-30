@@ -1,0 +1,17 @@
+---
+// A painting in a card slot (397 × 281 in the design) with the Figma caption "Title, Painter, Year" bottom left.
+import { art, artCaption, artSrc, artSrcSet, type ArtKey } from '../data/art';
+import type { Locale } from '../i18n';
+interface Props {
+  art: ArtKey;
+  lang: Locale;
+  sizes?: string;
+  eager?: boolean;
+}
+const { art: key, lang, sizes = '(min-width: 1440px) 397px, (min-width: 1100px) 28vw, (min-width: 640px) 46vw, 100vw', eager = false } = Astro.props;
+const caption = artCaption(key, lang);
+---
+<figure class="pic card__media" style={`--tone:${art[key].tone}`}>
+  <img src={artSrc(key, 800)} srcset={artSrcSet(key)} sizes={sizes} width="800" height="566" alt={caption} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  <figcaption aria-hidden="true">{caption}</figcaption>
+</figure>

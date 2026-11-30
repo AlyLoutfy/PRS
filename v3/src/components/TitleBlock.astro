@@ -1,0 +1,8 @@
+---
+// Figma "Titel" / "Unsere Leistungen": centred section title, 45 px (phone 26 px).
+interface Props { title: string; id?: string; red?: boolean }
+const { title, id, red = false } = Astro.props;
+---
+<div class="title-block gutter" id={id}>
+  <h2 class:list={['h1', { 'is-red': red }]}>{title}</h2>
+</div>

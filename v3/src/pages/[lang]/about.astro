@@ -1,0 +1,42 @@
+---
+// Über uns — Figma 03_Web Design / "Über uns" and "Phone Über uns". Left out for now: the "Aktuelles" card.
+// "Leistungsüberblick ansehen" leads to the Expertise page (the "Track Record" page of the V2 map has no design).
+import Base from '../../layouts/Base.astro';
+import Intro from '../../components/Intro.astro';
+import Painting from '../../components/Painting.astro';
+import Button from '../../components/Button.astro';
+import { getContent, href, staticLangPaths, type Locale } from '../../i18n';
+import type { ArtKey } from '../../data/art';
+
+export function getStaticPaths() {
+  return staticLangPaths();
+}
+const lang = Astro.params.lang as Locale;
+const c = getContent(lang);
+const a = c.about;
+const ctas = {
+  team: { href: href(lang, 'team'), label: c.buttons.team },
+  overview: { href: href(lang, 'expertise'), label: c.buttons.overview },
+};
+---
+<Base lang={lang} page="about" title={a.title} description={a.intro.text}>
+  <Intro label={a.intro.label} labelTag="h1" about>
+    <p class="intro__text">{a.intro.text}</p>
+  </Intro>
+
+  <section class="cards-section cards-section--90 gutter" aria-label={a.title}>
+    <div class="cards">
+      {a.cards.map((card) => (
+        <article class="card" id={card.key}>
+          <span class="line"></span>
+          <h2 class="h2">{card.title}</h2>
+          <Painting art={card.art as ArtKey} lang={lang} />
+          <p class="card__text">{card.text}</p>
+          {'cta' in card && card.cta && (
+            <Button class="card__cta" href={ctas[card.cta as keyof typeof ctas].href} label={ctas[card.cta as keyof typeof ctas].label} />
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

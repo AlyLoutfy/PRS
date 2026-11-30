@@ -1,0 +1,48 @@
+---
+// Figma "Kontakt" (the three offices on grey, above the footer on every page) and "Footer". v4 adds "Kontakt"
+// to the footer links (V2 navigation map: Information → Contact). The version switch is for the preview only.
+import Icon from './Icon.astro';
+import VersionSwitch from './VersionSwitch.astro';
+import { getContent, href, type Locale } from '../i18n';
+import { offices, EMAIL, telHref } from '../data/offices';
+import { COMPANY_LINKEDIN } from '../data/team';
+
+interface Props {
+  lang: Locale;
+  /** the offices band; the contact page shows its own */
+  offices?: boolean;
+}
+const { lang, offices: showOffices = true } = Astro.props;
+const c = getContent(lang);
+---
+{showOffices && (
+  <section class="offices gutter" aria-label={c.nav.contact}>
+    <div class="offices__grid">
+      {offices.map((o) => (
+        <div class="office">
+          <span class="line"></span>
+          <h2 class="h4">{c.footer.offices[o.key]}</h2>
+          <p class="office__lines">
+            {o.address && o.address.map((l) => <>{l}<br /></>)}
+            {o.address && <>{c.footer.country}<br /></>}
+            <a href={telHref(o.phone)}>T {o.phone}</a><br />
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          </p>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+<footer class="footer gutter">
+  <div class="footer__row">
+    <p class="footer__copy"><span>©</span> 2026 PRS Prime Re Solutions AG</p>
+    <nav class="footer__links" aria-label={c.legal.title}>
+      <a href={href(lang, 'contact')}>{c.nav.contact}</a>
+      <a href={href(lang, 'legal', 'impressum')}>{c.footer.imprint}</a>
+      <a href={href(lang, 'legal', 'datenschutz')}>{c.footer.privacy}</a>
+      <a href={href(lang, 'legal', 'bildnachweis')}>{c.footer.credits}</a>
+      <a class="footer__linkedin" href={COMPANY_LINKEDIN} target="_blank" rel="noopener" aria-label={c.footer.linkedin}><Icon name="linkedin" /></a>
+    </nav>
+  </div>
+  <VersionSwitch lang={lang} current="v4" />
+</footer>

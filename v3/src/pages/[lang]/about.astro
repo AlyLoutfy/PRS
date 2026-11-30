@@ -6,7 +6,6 @@ import Intro from '../../components/Intro.astro';
 import Painting from '../../components/Painting.astro';
 import Button from '../../components/Button.astro';
 import { getContent, href, staticLangPaths, type Locale } from '../../i18n';
-import type { ArtKey } from '../../data/art';
 
 export function getStaticPaths() {
   return staticLangPaths();
@@ -30,11 +29,9 @@ const ctas = {
         <article class="card" id={card.key}>
           <span class="line"></span>
           <h2 class="h2">{card.title}</h2>
-          <Painting art={card.art as ArtKey} lang={lang} />
+          <Painting painting={card.painting} />
           <p class="card__text">{card.text}</p>
-          {'cta' in card && card.cta && (
-            <Button class="card__cta" href={ctas[card.cta as keyof typeof ctas].href} label={ctas[card.cta as keyof typeof ctas].label} />
-          )}
+          {card.cta && <Button class="card__cta" href={ctas[card.cta].href} label={ctas[card.cta].label} />}
         </article>
       ))}
     </div>

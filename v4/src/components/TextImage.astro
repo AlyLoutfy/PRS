@@ -1,15 +1,15 @@
 ---
 // Figma "Text + Bild": statement and text on the left, photograph on the right (610 × 433). iPad: portrait
-// photograph (268 × 378); phone: photograph on top. The crops are the design's (scripts/figma-assets.mjs).
-import { photoSources, photoTone, type PhotoKey } from '../data/photos';
+// photograph (268 × 378); phone: photograph on top. Crops: Sanity (the photo's crop and focus point, and an
+// optional own portrait crop for the iPad layout).
+import type { PhotoImg } from '../../../cms/site';
 interface Props {
   title: string;
   text: string;
-  photo: PhotoKey;
+  image: PhotoImg;
   alt: string;
 }
-const { title, text, photo, alt } = Astro.props;
-const src = photoSources(photo);
+const { title, text, image, alt } = Astro.props;
 ---
 <section class="tb gutter">
   <div class="tb__grid">
@@ -17,10 +17,10 @@ const src = photoSources(photo);
       <h2 class="h1">{title}</h2>
       <p class="b2">{text}</p>
     </div>
-    <figure class="photo" style={`--tone:${photoTone[photo]}`}>
+    <figure class="photo" style={`--tone:${image.landscape.tone}`}>
       <picture>
-        <source media="(min-width: 640px) and (max-width: 1099px)" srcset={src.portrait} sizes="33vw" />
-        <img src={src.fallback} srcset={src.landscape} sizes="(min-width: 1440px) 610px, (min-width: 1100px) 43vw, 100vw" alt={alt} width="1220" height="866" loading="lazy" decoding="async" />
+        <source media="(min-width: 640px) and (max-width: 1099px)" srcset={image.portrait.srcset} sizes="33vw" />
+        <img src={image.landscape.src} srcset={image.landscape.srcset} sizes="(min-width: 1440px) 610px, (min-width: 1100px) 43vw, 100vw" alt={alt} width={image.landscape.width} height={image.landscape.height} loading="lazy" decoding="async" />
       </picture>
     </figure>
   </div>

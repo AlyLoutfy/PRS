@@ -1,0 +1,2012 @@
+[
+  {
+    "_id": "settings",
+    "_type": "settings",
+    "metaDescription": {
+      "_type": "localeText",
+      "de": "PRS ist ein unabhängiges Unternehmen erfahrener Aktuarinnen und Aktuare aus Zug: Modelle, Produkte und Prozesse, Standards und Regulierung – und die PRS Academy.",
+      "en": "PRS is an independent firm of experienced actuaries in Zug: models, products and processes, standards and regulation — and the PRS Academy.",
+      "es": "PRS es una empresa independiente de actuarias y actuarios experimentados en Zug: modelos, productos y procesos, normas y regulación, y la PRS Academy."
+    },
+    "email": "solutions@prs-zug.com",
+    "linkedin": "https://www.linkedin.com/company/prs-prime-re-solutions/",
+    "photoCredit": "Timothé Beuret",
+    "buttons": {
+      "more": {
+        "_type": "localeString",
+        "de": "Mehr erfahren",
+        "en": "Learn more",
+        "es": "Más información"
+      },
+      "academy": {
+        "_type": "localeString",
+        "de": "Academy kennenlernen",
+        "en": "Discover the Academy",
+        "es": "Conocer la Academy"
+      },
+      "team": {
+        "_type": "localeString",
+        "de": "Uns kennenlernen",
+        "en": "Get to know us",
+        "es": "Conózcanos"
+      },
+      "overview": {
+        "_type": "localeString",
+        "de": "Leistungsüberblick ansehen",
+        "en": "View the service overview",
+        "es": "Ver resumen de servicios"
+      },
+      "academyFull": {
+        "_type": "localeString",
+        "de": "Die PRS Academy kennenlernen",
+        "en": "Discover the PRS Academy",
+        "es": "Conocer la PRS Academy"
+      },
+      "curriculum": {
+        "_type": "localeString",
+        "de": "Lehrplan ansehen",
+        "en": "View the curriculum",
+        "es": "Ver plan de estudios"
+      },
+      "workshop": {
+        "_type": "localeString",
+        "de": "Workshop anfragen",
+        "en": "Request a workshop",
+        "es": "Solicitar un taller"
+      },
+      "seminar": {
+        "_type": "localeString",
+        "de": "Seminar anfragen",
+        "en": "Request a seminar",
+        "es": "Solicitar un seminario"
+      },
+      "enquiry": {
+        "_type": "localeString",
+        "de": "Anfrage stellen",
+        "en": "Send an enquiry",
+        "es": "Enviar consulta"
+      },
+      "course": {
+        "_type": "localeString",
+        "de": "Anfragen",
+        "en": "Enquire",
+        "es": "Consultar"
+      }
+    }
+  },
+  {
+    "_id": "home",
+    "_type": "home",
+    "title": {
+      "_type": "localeString",
+      "de": "Aktuarielle Expertise aus Zug",
+      "en": "Actuarial expertise from Zug",
+      "es": "Experiencia actuarial desde Zug"
+    },
+    "slides": [
+      {
+        "_key": "slide-a",
+        "_type": "slide",
+        "title": {
+          "_type": "localeText",
+          "de": "Wissen wird stärker, wenn es angewendet, hinterfragt und geteilt wird.",
+          "en": "Knowledge grows stronger when it is applied, questioned and shared.",
+          "es": "El conocimiento se fortalece cuando se aplica, se cuestiona y se comparte."
+        },
+        "sub": {
+          "_type": "localeText",
+          "de": "Deshalb beginnen wir jedes Mandat mit einer Frage und beenden es mit Wissen, das bei Ihnen bleibt.",
+          "en": "That is why we begin every mandate with a question and end it with knowledge that stays with you.",
+          "es": "Por eso comenzamos cada mandato con una pregunta y lo terminamos con un conocimiento que permanece con usted."
+        },
+        "image": {
+          "_seedImage": "hero-a-desktop"
+        },
+        "imageTablet": {
+          "_seedImage": "hero-a-ipad"
+        },
+        "imagePhone": {
+          "_seedImage": "hero-a-phone"
+        }
+      },
+      {
+        "_key": "slide-b",
+        "_type": "slide",
+        "title": {
+          "_type": "localeText",
+          "de": "Ein Modell ist so gut wie die Fragen, die man ihm stellt.",
+          "en": "A model is only as good as the questions you ask it.",
+          "es": "Un modelo es tan bueno como las preguntas que se le hacen."
+        },
+        "sub": {
+          "_type": "localeText",
+          "de": "Deshalb analysieren wir jedes Modell gründlich, bevor wir es beurteilen.",
+          "en": "That is why we analyse every model thoroughly before we judge it.",
+          "es": "Por eso analizamos a fondo cada modelo antes de evaluarlo."
+        },
+        "image": {
+          "_seedImage": "hero-b-desktop"
+        },
+        "imageTablet": {
+          "_seedImage": "hero-b-ipad"
+        },
+        "imagePhone": {
+          "_seedImage": "hero-b-phone"
+        }
+      },
+      {
+        "_key": "slide-d",
+        "_type": "slide",
+        "title": {
+          "_type": "localeText",
+          "de": "Ein Urteil ist so viel wert wie seine Unabhängigkeit.",
+          "en": "A judgement is worth only as much as its independence.",
+          "es": "Un juicio vale tanto como su independencia."
+        },
+        "sub": {
+          "_type": "localeText",
+          "de": "Deshalb haben wir keine externen Investoren und sind frei von fremden Interessen.",
+          "en": "That is why we have no external investors and are free from outside interests.",
+          "es": "Por eso no tenemos inversores externos y estamos libres de intereses ajenos."
+        },
+        "image": {
+          "_seedImage": "hero-d-desktop"
+        },
+        "imageTablet": {
+          "_seedImage": "hero-d-ipad"
+        },
+        "imagePhone": {
+          "_seedImage": "hero-d-phone"
+        }
+      }
+    ],
+    "intro": {
+      "label": {
+        "_type": "localeString",
+        "de": "Experts for Experts",
+        "en": "Experts for Experts",
+        "es": "Experts for Experts"
+      },
+      "text": {
+        "_type": "localeText",
+        "de": "PRS ist ein unabhängiges Unternehmen erfahrener Aktuarinnen und Aktuare mit der Überzeugung, dass Fachleute ein Gegenüber auf Augenhöhe verdienen. Gegründet 2011 in Zug, arbeitet PRS heute in fünf Ländern und gehört vollständig seinen Mitarbeitenden.",
+        "en": "PRS is an independent firm of experienced actuaries, built on the conviction that professionals deserve a counterpart who meets them as an equal. Founded in Zug in 2011, PRS now works in five countries and is wholly owned by its employees.",
+        "es": "PRS es una empresa independiente de actuarias y actuarios experimentados, convencida de que los profesionales merecen un interlocutor a su altura. Fundada en Zug en 2011, PRS trabaja hoy en cinco países y pertenece íntegramente a sus colaboradores."
+      }
+    },
+    "services": {
+      "title": {
+        "_type": "localeString",
+        "de": "Unsere Leistungen",
+        "en": "Our services",
+        "es": "Nuestros servicios"
+      },
+      "label": {
+        "_type": "localeString",
+        "de": "Tailored Thinking",
+        "en": "Tailored Thinking",
+        "es": "Tailored Thinking"
+      },
+      "text": {
+        "_type": "localeText",
+        "de": "Keine Situation gleicht der anderen. Deshalb erarbeiten wir jede Antwort aus Ihren Daten und innerhalb Ihres regulatorischen Rahmens. Unter mehreren plausiblen Optionen wählen wir auf Basis unserer Erfahrung die fachlich überzeugendste.",
+        "en": "No two situations are alike. That is why we derive every answer from your data and within your regulatory framework. Among several plausible options, we draw on our experience to choose the one that is most convincing on the merits.",
+        "es": "Ninguna situación es igual a otra. Por eso elaboramos cada respuesta a partir de sus datos y dentro de su marco regulatorio. Entre varias opciones plausibles, elegimos, con base en nuestra experiencia, la más sólida desde el punto de vista técnico."
+      }
+    },
+    "method": {
+      "title": {
+        "_type": "localeText",
+        "de": "Genau in der Methode, unkompliziert in der Zusammenarbeit.",
+        "en": "Precise in method, uncomplicated to work with.",
+        "es": "Precisos en el método, sencillos en la colaboración."
+      },
+      "text": {
+        "_type": "localeText",
+        "de": "Seit unserer Gründung steht PRS für aktuarielle Arbeit, die nachfragt, nachrechnet und nachvollziehbar bleibt. Sie haben direkten Zugang zu uns und arbeiten vom ersten Gespräch bis zum Abschluss mit denselben Ansprechpersonen.",
+        "en": "Since our founding, PRS has stood for actuarial work that asks, recalculates and remains traceable. You have direct access to us and work with the same people from the first conversation to the final sign-off.",
+        "es": "Desde nuestra fundación, PRS representa un trabajo actuarial que pregunta, recalcula y sigue siendo trazable. Usted tiene acceso directo a nosotros y trabaja con las mismas personas desde la primera conversación hasta el cierre."
+      },
+      "alt": {
+        "_type": "localeString",
+        "de": "Verschneiter Berghang über einer Staumauer",
+        "en": "Snow-covered mountainside above a dam wall",
+        "es": "Ladera nevada sobre el muro de una presa"
+      },
+      "image": {
+        "_seedImage": "lake"
+      },
+      "imagePortrait": {
+        "_seedImage": "lake-portrait"
+      }
+    },
+    "trio": {
+      "models": {
+        "title": {
+          "_type": "localeString",
+          "de": "Modelle",
+          "en": "Models",
+          "es": "Modelos"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Wir entwickeln und prüfen Modelle für Tarifierung, Reservierung und Solvenz.",
+          "en": "We develop and review models for pricing, reserving and solvency.",
+          "es": "Desarrollamos y revisamos modelos de tarificación, reservas y solvencia."
+        }
+      },
+      "products": {
+        "title": {
+          "_type": "localeString",
+          "de": "Produkte & Prozesse",
+          "en": "Products & Processes",
+          "es": "Productos y procesos"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Wir entwickeln Produkte und Modelle, gestalten Prozesse und machen Daten auswertbar.",
+          "en": "We develop products and models, design processes and make data ready for analysis.",
+          "es": "Desarrollamos productos y modelos, diseñamos procesos y hacemos que los datos puedan analizarse."
+        }
+      },
+      "standards": {
+        "title": {
+          "_type": "localeString",
+          "de": "Standards & Regulierung",
+          "en": "Standards & Regulation",
+          "es": "Normas y regulación"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Wir prüfen, ob Ihre Modelle und Prozesse den geltenden Vorschriften genügen, und zeigen, wo sie es nicht tun.",
+          "en": "We check whether your models and processes meet the applicable rules — and show you where they do not.",
+          "es": "Verificamos si sus modelos y procesos cumplen la normativa vigente y le mostramos dónde no lo hacen."
+        }
+      }
+    },
+    "approach": {
+      "title": {
+        "_type": "localeString",
+        "de": "Unsere Arbeitsweise",
+        "en": "How we work",
+        "es": "Cómo trabajamos"
+      },
+      "practice": {
+        "title": {
+          "_type": "localeString",
+          "de": "Expertise in Practice",
+          "en": "Expertise in Practice",
+          "es": "Expertise in Practice"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Wir wenden unser Wissen an: Wir entwickeln und prüfen aktuarielle Modelle und übernehmen aktuarielle Funktionen. Wo keine fertige Methode existiert, erarbeiten wir sie.",
+          "en": "We apply our knowledge: we develop and review actuarial models and take on actuarial functions. Where no ready-made method exists, we create one.",
+          "es": "Aplicamos nuestro conocimiento: desarrollamos y revisamos modelos actuariales y asumimos funciones actuariales. Donde no existe un método establecido, lo creamos."
+        }
+      },
+      "shared": {
+        "title": {
+          "_type": "localeString",
+          "de": "Expertise Shared",
+          "en": "Expertise Shared",
+          "es": "Expertise Shared"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Wir geben unser Wissen weiter: an Ihre Teams im Mandat, an Fachleute in der PRS Academy und an den Berufsstand in den Aktuarvereinigungen.",
+          "en": "We pass our knowledge on: to your teams during the mandate, to professionals at the PRS Academy and to the profession through the actuarial associations.",
+          "es": "Transmitimos nuestro conocimiento: a sus equipos durante el mandato, a profesionales en la PRS Academy y a la profesión a través de las asociaciones actuariales."
+        }
+      }
+    },
+    "audience": {
+      "title": {
+        "_type": "localeText",
+        "de": "Für alle, die Risiken tragen oder beaufsichtigen.",
+        "en": "For everyone who carries or supervises risk.",
+        "es": "Para todos los que asumen o supervisan riesgos."
+      },
+      "text": {
+        "_type": "localeText",
+        "de": "Wir arbeiten für Lebens-, Nichtlebens-, Unfall- und Krankenversicherer, Rückversicherer und Captives, von der kleinen Gesellschaft bis zum Konzern. Manche begleiten wir seit über zehn Jahren, andere für eine einzige, schwierige Frage.",
+        "en": "We work for life, non-life, accident and health insurers, reinsurers and captives — from small companies to large groups. Some we have accompanied for more than ten years, others for a single, difficult question.",
+        "es": "Trabajamos para aseguradoras de vida, no vida, accidentes y salud, reaseguradoras y cautivas, desde pequeñas compañías hasta grandes grupos. A algunas las acompañamos desde hace más de diez años; a otras, en una única pregunta difícil."
+      },
+      "alt": {
+        "_type": "localeString",
+        "de": "Wandernde auf einem Gletscher zwischen steilen Hängen",
+        "en": "Hikers crossing a glacier between steep slopes",
+        "es": "Excursionistas cruzando un glaciar entre laderas empinadas"
+      },
+      "image": {
+        "_seedImage": "glacier"
+      },
+      "imagePortrait": {
+        "_seedImage": "glacier-portrait"
+      }
+    },
+    "clients": {
+      "title": {
+        "_type": "localeString",
+        "de": "Unsere Kunden",
+        "en": "Our clients",
+        "es": "Nuestros clientes"
+      }
+    }
+  },
+  {
+    "_id": "expertise",
+    "_type": "expertise",
+    "title": {
+      "_type": "localeString",
+      "de": "Expertise",
+      "en": "Expertise",
+      "es": "Expertise"
+    },
+    "intro": {
+      "label": {
+        "_type": "localeString",
+        "de": "Unsere Expertise",
+        "en": "Our expertise",
+        "es": "Nuestra experiencia"
+      },
+      "text": {
+        "_type": "localeText",
+        "de": "Versicherungsentscheidungen beruhen auf Modellen, Daten und Vorschriften, die sich laufend ändern. Deshalb hinterfragen wir Annahmen, bevor wir sie verwenden, und erarbeiten Ergebnisse, die in der Praxis bestehen. Dafür arbeiten wir in drei Feldern: Modelle, Produkte und Prozesse sowie Standards und Regulierung.",
+        "en": "Insurance decisions rest on models, data and regulations that are constantly changing. That is why we question assumptions before we use them, and produce results that hold up in practice. We work in three fields: models, products and processes, and standards and regulation.",
+        "es": "Las decisiones en seguros se basan en modelos, datos y normativas que cambian continuamente. Por eso cuestionamos los supuestos antes de utilizarlos y elaboramos resultados que se sostienen en la práctica. Trabajamos en tres ámbitos: modelos, productos y procesos, y normas y regulación."
+      }
+    },
+    "services": {
+      "models": {
+        "title": {
+          "_type": "localeString",
+          "de": "Modelle",
+          "en": "Models",
+          "es": "Modelos"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Wir gestalten Ihre finanziellen und wirtschaftlichen Systeme mit aktuariellen Modellen.",
+          "en": "We shape your financial and economic systems with actuarial models.",
+          "es": "Damos forma a sus sistemas financieros y económicos con modelos actuariales."
+        },
+        "bullets": [
+          {
+            "_key": "b0",
+            "_type": "localeString",
+            "de": "Tarifierung",
+            "en": "Pricing",
+            "es": "Tarificación"
+          },
+          {
+            "_key": "b1",
+            "_type": "localeString",
+            "de": "Reservierung",
+            "en": "Reserving",
+            "es": "Reservas"
+          },
+          {
+            "_key": "b2",
+            "_type": "localeString",
+            "de": "Risiko-, Kapital- und Solvenzmodelle",
+            "en": "Risk, capital and solvency models",
+            "es": "Modelos de riesgo, capital y solvencia"
+          }
+        ]
+      },
+      "products": {
+        "title": {
+          "_type": "localeString",
+          "de": "Produkte & Prozesse",
+          "en": "Products & Processes",
+          "es": "Productos y procesos"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Wir entwickeln Produkte, optimieren Rückversicherung und gestalten aktuarielle Abläufe.",
+          "en": "We develop products, optimise reinsurance and design actuarial workflows.",
+          "es": "Desarrollamos productos, optimizamos el reaseguro y diseñamos procesos actuariales."
+        },
+        "bullets": [
+          {
+            "_key": "b0",
+            "_type": "localeString",
+            "de": "Produktentwicklung",
+            "en": "Product development",
+            "es": "Desarrollo de productos"
+          },
+          {
+            "_key": "b1",
+            "_type": "localeString",
+            "de": "Rückversicherungsoptimierung",
+            "en": "Reinsurance optimisation",
+            "es": "Optimización del reaseguro"
+          },
+          {
+            "_key": "b2",
+            "_type": "localeString",
+            "de": "Aktuarielle Prozesse",
+            "en": "Actuarial processes",
+            "es": "Procesos actuariales"
+          },
+          {
+            "_key": "b3",
+            "_type": "localeString",
+            "de": "Compliance und Governance",
+            "en": "Compliance and governance",
+            "es": "Cumplimiento y gobernanza"
+          }
+        ]
+      },
+      "standards": {
+        "title": {
+          "_type": "localeString",
+          "de": "Standards & Regulierung",
+          "en": "Standards & Regulation",
+          "es": "Normas y regulación"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Wir sorgen dafür, dass Ihre Produkte und Prozesse den geltenden Regeln entsprechen.",
+          "en": "We make sure your products and processes comply with the applicable rules.",
+          "es": "Nos aseguramos de que sus productos y procesos cumplan la normativa vigente."
+        },
+        "bullets": [
+          {
+            "_key": "b0",
+            "_type": "localeString",
+            "de": "Solvenzregime SST und Solvency II",
+            "en": "Solvency regimes: SST and Solvency II",
+            "es": "Regímenes de solvencia SST y Solvencia II"
+          },
+          {
+            "_key": "b1",
+            "_type": "localeString",
+            "de": "Verantwortlicher Aktuar und Versicherungsmathematische Funktion",
+            "en": "Responsible actuary and actuarial function",
+            "es": "Actuario responsable y función actuarial"
+          },
+          {
+            "_key": "b2",
+            "_type": "localeString",
+            "de": "Regulatorische Umsetzung",
+            "en": "Regulatory implementation",
+            "es": "Implementación regulatoria"
+          },
+          {
+            "_key": "b3",
+            "_type": "localeString",
+            "de": "Compliance und Berichterstattung",
+            "en": "Compliance and reporting",
+            "es": "Cumplimiento e informes"
+          }
+        ]
+      }
+    },
+    "approach": {
+      "title": {
+        "_type": "localeString",
+        "de": "Unsere Arbeitsweise",
+        "en": "How we work",
+        "es": "Cómo trabajamos"
+      },
+      "label": {
+        "_type": "localeString",
+        "de": "Die Säulen der PRS",
+        "en": "The pillars of PRS",
+        "es": "Los pilares de PRS"
+      },
+      "text": {
+        "_type": "localeText",
+        "de": "Wir lösen aktuarielle Fragen und stärken dabei Ihre Teams. Deshalb wenden wir unser Wissen an, hinterfragen es in jedem Mandat und geben es weiter. So bleibt es nicht bei uns, sondern wächst bei Ihnen und im Berufsstand.",
+        "en": "We solve actuarial questions and strengthen your teams in the process. That is why we apply our knowledge, question it in every mandate and pass it on. That way it does not stay with us — it grows with you and across the profession.",
+        "es": "Resolvemos cuestiones actuariales y, al hacerlo, fortalecemos a sus equipos. Por eso aplicamos nuestro conocimiento, lo cuestionamos en cada mandato y lo transmitimos. Así no se queda con nosotros, sino que crece con usted y en toda la profesión."
+      },
+      "practice": {
+        "title": {
+          "_type": "localeString",
+          "de": "Expertise in Practice",
+          "en": "Expertise in Practice",
+          "es": "Expertise in Practice"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Wir entwickeln aktuarielle Modelle. Wir übernehmen Aufgaben und Rollen wie die des Verantwortlichen Aktuars oder der Versicherungsmathematischen Funktion. Wir prüfen bestehende Modelle und arbeiten an Fragen, auf die es noch keine Standardantwort gibt. Dabei verbinden wir aktuelle Erkenntnisse aus der Wissenschaft mit einer pragmatischen Umsetzung bei Ihnen.",
+          "en": "We develop actuarial models. We take on tasks and roles such as that of the responsible actuary or the actuarial function. We review existing models and work on questions that do not yet have a standard answer. In doing so, we combine current scientific insight with pragmatic implementation in your organisation.",
+          "es": "Desarrollamos modelos actuariales. Asumimos tareas y funciones como la del actuario responsable o la función actuarial. Revisamos modelos existentes y trabajamos en preguntas que aún no tienen una respuesta estándar. Para ello combinamos los conocimientos científicos más recientes con una implementación pragmática en su empresa."
+        },
+        "painting": {
+          "_type": "painting",
+          "image": {
+            "_seedImage": "art-palamedesz"
+          },
+          "title": {
+            "_type": "localeString",
+            "de": "Fröhliche Gesellschaft in einem Interieur",
+            "en": "A Merry Company in an Interior",
+            "es": "Alegre compañía en un interior"
+          },
+          "artist": {
+            "_type": "localeString",
+            "de": "Anthonie Palamedesz",
+            "en": "Anthonie Palamedesz",
+            "es": "Anthonie Palamedesz"
+          },
+          "year": {
+            "_type": "localeString",
+            "de": "1633",
+            "en": "1633",
+            "es": "1633"
+          },
+          "collection": "Harvard Art Museums, Cambridge (MA)"
+        }
+      },
+      "shared": {
+        "title": {
+          "_type": "localeString",
+          "de": "Expertise Shared",
+          "en": "Expertise Shared",
+          "es": "Expertise Shared"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Am Ende eines Mandats übergeben wir Modelle, Werkzeuge und Dokumentation vollständig und schulen bei Bedarf Ihre Teams in der Anwendung. So stärken wir Ihre eigenen Fähigkeiten. Aus demselben Gedanken entstand die PRS Academy.",
+          "en": "At the end of a mandate we hand over models, tools and documentation in full and, where needed, train your teams to use them. This strengthens your own capabilities. The PRS Academy grew out of the same idea.",
+          "es": "Al final de un mandato entregamos íntegramente modelos, herramientas y documentación y, si es necesario, capacitamos a sus equipos en su uso. Así fortalecemos sus propias capacidades. De esta misma idea nació la PRS Academy."
+        },
+        "painting": {
+          "_type": "painting",
+          "image": {
+            "_seedImage": "art-steen"
+          },
+          "title": {
+            "_type": "localeString",
+            "de": "Wie die Alten sungen, so zwitschern die Jungen",
+            "en": "As the Old Sing, So Pipe the Young",
+            "es": "Como cantan los viejos, así pían los jóvenes"
+          },
+          "artist": {
+            "_type": "localeString",
+            "de": "Jan Steen",
+            "en": "Jan Steen",
+            "es": "Jan Steen"
+          },
+          "year": {
+            "_type": "localeString",
+            "de": "um 1668–1670",
+            "en": "c. 1668–1670",
+            "es": "h. 1668–1670"
+          },
+          "collection": "Mauritshuis, Den Haag"
+        }
+      }
+    },
+    "academy": {
+      "title": {
+        "_type": "localeString",
+        "de": "PRS Academy",
+        "en": "PRS Academy",
+        "es": "PRS Academy"
+      },
+      "label": {
+        "_type": "localeString",
+        "de": "Wissen weitergeben",
+        "en": "Passing on knowledge",
+        "es": "Transmitir conocimiento"
+      },
+      "text": {
+        "_type": "localeText",
+        "de": "Wissen soll nicht nur in Mandaten wirken. Deshalb unterrichten wir in der PRS Academy Fachleute, die aktuarielle Methoden in ihrer eigenen Arbeit anwenden. In massgeschneiderten Inhouse-Ausbildungen bei Ihnen, externen Workshops und Seminaren verbinden wir den aktuellen Stand des Fachs mit der Praxis.",
+        "en": "Knowledge should not only take effect in mandates. That is why, at the PRS Academy, we teach professionals who apply actuarial methods in their own work. Through tailored in-house training, external workshops and seminars, we connect the current state of the discipline with practice.",
+        "es": "El conocimiento no solo debe surtir efecto en los mandatos. Por eso, en la PRS Academy formamos a profesionales que aplican métodos actuariales en su propio trabajo. En formaciones internas a medida, talleres externos y seminarios, unimos el estado actual de la disciplina con la práctica."
+      },
+      "card": {
+        "title": {
+          "_type": "localeString",
+          "de": "PRS Academy",
+          "en": "PRS Academy",
+          "es": "PRS Academy"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Weiterbildungen, in denen Sie aktuarielle Theorie in die Praxis umsetzen.",
+          "en": "Continuing education in which you put actuarial theory into practice.",
+          "es": "Formación continua en la que lleva la teoría actuarial a la práctica."
+        },
+        "painting": {
+          "_type": "painting",
+          "image": {
+            "_seedImage": "art-athens"
+          },
+          "title": {
+            "_type": "localeString",
+            "de": "Die Schule von Athen (Ausschnitt)",
+            "en": "The School of Athens (detail)",
+            "es": "La escuela de Atenas (detalle)"
+          },
+          "artist": {
+            "_type": "localeString",
+            "de": "Raffael",
+            "en": "Raphael",
+            "es": "Rafael"
+          },
+          "year": {
+            "_type": "localeString",
+            "de": "1509–1511",
+            "en": "1509–1511",
+            "es": "1509–1511"
+          },
+          "collection": "Apostolischer Palast, Vatikan"
+        }
+      }
+    },
+    "clients": {
+      "title": {
+        "_type": "localeString",
+        "de": "Unsere Kunden",
+        "en": "Our clients",
+        "es": "Nuestros clientes"
+      },
+      "label": {
+        "_type": "localeString",
+        "de": "Unsere Kunden",
+        "en": "Our clients",
+        "es": "Nuestros clientes"
+      },
+      "text": {
+        "_type": "localeText",
+        "de": "Seit 2011 arbeiten wir für Erst- und Rückversicherer, Captives und Regulatoren. Unsere Ansprechpersonen bewerten, steuern oder prüfen Risiken: als Aktuare, Risikomanager, Finanzverantwortliche, in der internen Revision oder bei der Aufsicht.",
+        "en": "Since 2011 we have worked for primary insurers and reinsurers, captives and regulators. Our counterparts assess, manage or review risk: as actuaries, risk managers and CFOs, in internal audit or at the supervisory authority.",
+        "es": "Desde 2011 trabajamos para aseguradoras y reaseguradoras, cautivas y reguladores. Nuestros interlocutores evalúan, gestionan o supervisan riesgos: como actuarios, gestores de riesgos o responsables financieros, en auditoría interna o en la supervisión."
+      }
+    }
+  },
+  {
+    "_id": "about",
+    "_type": "about",
+    "title": {
+      "_type": "localeString",
+      "de": "Über uns",
+      "en": "About us",
+      "es": "Sobre nosotros"
+    },
+    "intro": {
+      "label": {
+        "_type": "localeString",
+        "de": "Über uns",
+        "en": "About us",
+        "es": "Sobre nosotros"
+      },
+      "text": {
+        "_type": "localeText",
+        "de": "Wir sind erfahrene Aktuarinnen und Aktuare mit direktem Zugang für unsere Kunden. Deshalb haben Sie vom ersten Gespräch bis zum Abschluss dieselben Ansprechpersonen.",
+        "en": "We are experienced actuaries whom our clients can reach directly. That is why you deal with the same people from the first conversation to the final sign-off.",
+        "es": "Somos actuarias y actuarios experimentados con acceso directo para nuestros clientes. Por eso usted tiene los mismos interlocutores desde la primera conversación hasta el cierre."
+      }
+    },
+    "cards": [
+      {
+        "_key": "story",
+        "_type": "card",
+        "title": {
+          "_type": "localeString",
+          "de": "Unsere Geschichte",
+          "en": "Our story",
+          "es": "Nuestra historia"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "PRS wurde 2011 in Zug gegründet. Seit 2015 gibt die PRS Academy unser Wissen an Fachleute weiter.",
+          "en": "PRS was founded in Zug in 2011. Since 2015, the PRS Academy has been passing our knowledge on to professionals.",
+          "es": "PRS se fundó en Zug en 2011. Desde 2015, la PRS Academy transmite nuestro conocimiento a profesionales."
+        },
+        "painting": {
+          "_type": "painting",
+          "image": {
+            "_seedImage": "art-census"
+          },
+          "title": {
+            "_type": "localeString",
+            "de": "Die Volkszählung zu Bethlehem",
+            "en": "The Census at Bethlehem",
+            "es": "El censo de Belén"
+          },
+          "artist": {
+            "_type": "localeString",
+            "de": "Pieter Bruegel d. Ä.",
+            "en": "Pieter Bruegel the Elder",
+            "es": "Pieter Brueghel el Viejo"
+          },
+          "year": {
+            "_type": "localeString",
+            "de": "1566",
+            "en": "1566",
+            "es": "1566"
+          },
+          "collection": "Royal Museums of Fine Arts of Belgium, Brussels"
+        },
+        "cta": "none"
+      },
+      {
+        "_key": "team",
+        "_type": "card",
+        "title": {
+          "_type": "localeString",
+          "de": "Unser Team",
+          "en": "Our team",
+          "es": "Nuestro equipo"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Unser Team vereint Aktuarinnen und Aktuare mit umfangreicher Erfahrung in verschiedenen Disziplinen und Märkten.",
+          "en": "Our team brings together actuaries with extensive experience across disciplines and markets.",
+          "es": "Nuestro equipo reúne a actuarias y actuarios con amplia experiencia en distintas disciplinas y mercados."
+        },
+        "painting": {
+          "_type": "painting",
+          "image": {
+            "_seedImage": "art-harvesters"
+          },
+          "title": {
+            "_type": "localeString",
+            "de": "Die Kornernte",
+            "en": "The Harvesters",
+            "es": "Los cosechadores"
+          },
+          "artist": {
+            "_type": "localeString",
+            "de": "Pieter Bruegel d. Ä.",
+            "en": "Pieter Bruegel the Elder",
+            "es": "Pieter Brueghel el Viejo"
+          },
+          "year": {
+            "_type": "localeString",
+            "de": "1565",
+            "en": "1565",
+            "es": "1565"
+          },
+          "collection": "The Metropolitan Museum of Art, New York"
+        },
+        "cta": "team"
+      },
+      {
+        "_key": "ownership",
+        "_type": "card",
+        "title": {
+          "_type": "localeString",
+          "de": "Eigentum & Unabhängigkeit",
+          "en": "Ownership & independence",
+          "es": "Propiedad e independencia"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "PRS gehört vollständig seinen Mitarbeitenden. Wir haben keine externen Investoren und sind frei von fremden Interessen.",
+          "en": "PRS is wholly owned by its employees. We have no external investors and are free from outside interests.",
+          "es": "PRS pertenece íntegramente a sus colaboradores. No tenemos inversores externos y estamos libres de intereses ajenos."
+        },
+        "painting": {
+          "_type": "painting",
+          "image": {
+            "_seedImage": "art-gisze"
+          },
+          "title": {
+            "_type": "localeString",
+            "de": "Der Kaufmann Georg Gisze",
+            "en": "The Merchant Georg Gisze",
+            "es": "El mercader Georg Gisze"
+          },
+          "artist": {
+            "_type": "localeString",
+            "de": "Hans Holbein d. J.",
+            "en": "Hans Holbein the Younger",
+            "es": "Hans Holbein el Joven"
+          },
+          "year": {
+            "_type": "localeString",
+            "de": "1532",
+            "en": "1532",
+            "es": "1532"
+          },
+          "collection": "Gemäldegalerie, Berlin"
+        },
+        "cta": "none"
+      },
+      {
+        "_key": "reach",
+        "_type": "card",
+        "title": {
+          "_type": "localeString",
+          "de": "Internationale Reichweite",
+          "en": "International reach",
+          "es": "Alcance internacional"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Wir arbeiten in der Schweiz, Slowenien, Mexiko, Peru und Ecuador. Unsere Kunden sitzen weltweit, von klein bis gross.",
+          "en": "We work in Switzerland, Slovenia, Mexico, Peru and Ecuador. Our clients are based all over the world, from small to large.",
+          "es": "Trabajamos en Suiza, Eslovenia, México, Perú y Ecuador. Nuestros clientes están en todo el mundo, de pequeños a grandes."
+        },
+        "painting": {
+          "_type": "painting",
+          "image": {
+            "_seedImage": "art-ambassadors"
+          },
+          "title": {
+            "_type": "localeString",
+            "de": "Die Gesandten",
+            "en": "The Ambassadors",
+            "es": "Los embajadores"
+          },
+          "artist": {
+            "_type": "localeString",
+            "de": "Hans Holbein d. J.",
+            "en": "Hans Holbein the Younger",
+            "es": "Hans Holbein el Joven"
+          },
+          "year": {
+            "_type": "localeString",
+            "de": "1533",
+            "en": "1533",
+            "es": "1533"
+          },
+          "collection": "National Gallery, London"
+        },
+        "cta": "none"
+      },
+      {
+        "_key": "overview",
+        "_type": "card",
+        "title": {
+          "_type": "localeString",
+          "de": "Leistungsüberblick",
+          "en": "Services at a glance",
+          "es": "Resumen de servicios"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Unser Fachwissen reicht von Modellen über Produkte und Prozesse bis zu Standards und Regulierung.",
+          "en": "Our expertise ranges from models to products and processes, all the way to standards and regulation.",
+          "es": "Nuestro conocimiento abarca desde modelos, productos y procesos hasta normas y regulación."
+        },
+        "painting": {
+          "_type": "painting",
+          "image": {
+            "_seedImage": "art-goldsmith"
+          },
+          "title": {
+            "_type": "localeString",
+            "de": "Ein Goldschmied in seiner Werkstatt",
+            "en": "A Goldsmith in His Shop",
+            "es": "Un orfebre en su taller"
+          },
+          "artist": {
+            "_type": "localeString",
+            "de": "Petrus Christus",
+            "en": "Petrus Christus",
+            "es": "Petrus Christus"
+          },
+          "year": {
+            "_type": "localeString",
+            "de": "1449",
+            "en": "1449",
+            "es": "1449"
+          },
+          "collection": "The Metropolitan Museum of Art, New York"
+        },
+        "cta": "overview"
+      }
+    ]
+  },
+  {
+    "_id": "team",
+    "_type": "team",
+    "title": {
+      "_type": "localeString",
+      "de": "Team",
+      "en": "Team",
+      "es": "Equipo"
+    },
+    "label": {
+      "_type": "localeString",
+      "de": "Unser Team",
+      "en": "Our team",
+      "es": "Nuestro equipo"
+    },
+    "text": {
+      "_type": "localeText",
+      "de": "Eine aktuarielle Frage verlangt selten nur ein Fachgebiet. Deshalb vereint PRS Aktuarinnen und Aktuare mit sich ergänzender Expertise in fünf Ländern. Für jedes Mandat stellen wir das passende Team zusammen, mit dem Sie direkt und auf Augenhöhe arbeiten.",
+      "en": "An actuarial question rarely calls for just one discipline. That is why PRS brings together actuaries with complementary expertise in five countries. For every mandate we assemble the right team — one you work with directly and as equals.",
+      "es": "Una pregunta actuarial rara vez requiere una sola disciplina. Por eso PRS reúne a actuarias y actuarios con experiencia complementaria en cinco países. Para cada mandato formamos el equipo adecuado, con el que usted trabaja de forma directa y de igual a igual."
+    },
+    "cv": {
+      "_type": "localeString",
+      "de": "Lebenslauf",
+      "en": "CV",
+      "es": "Currículum"
+    },
+    "email": {
+      "_type": "localeString",
+      "de": "E-Mail",
+      "en": "Email",
+      "es": "Correo"
+    },
+    "members": [
+      {
+        "_key": "moja-buholzer",
+        "_type": "person",
+        "name": "Moja Buholzer",
+        "title": {
+          "_type": "localeString",
+          "de": "Aktuarin SAV",
+          "en": "Actuary SAV",
+          "es": "Actuaria SAV"
+        },
+        "country": "ch",
+        "photo": {
+          "_seedImage": "team-moja-buholzer"
+        },
+        "email": "monika.buholzer@prs-zug.com"
+      },
+      {
+        "_key": "frank-cuypers",
+        "_type": "person",
+        "name": "Dr. Frank Cuypers",
+        "title": {
+          "_type": "localeString",
+          "de": "Aktuar SAV/DAV",
+          "en": "Actuary SAV/DAV",
+          "es": "Actuario SAV/DAV"
+        },
+        "country": "ch",
+        "photo": {
+          "_seedImage": "team-frank-cuypers"
+        },
+        "email": "frank.cuypers@prs-zug.com"
+      },
+      {
+        "_key": "michel-dacorogna",
+        "_type": "person",
+        "name": "Prof. Dr. Michel Dacorogna",
+        "title": {
+          "_type": "localeString",
+          "de": "Beratender Aktuar",
+          "en": "Consulting Actuary",
+          "es": "Actuario consultor"
+        },
+        "country": "ch",
+        "photo": {
+          "_seedImage": "team-michel-dacorogna"
+        },
+        "email": "michel.dacorogna@prs-zug.com"
+      },
+      {
+        "_key": "simone-dalessi",
+        "_type": "person",
+        "name": "Simone Dalessi",
+        "title": {
+          "_type": "localeString",
+          "de": "Aktuar SAV",
+          "en": "Actuary SAV",
+          "es": "Actuario SAV"
+        },
+        "country": "ch",
+        "photo": {
+          "_seedImage": "team-simone-dalessi"
+        },
+        "email": "simone.dalessi@prs-zug.com"
+      },
+      {
+        "_key": "stephane-gartenmann",
+        "_type": "person",
+        "name": "Stéphane Gartenmann",
+        "title": {
+          "_type": "localeString",
+          "de": "Aktuar SAV",
+          "en": "Actuary SAV",
+          "es": "Actuario SAV"
+        },
+        "country": "ch",
+        "photo": {
+          "_seedImage": "team-stephane-gartenmann"
+        },
+        "email": "stephane.gartenmann@prs-zug.com"
+      },
+      {
+        "_key": "olivier-steiger",
+        "_type": "person",
+        "name": "Dr. Olivier Steiger",
+        "title": {
+          "_type": "localeString",
+          "de": "Aktuar SAV",
+          "en": "Actuary SAV",
+          "es": "Actuario SAV"
+        },
+        "country": "ch",
+        "photo": {
+          "_seedImage": "team-olivier-steiger"
+        },
+        "email": "olivier.steiger@prs-zug.com"
+      },
+      {
+        "_key": "oscar-cerdan",
+        "_type": "person",
+        "name": "Oscar Cerdán",
+        "title": {
+          "_type": "localeString",
+          "de": "Beratender Aktuar",
+          "en": "Consulting Actuary",
+          "es": "Actuario consultor"
+        },
+        "country": "pe",
+        "photo": {
+          "_seedImage": "team-oscar-cerdan"
+        },
+        "email": "oscar.cerdan@prs-zug.com"
+      },
+      {
+        "_key": "guido-monteverde",
+        "_type": "person",
+        "name": "Guido Monteverde",
+        "title": {
+          "_type": "localeString",
+          "de": "Aktuar SAV",
+          "en": "Actuary SAV",
+          "es": "Actuario SAV"
+        },
+        "country": "pe",
+        "photo": {
+          "_seedImage": "team-guido-monteverde"
+        },
+        "email": "guido.monteverde@prs-zug.com"
+      },
+      {
+        "_key": "jose-borrego",
+        "_type": "person",
+        "name": "José Borrego",
+        "title": {
+          "_type": "localeString",
+          "de": "Aktuar, Mitglied des CONAC",
+          "en": "Actuary, member of CONAC",
+          "es": "Actuario, miembro del CONAC"
+        },
+        "country": "mx",
+        "photo": {
+          "_seedImage": "team-jose-borrego"
+        },
+        "email": "jose.borrego@prs-zug.com"
+      },
+      {
+        "_key": "rebeca-jua-rez",
+        "_type": "person",
+        "name": "Rebeca Juárez",
+        "title": {
+          "_type": "localeString",
+          "de": "Aktuarin, Mitglied des CONAC",
+          "en": "Actuary, member of CONAC",
+          "es": "Actuaria, miembro del CONAC"
+        },
+        "country": "mx",
+        "email": "rebeca.juarez@prs-zug.com"
+      },
+      {
+        "_key": "bor-harej",
+        "_type": "person",
+        "name": "Bor Harej",
+        "title": {
+          "_type": "localeString",
+          "de": "Aktuar SAV/SAA",
+          "en": "Actuary SAV/SAA",
+          "es": "Actuario SAV/SAA"
+        },
+        "country": "si",
+        "photo": {
+          "_seedImage": "team-bor-harej"
+        },
+        "email": "bor.harej@prs-zug.com"
+      },
+      {
+        "_key": "lucas-arceo-adaui",
+        "_type": "person",
+        "name": "Lucas Arceo Adaui",
+        "title": {
+          "_type": "localeString",
+          "de": "Zertifizierter Aktuar",
+          "en": "Certified Actuary",
+          "es": "Actuario certificado"
+        },
+        "country": "ec",
+        "photo": {
+          "_seedImage": "team-lucas-arceo-adaui"
+        },
+        "email": "lucas.arceo@prs-zug.com"
+      }
+    ]
+  },
+  {
+    "_id": "academy",
+    "_type": "academy",
+    "title": {
+      "_type": "localeString",
+      "de": "PRS Academy",
+      "en": "PRS Academy",
+      "es": "PRS Academy"
+    },
+    "intro": {
+      "label": {
+        "_type": "localeString",
+        "de": "PRS Academy",
+        "en": "PRS Academy",
+        "es": "PRS Academy"
+      },
+      "text": {
+        "_type": "localeText",
+        "de": "Wissen wird stärker, wenn man es teilt. Deshalb unterrichten wir seit 2015 in der PRS Academy Fachleute, die Risiken bewerten, steuern oder prüfen. In Workshops, Seminaren und Inhouse-Ausbildungen bei Ihnen bringen wir den akademischen Stand des Fachs in die Praxis.",
+        "en": "Knowledge grows stronger when it is shared. That is why, since 2015, the PRS Academy has been teaching professionals who assess, manage or review risk. In workshops, seminars and in-house training at your company, we bring the academic state of the art into practice.",
+        "es": "El conocimiento se fortalece cuando se comparte. Por eso, desde 2015, la PRS Academy forma a profesionales que evalúan, gestionan o supervisan riesgos. En talleres, seminarios y formaciones internas en su empresa, llevamos el estado académico de la disciplina a la práctica."
+      }
+    },
+    "stats": [
+      {
+        "_key": "stat-0",
+        "_type": "stat",
+        "value": 900,
+        "suffix": "+",
+        "label": {
+          "_type": "localeString",
+          "de": "Alumni",
+          "en": "Alumni",
+          "es": "Alumni"
+        }
+      },
+      {
+        "_key": "stat-1",
+        "_type": "stat",
+        "value": 8,
+        "suffix": "",
+        "label": {
+          "_type": "localeString",
+          "de": "Unterrichtssprachen",
+          "en": "Teaching languages",
+          "es": "Idiomas de enseñanza"
+        }
+      },
+      {
+        "_key": "stat-2",
+        "_type": "stat",
+        "value": 11,
+        "suffix": "",
+        "label": {
+          "_type": "localeString",
+          "de": "Jahre PRS Academy",
+          "en": "Years of PRS Academy",
+          "es": "Años de PRS Academy"
+        }
+      }
+    ],
+    "offer": {
+      "_type": "localeString",
+      "de": "Unser Angebot",
+      "en": "What we offer",
+      "es": "Nuestra oferta"
+    },
+    "formats": {
+      "workshop": {
+        "title": {
+          "_type": "localeString",
+          "de": "Workshop (16 Stunden)",
+          "en": "Workshop (16 hours)",
+          "es": "Taller (16 horas)"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Ein Workshop behandelt ein Thema in 16 Stunden, von den Grundlagen bis zu fortgeschrittenen Methoden. Erfahrene PRS-Aktuare unterrichten. Auf Anfrage führen wir den Workshop auch bei Ihnen im Haus durch.",
+          "en": "A workshop covers one topic in 16 hours, from the fundamentals to advanced methods. Experienced PRS actuaries teach. On request, we also hold the workshop at your premises.",
+          "es": "Un taller trata un tema en 16 horas, desde los fundamentos hasta los métodos avanzados. Lo imparten actuarios experimentados de PRS. A petición, también realizamos el taller en su empresa."
+        }
+      },
+      "seminar": {
+        "title": {
+          "_type": "localeString",
+          "de": "Seminar (3 Stunden)",
+          "en": "Seminar (3 hours)",
+          "es": "Seminario (3 horas)"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Ein Seminar vermittelt in 3 Stunden einen kompakten Einstieg in ein Thema. Erfahrene PRS-Aktuare unterrichten. Es eignet sich, wenn Sie ein neues Gebiet zuerst kennenlernen möchten. Auf Anfrage führen wir das Seminar auch bei Ihnen im Haus durch.",
+          "en": "A seminar gives a compact introduction to a topic in 3 hours. Experienced PRS actuaries teach. It is ideal if you want to explore a new field first. On request, we also hold the seminar at your premises.",
+          "es": "Un seminario ofrece en 3 horas una introducción compacta a un tema. Lo imparten actuarios experimentados de PRS. Es ideal si desea conocer primero un ámbito nuevo. A petición, también realizamos el seminario en su empresa."
+        }
+      }
+    },
+    "curriculum": {
+      "title": {
+        "_type": "localeString",
+        "de": "Unser Lehrplan",
+        "en": "Our curriculum",
+        "es": "Nuestro plan de estudios"
+      },
+      "label": {
+        "_type": "localeString",
+        "de": "Unser Lehrplan",
+        "en": "Our curriculum",
+        "es": "Nuestro plan de estudios"
+      }
+    },
+    "enquiry": {
+      "label": {
+        "_type": "localeString",
+        "de": "Anfrage",
+        "en": "Enquiry",
+        "es": "Consulta"
+      },
+      "text": {
+        "_type": "localeText",
+        "de": "Sie interessieren sich für einen Workshop oder ein Seminar? Nennen Sie uns Ihr Thema, und wir melden uns bei Ihnen.",
+        "en": "Interested in a workshop or a seminar? Tell us your topic and we will get back to you.",
+        "es": "¿Le interesa un taller o un seminario? Indíquenos su tema y nos pondremos en contacto con usted."
+      }
+    }
+  },
+  {
+    "_id": "curriculum",
+    "_type": "curriculum",
+    "title": {
+      "_type": "localeString",
+      "de": "Lehrplan",
+      "en": "Curriculum",
+      "es": "Plan de estudios"
+    },
+    "label": {
+      "_type": "localeString",
+      "de": "Unser Lehrplan",
+      "en": "Our curriculum",
+      "es": "Nuestro plan de estudios"
+    },
+    "text": {
+      "_type": "localeText",
+      "de": "Wir unterrichten 19 Themen aus Risikomodellierung, Solvenz, Reservierung und Rückversicherung. Jedes davon können Sie bei uns anfragen, einzeln oder kombiniert, auf Wunsch auch bei Ihnen im Haus.",
+      "en": "We teach 19 topics from risk modelling, solvency, reserving and reinsurance. You can request any of them, individually or combined — and, if you wish, at your own premises.",
+      "es": "Impartimos 19 temas de modelización de riesgos, solvencia, reservas y reaseguro. Puede solicitarnos cualquiera de ellos, por separado o combinados, y si lo desea, en sus propias instalaciones."
+    },
+    "enquiry": {
+      "label": {
+        "_type": "localeString",
+        "de": "Anfrage",
+        "en": "Enquiry",
+        "es": "Consulta"
+      },
+      "text": {
+        "_type": "localeText",
+        "de": "Sie möchten mehrere Module kombinieren oder haben Fragen zu Inhalt und Ablauf? Schreiben Sie uns, was Ihr Team braucht, und wir melden uns bei Ihnen.",
+        "en": "Would you like to combine several modules, or do you have questions about content and format? Tell us what your team needs and we will get back to you.",
+        "es": "¿Desea combinar varios módulos o tiene preguntas sobre el contenido y el desarrollo? Escríbanos qué necesita su equipo y nos pondremos en contacto con usted."
+      }
+    },
+    "courses": [
+      {
+        "_key": "methodik",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Aktuarielle Methodik",
+          "en": "Actuarial methodology",
+          "es": "Metodología actuarial"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Grundlagen der aktuariellen Modellierung, von sauberer Programmierung in Excel und VBA über Glättung, Kalibrierung und Simulation bis zu Pricing, Reservierung und Marktrisiken.",
+          "en": "The foundations of actuarial modelling, from clean programming in Excel and VBA through smoothing, calibration and simulation to pricing, reserving and market risk.",
+          "es": "Fundamentos de la modelización actuarial: desde una programación limpia en Excel y VBA, pasando por el suavizado, la calibración y la simulación, hasta la tarificación, las reservas y los riesgos de mercado."
+        },
+        "format": "workshop",
+        "hours": 16,
+        "anchor": {
+          "_type": "slug",
+          "current": "methodik"
+        }
+      },
+      {
+        "_key": "marktrisiko",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Marktrisikomodelle",
+          "en": "Market risk models",
+          "es": "Modelos de riesgo de mercado"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Geometrische Brownsche Bewegung, Schocks sowie Aktien-, Zins- und Kreditmodelle.",
+          "en": "Geometric Brownian motion, shocks, and equity, interest-rate and credit models.",
+          "es": "Movimiento browniano geométrico, shocks y modelos de renta variable, tipos de interés y crédito."
+        },
+        "format": "seminar",
+        "hours": 3,
+        "anchor": {
+          "_type": "slug",
+          "current": "marktrisiko"
+        }
+      },
+      {
+        "_key": "abhaengigkeiten",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Modellierung von Abhängigkeiten",
+          "en": "Modelling dependencies",
+          "es": "Modelización de dependencias"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Wie sich Abhängigkeiten zwischen Risiken modellieren lassen: von Monte-Carlo-Simulation und Korrelationen über Copulas und Tail-Abhängigkeiten bis zu Lévy-Copulas für Prozesse.",
+          "en": "How dependencies between risks can be modelled: from Monte Carlo simulation and correlations through copulas and tail dependence to Lévy copulas for processes.",
+          "es": "Cómo modelizar las dependencias entre riesgos: desde la simulación de Monte Carlo y las correlaciones, pasando por las cópulas y la dependencia en las colas, hasta las cópulas de Lévy para procesos."
+        },
+        "format": "workshop",
+        "hours": 16,
+        "anchor": {
+          "_type": "slug",
+          "current": "abhaengigkeiten"
+        }
+      },
+      {
+        "_key": "kalibrierung",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Modellkalibrierung",
+          "en": "Model calibration",
+          "es": "Calibración de modelos"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Wie Verteilungen und Abhängigkeiten an Daten angepasst werden, mit Plots, Momentenmethode, Maximum Likelihood und Tests. Dazu die Fragen jeder Kalibrierung: Schwanz, Verzerrung, Parameter- und Modellrisiko.",
+          "en": "How distributions and dependencies are fitted to data, using plots, the method of moments, maximum likelihood and tests. Plus the questions every calibration raises: tails, bias, parameter and model risk.",
+          "es": "Cómo ajustar distribuciones y dependencias a los datos, con gráficos, el método de los momentos, máxima verosimilitud y pruebas. Además, las preguntas de toda calibración: colas, sesgo, riesgo de parámetros y riesgo de modelo."
+        },
+        "format": "workshop",
+        "hours": 16,
+        "anchor": {
+          "_type": "slug",
+          "current": "kalibrierung"
+        }
+      },
+      {
+        "_key": "validierung",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Modellvalidierung",
+          "en": "Model validation",
+          "es": "Validación de modelos"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Warum und wie Modelle validiert werden: Verfahren und Organisation, Backtesting, Kreuzvalidierung, Sensitivitätsanalysen, Reverse Stress Tests und Plausibilisierung, auch bei zugekauften Modellen.",
+          "en": "Why and how models are validated: procedures and organisation, backtesting, cross-validation, sensitivity analyses, reverse stress tests and plausibility checks — including for purchased models.",
+          "es": "Por qué y cómo se validan los modelos: procedimientos y organización, backtesting, validación cruzada, análisis de sensibilidad, pruebas de estrés inversas y verificaciones de plausibilidad, también en modelos adquiridos."
+        },
+        "format": "workshop",
+        "hours": 16,
+        "anchor": {
+          "_type": "slug",
+          "current": "validierung"
+        }
+      },
+      {
+        "_key": "esg",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Ökonomische Szenariogeneratoren",
+          "en": "Economic scenario generators",
+          "es": "Generadores de escenarios económicos"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Modelle für Aktien, Zinsen, Spreads, Inflation und Wechselkurse, von der geometrischen Brownschen Bewegung bis zu Vasicek und Hull-White. Dazu risikoneutral versus realweltlich und Validierung.",
+          "en": "Models for equities, interest rates, spreads, inflation and exchange rates, from geometric Brownian motion to Vasicek and Hull-White. Plus risk-neutral versus real-world, and validation.",
+          "es": "Modelos para acciones, tipos de interés, diferenciales, inflación y tipos de cambio, desde el movimiento browniano geométrico hasta Vasicek y Hull-White. Además, neutral al riesgo frente a mundo real, y validación."
+        },
+        "format": "workshop",
+        "hours": 16,
+        "anchor": {
+          "_type": "slug",
+          "current": "esg"
+        }
+      },
+      {
+        "_key": "pricing-rv",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Pricing und Strukturierung in der Rückversicherung",
+          "en": "Pricing and structuring in reinsurance",
+          "es": "Tarificación y estructuración en el reaseguro"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Die vier klassischen Vertragsarten und ihr Pricing mit On-Leveling, Zuschlägen sowie Erfahrungs-, Exposure- und Naturgefahrentarifierung. Dazu Long-Tail-Sparten, alternativer Risikotransfer und Optimierung.",
+          "en": "The four classic treaty types and their pricing with on-levelling, loadings, and experience, exposure and natural-catastrophe rating. Plus long-tail lines, alternative risk transfer and optimisation.",
+          "es": "Los cuatro tipos clásicos de contrato y su tarificación con on-leveling, recargos y tarificación por experiencia, por exposición y de catástrofes naturales. Además, ramos de cola larga, transferencia alternativa de riesgos y optimización."
+        },
+        "format": "workshop",
+        "hours": 16,
+        "anchor": {
+          "_type": "slug",
+          "current": "pricing-rv"
+        }
+      },
+      {
+        "_key": "reservierungsrisiko",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Reservierungsrisiko",
+          "en": "Reserve risk",
+          "es": "Riesgo de reservas"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Mack Chain Ladder, Half-Mack, Bootstrap und die Entwicklung einzelner Schäden.",
+          "en": "Mack chain ladder, half-Mack, bootstrap and the development of individual claims.",
+          "es": "Chain ladder de Mack, Half-Mack, bootstrap y el desarrollo de siniestros individuales."
+        },
+        "format": "seminar",
+        "hours": 3,
+        "anchor": {
+          "_type": "slug",
+          "current": "reservierungsrisiko"
+        }
+      },
+      {
+        "_key": "orsa",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Risiko-, Kapital- und Solvenzmodelle aus ORSA-Sicht",
+          "en": "Risk, capital and solvency models from an ORSA perspective",
+          "es": "Modelos de riesgo, capital y solvencia desde la perspectiva ORSA"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Aufbau eines Solvenzmodells von der ökonomischen Bilanz über Risikoaggregation und Rückversicherung bis zu Mehrjahresprojektionen. Der Use Test umfasst Portfolioplanung, Rückversicherungsoptimierung und Kapitalallokation.",
+          "en": "Building a solvency model from the economic balance sheet through risk aggregation and reinsurance to multi-year projections. The use test covers portfolio planning, reinsurance optimisation and capital allocation.",
+          "es": "Construcción de un modelo de solvencia desde el balance económico, pasando por la agregación de riesgos y el reaseguro, hasta proyecciones plurianuales. El use test abarca la planificación de la cartera, la optimización del reaseguro y la asignación de capital."
+        },
+        "format": "workshop",
+        "hours": 16,
+        "anchor": {
+          "_type": "slug",
+          "current": "orsa"
+        }
+      },
+      {
+        "_key": "risikoabhaengigkeiten",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Risikoabhängigkeiten",
+          "en": "Risk dependencies",
+          "es": "Dependencias entre riesgos"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Korrelationen und ihre Fallstricke, Kausalmodelle, Copulas und Tail-Abhängigkeit.",
+          "en": "Correlations and their pitfalls, causal models, copulas and tail dependence.",
+          "es": "Las correlaciones y sus trampas, modelos causales, cópulas y dependencia en las colas."
+        },
+        "format": "seminar",
+        "hours": 3,
+        "anchor": {
+          "_type": "slug",
+          "current": "risikoabhaengigkeiten"
+        }
+      },
+      {
+        "_key": "risikokalibrierung",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Risikokalibrierung",
+          "en": "Risk calibration",
+          "es": "Calibración de riesgos"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Anpassung von Verteilungen mit PP- und QQ-Plots, Momentenmethode, Maximum Likelihood und Tests, dazu das Parameterrisiko.",
+          "en": "Fitting distributions with PP and QQ plots, the method of moments, maximum likelihood and tests, plus parameter risk.",
+          "es": "Ajuste de distribuciones con gráficos PP y QQ, el método de los momentos, máxima verosimilitud y pruebas, además del riesgo de parámetros."
+        },
+        "format": "seminar",
+        "hours": 3,
+        "anchor": {
+          "_type": "slug",
+          "current": "risikokalibrierung"
+        }
+      },
+      {
+        "_key": "rueckversicherung",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Rückversicherung",
+          "en": "Reinsurance",
+          "es": "Reaseguro"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Zweck der Rückversicherung, proportionale und nichtproportionale Verträge, Erfahrungs- und Exposure-Tarifierung, Long-Tail-Sparten, Zuschläge und Optimierung.",
+          "en": "The purpose of reinsurance, proportional and non-proportional treaties, experience and exposure rating, long-tail lines, loadings and optimisation.",
+          "es": "Finalidad del reaseguro, contratos proporcionales y no proporcionales, tarificación por experiencia y por exposición, ramos de cola larga, recargos y optimización."
+        },
+        "format": "seminar",
+        "hours": 3,
+        "anchor": {
+          "_type": "slug",
+          "current": "rueckversicherung"
+        }
+      },
+      {
+        "_key": "solvency-ii",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Standardformel von Solvency II",
+          "en": "The Solvency II standard formula",
+          "es": "La fórmula estándar de Solvencia II"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Aufbau der Standardformel von der ökonomischen Bilanz über Kapitalkostenmarge und Mindestkapital bis zu den Risikomodulen des Solvenzkapitals und der Verlustausgleichsfähigkeit.",
+          "en": "The structure of the standard formula, from the economic balance sheet through the risk margin and minimum capital to the risk modules of the solvency capital requirement and loss-absorbing capacity.",
+          "es": "Estructura de la fórmula estándar: desde el balance económico, pasando por el margen de riesgo y el capital mínimo, hasta los módulos de riesgo del capital de solvencia y la capacidad de absorción de pérdidas."
+        },
+        "format": "workshop",
+        "hours": 16,
+        "anchor": {
+          "_type": "slug",
+          "current": "solvency-ii"
+        }
+      },
+      {
+        "_key": "sst",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Standardmodell des Schweizer Solvenztests (SST)",
+          "en": "The Swiss Solvency Test (SST) standard model",
+          "es": "El modelo estándar del Swiss Solvency Test (SST)"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Grundsätze des SST, risikotragendes Kapital aus der ökonomischen Bilanz und Zielkapital aus Versicherungs-, Markt- und Kreditrisiken sowie deterministischen Stressszenarien.",
+          "en": "Principles of the SST, risk-bearing capital from the economic balance sheet, and target capital from insurance, market and credit risks as well as deterministic stress scenarios.",
+          "es": "Principios del SST, capital disponible a partir del balance económico y capital objetivo a partir de los riesgos de seguro, mercado y crédito, así como de escenarios de estrés deterministas."
+        },
+        "format": "workshop",
+        "hours": 16,
+        "anchor": {
+          "_type": "slug",
+          "current": "sst"
+        }
+      },
+      {
+        "_key": "stochastische-reservierung",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Stochastische Reservierung",
+          "en": "Stochastic reserving",
+          "es": "Reservas estocásticas"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Warum Reserven stochastisch berechnet werden und wie: mit statistischen Methoden wie Mack Chain Ladder, mit Bootstrap und Markov Chain Monte Carlo sowie anhand der Entwicklung einzelner Schäden.",
+          "en": "Why reserves are calculated stochastically, and how: with statistical methods such as Mack chain ladder, with bootstrapping and Markov chain Monte Carlo, and based on the development of individual claims.",
+          "es": "Por qué las reservas se calculan de forma estocástica y cómo: con métodos estadísticos como el chain ladder de Mack, con bootstrap y Monte Carlo mediante cadenas de Markov, y a partir del desarrollo de siniestros individuales."
+        },
+        "format": "workshop",
+        "hours": 16,
+        "anchor": {
+          "_type": "slug",
+          "current": "stochastische-reservierung"
+        }
+      },
+      {
+        "_key": "simulationen",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Stochastische Simulationen und Risikomasse",
+          "en": "Stochastic simulations and risk measures",
+          "es": "Simulaciones estocásticas y medidas de riesgo"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Versicherungsrisiken, Erzeugung stochastischer Ereignisse, Beschleunigung von Monte-Carlo-Simulationen sowie Risikomasse und Kohärenz.",
+          "en": "Insurance risks, generating stochastic events, accelerating Monte Carlo simulations, and risk measures and coherence.",
+          "es": "Riesgos de seguro, generación de eventos estocásticos, aceleración de simulaciones de Monte Carlo, y medidas de riesgo y coherencia."
+        },
+        "format": "seminar",
+        "hours": 3,
+        "anchor": {
+          "_type": "slug",
+          "current": "simulationen"
+        }
+      },
+      {
+        "_key": "stressszenarien",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Stressszenarien",
+          "en": "Stress scenarios",
+          "es": "Escenarios de estrés"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Szenarien für Modellvalidierung, ORSA und Aufsicht: seltene Ein- und Mehrrisikoereignisse, SST- und Solvency-II-Szenarien, EIOPA-Stresstests sowie Szenarien für Aktiven und Passiven.",
+          "en": "Scenarios for model validation, ORSA and supervision: rare single- and multi-risk events, SST and Solvency II scenarios, EIOPA stress tests, and scenarios for assets and liabilities.",
+          "es": "Escenarios para la validación de modelos, el ORSA y la supervisión: eventos poco frecuentes de uno o varios riesgos, escenarios del SST y de Solvencia II, pruebas de estrés de EIOPA y escenarios para activos y pasivos."
+        },
+        "format": "workshop",
+        "hours": 16,
+        "anchor": {
+          "_type": "slug",
+          "current": "stressszenarien"
+        }
+      },
+      {
+        "_key": "underwriting",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Underwriting in der Rückversicherung",
+          "en": "Underwriting in reinsurance",
+          "es": "Suscripción en el reaseguro"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Der Rückversicherungsprozess vom Underwriting über Aktuariat, Schaden und Rechnungswesen bis zum Rechtsrahmen mit Klauseln und Vertragswortlaut. Vertiefung zu Naturgefahren und alternativem Risikotransfer.",
+          "en": "The reinsurance process from underwriting through actuarial, claims and accounting to the legal framework with clauses and treaty wording. With a deep dive into natural catastrophes and alternative risk transfer.",
+          "es": "El proceso de reaseguro desde la suscripción, pasando por el área actuarial, siniestros y contabilidad, hasta el marco jurídico con cláusulas y redacción contractual. Profundización en catástrofes naturales y transferencia alternativa de riesgos."
+        },
+        "format": "workshop",
+        "hours": 16,
+        "anchor": {
+          "_type": "slug",
+          "current": "underwriting"
+        }
+      },
+      {
+        "_key": "vt-risikomodelle",
+        "_type": "course",
+        "title": {
+          "_type": "localeString",
+          "de": "Versicherungstechnische Risikomodelle",
+          "en": "Insurance risk models",
+          "es": "Modelos de riesgo técnico de seguros"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Aggregierte, kollektive, individuelle und Exposure-Modelle im Überblick.",
+          "en": "An overview of aggregate, collective, individual and exposure models.",
+          "es": "Panorama de los modelos agregados, colectivos, individuales y de exposición."
+        },
+        "format": "seminar",
+        "hours": 3,
+        "anchor": {
+          "_type": "slug",
+          "current": "vt-risikomodelle"
+        }
+      }
+    ]
+  },
+  {
+    "_id": "contact",
+    "_type": "contact",
+    "title": {
+      "_type": "localeString",
+      "de": "Kontakt",
+      "en": "Contact",
+      "es": "Contacto"
+    },
+    "formLabel": {
+      "_type": "localeString",
+      "de": "Anfrage",
+      "en": "Enquiry",
+      "es": "Consulta"
+    },
+    "formIntro": {
+      "_type": "localeText",
+      "de": "Schreiben Sie uns, worum es geht. Sie arbeiten vom ersten Gespräch bis zum Abschluss mit denselben Ansprechpersonen.",
+      "en": "Tell us what it is about. You will work with the same people from the first conversation to the final sign-off.",
+      "es": "Cuéntenos de qué se trata. Trabajará con las mismas personas desde la primera conversación hasta el cierre."
+    }
+  },
+  {
+    "_id": "legal",
+    "_type": "legal",
+    "title": {
+      "_type": "localeString",
+      "de": "Impressum & Datenschutz",
+      "en": "Imprint & Privacy",
+      "es": "Aviso legal y privacidad"
+    }
+  },
+  {
+    "_id": "event",
+    "_type": "event",
+    "show": true,
+    "end": "2026-12-07T17:00:00.000Z",
+    "label": {
+      "_type": "localeString",
+      "de": "Kommende Veranstaltung",
+      "en": "Upcoming event",
+      "es": "Próximo evento"
+    },
+    "date": {
+      "_type": "localeString",
+      "de": "27. November – 7. Dezember 2026",
+      "en": "27 November – 7 December 2026",
+      "es": "27 de noviembre – 7 de diciembre de 2026"
+    },
+    "title": {
+      "_type": "localeString",
+      "de": "Aktuarielle Aufsicht im Rahmen von IFRS 17",
+      "en": "Actuarial oversight under IFRS 17",
+      "es": "Supervisión actuarial en el marco de la NIIF 17"
+    },
+    "text": {
+      "_type": "localeText",
+      "de": "Von den Grundlagen zur praktischen Anwendung: Der Workshop vermittelt Methoden zur Bewertung und aktuariellen Überprüfung der Umsetzung von IFRS 17. Praxisnahe Übungen vertiefen das Wissen.",
+      "en": "From the fundamentals to practical application: the workshop teaches methods for assessing and actuarially reviewing the implementation of IFRS 17. Hands-on exercises deepen the knowledge.",
+      "es": "De los fundamentos a la aplicación práctica: el taller enseña métodos para evaluar y revisar actuarialmente la implementación de la NIIF 17. Ejercicios prácticos profundizan los conocimientos."
+    },
+    "meta": [
+      {
+        "_key": "meta-0",
+        "_type": "localeString",
+        "de": "15 Stunden",
+        "en": "15 hours",
+        "es": "15 horas"
+      },
+      {
+        "_key": "meta-1",
+        "_type": "localeString",
+        "de": "5 Termine",
+        "en": "5 sessions",
+        "es": "5 sesiones"
+      },
+      {
+        "_key": "meta-2",
+        "_type": "localeString",
+        "de": "Auf Spanisch",
+        "en": "In Spanish",
+        "es": "En español"
+      }
+    ]
+  },
+  {
+    "_id": "testimonials",
+    "_type": "testimonials",
+    "items": [
+      {
+        "_key": "quote-0",
+        "_type": "testimonial",
+        "quote": {
+          "_type": "localeText",
+          "de": "Wir schätzten die fachliche Strenge, das konstruktive Hinterfragen und das pragmatische Urteil von PRS.",
+          "en": "We valued the technical rigour, the constructive questioning and the pragmatic judgement of PRS.",
+          "es": "Valoramos el rigor técnico, el cuestionamiento constructivo y el criterio pragmático de PRS."
+        },
+        "by": {
+          "_type": "localeString",
+          "de": "Peter Middelkamp, Head of Financial Market and Credit Risk Modelling, Swiss Re",
+          "en": "Peter Middelkamp, Head of Financial Market and Credit Risk Modelling, Swiss Re",
+          "es": "Peter Middelkamp, Head of Financial Market and Credit Risk Modelling, Swiss Re"
+        }
+      },
+      {
+        "_key": "quote-1",
+        "_type": "testimonial",
+        "quote": {
+          "_type": "localeText",
+          "de": "PRS hat nicht nur in Rekordzeit ein hochentwickeltes internes Risikomodell erstellt, sondern auch die Mitarbeitenden von Europa Re in dessen Anwendung geschult.",
+          "en": "PRS not only built a sophisticated internal risk model in record time, it also trained the staff of Europa Re to use it.",
+          "es": "PRS no solo desarrolló en tiempo récord un sofisticado modelo interno de riesgos, sino que además capacitó al personal de Europa Re en su uso."
+        },
+        "by": {
+          "_type": "localeString",
+          "de": "Eugene Gurenko, Lead Insurance Specialist, Weltbank",
+          "en": "Eugene Gurenko, Lead Insurance Specialist, World Bank",
+          "es": "Eugene Gurenko, Lead Insurance Specialist, Banco Mundial"
+        }
+      },
+      {
+        "_key": "quote-2",
+        "_type": "testimonial",
+        "quote": {
+          "_type": "localeText",
+          "de": "Sie haben die Ergebnisse unserem Verwaltungsrat brillant präsentiert. Über die erstklassige Qualität ihrer Arbeit hinaus haben sie uns mit Charme und Witz für sich gewonnen.",
+          "en": "They presented the results to our board brilliantly. Beyond the first-class quality of their work, they won us over with charm and wit.",
+          "es": "Presentaron los resultados a nuestro consejo de administración de forma brillante. Más allá de la calidad excepcional de su trabajo, nos conquistaron con encanto y buen humor."
+        },
+        "by": {
+          "_type": "localeString",
+          "de": "Alvaro Villamor, Chief Executive Officer, Telefónica Insurance",
+          "en": "Alvaro Villamor, Chief Executive Officer, Telefónica Insurance",
+          "es": "Alvaro Villamor, Chief Executive Officer, Telefónica Insurance"
+        }
+      }
+    ]
+  },
+  {
+    "_id": "clients",
+    "_type": "clients",
+    "items": [
+      {
+        "_key": "swiss-re",
+        "_type": "client",
+        "name": "Swiss Re",
+        "logo": {
+          "_seedImage": "client-swiss-re"
+        },
+        "scale": 1
+      },
+      {
+        "_key": "zurich",
+        "_type": "client",
+        "name": "Zurich",
+        "logo": {
+          "_seedImage": "client-zurich"
+        },
+        "scale": 1
+      },
+      {
+        "_key": "munich-re",
+        "_type": "client",
+        "name": "Munich Re",
+        "logo": {
+          "_seedImage": "client-munich-re"
+        },
+        "scale": 1
+      },
+      {
+        "_key": "world-bank",
+        "_type": "client",
+        "name": "The World Bank",
+        "logo": {
+          "_seedImage": "client-world-bank"
+        },
+        "scale": 1
+      },
+      {
+        "_key": "rimac",
+        "_type": "client",
+        "name": "Rimac Seguros",
+        "logo": {
+          "_seedImage": "client-rimac"
+        },
+        "scale": 1
+      },
+      {
+        "_key": "allianz",
+        "_type": "client",
+        "name": "Allianz",
+        "logo": {
+          "_seedImage": "client-allianz"
+        },
+        "scale": 0.9554
+      },
+      {
+        "_key": "helvetia",
+        "_type": "client",
+        "name": "Helvetia",
+        "logo": {
+          "_seedImage": "client-helvetia"
+        },
+        "scale": 1
+      },
+      {
+        "_key": "amf",
+        "_type": "client",
+        "name": "AMF – Financial Supervisory Authority",
+        "logo": {
+          "_seedImage": "client-amf"
+        },
+        "scale": 1
+      },
+      {
+        "_key": "scor",
+        "_type": "client",
+        "name": "SCOR Digital Solutions",
+        "logo": {
+          "_seedImage": "client-scor"
+        },
+        "scale": 1
+      },
+      {
+        "_key": "six",
+        "_type": "client",
+        "name": "SIX",
+        "logo": {
+          "_seedImage": "client-six"
+        },
+        "scale": 1
+      },
+      {
+        "_key": "mapfre",
+        "_type": "client",
+        "name": "Mapfre",
+        "logo": {
+          "_seedImage": "client-mapfre"
+        },
+        "scale": 1
+      },
+      {
+        "_key": "sompo",
+        "_type": "client",
+        "name": "Sompo",
+        "logo": {
+          "_seedImage": "client-sompo"
+        },
+        "scale": 1
+      }
+    ]
+  },
+  {
+    "_id": "offices",
+    "_type": "offices",
+    "items": [
+      {
+        "_key": "ch",
+        "_type": "office",
+        "name": {
+          "_type": "localeString",
+          "de": "Schweiz",
+          "en": "Switzerland",
+          "es": "Suiza"
+        },
+        "address": [
+          "PRS",
+          "Raingässli 1",
+          "6300 Zug"
+        ],
+        "country": {
+          "_type": "localeString",
+          "de": "Schweiz",
+          "en": "Switzerland",
+          "es": "Suiza"
+        },
+        "phone": "+41 41 541 79 16"
+      },
+      {
+        "_key": "latam",
+        "_type": "office",
+        "name": {
+          "_type": "localeString",
+          "de": "Lateinamerika",
+          "en": "Latin America",
+          "es": "Latinoamérica"
+        },
+        "phone": "+51 94 796 20 00"
+      },
+      {
+        "_key": "mx",
+        "_type": "office",
+        "name": {
+          "_type": "localeString",
+          "de": "Mexiko",
+          "en": "Mexico",
+          "es": "México"
+        },
+        "phone": "+52 55 6316 0832"
+      }
+    ]
+  }
+]

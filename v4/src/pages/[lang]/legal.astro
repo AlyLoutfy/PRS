@@ -1,12 +1,12 @@
 ---
-// Impressum, Datenschutz, Bildnachweis — not in Figma; set in the design's "Einleitung" style.
-// Imprint and privacy are placeholders until PRS supplies the binding text.
+// Impressum, Datenschutz, Bildnachweis — not in Figma; set in the design's "Einleitung" style. The imprint and
+// privacy texts come from Sanity ("Impressum & Datenschutz"); while they are empty, a note says the text will
+// follow. The picture credits list the photographer (Sanity: "Allgemein") and every painting on the site.
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import { getContent, staticLangPaths, type Locale } from '../../i18n';
-import { art, type ArtKey } from '../../data/art';
 import { offices, EMAIL, telHref } from '../../data/offices';
-import { PHOTO_CREDIT } from '../../data/photos';
+import { site } from '../../content';
 
 export function getStaticPaths() {
   return staticLangPaths();
@@ -15,28 +15,21 @@ const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 const l = c.legal;
 const hq = offices[0];
-const keys = Object.keys(art) as ArtKey[];
 ---
 <Base lang={lang} page="legal" title={l.title}>
   <Intro label={l.title} labelTag="h1">
     <div class="prose">
       <h2 class="h2" id="impressum">{l.imprint}</h2>
-      <p>PRS Prime Re Solutions AG<br />{hq.address?.slice(1).join(', ')}<br />{c.footer.country}</p>
+      <p>PRS Prime Re Solutions AG<br />{hq.address?.slice(1).join(', ')}<br />{hq.country?.[lang]}</p>
       <p><a href={telHref(hq.phone)}>T {hq.phone}</a><br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
-      <p class="note">{l.placeholder}</p>
-
+      {l.imprintHtml ? <Fragment set:html={l.imprintHtml} /> : <p class="note">{l.placeholder}</p>}
       <h2 class="h2" id="datenschutz">{l.privacy}</h2>
-      <p class="note">{l.placeholder}</p>
-
+      {l.privacyHtml ? <Fragment set:html={l.privacyHtml} /> : <p class="note">{l.placeholder}</p>}
       <h2 class="h2" id="bildnachweis">{l.credits}</h2>
-      <p>{l.photos}: {PHOTO_CREDIT}</p>
+      {site.settings.photoCredit && <p>{l.photos}: {site.settings.photoCredit}</p>}
       <p>{l.paintings} ({l.paintingsNote})</p>
       <ol>
-        {keys.map((k) => {
-          const a = art[k];
-          const year = typeof a.year === 'string' ? a.year : a.year[lang];
-          return <li>{a.artist[lang]}, <i>{a.title[lang]}</i>, {year} — {a.collection}</li>;
-        })}
+        {l.artworks.map((a) => <li>{a.artist}, <i>{a.title}</i>, {a.year} — {a.collection}</li>)}
       </ol>
     </div>
   </Intro>

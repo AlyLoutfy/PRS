@@ -1,14 +1,10 @@
 ---
 // Figma "Kunden": hairline, then the client logos in one row. The row scrolls slowly and endlessly (the set is
 // repeated once); it pauses while the pointer is on it, and stands still with reduced motion.
-import { clients, clientSrc } from '../data/clients';
+// Logos, order and size correction: Sanity ("Kunden-Logos"). The files are 96 px high (shown at 48 px).
+import { clients } from '../data/clients';
 interface Props { label: string }
 const { label } = Astro.props;
-// logo files are 96 px high; widths at 48 px (Allianz is fitted into 185 px in the design)
-const widths: Record<string, number> = {
-  'swiss-re': 407, zurich: 153, 'munich-re': 416, 'world-bank': 475, rimac: 297, allianz: 387,
-  helvetia: 513, amf: 171, scor: 371, six: 346, mapfre: 628, sompo: 443,
-};
 ---
 <section class="clients" aria-label={label}>
   <div class="gutter"><span class="line"></span></div>
@@ -18,7 +14,7 @@ const widths: Record<string, number> = {
         <ul class="clients__set" aria-hidden={copy === 1 ? 'true' : undefined}>
           {clients.map((cl) => (
             <li>
-              <img src={clientSrc(cl.key)} alt={copy === 0 ? cl.name : ''} width={Math.round(widths[cl.key] / 2)} height="48" loading="lazy" decoding="async" style={cl.key === 'allianz' ? '--fit:0.9554' : undefined} />
+              <img src={cl.logo.src} alt={copy === 0 ? cl.name : ''} width={Math.round(cl.logo.width / 2)} height="48" loading="lazy" decoding="async" style={cl.scale !== 1 ? `--fit:${cl.scale}` : undefined} />
             </li>
           ))}
         </ul>

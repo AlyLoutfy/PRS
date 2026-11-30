@@ -1,0 +1,39 @@
+# Deploys the Sanity Studio (studio/, the editing screens) to https://prs-website.sanity.studio whenever it
+# changes on main. Needs the repository secret SANITY_AUTH_TOKEN: a Sanity API token with the "Deploy Studio"
+# permission (sanity.io/manage → project → API → Tokens). Without it the job only prints a note.
+name: Deploy Sanity Studio
+
+on:
+  push:
+    branches: [main]
+    paths: ['studio/**', '.github/workflows/studio.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: studio
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio
+    env:
+      SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - if: env.SANITY_AUTH_TOKEN == ''
+        run: echo "::notice::SANITY_AUTH_TOKEN is not set, so the Studio was not deployed. See README, Content (Sanity)."
+      - if: env.SANITY_AUTH_TOKEN != ''
+        run: npm ci
+      - if: env.SANITY_AUTH_TOKEN != ''
+        run: npx sanity deploy --yes

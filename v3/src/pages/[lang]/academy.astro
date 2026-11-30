@@ -8,6 +8,7 @@ import TitleBlock from '../../components/TitleBlock.astro';
 import Button from '../../components/Button.astro';
 import EventCard from '../../components/EventCard.astro';
 import Quotes from '../../components/Quotes.astro';
+import CardImage from '../../components/CardImage.astro';
 import { getContent, href, mailto, staticLangPaths, type Locale } from '../../i18n';
 import { courses } from '../../data/courses';
 
@@ -43,7 +44,7 @@ const a = c.academy;
         <article class="card">
           <span class="line"></span>
           <h3 class="h2">{f.title}</h3>
-          <div class="placeholder card__media" role="img" aria-label={c.ui.placeholder}></div>
+          <CardImage img={f.image} label={c.ui.placeholder} />
           <p class="card__text">{f.text}</p>
           <Button class="card__cta" href={mailto(`${c.mail.subject} – ${f.title}`)} label={f.key === 'workshop' ? c.buttons.workshop : c.buttons.seminar} />
         </article>

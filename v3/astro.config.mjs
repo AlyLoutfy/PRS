@@ -13,4 +13,6 @@ export default defineConfig({
   trailingSlash: 'ignore',
   devToolbar: { enabled: false },
   server: { port: 4323, host: '127.0.0.1' },
+  // pictures come from Sanity's image CDN and are saved with the site at build time (cms/site.ts)
+  image: { domains: ['cdn.sanity.io'] },
 });

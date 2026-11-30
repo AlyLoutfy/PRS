@@ -12,6 +12,9 @@ The repository holds **four versions side by side**, so they can be compared pag
 | **v3** | `v3/` | `/v3/` | the Figma file (*03_Web Design*) built 1:1, with the review comments applied — see *v3* |
 | **v4** | `v4/` | `/v4/` | v3 plus improvements — see *v4* |
 
+The **content of v3 and v4** (texts, pictures, team, curriculum, event, …) is edited in **Sanity** and shared by
+both — see *Content (Sanity)*. v1 and v2 keep their content in their code.
+
 Every footer carries a **Version** switch (v1 · v2 · v3 · v4) that opens the same page and language in another
 version (v1/v2's news page opens the start page of v3/v4, which have no news).
 
@@ -39,12 +42,12 @@ engines skip the preview. Locally, and on a host that serves the site from the d
 
 - **Keep v1:** delete `v2/`, `v3/`, `v4/`, their `dev:` / `build:` scripts in `package.json`, and
   `src/components/VersionSwitch.astro` with its call in `src/components/Footer.astro`.
-- **Go with v2, v3 or v4:** replace `src/` and `public/` with that version's `src/` and `public/`, move its `scripts/`
-  to `scripts/`, keep the root `astro.config.mjs`, delete the version folders and the version switch
-  (`src/components/VersionSwitch.astro` and its call in `Footer.astro`), and drop the extra lines from `package.json`.
-  `withBase()` then resolves to the root again. v3 and v4 need neither GSAP, Lenis, the globe packages nor Crimson Pro,
-  so those dependencies can go too; `scripts/figma-assets.mjs` copies the portraits from `v2/public/`, so point it at
-  `public/` if v2 is deleted.
+- **Go with v2, v3 or v4:** replace `src/` and `public/` with that version's `src/` and `public/` (v2: also move
+  `v2/scripts/` to `scripts/`), keep the root `astro.config.mjs` (v3/v4: add their `image` setting), delete the
+  version folders and the version switch (`src/components/VersionSwitch.astro` and its call in `Footer.astro`), and
+  drop the extra lines from `package.json`. `withBase()` then resolves to the root again. For v3 or v4, fix the
+  relative imports of `cms/` (one folder up less) and keep `cms/` and `studio/`; they need neither GSAP, Lenis, the
+  globe packages nor Crimson Pro, so those dependencies can go too.
 
 ## Stack
 
@@ -241,9 +244,9 @@ from 640 to 1099 px, the phone layout below 640 px.
 - "Leistungsüberblick ansehen" (Über uns) opens the Expertise page; there is no track-record page yet.
 - The bar keeps its height (62 px) when the menu opens (56.71 px in the Figma frame), so it does not jump.
 
-**Pictures** come from the original files in the Figma file, cut exactly as the design frames them, with a separate
-crop per screen size where the design has one (hero, lake, glacier). `node v3/scripts/figma-assets.mjs <folder>`
-rebuilds them from the downloaded image fills (see the comment at the top of the script); the results are committed.
+**Pictures** are the original files of the Figma file, uploaded to Sanity with the design's framing stored as each
+picture's crop and focus point, and a crop of their own per screen size where the design has one (hero: desktop,
+iPad, phone; lake and glacier: landscape and the iPad's portrait).
 
 ## v4 — v3 plus improvements
 
@@ -257,7 +260,7 @@ Everything in v3, plus:
 4. **Enquiry form** on the contact page (`/de/contact/#anfrage`): every "anfragen" button (Academy formats, topics,
    event) opens it with the subject filled in, instead of an empty e-mail. See *Enquiry form (v4)*.
 5. **Testimonials on phones** too, one at a time, with swipe and arrows.
-6. The **upcoming-event card** removes itself once the event is over (`event.end` in `src/i18n/*.ts`).
+6. The **upcoming-event card** removes itself once the event is over (Sanity: *Kommende Veranstaltung → Ende*).
 
 ## Enquiry form (v4)
 
@@ -267,6 +270,42 @@ led there), name, e-mail, company and phone (optional), message, consent. It use
 copy button); with it, it POSTs
 `{ topic, name, email, company, phone, message, consent, language, page, submittedAt }` as JSON. CORS and the
 `website` bot trap work as described for v2.
+
+## Content (Sanity) — v3 and v4
+
+The content of v3 and v4 lives in the Sanity project **`d4iofbqd`** (dataset `production`) and is edited in the
+**Studio**, the editing screens in German: **https://prs-website.sanity.studio** (code in `studio/`). Everything a
+page shows can be changed there: page texts in German, English and Spanish side by side, pictures with their crop
+and focus point, the team (photo, title, country, e-mail, LinkedIn), the curriculum, the upcoming event, the
+testimonials, the client logos, the offices, the Impressum and Datenschutz texts, button labels and the search
+engine description. Layout, design, menus and interface texts (`src/i18n`) stay in the code, so editing cannot break
+the design.
+
+**How content gets onto the site.** The site stays static. At build time `cms/site.ts` reads the published content
+(the dataset is public, no token) and fetches every picture in the sizes the design needs; Astro saves them with the
+site (`/_astro/…`), so visitors never load anything from Sanity. Publishing in the Studio calls a Sanity webhook,
+which starts `.github/workflows/pages.yml`; about two minutes later the change is online. If Sanity cannot be
+reached, the build stops and the previous deployment stays online. Builds (also local ones) need network access.
+
+**Editing the Studio itself** (fields, menu): `studio/schemaTypes/` and `studio/structure.ts`; run it locally with
+`npm --prefix studio install` once, then `npm --prefix studio run dev` (http://localhost:3333). Changes to `studio/`
+on `main` deploy it (`.github/workflows/studio.yml`). New fields also need a line in `cms/site.ts` and in the page that
+shows them.
+
+**One-time setup** (in this order):
+1. **Webhook** — sanity.io/manage → project *PRS Website* → API → Webhooks → *Create webhook*: URL
+   `https://api.github.com/repos/AlyLoutfy/PRS/dispatches`, dataset `production`, trigger on create, update and
+   delete, projection `{"event_type": "sanity-publish"}`, method POST, HTTP headers `Authorization: Bearer <token>` and
+   `Accept: application/vnd.github+json`. The token is a GitHub fine-grained token for this repository only, with
+   the permission *Contents: Read and write* (github.com → Settings → Developer settings).
+2. **Studio deployments** — sanity.io/manage → API → Tokens → *Add API token* with the permission *Deploy Studio*,
+   saved in GitHub as the repository secret `SANITY_AUTH_TOKEN` (Settings → Secrets and variables → Actions).
+3. **Editors** — sanity.io/manage → Members → *Invite*. On the free plan a person is either *Administrator* (can edit
+   and publish, and change project settings) or *Viewer*; the paid plan adds *Editor* (content only).
+
+**Initial content.** `cms/seed.json` is the content the site started with (the texts of the Figma file, translated);
+`cms/import.mjs` wrote it to Sanity together with the original Figma pictures and their crops. Running it again
+replaces every document, so it is only for setting up a new project.
 
 ## Added on top of the design (v1 and v2)
 
@@ -304,10 +343,10 @@ copy button); with it, it POSTs
 
 For v3 and v4 also:
 
-13. **LinkedIn profiles:** add each person's URL as `linkedin` in `v3/src/data/team.ts` / `v4/src/data/team.ts`;
-    until then *Lebenslauf* opens the PRS company page.
+13. **LinkedIn profiles:** in the Studio, *Team* → person → *LinkedIn-Profil*; until then *Lebenslauf* opens the PRS
+    company page.
 14. **Pictures still missing in Figma:** the grey placeholders (Arbeitsweise, Academy formats, event card) and
-    Rebeca Juárez's portrait (she shows her initials).
+    Rebeca Juárez's portrait (she shows her initials). Each can be added in the Studio.
 15. **Track record:** decide whether "Leistungsüberblick ansehen" gets its own page; it opens the Expertise page now.
 16. **Green and contrast:** the style-guide green `#5E8A68` reaches 3.95 : 1 against white, below the 4.5 : 1 that
     WCAG AA asks for small text (white button labels on green, green text on white). A slightly darker green
@@ -317,12 +356,15 @@ For v3 and v4 also:
 
 Paths are relative to the version's folder (`./` for v1, `v2/`, `v3/`, `v4/`).
 
-- Copy: `src/i18n/{de,en,es}.ts` · data: `src/data/` (courses, team, offices, photos, art)
+- Copy (v1, v2): `src/i18n/{de,en,es}.ts` · data: `src/data/` (courses, team, offices, photos, art)
 - Pages: `src/pages/[lang]/` · components: `src/components/` · layout: `src/layouts/Base.astro`
 - Motion & interactions: `src/scripts/main.ts` · hero: `src/scripts/hero.ts` ·
   illustrations: `src/scripts/illustrations.ts` · globe: `src/scripts/globe.ts`
 - v2 only: enquiry form `src/scripts/form.ts` + `lead-store.ts` · painting import `scripts/fetch-art.mjs`
-- v3 and v4: all styles in `src/styles/global.css` (tokens at the top, one block per Figma component, the iPad and
+- v3 and v4: content from Sanity, read by `cms/site.ts` (shared; it also sets the picture sizes) through
+  `src/content.ts`; `src/i18n` holds only interface texts, `src/data/` hands the team, curriculum, offices and logos
+  to the pages · all styles in `src/styles/global.css` (tokens at the top, one block per Figma component, the iPad and
   phone layouts in two media queries; v4's additions are in the last block) · behaviour in `src/scripts/main.ts`
-  (no hero, globe or animation library) · clients `src/data/clients.ts` · picture crops `src/data/photos.ts`,
-  `scripts/figma-assets.mjs` · v4 only: enquiry form `src/components/EnquiryForm.astro` + `src/scripts/form.ts`
+  (no hero, globe or animation library) · v4 only: enquiry form `src/components/EnquiryForm.astro` +
+  `src/scripts/form.ts`
+- Studio (editing screens): `studio/` — content model `studio/schemaTypes/`, menu `studio/structure.ts`

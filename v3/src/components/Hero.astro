@@ -1,18 +1,18 @@
 ---
 // Figma "Hero": three slides (the homepage hero and the two frames to its right), rotating automatically;
 // the three dashes at the bottom show the current slide and move to a slide when pressed.
-// Each slide has the photograph cropped as in the design for desktop, iPad and phone.
+// Each slide has the photograph cropped as in the design for desktop, iPad and phone (Sanity: Startseite →
+// "Wechselnde Bilder"; the iPad and phone crops are the slide's own or follow the desktop photo's focus point).
 import { getContent, type Locale } from '../i18n';
-import { heroSources, heroTone, type HeroKey } from '../data/photos';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const c = getContent(lang);
 const slides = c.home.slides;
 ---
-<section class="hero" data-hero aria-roledescription="carousel" aria-label={c.home.title} style={`background:${heroTone[slides[0].photo as HeroKey]}`}>
+<section class="hero" data-hero aria-roledescription="carousel" aria-label={c.home.title} style={`background:${slides[0].image.desktop.tone}`}>
   {slides.map((s, i) => {
-    const src = heroSources(s.photo as HeroKey);
+    const img = s.image;
     return (
       <div
         class:list={['hero__slide', { 'is-active': i === 0 }]}
@@ -22,18 +22,18 @@ const slides = c.home.slides;
         aria-roledescription={c.ui.slide}
         aria-label={`${i + 1} / ${slides.length}`}
         aria-hidden={i === 0 ? undefined : 'true'}
-        style={`background:${heroTone[s.photo as HeroKey]}`}
+        style={`background:${img.desktop.tone}`}
       >
         <picture>
-          <source media="(max-width: 639px)" srcset={src.phone} sizes="100vw" />
-          <source media="(max-width: 1099px)" srcset={src.ipad} sizes="100vw" />
+          <source media="(max-width: 639px)" srcset={img.phone.srcset} sizes="100vw" />
+          <source media="(max-width: 1099px)" srcset={img.ipad.srcset} sizes="100vw" />
           <img
-            src={src.fallback}
-            srcset={src.desktop}
+            src={img.desktop.src}
+            srcset={img.desktop.srcset}
             sizes="100vw"
             alt=""
-            width="1520"
-            height="792"
+            width={img.desktop.width}
+            height={img.desktop.height}
             loading="eager"
             fetchpriority={i === 0 ? 'high' : 'low'}
             decoding="async"

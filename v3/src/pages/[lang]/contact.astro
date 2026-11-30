@@ -14,15 +14,15 @@ const c = getContent(lang);
   <h1 class="sr-only">{c.contact.title}</h1>
   <section class="offices offices--page gutter">
     <div class="offices__grid">
-      {offices.map((o) => (
+      {offices.map((o, i) => (
         <div class="office">
           <span class="line"></span>
-          <h2 class="h4">{c.footer.offices[o.key]}</h2>
+          <h2 class="h4">{o.name[lang]}</h2>
           <p class="office__lines">
             {o.address && o.address.map((l) => <>{l}<br /></>)}
-            {o.address && <>{c.footer.country}<br /></>}
+            {o.country && <>{o.country[lang]}<br /></>}
             <a href={telHref(o.phone)}>T {o.phone}</a>
-            <span class:list={[{ 'phone-email': o.key !== 'ch' }]}><br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></span>
+            <span class:list={[{ 'phone-email': i > 0 }]}><br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></span>
           </p>
         </div>
       ))}

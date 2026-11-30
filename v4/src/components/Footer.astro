@@ -21,10 +21,10 @@ const c = getContent(lang);
       {offices.map((o) => (
         <div class="office">
           <span class="line"></span>
-          <h2 class="h4">{c.footer.offices[o.key]}</h2>
+          <h2 class="h4">{o.name[lang]}</h2>
           <p class="office__lines">
             {o.address && o.address.map((l) => <>{l}<br /></>)}
-            {o.address && <>{c.footer.country}<br /></>}
+            {o.country && <>{o.country[lang]}<br /></>}
             <a href={telHref(o.phone)}>T {o.phone}</a><br />
             <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </p>

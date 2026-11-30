@@ -1,17 +1,15 @@
 ---
 // A painting in a card slot (397 × 281 in the design) with the Figma caption "Title, Painter, Year" bottom left.
-import { art, artCaption, artSrc, artSrcSet, type ArtKey } from '../data/art';
-import type { Locale } from '../i18n';
+// Picture, crop and label: Sanity (the "Gemälde" fields of the page).
+import type { Painting } from '../../../cms/site';
 interface Props {
-  art: ArtKey;
-  lang: Locale;
+  painting: Painting;
   sizes?: string;
   eager?: boolean;
 }
-const { art: key, lang, sizes = '(min-width: 1440px) 397px, (min-width: 1100px) 28vw, (min-width: 640px) 46vw, 100vw', eager = false } = Astro.props;
-const caption = artCaption(key, lang);
+const { painting: p, sizes = '(min-width: 1440px) 397px, (min-width: 1100px) 28vw, (min-width: 640px) 46vw, 100vw', eager = false } = Astro.props;
 ---
-<figure class="pic card__media" style={`--tone:${art[key].tone}`}>
-  <img src={artSrc(key, 800)} srcset={artSrcSet(key)} sizes={sizes} width="800" height="566" alt={caption} loading={eager ? 'eager' : 'lazy'} decoding="async" />
-  <figcaption aria-hidden="true">{caption}</figcaption>
+<figure class="pic card__media" style={`--tone:${p.img.tone}`}>
+  <img src={p.img.src} srcset={p.img.srcset} sizes={sizes} width={p.img.width} height={p.img.height} alt={p.caption} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  <figcaption aria-hidden="true">{p.caption}</figcaption>
 </figure>

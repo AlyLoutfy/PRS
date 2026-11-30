@@ -1,20 +1,22 @@
 ---
-// Figma "Kommende Veranstaltung" (on the PRS Academy and Lehrplan pages). The picture is still a placeholder in
-// the design; "Mehr erfahren" opens the enquiry form about the event.
+// Figma "Kommende Veranstaltung" (on the PRS Academy and Lehrplan pages), from Sanity ("Kommende Veranstaltung":
+// can be switched off there; the picture is a grey box until one is set). "Mehr erfahren" opens the enquiry form
+// about the event.
 // v4: the card is left out once the event is over — at build time, and in the browser for pages built earlier.
 import Button from './Button.astro';
+import CardImage from './CardImage.astro';
 import { getContent, enquiry, type Locale } from '../i18n';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const c = getContent(lang);
 const e = c.event;
-const over = Date.now() > Date.parse(e.end);
+const over = !e.show || Date.now() > Date.parse(e.end);
 ---
 {!over && (
 <section class="event-section gutter" aria-label={e.label} data-ends={e.end}>
   <article class="event">
     <h2 class="h2">{e.label}</h2>
-    <div class="placeholder" role="img" aria-label={c.ui.placeholder}></div>
+    <CardImage img={e.image} label={c.ui.placeholder} class="event__media" sizes="(min-width: 1100px) 397px, 100vw" />
     <p class="b4">{e.date}</p>
     <h3 class="h4">{e.title}</h3>
     <p class="b3">{e.text}</p>

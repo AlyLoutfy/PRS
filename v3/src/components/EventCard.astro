@@ -4,6 +4,7 @@
 // the event.
 import Button from './Button.astro';
 import CardImage from './CardImage.astro';
+import { spaceStyle } from '../lib/space';
 import { getContent, mailto, type Locale } from '../i18n';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -11,7 +12,7 @@ const c = getContent(lang);
 const e = c.event;
 ---
 {e.show && (
-<section class="event-section gutter" aria-label={e.label}>
+<section class="event-section sp gutter" style={spaceStyle({ d: [60, 60], p: [40, 60] })} aria-label={e.label}>
   <article class="event">
     <h2 class="h2">{e.label}</h2>
     <CardImage img={e.image} label={c.ui.placeholder} class="event__media" sizes="(min-width: 1100px) 397px, 100vw" />

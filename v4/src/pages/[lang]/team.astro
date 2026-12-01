@@ -4,6 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Icon from '../../components/Icon.astro';
+import { spaceStyle } from '../../lib/space';
 import { getContent, staticLangPaths, type Locale } from '../../i18n';
 import { team, personTitle, initials, COMPANY_LINKEDIN } from '../../data/team';
 
@@ -15,11 +16,11 @@ const c = getContent(lang);
 const t = c.team;
 ---
 <Base lang={lang} page="team" title={t.title} description={t.text}>
-  <Intro label={t.label} labelTag="h1">
+  <Intro label={t.label} labelTag="h1" space={{ d: [120, 120], p: [100, 100] }}>
     <p class="intro__text">{t.text}</p>
   </Intro>
 
-  <section class="team" aria-label={t.label}>
+  <section class="team sp" style={spaceStyle({ d: [60, 60], p: [100, 60] })} aria-label={t.label}>
     <ul class="team__grid" data-shuffle>
       {team.map((p) => (
         <li class="member">

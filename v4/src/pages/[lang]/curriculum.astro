@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Button from '../../components/Button.astro';
 import EventCard from '../../components/EventCard.astro';
+import { spaceStyle } from '../../lib/space';
 import { getContent, enquiry, staticLangPaths, type Locale } from '../../i18n';
 import { courses } from '../../data/courses';
 
@@ -16,11 +17,11 @@ const c = getContent(lang);
 const k = c.curriculum;
 ---
 <Base lang={lang} page="curriculum" title={k.title} description={k.text}>
-  <Intro label={k.label} labelTag="h1" largeLabel>
+  <Intro label={k.label} labelTag="h1" largeLabel space={{ d: [120, 120], p: [80, 80] }}>
     <p class="intro__text">{k.text}</p>
   </Intro>
 
-  <section class="courses courses--list gutter" aria-label={k.label}>
+  <section class="courses courses--list sp gutter" style={spaceStyle({ d: [60, 90], p: [120, 60] })} aria-label={k.label}>
     <div class="cards">
       {courses.map((course) => (
         <article class="course" id={course.id}>
@@ -38,7 +39,7 @@ const k = c.curriculum;
 
   <EventCard lang={lang} />
 
-  <Intro label={k.enquiry.label} space={90} largeLabel>
+  <Intro label={k.enquiry.label} largeLabel space={{ d: [60, 60], p: [40, 40] }}>
     <p class="intro__text">{k.enquiry.text}</p>
     <Button href={enquiry(lang, c.curriculum.title)} label={c.buttons.enquiry} />
   </Intro>

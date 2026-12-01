@@ -206,13 +206,16 @@ over. Until then the sites fall back to free, self-hosted fonts:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
+the Figma renders at the three sizes. Up to date with the file as of 30 Nov 2026, 21:37 UTC (line heights 150 %,
+H1 46 px, 57 px bar with 18 px links, 600 px hero, new section spacing, iPad offices and footer stacked). Each
+section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
 
 **Review comments applied** (v4 has them too)
 - German is the default language (`/` opens `/de/`).
-- Hero: pictures A, B and D rotate every 6.5 s; the grey dashes from the design show the position and switch the
-  picture on click. The red on the iPad home frame is treated as a mistake (not used).
+- Hero: the design's three pictures (A, C and D since the revision of 30 Nov; B was removed from the file) rotate
+  every 6.5 s; the grey dashes show the position and switch the picture on click. The red on the iPad home frame is
+  treated as a mistake (not used).
 - Buttons fill with the style-guide green and grow slightly on hover, like swissre.com (no bottom-up wipe). The
   testimonial arrows and the back-to-top arrow do the same; arrows that cannot be pressed are grey.
 - Names in the top bar turn green on hover; in the menu the text and its dash turn green (no blue).
@@ -236,11 +239,13 @@ from 640 to 1099 px, the phone layout below 640 px.
 **Where the design was open or inconsistent**
 - Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations.
 - The red texts on the Expertise and Academy pages are kept as designed.
-- Hero picture B is stretched by about 15 % in Figma; it is shown undistorted with the same framing.
+- Hero pictures C and D are squeezed by about 20 % in Figma (the hero became 600 px high without new crops), and
+  the photos next to the text by about 6 % (now 580 × 440); they are shown undistorted with the same framing.
+- Some desktop frames still have a 62 px bar; the "Navigation" component has 57 px, which is used everywhere.
 - Copy: Rebeca Juárez is "Aktuarin" (Figma: "Aktuar"); the phone Academy frame repeats the Expertise introduction, so
   the Academy text is used; "Unsere Angebot" → "Unser Angebot"; the Academy testimonials in Figma are three copies of
   one quote, so the three real ones are shown.
-- The phone frames leave out the testimonials, so v3 does too (v4 shows them).
+- The iPad and phone frames leave out the testimonials, so v3 does too (v4 shows them).
 - "Leistungsüberblick ansehen" (Über uns) opens the Expertise page; there is no track-record page yet.
 - The bar keeps its height (62 px) when the menu opens (56.71 px in the Figma frame), so it does not jump.
 

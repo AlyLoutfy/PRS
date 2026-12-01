@@ -19,11 +19,11 @@ const textPhoto = (name: string, title: string, group?: string) =>
       lt('text', 'Text'),
       picture('image', 'Foto', {
         required: true,
-        description: 'Gezeigt im Querformat 610 × 433 (Handy: über dem Text).',
+        description: 'Gezeigt im Querformat 580 × 440 (Handy: über dem Text).',
       }),
       picture('imagePortrait', 'Foto für iPad (optional)', {
         description:
-          'Eigener Ausschnitt im Hochformat (268 × 378) für iPads. Leer: der Fokuspunkt des Fotos bestimmt den Ausschnitt.',
+          'Eigener Ausschnitt im Hochformat (298 × 420) für iPads. Leer: der Fokuspunkt des Fotos bestimmt den Ausschnitt.',
       }),
       ls('alt', 'Bildbeschreibung', {description: 'Für Screenreader und Suchmaschinen: was ist auf dem Foto zu sehen?'}),
     ],
@@ -103,7 +103,7 @@ export const home = defineType({
             lt('sub', 'Untertitel'),
             picture('image', 'Foto (Desktop)', {
               required: true,
-              description: 'Gezeigt im Querformat 1440 × 750. Mit dem Zuschneide-Werkzeug den Ausschnitt festlegen.',
+              description: 'Gezeigt im Querformat 1440 × 600. Mit dem Zuschneide-Werkzeug den Ausschnitt festlegen.',
             }),
             picture('imageTablet', 'Foto für iPad (optional)', {
               description:

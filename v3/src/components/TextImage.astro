@@ -1,17 +1,19 @@
 ---
-// Figma "Text + Bild": statement and text on the left, photograph on the right (610 × 433). iPad: portrait
-// photograph (268 × 378); phone: photograph on top. Crops: Sanity (the photo's crop and focus point, and an
-// optional own portrait crop for the iPad layout).
+// Figma "Text + Bild": statement and text on the left (indented 90 px), photograph on the right (580 × 440).
+// iPad: portrait photograph (298 × 420); phone: photograph on top. Crops: Sanity (the photo's crop and focus
+// point, and an optional own portrait crop for the iPad layout).
 import type { PhotoImg } from '../../../cms/site';
+import { spaceStyle, type Space } from '../lib/space';
 interface Props {
   title: string;
   text: string;
   image: PhotoImg;
   alt: string;
+  space?: Space;
 }
-const { title, text, image, alt } = Astro.props;
+const { title, text, image, alt, space = { d: [60, 60], p: [40, 40] } } = Astro.props;
 ---
-<section class="tb gutter">
+<section class="tb sp gutter" style={spaceStyle(space)}>
   <div class="tb__grid">
     <div class="tb__text">
       <h2 class="h1">{title}</h2>
@@ -20,7 +22,7 @@ const { title, text, image, alt } = Astro.props;
     <figure class="photo" style={`--tone:${image.landscape.tone}`}>
       <picture>
         <source media="(min-width: 640px) and (max-width: 1099px)" srcset={image.portrait.srcset} sizes="33vw" />
-        <img src={image.landscape.src} srcset={image.landscape.srcset} sizes="(min-width: 1440px) 610px, (min-width: 1100px) 43vw, 100vw" alt={alt} width={image.landscape.width} height={image.landscape.height} loading="lazy" decoding="async" />
+        <img src={image.landscape.src} srcset={image.landscape.srcset} sizes="(min-width: 1440px) 580px, (min-width: 1100px) 41vw, 100vw" alt={alt} width={image.landscape.width} height={image.landscape.height} loading="lazy" decoding="async" />
       </picture>
     </figure>
   </div>

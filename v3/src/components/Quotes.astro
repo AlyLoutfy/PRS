@@ -8,7 +8,7 @@ interface Props { lang: Locale; label: string; red?: boolean }
 const { lang, label, red = false } = Astro.props;
 const c = getContent(lang);
 ---
-<section class="quotes gutter" data-quotes aria-roledescription="carousel" aria-label={label}>
+<section class="quotes sp gutter" style="--sp-dt:60px;--sp-db:60px;" data-quotes aria-roledescription="carousel" aria-label={label}>
   <div class="quotes__viewport">
     <ul class="quotes__track" data-quotes-track>
       {c.testimonials.map((q) => (

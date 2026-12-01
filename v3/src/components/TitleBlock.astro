@@ -1,8 +1,9 @@
 ---
-// Figma "Titel" / "Unsere Leistungen": centred section title, 45 px (phone 26 px).
-interface Props { title: string; id?: string; red?: boolean }
-const { title, id, red = false } = Astro.props;
+// Figma "Titel" / "Unsere Leistungen": centred section title, 46 px (iPad and phone 26 px).
+import { spaceStyle, type Space } from '../lib/space';
+interface Props { title: string; id?: string; red?: boolean; space?: Space }
+const { title, id, red = false, space = { d: [120, 30], t: [90, 30], p: [80, 20] } } = Astro.props;
 ---
-<div class="title-block gutter" id={id}>
+<div class="title-block sp gutter" style={spaceStyle(space)} id={id}>
   <h2 class:list={['h1', { 'is-red': red }]}>{title}</h2>
 </div>

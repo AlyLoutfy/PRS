@@ -136,12 +136,12 @@ const each = (v: any): Localized => ({ de: localize(v, 'de'), en: localize(v, 'e
 /* --------------------------------------------------------------------------------------------- pictures */
 interface Spec { aspect?: number; widths: number[]; quality: number; fit?: 'height' }
 const HERO = {
-  desktop: { aspect: 1440 / 750, widths: [960, 1520], quality: 78 },
+  desktop: { aspect: 1440 / 600, widths: [960, 1520], quality: 78 },
   ipad: { aspect: 834 / 700, widths: [834, 1520], quality: 78 },
   phone: { aspect: 390 / 600, widths: [780, 1170], quality: 78 },
 } satisfies Record<string, Spec>;
-const PHOTO = { aspect: 610 / 433, widths: [610, 1220], quality: 80 } satisfies Spec;
-const PHOTO_PORTRAIT = { aspect: 268 / 378, widths: [536, 804], quality: 80 } satisfies Spec;
+const PHOTO = { aspect: 580 / 440, widths: [580, 1160], quality: 80 } satisfies Spec;
+const PHOTO_PORTRAIT = { aspect: 298 / 420, widths: [596, 894], quality: 80 } satisfies Spec;
 const CARD = { aspect: 397 / 281, widths: [400, 800], quality: 82 } satisfies Spec;
 /** optional pictures of the wider cards (two per row) and the event card */
 const CARD_WIDE = { aspect: 397 / 281, widths: [610, 1220], quality: 80 } satisfies Spec;

@@ -1,25 +1,24 @@
 ---
 // Figma "Einleitung": a small label on the left, text (and optionally a button) on the right.
-// space: vertical padding of the design instance — 120 (page and section intros), 90 ("Anfrage"), 60 ("Tailored Thinking").
+// space: the section's vertical space per layout (src/lib/space.ts), from the Figma frames.
+import { spaceStyle, type Space } from '../lib/space';
 interface Props {
   label: string;
   /** the label is the page's heading when the intro opens a page */
   labelTag?: 'h1' | 'h2' | 'p';
-  space?: 120 | 90 | 60;
+  space?: Space;
   /** label at 20 px (H3) instead of 18 px, as on "Anfrage" */
   largeLabel?: boolean;
   red?: boolean;
   id?: string;
-  /** phone spacing of the section intros on the Expertise page (60 instead of 80) */
-  section?: boolean;
   about?: boolean;
   /** "Tailored Thinking": label 20 px on iPad and phone */
   tailored?: boolean;
 }
-const { label, labelTag = 'h2', space = 120, largeLabel = false, red = false, id, section = false, about = false, tailored = false } = Astro.props;
+const { label, labelTag = 'h2', space = { d: [120, 120], p: [100, 100] }, largeLabel = false, red = false, id, about = false, tailored = false } = Astro.props;
 const Tag = labelTag;
 ---
-<section class:list={['intro gutter', { 'intro--90': space === 90, 'intro--60': space === 60, 'intro--section': section, 'intro--about': about, 'intro--tailored': tailored }]} id={id}>
+<section class:list={['intro sp gutter', { 'intro--about': about, 'intro--tailored': tailored }]} style={spaceStyle(space)} id={id}>
   <div class="intro__row">
     <Tag class:list={['intro__label', { 'intro__label--20': largeLabel, 'is-red': red }]}>{label}</Tag>
     <div class="intro__body"><slot /></div>

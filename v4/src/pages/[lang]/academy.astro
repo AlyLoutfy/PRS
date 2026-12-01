@@ -9,6 +9,7 @@ import Button from '../../components/Button.astro';
 import EventCard from '../../components/EventCard.astro';
 import Quotes from '../../components/Quotes.astro';
 import CardImage from '../../components/CardImage.astro';
+import { spaceStyle } from '../../lib/space';
 import { getContent, href, enquiry, staticLangPaths, type Locale } from '../../i18n';
 import { courses } from '../../data/courses';
 
@@ -20,12 +21,12 @@ const c = getContent(lang);
 const a = c.academy;
 ---
 <Base lang={lang} page="academy" title={a.title} description={a.intro.text}>
-  <Intro label={a.intro.label} labelTag="h1">
+  <Intro label={a.intro.label} labelTag="h1" space={{ d: [120, 120], p: [100, 100] }}>
     <p class="intro__text">{a.intro.text}</p>
     <Button href={href(lang, 'curriculum')} label={c.buttons.curriculum} />
   </Intro>
 
-  <section class="stats gutter" aria-label={a.title}>
+  <section class="stats sp gutter" style={spaceStyle({ d: [90, 90], p: [80, 60] })} aria-label={a.title}>
     <ul class="stats__grid">
       {a.stats.map((s) => (
         <li class="stat">
@@ -38,7 +39,7 @@ const a = c.academy;
   </section>
 
   <TitleBlock title={a.offer} red />
-  <section class="cards-section gutter" aria-label={a.offer}>
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 90], p: [40, 60] })} aria-label={a.offer}>
     <div class="cards cards--duo">
       {a.formats.map((f) => (
         <article class="card">
@@ -53,7 +54,7 @@ const a = c.academy;
   </section>
 
   <TitleBlock title={a.curriculum.title} red />
-  <Intro label={a.curriculum.label} red largeLabel>
+  <Intro label={a.curriculum.label} red largeLabel space={{ d: [60, 90], p: [40, 40] }}>
     <ul class="intro__list">
       {courses.map((k) => (
         <li><a href={href(lang, 'curriculum', k.id)}>{k.title[lang]}</a></li>
@@ -64,7 +65,7 @@ const a = c.academy;
   <EventCard lang={lang} />
   <Quotes lang={lang} label={c.ui.voices} red />
 
-  <Intro label={a.enquiry.label} space={90} largeLabel>
+  <Intro label={a.enquiry.label} largeLabel space={{ d: [90, 60], p: [40, 40] }}>
     <p class="intro__text">{a.enquiry.text}</p>
     <Button href={enquiry(lang, 'PRS Academy')} label={c.buttons.enquiry} />
   </Intro>

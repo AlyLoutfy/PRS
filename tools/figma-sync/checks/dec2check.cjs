@@ -1,0 +1,98 @@
+// Checks for the review comments of 1 Dec: logo intro (once per visit, not with reduced motion or at an anchor),
+// hero text after the picture, painting captions on hover, team e-mail and LinkedIn links.
+// usage: node dec2check.cjs <base url e.g. http://127.0.0.1:4400/v3>
+const { chromium } = require('playwright');
+const base = process.argv[2];
+const results = [];
+const ok = (cond, msg) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
+(async () => {
+  const browser = await chromium.launch();
+
+  // 1) intro: first page of a visit shows it, it removes itself, the next page does not show it
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(base + '/de/', { waitUntil: 'domcontentloaded' });
+    const at0 = await page.evaluate(() => ({ el: !!document.querySelector('[data-intro]'), cls: document.documentElement.classList.contains('is-intro') }));
+    ok(at0.el && at0.cls, `intro shown on the first page of a visit (${JSON.stringify(at0)})`);
+    // hero text hidden while the logo plays, then slides in
+    await page.waitForTimeout(1200);
+    const mid = await page.evaluate(() => {
+      const t = document.querySelector('.hero__slide.is-active .hero__title');
+      return { op: getComputedStyle(t).opacity, in: !!document.querySelector('.hero__slide.is-in') };
+    });
+    ok(mid.op === '0' && !mid.in, `hero text not shown yet while the intro plays (${JSON.stringify(mid)})`);
+    await page.waitForTimeout(2600);
+    const after = await page.evaluate(() => {
+      const t = document.querySelector('.hero__slide.is-active .hero__title');
+      return { el: !!document.querySelector('[data-intro]'), cls: document.documentElement.classList.contains('is-intro'), op: getComputedStyle(t).opacity, in: document.querySelector('.hero__slide.is-active').classList.contains('is-in') };
+    });
+    ok(!after.el && !after.cls, `intro removed after it played (${JSON.stringify({ el: after.el, cls: after.cls })})`);
+    ok(after.in && after.op === '1', `hero text in after the intro (${JSON.stringify({ in: after.in, op: after.op })})`);
+    // change slide: text leaves, the next slide's text comes in a little after its picture
+    await page.click('.hero__dot[data-dot="1"]');
+    await page.waitForTimeout(150);
+    const sw0 = await page.evaluate(() => ({ active: [...document.querySelectorAll('.hero__slide')].findIndex((s) => s.classList.contains('is-active')), in: [...document.querySelectorAll('.hero__slide')].findIndex((s) => s.classList.contains('is-in')) }));
+    await page.waitForTimeout(1700);
+    const sw1 = await page.evaluate(() => ({ active: [...document.querySelectorAll('.hero__slide')].findIndex((s) => s.classList.contains('is-active')), in: [...document.querySelectorAll('.hero__slide')].findIndex((s) => s.classList.contains('is-in')), op: getComputedStyle(document.querySelector('.hero__slide.is-active .hero__title')).opacity }));
+    ok(sw0.active === 1 && sw0.in === -1 && sw1.in === 1 && sw1.op === '1', `slide change: picture first, then text (${JSON.stringify([sw0, sw1])})`);
+    // next page in the same visit: no intro
+    await page.goto(base + '/de/about/', { waitUntil: 'domcontentloaded' });
+    const next = await page.evaluate(() => ({ el: !!document.querySelector('[data-intro]'), cls: document.documentElement.classList.contains('is-intro') }));
+    ok(!next.el && !next.cls, `no intro on the next page of the visit (${JSON.stringify(next)})`);
+    ok(!errors.length, `no script errors (${errors.join('; ')})`);
+    await ctx.close();
+  }
+  // 2) intro: not with reduced motion; not when arriving at an anchor
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto(base + '/de/', { waitUntil: 'domcontentloaded' });
+    const r = await page.evaluate(() => ({ el: !!document.querySelector('[data-intro]'), op: getComputedStyle(document.querySelector('.hero__slide.is-active .hero__title')).opacity }));
+    ok(!r.el && r.op === '1', `reduced motion: no intro, hero text shown (${JSON.stringify(r)})`);
+    await ctx.close();
+    const ctx2 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const p2 = await ctx2.newPage();
+    await p2.goto(base + '/de/expertise/#arbeitsweise', { waitUntil: 'domcontentloaded' });
+    ok(!(await p2.evaluate(() => !!document.querySelector('[data-intro]'))), 'no intro when arriving at an anchor');
+    await ctx2.close();
+  }
+  // 3) painting captions: hidden until the pointer is on the picture (mouse); shown on touch screens
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto(base + '/de/about/', { waitUntil: 'networkidle' });
+    const pic = page.locator('.pic').first();
+    await pic.scrollIntoViewIfNeeded();
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(400);
+    const before = await pic.evaluate((e) => getComputedStyle(e.querySelector('figcaption')).opacity);
+    await pic.hover();
+    await page.waitForTimeout(500);
+    const during = await pic.evaluate((e) => getComputedStyle(e.querySelector('figcaption')).opacity);
+    ok(before === '0' && during === '1', `caption on hover only (before ${before}, hovering ${during})`);
+    await ctx.close();
+    const tctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+    const tp = await tctx.newPage();
+    await tp.goto(base + '/de/about/', { waitUntil: 'networkidle' });
+    const touch = await tp.locator('.pic figcaption').first().evaluate((e) => getComputedStyle(e).opacity);
+    ok(touch === '1', `caption shown on touch screens (${touch})`);
+    await tctx.close();
+  }
+  // 4) team: e-mail to the general address with the person in the subject; Lebenslauf + icon to the company LinkedIn
+  {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    await page.goto(base + '/de/team/', { waitUntil: 'domcontentloaded' });
+    const links = await page.$$eval('.member', (ms) => ms.map((m) => [...m.querySelectorAll('.member__links a')].map((a) => a.getAttribute('href'))));
+    const mails = links.map((l) => l[1]); const cvs = links.map((l) => l[0]);
+    ok(links.length > 0 && mails.every((h) => /^mailto:solutions@prs-zug\.com\?subject=/.test(h)), `${links.length} members, e-mail → solutions@prs-zug.com (e.g. ${decodeURIComponent(mails[0])})`);
+    ok(cvs.every((h) => h.replace(/\/$/, '') === 'https://www.linkedin.com/company/prs-prime-re-solutions'), `Lebenslauf + icon → company LinkedIn (${[...new Set(cvs)].join(', ')})`);
+    const iconInside = await page.$$eval('.member__links a[href*="linkedin"]', (as) => as.every((a) => !!a.querySelector('svg')));
+    ok(iconInside, 'the LinkedIn icon is part of the "Lebenslauf" link');
+    await page.close();
+  }
+  await browser.close();
+  console.log(results.join('\n'));
+})();

@@ -5,7 +5,8 @@
    Revision of 30 Nov 2026 (evening): text line heights 150 %, a 57 px bar with 18 px links, new section spacing
    (set per section, see "section spacing"), iPad offices and footer stacked. Revision of 1 Dec 2026: serif
    headings at weight 450 (H1 47/130 %, H2 26/130 %, H4 20/140 %), a hairline under the bar, a 710 px hero with
-   square indicators, menu links 22 px. */
+   square indicators, menu links 22 px. Revision of 1 Dec 2026, 13:11 UTC: 22 px text light (300), H1 125 %, H2
+   140 %, hero squares 150 px above the bottom, client strip 47 px from the edges, more space on phones. */
 
 :root {
   --ink: #35342f;
@@ -23,6 +24,7 @@
   --side: clamp(40px, 6.597vw, 95px); /* 95 px at 1440 */
   --max: 1250px;
   --gutter: max(var(--side), calc((100% - var(--max)) / 2));
+  --wide: max(clamp(24px, 3.264vw, 47px), calc((100% - 1346px) / 2)); /* 47 px at 1440 */
   --bar-h: 56.71px;
   /* Swiss Re's motion: buttons and links ease-out-sine 0.2 s, panels ease-out-quart */
   --ease: cubic-bezier(0.39, 0.575, 0.565, 1);
@@ -57,11 +59,11 @@ main { display: block; }
 main:focus { outline: none; }
 
 /* ------------------------------------------------------------------ type (01_Style Guide) */
-.h1 { font-family: var(--serif); font-weight: 450; font-size: 47px; line-height: 1.3; }      /* H1 47/130 % */
-.h2 { font-family: var(--serif); font-weight: 450; font-size: 26px; line-height: 1.3; }      /* H2 26/130 % */
+.h1 { font-family: var(--serif); font-weight: 450; font-size: 47px; line-height: 1.25; }     /* H1 47/125 % */
+.h2 { font-family: var(--serif); font-weight: 450; font-size: 26px; line-height: 1.4; }      /* H2 26/140 % */
 .h4 { font-family: var(--serif); font-weight: 450; font-size: 20px; line-height: 1.4; }      /* H4 20/140 % */
 .b1 { font-size: 26px; line-height: 1.5; }                                                    /* B1 */
-.b2 { font-size: 22px; line-height: 1.5; }                                                    /* B2 */
+.b2 { font-size: 22px; line-height: 1.5; font-weight: 300; }                                  /* B2, light */
 .b3 { font-size: 18px; line-height: 1.5; }                                                    /* B3 */
 .b4 { font-size: 16px; line-height: 1.5; }                                                    /* B4 */
 .b6 { font-size: 12px; line-height: 1.6; }                                                    /* B6 */
@@ -76,11 +78,11 @@ main:focus { outline: none; }
 .line { display: block; width: 100%; border-top: var(--hair); }
 
 /* ------------------------------------------------------------------ button (Figma "Button") */
-/* Rest: white pill 44 px high with 24 px to the sides (1 Dec), 0.6 px green outline, green label. Hover (Swiss Re pattern): the pill grows a little and
+/* Rest: white pill 44 px high with 25 px to the sides (1 Dec), 0.6 px green outline, green label. Hover (Swiss Re pattern): the pill grows a little and
    fills with the primary green, the label turns white — no wipe from the bottom. */
 .btn {
   position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; padding: 10px 24px; font-size: 16px; line-height: 1.5; color: var(--green); white-space: nowrap;
+  min-height: 44px; padding: 10px 25px; font-size: 16px; line-height: 1.5; color: var(--green); white-space: nowrap;
   transition: color 0.2s var(--ease); -webkit-tap-highlight-color: transparent;
 }
 .btn::before {
@@ -162,7 +164,7 @@ main:focus { outline: none; }
 .menu__col { opacity: 0; transform: translateY(-8px); transition: opacity 0.2s linear, transform 0.35s var(--ease-out); }
 .menu__title { margin-top: 30px; }
 .menu__title a { transition: color 0.2s var(--ease); }
-.menu__links { margin-top: 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 22px; line-height: 1.5; }
+.menu__links { margin-top: 30px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 22px; line-height: 1.5; font-weight: 300; }
 .menu__links li { display: flex; } /* one 33 px line per link (an inline link would add a line box around it) */
 .menu__links a { display: inline-flex; align-items: center; transition: color 0.2s var(--ease); }
 .menu__links a::before {
@@ -218,7 +220,7 @@ main:focus { outline: none; }
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.7) 100%);
 }
-.hero__text { position: absolute; z-index: 1; left: var(--gutter); bottom: 160px; width: min(610px, 100% - 2 * var(--gutter)); }
+.hero__text { position: absolute; z-index: 1; left: var(--gutter); bottom: 220px; width: min(610px, 100% - 2 * var(--gutter)); }
 .hero__title { color: var(--white); }
 .js .hero__title, .js .hero__sub { opacity: 0; transform: translateY(36px); transition: opacity 0.35s ease, transform 0s linear 0.35s; }
 .js .hero__slide.is-in .hero__title, .js .hero__slide.is-in .hero__sub {
@@ -226,7 +228,7 @@ main:focus { outline: none; }
 }
 .js .hero__slide.is-in .hero__sub { transition-delay: 0.22s; }
 .hero__sub { margin-top: 30px; text-shadow: 1px 1px 0 var(--ink); }
-.hero__dots { position: absolute; z-index: 3; left: 50%; bottom: 53px; transform: translateX(-50%); display: flex; }
+.hero__dots { position: absolute; z-index: 3; left: 50%; bottom: 143px; transform: translateX(-50%); display: flex; }
 /* Figma: 10 × 10 squares 10 px apart; the current one green with a white outline, the others white with a green one */
 .hero__dot { position: relative; width: 20px; height: 24px; display: block; }
 .hero__dot::before {
@@ -245,17 +247,14 @@ main:focus { outline: none; }
   position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--white); pointer-events: none;
   animation: intro-open 0.95s cubic-bezier(0.87, 0, 0.13, 1) 1.9s forwards;
 }
-.intro-screen__logo { position: relative; width: min(300px, 56vw); aspect-ratio: 1024 / 370; animation: intro-lift 0.6s cubic-bezier(0.55, 0.085, 0.68, 0.53) 1.75s forwards; }
-.intro-screen__logo > span {
-  position: absolute; inset: 0; background: #006fb5;
-  -webkit-mask: var(--logo-mask) center / 100% 100% no-repeat; mask: var(--logo-mask) center / 100% 100% no-repeat;
-}
-.intro-screen__a { clip-path: polygon(0% 0%, 36.182% 0%, 0% 100%); animation: intro-a 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
-.intro-screen__b { clip-path: polygon(36.182% 0%, 36.182% 100%, 0% 100%); animation: intro-b 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.21s both; }
-.intro-screen__word { clip-path: inset(0 100% 0 40%); animation: intro-word 0.75s cubic-bezier(0.65, 0, 0.35, 1) 0.77s forwards; }
+.intro-screen__logo { position: relative; width: min(300px, 56vw); aspect-ratio: 4096 / 1474; animation: intro-lift 0.6s cubic-bezier(0.55, 0.085, 0.68, 0.53) 1.75s forwards; }
+.intro-screen__logo > span { position: absolute; inset: 0; background: var(--logo) center / 100% 100% no-repeat; }
+.intro-screen__a { clip-path: polygon(0% 0%, 36.162% 0%, -0.365% 100%); animation: intro-a 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+.intro-screen__b { clip-path: polygon(36.162% 0%, 36.162% 100%, -0.365% 100%); animation: intro-b 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.21s both; }
+.intro-screen__word { clip-path: inset(0 100% 0 41.5%); animation: intro-word 0.75s cubic-bezier(0.65, 0, 0.35, 1) 0.77s forwards; }
 @keyframes intro-a { from { opacity: 0; transform: translate(15%, -42%); } to { opacity: 1; transform: none; } }
 @keyframes intro-b { from { opacity: 0; transform: translate(-15%, 42%); } to { opacity: 1; transform: none; } }
-@keyframes intro-word { to { clip-path: inset(0 0 0 40%); } }
+@keyframes intro-word { to { clip-path: inset(0 0 0 41.5%); } }
 @keyframes intro-lift { to { transform: translateY(-18px); opacity: 0; } }
 @keyframes intro-open { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
 
@@ -269,7 +268,7 @@ main:focus { outline: none; }
 .intro__label { font-size: 18px; line-height: 1.5; }
 .intro__label--20 { font-size: 20px; }
 .intro__body { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; }
-.intro__text { font-size: 22px; line-height: 1.5; }
+.intro__text { font-size: 22px; line-height: 1.5; font-weight: 300; }
 .intro__list { font-size: 18px; line-height: 1.5; padding-left: 27px; list-style: disc; }
 .intro__list a { transition: color 0.2s var(--ease); }
 @media (hover: hover) { .intro__list a:hover { color: var(--green); } }
@@ -294,16 +293,19 @@ main:focus { outline: none; }
 .card__list { font-size: 18px; line-height: 1.5; padding-left: 27px; list-style: disc; }
 .card__cta { align-self: flex-start; }
 
-/* picture with the Figma caption ("Title, Painter, Year", bottom left, always visible) */
+/* painting with the Figma caption ("Title, Painter, Year"); on hover (Figma "Photo Hoover") a black shade rises from
+   the bottom (clear down to 82 % of the height, phone 80 %, 50 % black at the edge) and the caption appears on it */
 .pic { position: relative; overflow: hidden; background: var(--tone, var(--tile)); aspect-ratio: 397 / 281; }
 .pic img { width: 100%; height: 100%; object-fit: cover; }
-.pic figcaption {
-  position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 10px 10px; color: var(--white); font-size: 12px; line-height: 1.6;
-  background: linear-gradient(to bottom, rgba(53, 52, 47, 0), rgba(53, 52, 47, 0.5));
+.pic::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) var(--shade-from, 82%), rgba(0, 0, 0, 0.5) 100%);
 }
+.pic figcaption { position: absolute; z-index: 1; left: 10px; right: 10px; bottom: 10px; color: var(--white); font-size: 12px; line-height: 1.6; }
 @media (hover: hover) and (pointer: fine) {
+  .pic::after { opacity: 0; transition: opacity 0.35s var(--ease); }
   .pic figcaption { opacity: 0; transform: translateY(8px); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
-  .pic:hover figcaption { opacity: 1; transform: none; }
+  .pic:hover::after, .pic:hover figcaption { opacity: 1; transform: none; }
 }
 /* grey box where the design still has a placeholder image */
 .placeholder { aspect-ratio: 397 / 281; background: var(--tile); }
@@ -323,8 +325,9 @@ main:focus { outline: none; }
 .quotes__nav { display: flex; justify-content: center; gap: 15px; padding-top: 30px; }
 
 /* ------------------------------------------------------------------ client logos (Figma "Kunden"), auto-scrolling */
-.clients__strip { overflow: hidden; padding-block: 38px; }
-.clients__track { display: flex; width: max-content; padding-left: var(--gutter); animation: marquee var(--dur, 110s) linear infinite; }
+.clients__rule { padding-inline: var(--wide); }
+.clients__strip { overflow: hidden; padding-block: 38px; margin-inline: var(--wide); }
+.clients__track { display: flex; width: max-content; padding-left: 0; animation: marquee var(--dur, 110s) linear infinite; }
 .clients__set { display: flex; align-items: center; gap: 60px; padding-right: 60px; }
 .clients__set img { height: calc(48px * var(--fit, 1)); width: auto; max-width: none; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(var(--shift, -50%)); } }
@@ -422,17 +425,20 @@ main:focus { outline: none; }
 
   .hero { height: clamp(520px, 83.93vw, 760px); }
   .hero__text { width: min(357px, 100% - 2 * var(--gutter)); }
-  .hero__title { font-size: 26px; }
+  .hero__title { font-size: 26px; line-height: 1.4; }
   .hero__sub { text-shadow: 1.45px 1.45px 0 var(--ink); }
+  /* the text 90 px above the squares, the squares 60 px above the bottom */
+  .hero__text { bottom: 160px; }
+  .hero__dots { bottom: 53px; }
 
   .intro__row { grid-template-columns: minmax(0, 193fr) minmax(0, 415fr); width: 89.36%; }
   .intro--tailored .intro__label { font-size: 20px; }
-  .title-block .h1 { font-size: 26px; }
+  .title-block .h1 { font-size: 26px; line-height: 1.4; }
 
   /* text column indented 30 px, 44 px to the portrait photo (298 × 420) */
   .tb__grid { grid-template-columns: minmax(0, 372fr) minmax(0, 298fr); column-gap: 44px; }
   .tb__text { padding-left: 30px; }
-  .tb .h1 { font-size: 26px; }
+  .tb .h1 { font-size: 26px; line-height: 1.4; }
   .photo { aspect-ratio: 298 / 420; margin-right: 0; }
 
   .trio { display: flex; flex-direction: column; gap: 60px; }
@@ -442,7 +448,9 @@ main:focus { outline: none; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards--duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quotes { display: none; } /* the iPad frame has no testimonials (neither have the phone frames) */
-  .clients__strip { padding: 30px 0 0; }
+  .clients__rule { padding-inline: var(--gutter); }
+  .clients__strip { padding: 30px 0 0; margin-inline: 0; }
+  .clients__track { padding-left: var(--gutter); }
   .team__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   /* offices and footer one below the other (Figma "iPad Kontakt", "iPad Footer") */
@@ -459,9 +467,9 @@ main:focus { outline: none; }
   .bar { padding: 10px 20px; }
   .lang .is-current { display: none; }
   .menu { position: fixed; top: var(--bar-h); bottom: 0; overflow-y: auto; padding: 40px var(--side); overscroll-behavior: contain; }
-  .menu__cols { grid-template-columns: 1fr; row-gap: 40px; }
+  .menu__cols { grid-template-columns: 1fr; row-gap: 60px; }
   .menu__col:first-child { order: 1; } /* Figma "Phone Drop-down": "Über uns" above "Expertise" */
-  .menu__title, .menu__links { margin-top: 20px; }
+  .menu__title, .menu__links { margin-top: 30px; }
   .search { position: fixed; top: var(--bar-h); bottom: 0; padding: 30px var(--side); overflow-y: auto; }
   .search input { font-size: 22px; }
 
@@ -470,26 +478,27 @@ main:focus { outline: none; }
   .hero__slide::after { background: linear-gradient(to bottom, rgba(53, 52, 47, 0.1) 50%, rgba(53, 52, 47, 0.7) 100%); }
   .sp { padding-top: var(--sp-pt, var(--sp-tt, var(--sp-dt, 0px))); padding-bottom: var(--sp-pb, var(--sp-tb, var(--sp-db, 0px))); }
 
-  /* the text sits 40 px above the squares, the squares 53 px above the bottom */
-  .hero__text { left: 22px; right: 21px; top: auto; bottom: 103px; width: auto; }
+  /* the text sits 60 px above the squares, the squares 30 px above the bottom */
+  .hero__text { left: 22px; right: 21px; top: auto; bottom: 100px; width: auto; }
   .hero__title { font-size: 26px; }
-  .hero__sub { margin-top: 20px; text-shadow: 1px 1px 0 var(--ink); }
-  .hero__dots { bottom: 46px; }
+  .hero__sub { margin-top: 30px; text-shadow: 1px 1px 0 var(--ink); }
+  .hero__dots { bottom: 23px; }
 
-  .intro__row { display: flex; flex-direction: column; gap: 20px; width: auto; }
-  .intro__body { gap: 20px; }
+  .intro__row { display: flex; flex-direction: column; gap: 30px; width: auto; }
+  .intro__body { gap: 30px; }
   .intro--about .intro__label { font-size: 16px; }
-  .intro--about .intro__text { font-size: 18px; }
+  .intro--about .intro__text { font-size: 18px; font-weight: 400; }
   .intro__list { font-size: 14px; padding-left: 21px; }
   .title-block { padding-inline: 20px; }
-  .title-block .h1 { font-size: 26px; }
+  .title-block .h1 { font-size: 26px; line-height: 1.4; }
 
-  .tb__grid { display: flex; flex-direction: column-reverse; gap: 40px; }
-  .tb__text { gap: 20px; padding-left: 0; }
+  .tb__grid { display: flex; flex-direction: column-reverse; gap: 30px; }
+  .tb__text { gap: 30px; padding-left: 0; }
   .photo { aspect-ratio: 350 / 249; }
+  .pic { --shade-from: 80%; } /* Figma "Phone Photo Hoover" */
 
   .cards, .cards--duo, .cards--solo { display: flex; flex-direction: column; gap: 40px; }
-  .card { gap: 20px; padding-bottom: 20px; } /* phone card frames keep 20 px below their content */
+  .card { gap: 30px; padding-bottom: 20px; } /* phone card frames keep 20 px below their content */
   .card .h2 { font-size: 20px; line-height: 1.4; }
   .trio { gap: 40px; }
   .trio .card { padding-block: 0; }
@@ -502,33 +511,33 @@ main:focus { outline: none; }
   .clients__set img { height: calc(28.21px * var(--fit, 1)); }
 
   .stats__grid { grid-template-columns: 1fr; gap: 40px; }
-  .stat { gap: 20px; padding-bottom: 20px; }
+  .stat { gap: 30px; padding-bottom: 20px; }
   .stat .b3 { font-size: 16px; }
 
-  .course { gap: 20px; }
+  .course { gap: 30px; }
   .course .h2 { font-size: 20px; line-height: 1.4; }
   .course__body { gap: 10px; }
   .course__meta { gap: 4.4px; }
   .course__meta i { font-size: 14px; }
 
-  .event { width: 100%; padding: 23px; gap: 20px; }
+  .event { width: 100%; padding: 23px; gap: 30px; }
   .event .h2 { font-size: 20px; line-height: 1.4; }
   .event__meta { gap: 3.8px; }
   .event__meta i { font-size: 14px; }
 
   .team { padding-inline: 20px; }
   .team__grid { grid-template-columns: 1fr; padding: 0; row-gap: 40px; }
-  .member__info { margin-top: 20px; gap: 10px; }
+  .member__info { margin-top: 30px; gap: 10px; }
   .member__links a { font-size: 16px; }
 
   .offices { padding: 20px var(--side); }
   .offices--page { padding-inline: var(--side); }
   .offices--page .phone-email { display: inline; }
-  .offices__grid { display: flex; flex-direction: column; gap: 40px; }
-  .office { gap: 20px; padding-bottom: 20px; }
+  .offices__grid { display: flex; flex-direction: column; gap: 60px; }
+  .office { gap: 30px; padding-bottom: 20px; }
   .footer { padding: 80px var(--side) 20px; }
   .footer__row { gap: 80px; }
-  .footer__links { gap: 20px; }
+  .footer__links { gap: 30px; }
   .versions { justify-content: flex-start; }
 }
 

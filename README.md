@@ -200,23 +200,24 @@ over. Until then the sites fall back to free, self-hosted fonts:
   revisit with the licensed fonts.
 - v3 and v4: **Source Serif 4** (weight 450, as the design) and **Inter** (Regular), chosen by setting the design's
   texts in candidate fonts and comparing the widths with the Figma text boxes, so lines break where they break in the
-  design. Sizes and line heights are the web design's (since 1 Dec: H1 47/130 %, H2 26/130 %, H4 20/140 %; texts
-  22 · 18 · 16 / 150 %).
+  design. Sizes and line heights are the web design's (since 1 Dec: H1 47/125 %, H2 26/140 %, H4 20/140 %; texts
+  22 (light, 300) · 18 · 16 / 150 %).
 
 ## v3 — the Figma file, 1:1
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 1 Dec 2026, 12:11 UTC (revision of 1 Dec:
-lighter serif headings with 130–140 % line height, a hairline under the 57 px bar, a 710 px hero with square
-indicators, 22 px menu links, wider buttons, the first section after each page introduction moved up). Each
+the Figma renders at the three sizes. Up to date with the file as of 1 Dec 2026, 13:11 UTC (revisions of 1 Dec:
+lighter serif headings, H1 125 % and H2 140 % line height, the 22 px text light, a hairline under the 57 px bar, a
+710 px hero with square indicators 150 px above its bottom, 22 px menu links, wider buttons, the client strip 47 px
+from the edges, the first section after each page introduction moved up, more space inside blocks on phones). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
 
 **Review comments applied** (v4 has them too)
 - German is the default language (`/` opens `/de/`).
-- First visit (as in v1 and v2): a white screen with only the logo, whose two bars slide together before the
-  wordmark appears; then the page opens. Once per visit; not with reduced motion or when a link leads to a section.
+- First visit (as in v1 and v2): a white screen with only the logo (the design's, as in the bar), whose two bars
+  slide together before the wordmark appears; then the page opens. Once per visit; not with reduced motion or when a link leads to a section.
 - Hero: the design's three pictures (since 1 Dec: A, the new second picture and D) rotate every 6.5 s; the squares
   show the position and switch the picture on click. As on swissre.com the picture comes first, then its text slides
   in. The red on the iPad home frame is treated as a mistake (not used).
@@ -231,8 +232,8 @@ from 640 to 1099 px, the phone layout below 640 px.
 - Kept from v2: the count-up figures (Academy) and the moving illustrations for Modelle, Produkte & Prozesse and
   Standards.
 - No picture animations on scroll; the team page shows plain photos (no zoom).
-- Paintings: title, painter and year appear bottom-left when the pointer is on the picture (always shown on touch
-  screens, which have no hover).
+- Paintings: when the pointer is on the picture, the designed dark shade rises from its bottom edge (Figma *Photo
+  Hoover*) with title, painter and year in white on it (always shown on touch screens, which have no hover).
 - Team: 12 people with the v2 portraits (Carla Bellido Balbuena removed), in a new random order on every load.
   *E-Mail* writes to solutions@prs-zug.com with the person's name in the subject (a personal address can be added
   per person in the Studio); *Lebenslauf* and the LinkedIn icon open the PRS LinkedIn page until personal profile

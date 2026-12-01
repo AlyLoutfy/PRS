@@ -33,7 +33,11 @@ jobs:
           cache-dependency-path: studio/package-lock.json
       - if: env.SANITY_AUTH_TOKEN == ''
         run: echo "::notice::SANITY_AUTH_TOKEN is not set, so the Studio was not deployed. See README, Content (Sanity)."
+      # Built in a copy outside the repository: Sanity's tools look for a tsconfig.json in the parent folders too, and
+      # the website's one at the repository root needs the website's packages (astro), which this job does not install.
       - if: env.SANITY_AUTH_TOKEN != ''
-        run: npm ci
-      - if: env.SANITY_AUTH_TOKEN != ''
-        run: npx sanity deploy --yes
+        run: |
+          cp -r . "$RUNNER_TEMP/studio"
+          cd "$RUNNER_TEMP/studio"
+          npm ci
+          npx sanity deploy --yes

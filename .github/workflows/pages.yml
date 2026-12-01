@@ -46,6 +46,10 @@ jobs:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
           PUBLIC_NOINDEX: 'true'
+          # where the v2/v4 enquiry forms send to (e.g. https://formspree.io/f/…): the repository variable
+          # PUBLIC_LEAD_ENDPOINT (Settings → Secrets and variables → Actions → Variables). Empty: the visitor's
+          # e-mail app opens with the enquiry instead.
+          PUBLIC_LEAD_ENDPOINT: ${{ vars.PUBLIC_LEAD_ENDPOINT }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

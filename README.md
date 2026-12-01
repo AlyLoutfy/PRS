@@ -154,7 +154,13 @@ have been delivered. Without JavaScript the browser does the same through the fo
 PUBLIC_LEAD_ENDPOINT=https://example.com/api/leads npm run build
 ```
 
-(or add it to the `env:` block of the build step in `.github/workflows/pages.yml`). The form then POSTs JSON:
+On GitHub the deployment reads it from the repository variable `PUBLIC_LEAD_ENDPOINT` (Settings → Secrets and
+variables → Actions → *Variables*); without it the e-mail app opens as described above. The payload suits form
+services such as **Formspree** as it is: create a form there with solutions@prs-zug.com as the recipient, put its
+address (`https://formspree.io/f/…`) into the variable and deploy again (Actions → *Deploy preview to GitHub Pages*
+→ *Run workflow*, or publish anything in the Studio). Each enquiry then arrives as an e-mail with the subject
+"Anfrage – <topic>" (the `_subject` field) and the visitor's address to reply to (`email`), and the service keeps a
+copy. The privacy policy has to say where enquiries are sent. The form then POSTs JSON:
 
 ```json
 {
@@ -165,7 +171,8 @@ PUBLIC_LEAD_ENDPOINT=https://example.com/api/leads npm run build
   "consent": true,
   "language": "de",
   "page": "/de/curriculum/",
-  "submittedAt": "2026-11-23T12:00:00.000Z"
+  "submittedAt": "2026-11-23T12:00:00.000Z",
+  "_subject": "Anfrage: PRS Academy"
 }
 ```
 
@@ -288,8 +295,8 @@ Everything in v3, plus:
 Files: `v4/src/components/EnquiryForm.astro`, `v4/src/scripts/form.ts`. Fields: subject (filled in by the button that
 led there), name, e-mail, company and phone (optional), message, consent. It uses the same variable as v2: without
 `PUBLIC_LEAD_ENDPOINT` it opens the visitor's e-mail app with the enquiry written out and says so on the page (with a
-copy button); with it, it POSTs
-`{ topic, name, email, company, phone, message, consent, language, page, submittedAt }` as JSON. CORS and the
+copy button); with it (see *Enquiry form (v2)* for the GitHub variable and Formspree), it POSTs
+`{ topic, name, email, company, phone, message, consent, language, page, submittedAt, _subject }` as JSON. CORS and the
 `website` bot trap work as described for v2.
 
 ## Content (Sanity) — v3 and v4

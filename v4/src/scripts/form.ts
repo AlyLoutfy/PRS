@@ -1,6 +1,8 @@
 // v4 enquiry form: subject from the link (?thema=…), validation, sending and the result message.
 // With PUBLIC_LEAD_ENDPOINT the form POSTs this JSON (same shape as v2):
-//   { topic, name, email, company, phone, message, consent: true, language, page, submittedAt }
+//   { topic, name, email, company, phone, message, consent: true, language, page, submittedAt, _subject }
+// _subject is the e-mail subject for form services such as Formspree ("Anfrage – <topic>"); they also use
+// "email" as the reply address. Any 2xx answer counts as sent.
 // Without it, the visitor's e-mail app opens with the enquiry written out, and the page says so.
 type Strings = {
   address: string;
@@ -86,15 +88,20 @@ export function initForm(form: HTMLFormElement) {
       submit.disabled = true;
       submit.textContent = s.sending;
       try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             topic: topic(), name: field('name').value.trim(), email: field('email').value.trim(),
             company: field('company').value.trim(), phone: field('phone').value.trim(), message: field('message').value.trim(),
             consent: true, language: form.dataset.lang, page: location.pathname, submittedAt: new Date().toISOString(),
+            _subject: subject,
           }),
+          signal: controller.signal,
         });
+        clearTimeout(timer);
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
         show(`<p class="h4">${esc(s.success.title)}</p><p>${esc(s.success.text)}</p>`);

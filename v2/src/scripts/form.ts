@@ -346,7 +346,8 @@ export function initLeadForm(form: HTMLFormElement, opts: { reduced: boolean }) 
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
+        // _subject: the e-mail subject for form services such as Formspree (which also reply to "email")
+        body: JSON.stringify({ ...payload, _subject: `${strings.mailSubject}: ${payload.topicLabel}` }),
         signal: controller.signal,
       });
       clearTimeout(timer);

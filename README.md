@@ -200,17 +200,19 @@ over. Until then the sites fall back to free, self-hosted fonts:
   revisit with the licensed fonts.
 - v3 and v4: **Source Serif 4** (weight 450, as the design) and **Inter** (Regular), chosen by setting the design's
   texts in candidate fonts and comparing the widths with the Figma text boxes, so lines break where they break in the
-  design. Sizes and line heights are the web design's (since 1 Dec: H1 47/125 %, H2 26/140 %, H4 20/140 %; texts
-  22 (light, 300) · 18 · 16 / 150 %).
+  design. Sizes and line heights are the style guide's (since 1 Dec, evening: H1 47/125 %, H2 26/140 %, H3 20/140 %
+  serif; B1 22 light, B2 18, B3 16 semibold, B4 12, all 150 %).
 
 ## v3 — the Figma file, 1:1
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 1 Dec 2026, 13:11 UTC (revisions of 1 Dec:
-lighter serif headings, H1 125 % and H2 140 % line height, the 22 px text light, a hairline under the 57 px bar, a
-710 px hero with square indicators 150 px above its bottom, 22 px menu links, wider buttons, the client strip 47 px
-from the edges, the first section after each page introduction moved up, more space inside blocks on phones). Each
+the Figma renders at the three sizes. Up to date with the file as of 1 Dec 2026, 19:31 UTC (revisions of 1 Dec:
+lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
+centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
+bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
+the offices band and footer with full-width hairlines, the first section after each page introduction moved up,
+more space inside blocks on phones). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
 
@@ -218,7 +220,7 @@ from 640 to 1099 px, the phone layout below 640 px.
 - German is the default language (`/` opens `/de/`).
 - First visit (as in v1 and v2): a white screen with only the logo (the design's, as in the bar), whose two bars
   slide together before the wordmark appears; then the page opens. Once per visit; not with reduced motion or when a link leads to a section.
-- Hero: the design's three pictures (since 1 Dec: A, the new second picture and D) rotate every 6.5 s; the squares
+- Hero: the design's three pictures (since 1 Dec: A, the new second picture and D) rotate every 6.5 s; the circles
   show the position and switch the picture on click. As on swissre.com the picture comes first, then its text slides
   in. The red on the iPad home frame is treated as a mistake (not used).
 - Buttons fill with the style-guide green and grow slightly on hover, like swissre.com (no bottom-up wipe). The
@@ -249,15 +251,16 @@ from 640 to 1099 px, the phone layout below 640 px.
 - The red texts on the Expertise and Academy pages are kept as designed.
 - Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and the photos next to the text
   by about 6 % (now 580 × 440); they are shown undistorted with the same framing.
-- Some desktop frames still have a 62 px bar; the "Navigation" component has 57 px, which is used everywhere.
 - Copy: Rebeca Juárez is "Aktuarin" (Figma: "Aktuar"); the phone Academy frame repeats the Expertise introduction, so
   the Academy text is used; "Unsere Angebot" → "Unser Angebot"; the Academy testimonials in Figma are three copies of
   one quote, so the three real ones are shown.
 - The iPad and phone frames leave out the testimonials, so v3 does too (v4 shows them).
 - "Leistungsüberblick ansehen" (Über uns) opens the Expertise page; there is no track-record page yet.
-- The bar keeps its height (57 px) when the menu opens (77 px in the Figma drop-down), so it does not jump.
-- Über uns (1 Dec): the design puts the last buttons directly on the grey contact band; the 60 px gap of the phone
-  frame is kept.
+- Startseite introduction (1 Dec, evening): the Figma frame holds Swiss Re's company text as a placeholder; the PRS
+  text stays.
+- Card titles (1 Dec, evening): 20 px for the three services on the home page, "Expertise in Practice / Shared" on
+  the Expertise page and the Lehrplan; the same two cards on the home page, the other cards and the iPad frame keep
+  26 px, as in the file.
 - iPad home (1 Dec): "Mehr erfahren" under the introduction (→ Über uns) and under both cards of *Unsere
   Arbeitsweise* (→ Expertise, → Academy). The desktop and phone frames don't have them, so v3 shows them on iPads only;
   v4 shows them at every size (keeping "Academy kennenlernen" for the Academy).
@@ -274,7 +277,7 @@ Everything in v3, plus:
 2. **Kontakt** is always in the desktop bar; the current section and language are underlined; the footer links to
    the contact page too.
 3. **Hero:** pause/play button; the rotation pauses on hover and keyboard focus and waits for the logo intro;
-   swipe on touch screens; arrow keys on the squares.
+   swipe on touch screens; arrow keys on the circles.
 4. **Enquiry form** on the contact page (`/de/contact/#anfrage`): every "anfragen" button (Academy formats, topics,
    event) opens it with the subject filled in, instead of an empty e-mail. See *Enquiry form (v4)*.
 5. **Testimonials on phones** too, one at a time, with swipe and arrows.

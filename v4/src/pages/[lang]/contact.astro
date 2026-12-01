@@ -21,11 +21,11 @@ const c = getContent(lang);
     <p class="intro__text">{c.form.intro}</p>
     <EnquiryForm lang={lang} />
   </Intro>
-  <section class="offices offices--page sp gutter" style={spaceStyle({ d: [60, 60], p: [40, 40] })} aria-label={c.contact.title}>
+  <div class="sp" style={spaceStyle({ d: [60, 60], p: [40, 40] })}>
+  <section class="offices offices--page gutter" aria-label={c.contact.title}>
     <div class="offices__grid">
       {offices.map((o, i) => (
         <div class="office">
-          <span class="line"></span>
           <h2 class="h4">{o.name[lang]}</h2>
           <p class="office__lines">
             {o.address && o.address.map((l) => <>{l}<br /></>)}
@@ -37,4 +37,5 @@ const c = getContent(lang);
       ))}
     </div>
   </section>
+  </div>
 </Base>

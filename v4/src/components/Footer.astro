@@ -20,7 +20,6 @@ const c = getContent(lang);
     <div class="offices__grid">
       {offices.map((o) => (
         <div class="office">
-          <span class="line"></span>
           <h2 class="h4">{o.name[lang]}</h2>
           <p class="office__lines">
             {o.address && o.address.map((l) => <>{l}<br /></>)}
@@ -33,7 +32,7 @@ const c = getContent(lang);
     </div>
   </section>
 )}
-<footer class="footer gutter">
+<footer class="footer">
   <div class="footer__row">
     <p class="footer__copy"><span>©</span> 2026 PRS Prime Re Solutions AG</p>
     <nav class="footer__links" aria-label={c.legal.title}>
@@ -44,5 +43,5 @@ const c = getContent(lang);
       <a class="footer__linkedin" href={COMPANY_LINKEDIN} target="_blank" rel="noopener" aria-label={c.footer.linkedin}><Icon name="linkedin" /></a>
     </nav>
   </div>
-  <VersionSwitch lang={lang} current="v4" />
+  <div class="footer__versions gutter"><VersionSwitch lang={lang} current="v4" /></div>
 </footer>

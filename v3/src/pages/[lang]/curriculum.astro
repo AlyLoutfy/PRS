@@ -26,7 +26,7 @@ const k = c.curriculum;
       {courses.map((course) => (
         <article class="course" id={course.id}>
           <span class="line"></span>
-          <h2 class="h2">{course.title[lang]}</h2>
+          <h2 class="h4">{course.title[lang]}</h2>
           <div class="course__body">
             <p class="course__meta"><span>{c.ui.format[course.format]}</span><i aria-hidden="true">|</i><span>{course.hours} {c.ui.format.hours}</span></p>
             <p class="card__text">{course.text[lang]}</p>

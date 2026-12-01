@@ -103,7 +103,7 @@ export const home = defineType({
             lt('sub', 'Untertitel'),
             picture('image', 'Foto (Desktop)', {
               required: true,
-              description: 'Gezeigt im Querformat 1440 × 710. Mit dem Zuschneide-Werkzeug den Ausschnitt festlegen.',
+              description: 'Gezeigt im Querformat 1440 × 700. Mit dem Zuschneide-Werkzeug den Ausschnitt festlegen.',
             }),
             picture('imageTablet', 'Foto für iPad (optional)', {
               description:

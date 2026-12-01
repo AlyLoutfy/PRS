@@ -136,7 +136,7 @@ const each = (v: any): Localized => ({ de: localize(v, 'de'), en: localize(v, 'e
 /* --------------------------------------------------------------------------------------------- pictures */
 interface Spec { aspect?: number; widths: number[]; quality: number; fit?: 'height' }
 const HERO = {
-  desktop: { aspect: 1440 / 710, widths: [960, 1520], quality: 78 },
+  desktop: { aspect: 1440 / 700, widths: [960, 1520], quality: 78 },
   ipad: { aspect: 834 / 700, widths: [834, 1520], quality: 78 },
   phone: { aspect: 390 / 600, widths: [780, 1170], quality: 78 },
 } satisfies Record<string, Spec>;

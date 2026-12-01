@@ -6,7 +6,7 @@ import Intro from '../../components/Intro.astro';
 import Button from '../../components/Button.astro';
 import EventCard from '../../components/EventCard.astro';
 import { spaceStyle } from '../../lib/space';
-import { getContent, mailto, staticLangPaths, type Locale } from '../../i18n';
+import { getContent, enquiry, staticLangPaths, type Locale } from '../../i18n';
 import { courses } from '../../data/courses';
 
 export function getStaticPaths() {
@@ -31,7 +31,7 @@ const k = c.curriculum;
             <p class="course__meta"><span>{c.ui.format[course.format]}</span><i aria-hidden="true">|</i><span>{course.hours} {c.ui.format.hours}</span></p>
             <p class="card__text">{course.text[lang]}</p>
           </div>
-          <Button href={mailto(`${c.mail.subject} – ${course.title[lang]}`)} label={c.buttons.course} />
+          <Button href={enquiry(lang, course.title[lang])} label={c.buttons.course} />
         </article>
       ))}
     </div>
@@ -41,6 +41,6 @@ const k = c.curriculum;
 
   <Intro label={k.enquiry.label} largeLabel space={{ d: [60, 60], p: [40, 40] }}>
     <p class="intro__text">{k.enquiry.text}</p>
-    <Button href={mailto(`${c.mail.subject} – ${c.curriculum.title}`)} label={c.buttons.enquiry} />
+    <Button href={enquiry(lang, c.curriculum.title)} label={c.buttons.enquiry} />
   </Intro>
 </Base>

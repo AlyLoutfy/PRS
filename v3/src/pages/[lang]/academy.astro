@@ -10,7 +10,7 @@ import EventCard from '../../components/EventCard.astro';
 import Quotes from '../../components/Quotes.astro';
 import CardImage from '../../components/CardImage.astro';
 import { spaceStyle } from '../../lib/space';
-import { getContent, href, mailto, staticLangPaths, type Locale } from '../../i18n';
+import { getContent, href, enquiry, staticLangPaths, type Locale } from '../../i18n';
 import { courses } from '../../data/courses';
 
 export function getStaticPaths() {
@@ -47,7 +47,7 @@ const a = c.academy;
           <h3 class="h2">{f.title}</h3>
           <CardImage img={f.image} label={c.ui.placeholder} />
           <p class="card__text">{f.text}</p>
-          <Button class="card__cta" href={mailto(`${c.mail.subject} – ${f.title}`)} label={f.key === 'workshop' ? c.buttons.workshop : c.buttons.seminar} />
+          <Button class="card__cta" href={enquiry(lang, f.title)} label={f.key === 'workshop' ? c.buttons.workshop : c.buttons.seminar} />
         </article>
       ))}
     </div>
@@ -67,6 +67,6 @@ const a = c.academy;
 
   <Intro label={a.enquiry.label} largeLabel space={{ d: [90, 60], p: [40, 40] }}>
     <p class="intro__text">{a.enquiry.text}</p>
-    <Button href={mailto(`${c.mail.subject} – PRS Academy`)} label={c.buttons.enquiry} />
+    <Button href={enquiry(lang, 'PRS Academy')} label={c.buttons.enquiry} />
   </Intro>
 </Base>

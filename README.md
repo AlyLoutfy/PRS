@@ -252,6 +252,9 @@ from 640 to 1099 px, the phone layout below 640 px.
 - "Experts for Experts. In Zug since 2011." is removed from the footer ("Experts for Experts" stays as the label of
   the homepage introduction, as in the design).
 - Curriculum kept: the 19 topics in the Figma grid.
+- Enquiry form (1 Dec, not in the design): the contact page has the same form as v4 (`#anfrage`), and every
+  "anfragen" button of the site leads to it with the subject filled in, instead of opening an e-mail. Connecting it
+  to a form service: see *Enquiry form (v2)*.
 
 **Where the design was open or inconsistent**
 - Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations.

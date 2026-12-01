@@ -75,6 +75,38 @@ const de = {
   mail: { subject: 'Anfrage', event: 'Veranstaltung', general: 'Allgemeine Anfrage' },
   // labels for screen readers on the team page: "Lebenslauf von <name>", "E-Mail an <name>"
   team: { cvOf: 'Lebenslauf von', emailTo: 'E-Mail an' },
+  // enquiry form on the contact page (as in v4)
+  form: {
+    topic: 'Betreff',
+    topicDefault: 'Allgemeine Anfrage',
+    name: 'Name',
+    email: 'E-Mail',
+    company: 'Unternehmen',
+    phone: 'Telefon',
+    optional: 'optional',
+    message: 'Nachricht',
+    consent: 'Ich bin einverstanden, dass PRS meine Angaben zur Bearbeitung dieser Anfrage verwendet.',
+    privacy: 'Datenschutz',
+    submit: 'Anfrage senden',
+    sending: 'Wird gesendet …',
+    required: 'Felder ohne «optional» sind Pflichtfelder.',
+    errors: {
+      name: 'Bitte geben Sie Ihren Namen an.',
+      email: 'Bitte geben Sie eine gültige E-Mail-Adresse an.',
+      message: 'Bitte beschreiben Sie kurz Ihr Anliegen.',
+      consent: 'Bitte stimmen Sie der Verwendung Ihrer Angaben zu.',
+    },
+    success: { title: 'Vielen Dank.', text: 'Ihre Anfrage ist bei uns eingegangen. Wir melden uns persönlich bei Ihnen.' },
+    mail: {
+      title: 'Fast geschafft.',
+      text: 'Ihr E-Mail-Programm hat sich mit Ihrer Nachricht geöffnet. Senden Sie sie dort ab, dann ist Ihre Anfrage bei uns.',
+      notOpened: 'Hat sich nichts geöffnet? Kopieren Sie die Nachricht und senden Sie sie an',
+      copy: 'Nachricht kopieren',
+      copied: 'Kopiert',
+    },
+    failure: 'Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie direkt an',
+    mailFields: { name: 'Name', company: 'Unternehmen', email: 'E-Mail', phone: 'Telefon' },
+  },
   // not in Figma
   legal: {
     imprint: 'Impressum',

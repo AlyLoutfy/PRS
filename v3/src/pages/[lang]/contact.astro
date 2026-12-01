@@ -1,6 +1,9 @@
 ---
-// Kontakt — Figma 03_Web Design / "Kontakt" and "Phone Kontakt": the three offices, then the footer.
+// Kontakt — Figma 03_Web Design / "Kontakt" and "Phone Kontakt": the three offices, then the footer. Above them the
+// enquiry form (#anfrage, as in v4; not in the design): every "anfragen" button leads here with the subject filled in.
 import Base from '../../layouts/Base.astro';
+import Intro from '../../components/Intro.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
 import { getContent, staticLangPaths, type Locale } from '../../i18n';
 import { offices, EMAIL, telHref } from '../../data/offices';
 import { spaceStyle } from '../../lib/space';
@@ -13,6 +16,10 @@ const c = getContent(lang);
 ---
 <Base lang={lang} page="contact" title={c.contact.title} offices={false}>
   <h1 class="sr-only">{c.contact.title}</h1>
+  <Intro label={c.form.label} id="anfrage" space={{ d: [90, 30], p: [40, 0] }}>
+    <p class="intro__text">{c.form.intro}</p>
+    <EnquiryForm lang={lang} />
+  </Intro>
   <div class="sp" style={spaceStyle({ d: [60, 60], p: [40, 40] })}>
   <section class="offices offices--page gutter">
     <div class="offices__grid">

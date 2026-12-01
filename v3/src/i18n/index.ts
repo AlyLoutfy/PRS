@@ -47,7 +47,7 @@ export function staticLangPaths() {
   return locales.map((lang) => ({ params: { lang } }));
 }
 
-/** mailto: link that opens an enquiry with a subject line, e.g. "Anfrage – Workshop (16 Stunden)" (address: Sanity "Allgemein"). */
-export function mailto(subject: string): string {
-  return `mailto:${site.settings.email}?subject=${encodeURIComponent(subject)}`;
+/** Link to the enquiry form on the contact page with the subject filled in, e.g. "Workshop (16 Stunden)". */
+export function enquiry(lang: Locale, subject: string): string {
+  return `${href(lang, 'contact')}?thema=${encodeURIComponent(subject)}#anfrage`;
 }

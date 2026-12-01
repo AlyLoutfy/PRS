@@ -222,3 +222,7 @@ const canvases = $$<HTMLCanvasElement>('canvas[data-illo]');
 if (canvases.length) {
   import('./illustrations').then(({ initIllustrations }) => initIllustrations(canvases, { reduced }));
 }
+
+/* ------------------------------------------------------------------ enquiry form (contact page, as in v4) */
+const form = $<HTMLFormElement>('[data-form]');
+if (form) import('./form').then(({ initForm }) => initForm(form));

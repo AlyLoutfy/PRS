@@ -1,11 +1,11 @@
 ---
 // Figma "Kommende Veranstaltung" (on the PRS Academy and Lehrplan pages), from Sanity ("Kommende Veranstaltung":
-// can be switched off there; the picture is a grey box until one is set). "Mehr erfahren" opens an e-mail about
-// the event.
+// can be switched off there; the picture is a grey box until one is set). "Mehr erfahren" opens the enquiry form
+// about the event.
 import Button from './Button.astro';
 import CardImage from './CardImage.astro';
 import { spaceStyle } from '../lib/space';
-import { getContent, mailto, type Locale } from '../i18n';
+import { getContent, enquiry, type Locale } from '../i18n';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const c = getContent(lang);
@@ -27,7 +27,7 @@ const e = c.event;
         </>
       ))}
     </p>
-    <Button href={mailto(`${c.mail.subject} – ${c.mail.event}: ${e.title}`)} label={c.buttons.more} />
+    <Button href={enquiry(lang, `${c.mail.event}: ${e.title}`)} label={c.buttons.more} />
   </article>
 </section>
 )}

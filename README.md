@@ -198,38 +198,45 @@ over. Until then the sites fall back to free, self-hosted fonts:
 
 - v1 and v2: Crimson Pro and Inter. v2 tightens heading line-height (1.16–1.3 instead of 1.5) for the stand-in serif;
   revisit with the licensed fonts.
-- v3 and v4: **Source Serif 4** (Medium) and **Inter** (Regular), chosen by setting the design's texts in candidate
-  fonts and comparing the widths with the Figma text boxes, so lines break where they break in the design. Sizes and
-  line heights are the style guide's (H1 45/150 %, H2 26/150 %, H4 20/160 %, B1–B6 26 · 22 · 18 · 16 · 12 / 160 %).
+- v3 and v4: **Source Serif 4** (weight 450, as the design) and **Inter** (Regular), chosen by setting the design's
+  texts in candidate fonts and comparing the widths with the Figma text boxes, so lines break where they break in the
+  design. Sizes and line heights are the web design's (since 1 Dec: H1 47/130 %, H2 26/130 %, H4 20/140 %; texts
+  22 · 18 · 16 / 150 %).
 
 ## v3 — the Figma file, 1:1
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 30 Nov 2026, 21:37 UTC (line heights 150 %,
-H1 46 px, 57 px bar with 18 px links, 600 px hero, new section spacing, iPad offices and footer stacked). Each
+the Figma renders at the three sizes. Up to date with the file as of 1 Dec 2026, 12:11 UTC (revision of 1 Dec:
+lighter serif headings with 130–140 % line height, a hairline under the 57 px bar, a 710 px hero with square
+indicators, 22 px menu links, wider buttons, the first section after each page introduction moved up). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
 
 **Review comments applied** (v4 has them too)
 - German is the default language (`/` opens `/de/`).
-- Hero: the design's three pictures (A, C and D since the revision of 30 Nov; B was removed from the file) rotate
-  every 6.5 s; the grey dashes show the position and switch the picture on click. The red on the iPad home frame is
-  treated as a mistake (not used).
+- First visit (as in v1 and v2): a white screen with only the logo, whose two bars slide together before the
+  wordmark appears; then the page opens. Once per visit; not with reduced motion or when a link leads to a section.
+- Hero: the design's three pictures (since 1 Dec: A, the new second picture and D) rotate every 6.5 s; the squares
+  show the position and switch the picture on click. As on swissre.com the picture comes first, then its text slides
+  in. The red on the iPad home frame is treated as a mistake (not used).
 - Buttons fill with the style-guide green and grow slightly on hover, like swissre.com (no bottom-up wipe). The
   testimonial arrows and the back-to-top arrow do the same; arrows that cannot be pressed are grey.
 - Names in the top bar turn green on hover; in the menu the text and its dash turn green (no blue).
 - The menu unrolls downwards out of the bar (Swiss Re style).
 - Navigation as in the *V2* map in Figma (blue rectangles): Expertise → Unsere Leistung, Unsere Arbeitsweise,
-  PRS Academy, Lehrplan, Unsere Kunden; Über uns → Über uns, Unser Team (and Kontakt on phones).
+  PRS Academy, Lehrplan, Unsere Kunden; Über uns → Über uns, Unser Team, PRS Academy. On phones Über uns comes
+  first (v4 also lists Kontakt there).
 - Client logos scroll slowly and continuously.
 - Kept from v2: the count-up figures (Academy) and the moving illustrations for Modelle, Produkte & Prozesse and
   Standards.
 - No picture animations on scroll; the team page shows plain photos (no zoom).
-- Paintings: title, painter and year always bottom-left.
+- Paintings: title, painter and year appear bottom-left when the pointer is on the picture (always shown on touch
+  screens, which have no hover).
 - Team: 12 people with the v2 portraits (Carla Bellido Balbuena removed), in a new random order on every load.
-  *E-Mail* writes to the person; *Lebenslauf* opens the PRS LinkedIn page until personal profile URLs are added
-  (`linkedin` in `src/data/team.ts`).
+  *E-Mail* writes to solutions@prs-zug.com with the person's name in the subject (a personal address can be added
+  per person in the Studio); *Lebenslauf* and the LinkedIn icon open the PRS LinkedIn page until personal profile
+  URLs are added (Studio: *Team → LinkedIn*).
 - No news: no news page or section and no "Aktuelles" in the menu; v2's event notice (bottom left) is removed. The
   event card stays on the Academy and Lehrplan pages.
 - "Experts for Experts. In Zug since 2011." is removed from the footer ("Experts for Experts" stays as the label of
@@ -239,15 +246,20 @@ from 640 to 1099 px, the phone layout below 640 px.
 **Where the design was open or inconsistent**
 - Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations.
 - The red texts on the Expertise and Academy pages are kept as designed.
-- Hero pictures C and D are squeezed by about 20 % in Figma (the hero became 600 px high without new crops), and
-  the photos next to the text by about 6 % (now 580 × 440); they are shown undistorted with the same framing.
+- Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and the photos next to the text
+  by about 6 % (now 580 × 440); they are shown undistorted with the same framing.
 - Some desktop frames still have a 62 px bar; the "Navigation" component has 57 px, which is used everywhere.
 - Copy: Rebeca Juárez is "Aktuarin" (Figma: "Aktuar"); the phone Academy frame repeats the Expertise introduction, so
   the Academy text is used; "Unsere Angebot" → "Unser Angebot"; the Academy testimonials in Figma are three copies of
   one quote, so the three real ones are shown.
 - The iPad and phone frames leave out the testimonials, so v3 does too (v4 shows them).
 - "Leistungsüberblick ansehen" (Über uns) opens the Expertise page; there is no track-record page yet.
-- The bar keeps its height (62 px) when the menu opens (56.71 px in the Figma frame), so it does not jump.
+- The bar keeps its height (57 px) when the menu opens (77 px in the Figma drop-down), so it does not jump.
+- Über uns (1 Dec): the design puts the last buttons directly on the grey contact band; the 60 px gap of the phone
+  frame is kept.
+- iPad home (1 Dec): "Mehr erfahren" under the introduction (→ Über uns) and under both cards of *Unsere
+  Arbeitsweise* (→ Expertise, → Academy). The desktop and phone frames don't have them, so v3 shows them on iPads only;
+  v4 shows them at every size (keeping "Academy kennenlernen" for the Academy).
 
 **Pictures** are the original files of the Figma file, uploaded to Sanity with the design's framing stored as each
 picture's crop and focus point, and a crop of their own per screen size where the design has one (hero: desktop,
@@ -260,8 +272,8 @@ Everything in v3, plus:
 1. **The bar stays at hand:** it sticks to the top, slides away while scrolling down and comes back on the way up.
 2. **Kontakt** is always in the desktop bar; the current section and language are underlined; the footer links to
    the contact page too.
-3. **Hero:** the current dash fills up while its picture is shown, so the rotation is visible; pause/play button;
-   it pauses on hover and keyboard focus; swipe on touch screens; arrow keys on the dashes.
+3. **Hero:** pause/play button; the rotation pauses on hover and keyboard focus and waits for the logo intro;
+   swipe on touch screens; arrow keys on the squares.
 4. **Enquiry form** on the contact page (`/de/contact/#anfrage`): every "anfragen" button (Academy formats, topics,
    event) opens it with the subject filled in, instead of an empty e-mail. See *Enquiry form (v4)*.
 5. **Testimonials on phones** too, one at a time, with swipe and arrows.

@@ -56,7 +56,7 @@ const es: Interface = {
         links: [
           { label: 'Sobre nosotros', page: 'about' },
           { label: 'Nuestro equipo', page: 'team' },
-          { label: 'Contacto', page: 'contact', phoneOnly: true },
+          { label: 'PRS Academy', page: 'academy' },
         ],
       },
     ],

@@ -40,7 +40,7 @@ const de = {
     expertise: 'Expertise',
     about: 'Über uns',
     contact: 'Kontakt',
-    // Figma "Drop-down" (desktop) and "Phone Drop-down"; "Aktuelles" is left out for now (no news on the site)
+    // Figma "Drop-down" (desktop) and "Phone Drop-down" (1 Dec); "Aktuelles" is left out for now (no news on the site)
     groups: [
       {
         title: 'Expertise',
@@ -59,6 +59,7 @@ const de = {
         links: [
           { label: 'Über uns', page: 'about' },
           { label: 'Unser Team', page: 'team' },
+          { label: 'PRS Academy', page: 'academy' },
           { label: 'Kontakt', page: 'contact', phoneOnly: true },
         ],
       },

@@ -114,8 +114,10 @@ searchInput?.addEventListener('keydown', (e) => {
 });
 
 /* ------------------------------------------------------------------ hero: 3 slides, auto-rotating */
-// The current dash fills over INTERVAL (CSS animation); when it is full the next slide comes. Hover, keyboard
+// An invisible animation on the current square runs for INTERVAL; when it ends the next slide comes. Hover, keyboard
 // focus and the pause button pause that animation, so the timing pauses with it. Reduced motion: no rotation.
+// Each picture comes first, then its text slides in (Swiss Re): on load — after the logo intro on a first visit —
+// and on every change of slide.
 const hero = $('[data-hero]');
 if (hero) {
   const slides = $$('[data-slide]', hero);
@@ -123,15 +125,27 @@ if (hero) {
   const pauseBtn = $<HTMLButtonElement>('[data-hero-pause]', hero);
   const INTERVAL = 6500;
   hero.style.setProperty('--interval', `${INTERVAL}ms`);
+  const intro = document.documentElement.classList.contains('is-intro');
   let current = 0;
+  let textTimer = 0;
+  const textIn = (k: number, delay: number) => {
+    clearTimeout(textTimer);
+    textTimer = window.setTimeout(() => slides.forEach((s, j) => s.classList.toggle('is-in', j === k)), reduced ? 0 : delay);
+  };
   const show = (i: number) => {
+    slides[current]?.classList.remove('is-in'); // the old text fades with its picture
     current = (i + slides.length) % slides.length;
     slides.forEach((s, k) => {
       s.classList.toggle('is-active', k === current);
       if (k === current) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
     });
     dots.forEach((d, k) => d.setAttribute('aria-current', String(k === current)));
+    textIn(current, 550);
   };
+  // the first slide's time starts with its text (after the intro on a first visit)
+  if (intro) hero.classList.add('is-waiting');
+  textIn(0, intro ? 2250 : 350);
+  window.setTimeout(() => hero.classList.remove('is-waiting'), intro ? 2250 : 0);
   dots.forEach((d) => {
     d.addEventListener('click', () => show(Number(d.dataset.dot)));
     d.addEventListener('animationend', (e) => { if (!reduced && e.animationName === 'dot-fill') show(current + 1); });

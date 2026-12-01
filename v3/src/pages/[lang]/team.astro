@@ -7,6 +7,7 @@ import Icon from '../../components/Icon.astro';
 import { spaceStyle } from '../../lib/space';
 import { getContent, staticLangPaths, type Locale } from '../../i18n';
 import { team, personTitle, initials, COMPANY_LINKEDIN } from '../../data/team';
+import { EMAIL } from '../../data/offices';
 
 export function getStaticPaths() {
   return staticLangPaths();
@@ -20,7 +21,7 @@ const t = c.team;
     <p class="intro__text">{t.text}</p>
   </Intro>
 
-  <section class="team sp" style={spaceStyle({ d: [60, 60], p: [100, 60] })} aria-label={t.label}>
+  <section class="team sp" style={spaceStyle({ d: [0, 60], p: [20, 60] })} aria-label={t.label}>
     <ul class="team__grid" data-shuffle>
       {team.map((p) => (
         <li class="member">
@@ -48,7 +49,7 @@ const t = c.team;
               <p class="member__links">
                 <a href={p.linkedin ?? COMPANY_LINKEDIN} target="_blank" rel="noopener" aria-label={`${t.cvOf} ${p.name} (LinkedIn)`}>{t.cv} <Icon name="linkedin" /></a>
               </p>
-              <p class="member__links"><a href={`mailto:${p.email}`} aria-label={`${t.emailTo} ${p.name}`}>{t.email}</a></p>
+              <p class="member__links"><a href={p.email === EMAIL ? `mailto:${EMAIL}?subject=${encodeURIComponent(`${c.mail.subject} – ${p.name}`)}` : `mailto:${p.email}`} aria-label={`${t.emailTo} ${p.name}`}>{t.email}</a></p>
             </div>
           </div>
         </li>

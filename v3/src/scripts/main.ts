@@ -98,27 +98,38 @@ searchInput?.addEventListener('keydown', (e) => {
 });
 
 /* ------------------------------------------------------------------ hero: 3 slides, auto-rotating */
+// Each picture comes first, then its text slides in (Swiss Re): on load — after the logo intro on a first visit —
+// and on every change of slide. The squares at the bottom show the current slide and switch on click.
 const hero = $('[data-hero]');
 if (hero) {
   const slides = $$('[data-slide]', hero);
   const dots = $$<HTMLButtonElement>('[data-dot]', hero);
   const INTERVAL = 6500;
+  const intro = document.documentElement.classList.contains('is-intro');
   let current = 0;
   let timer = 0;
+  let textTimer = 0;
+  const textIn = (k: number, delay: number) => {
+    clearTimeout(textTimer);
+    textTimer = window.setTimeout(() => slides.forEach((s, j) => s.classList.toggle('is-in', j === k)), reduced ? 0 : delay);
+  };
   const show = (i: number) => {
+    slides[current]?.classList.remove('is-in'); // the old text fades with its picture
     current = (i + slides.length) % slides.length;
     slides.forEach((s, k) => {
       s.classList.toggle('is-active', k === current);
       if (k === current) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
     });
     dots.forEach((d, k) => d.setAttribute('aria-current', String(k === current)));
+    textIn(current, 550);
   };
   const schedule = () => {
     clearInterval(timer);
     if (!reduced) timer = window.setInterval(() => !document.hidden && show(current + 1), INTERVAL);
   };
   dots.forEach((d) => d.addEventListener('click', () => { show(Number(d.dataset.dot)); schedule(); }));
-  schedule();
+  textIn(0, intro ? 2250 : 350);
+  window.setTimeout(schedule, intro ? 2250 : 0);
 }
 
 /* ------------------------------------------------------------------ testimonials: move by one quote */

@@ -31,6 +31,7 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined);
 <html lang={c.htmlLang}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
@@ -54,6 +55,23 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined);
     {site && <link rel="alternate" hreflang="x-default" href={abs(href('de', page))} />}
   </head>
   <body data-page={page || 'home'} id="top">
+    <div class="intro-screen" data-intro aria-hidden="true" style={`--logo-mask:url(${withBase('/brand/prs-logo-1024.png')})`}>
+      <span class="intro-screen__logo"><span class="intro-screen__a"></span><span class="intro-screen__b"></span><span class="intro-screen__word"></span></span>
+    </div>
+    <script is:inline>
+      // First visit only (as in v1 and v2): skipped on later pages of the visit, with reduced motion and at anchors.
+      (function () {
+        var el = document.currentScript.previousElementSibling, seen = false;
+        try { seen = sessionStorage.getItem('prs-intro') === '1'; } catch (e) {}
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (seen || reduced || location.hash.length > 1) { el.remove(); return; }
+        try { sessionStorage.setItem('prs-intro', '1'); } catch (e) {}
+        document.documentElement.classList.add('is-intro');
+        el.addEventListener('animationend', function (e) {
+          if (e.target === el) { el.remove(); document.documentElement.classList.remove('is-intro'); }
+        });
+      })();
+    </script>
     <a class="skip-link" href="#main">{c.ui.skip}</a>
     <Header lang={lang} page={page} />
     <main id="main" tabindex="-1">

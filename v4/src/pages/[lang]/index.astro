@@ -1,6 +1,7 @@
 ---
 // Home — Figma 03_Web Design / "PRS Homepage" (desktop), "iPad Homepage", "iPhone 13 & 14 - 2".
-// Left out for now: the "Aktuelles" section (no news on the site yet).
+// Left out for now: the "Aktuelles" section (no news on the site yet). The "Mehr erfahren" buttons under the intro and
+// under "Expertise in Practice" come from the iPad frame (1 Dec) and are shown at every size here.
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Intro from '../../components/Intro.astro';
@@ -36,9 +37,10 @@ const first = h.slides[0].image;
 
   <Intro label={h.intro.label} space={{ d: [120, 90], p: [100, 100] }}>
     <p class="intro__text">{h.intro.text}</p>
+    <Button href={href(lang, 'about')} label={c.buttons.more} />
   </Intro>
 
-  <TitleBlock title={h.services.title} id="leistungen" space={{ d: [120, 30], t: [120, 30], p: [80, 20] }} />
+  <TitleBlock title={h.services.title} id="leistungen" space={{ d: [124, 34], t: [120, 30], p: [80, 20] }} />
   <Intro label={h.services.label} space={{ d: [60, 60], p: [40, 40] }} tailored>
     <p class="intro__text">{h.services.text}</p>
     <Button href={href(lang, 'expertise')} label={c.buttons.more} />
@@ -67,6 +69,7 @@ const first = h.slides[0].image;
         <h3 class="h2">{h.approach.practice.title}</h3>
         <CardImage img={h.approach.practice.image} label={c.ui.placeholder} />
         <p class="card__text">{h.approach.practice.text}</p>
+        <Button class="card__cta" href={href(lang, 'expertise', 'arbeitsweise')} label={c.buttons.more} />
       </article>
       <article class="card">
         <span class="line"></span>

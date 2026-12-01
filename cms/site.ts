@@ -136,7 +136,7 @@ const each = (v: any): Localized => ({ de: localize(v, 'de'), en: localize(v, 'e
 /* --------------------------------------------------------------------------------------------- pictures */
 interface Spec { aspect?: number; widths: number[]; quality: number; fit?: 'height' }
 const HERO = {
-  desktop: { aspect: 1440 / 600, widths: [960, 1520], quality: 78 },
+  desktop: { aspect: 1440 / 710, widths: [960, 1520], quality: 78 },
   ipad: { aspect: 834 / 700, widths: [834, 1520], quality: 78 },
   phone: { aspect: 390 / 600, widths: [780, 1170], quality: 78 },
 } satisfies Record<string, Spec>;
@@ -354,7 +354,9 @@ async function build(): Promise<Site> {
   return {
     copy: { de: copy('de'), en: copy('en'), es: copy('es') },
     team: members.map((m, i) => ({
-      key: m._key, name: m.name, title: each(m.title), country: m.country, photo: portraits[i], email: m.email, linkedin: m.linkedin || undefined,
+      key: m._key, name: m.name, title: each(m.title), country: m.country, photo: portraits[i],
+      // no personal address: the general one (Sanity "Allgemein")
+      email: m.email || d.settings.email, linkedin: m.linkedin || undefined,
     })),
     courses: (d.curriculum.courses ?? []).map((k: Doc) => ({
       id: k.anchor?.current || k._key, format: k.format, hours: k.hours, title: each(k.title), text: each(k.text),

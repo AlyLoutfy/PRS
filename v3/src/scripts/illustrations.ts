@@ -3,7 +3,10 @@ const INK = '53, 52, 47';
 const BLUE = '0, 111, 181';
 const RUST = '191, 71, 44';
 const SAGE = '94, 138, 104';
-const FONT = '500 10px "Inter Variable", Inter, "Helvetica Neue", Arial, sans-serif';
+// the site's text font (--sans: Suisse Intl, or the stand-in Inter when the licensed fonts are missing), so the
+// labels don't fetch a font of their own; read when this module loads (in the browser, after the styles)
+const SANS = getComputedStyle(document.documentElement).getPropertyValue('--sans').trim() || '"Helvetica Neue", Arial, sans-serif';
+const FONT = `500 10px ${SANS}`;
 const rgba = (c: string, a: number) => `rgba(${c}, ${a})`;
 
 interface Scene {

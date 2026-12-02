@@ -195,6 +195,17 @@ main:focus { outline: none; }
   .site-header[data-section='expertise'] .menu__col[data-section='expertise'],
   .site-header[data-section='about'] .menu__col[data-section='about'] { display: flex; }
   .menu__col > .menu__title { display: none; }
+  /* The dash and the slide of a hovered or current link are drawn without changing the column's width: in a centred
+     column a wider line (the longest one, e.g. "Unsere Arbeitsweise") would move the whole list (2 Dec). The line's
+     box keeps 30 px of room for the slide, which its negative margin takes back out of the column's width. */
+  .menu__links li { padding-right: 30px; margin-right: -30px; }
+  .menu__links a { position: relative; transition: color 0.2s var(--ease), transform 0.25s var(--ease-out); }
+  .menu__links a::before { position: absolute; left: -30px; top: calc(50% - 0.75px); }
+  .menu__links a[aria-current='page'] { transform: translateX(30px); }
+}
+@media (min-width: 1100px) and (hover: hover) {
+  .menu__links li:hover > a { color: var(--green); transform: translateX(30px); }
+  .menu__links li:hover > a::before { width: 18px; }
 }
 @media (hover: hover) {
   .menu__title a:hover, .menu__links a:hover { color: var(--green); }

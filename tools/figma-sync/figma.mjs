@@ -31,7 +31,8 @@ const [cmd, dir] = process.argv.slice(2);
 if (cmd === 'status') {
   const meta = await get('/meta');
   const versions = await get('/versions');
-  const comments = await get('/comments');
+  // comments need the token scope "Comments: Read-only"; without it they are simply not listed
+  const comments = await get('/comments').catch(() => ({ data: { comments: [] }, unreadable: true }));
   const file = meta.data?.file ?? meta.data ?? {};
   const lastEdit = file.last_touched_at ?? null;
   // the endpoints round differently (with / without milliseconds): compare as times, 1 s tolerance
@@ -43,7 +44,8 @@ if (cmd === 'status') {
   const changed = !!lastEdit && after(lastEdit);
   const blocked = state.tier1BlockedUntil && Date.parse(state.tier1BlockedUntil) > Date.now() ? state.tier1BlockedUntil : null;
   console.log(JSON.stringify({
-    changed, lastEdit, quietMinutes, savedVersionsSince: saved.map((v) => v.created_at), newComments: notes.map((c) => ({ at: c.created_at, node: c.client_meta?.node_id, text: c.message.slice(0, 300) })),
+    changed, lastEdit, quietMinutes, savedVersionsSince: saved.map((v) => v.created_at),
+    newComments: comments.unreadable ? 'not readable with this token' : notes.map((c) => ({ at: c.created_at, node: c.client_meta?.node_id, text: c.message.slice(0, 300) })),
     applied: state.applied, tier1BlockedUntil: blocked,
     next: !changed ? 'nothing to do' : blocked ? `wait: Figma limit until ${blocked}` : quietMinutes < state.quietMinutes ? `wait: last edit ${quietMinutes} min ago` : 'fetch nodes and apply',
   }, null, 2));

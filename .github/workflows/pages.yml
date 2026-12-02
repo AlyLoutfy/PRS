@@ -50,6 +50,9 @@ jobs:
           # PUBLIC_LEAD_ENDPOINT (Settings → Secrets and variables → Actions → Variables). Empty: the visitor's
           # e-mail app opens with the enquiry instead.
           PUBLIC_LEAD_ENDPOINT: ${{ vars.PUBLIC_LEAD_ENDPOINT }}
+          # opens the licensed fonts (tools/fonts/licensed-fonts.enc) for v3 and v4: the repository secret
+          # PRS_FONT_KEY (Settings → Secrets and variables → Actions → Secrets). Not set: the stand-in fonts.
+          PRS_FONT_KEY: ${{ secrets.PRS_FONT_KEY }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

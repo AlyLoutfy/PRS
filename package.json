@@ -9,12 +9,13 @@
     "dev:v1": "astro dev",
     "dev:v2": "astro dev --root v2",
     "dev:v4": "astro dev --root v4",
-    "build": "npm run build:v3 && npm run build:v1 && npm run build:v2 && npm run build:v4 && node tools/v3-redirects.mjs",
+    "build": "node tools/fonts/fonts.mjs unpack && npm run build:v3 && npm run build:v1 && npm run build:v2 && npm run build:v4 && node tools/v3-redirects.mjs",
     "build:v1": "astro build",
     "build:v2": "astro build --root v2",
     "build:v3": "astro build --root v3",
     "build:v4": "astro build --root v4",
-    "preview": "astro preview --root v3"
+    "preview": "astro preview --root v3",
+    "fonts": "node tools/fonts/fonts.mjs unpack"
   },
   "dependencies": {
     "@fontsource-variable/crimson-pro": "5.3.0",

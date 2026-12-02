@@ -1,20 +1,22 @@
 // v4 enquiry form: subject from the link (?thema=…), validation, sending and the result message.
-// With PUBLIC_LEAD_ENDPOINT the form POSTs this JSON (same shape as v2):
-//   { topic, name, email, company, phone, message, consent: true, language, page, submittedAt, _subject }
-// _subject is the e-mail subject for form services such as Formspree ("Anfrage – <topic>"); they also use
-// "email" as the reply address. Any 2xx answer counts as sent.
+// With PUBLIC_LEAD_ENDPOINT the form POSTs this JSON (v2 shape, plus the two name fields of the 2 Dec design):
+//   { topic, firstName, lastName, name, email, company, message, consent: true, language, page, submittedAt, _subject }
+// "name" is first and last name together (empty if both are). _subject is the e-mail subject for form services such
+// as Formspree ("Anfrage – <topic>"); they also use "email" as the reply address. Any 2xx answer counts as sent.
 // Without it, the visitor's e-mail app opens with the enquiry written out, and the page says so.
 type Strings = {
   address: string;
   subject: string;
   topicDefault: string;
+  /** first line of the message when a button sent the subject; {topic} is replaced */
+  about: string;
   submit: string;
   sending: string;
-  errors: { name: string; email: string; message: string; consent: string };
+  errors: { email: string; message: string; consent: string };
   success: { title: string; text: string };
   mail: { title: string; text: string; notOpened: string; copy: string; copied: string };
   failure: string;
-  mailFields: { name: string; company: string; email: string; phone: string };
+  mailFields: { name: string; company: string; email: string };
 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -24,50 +26,63 @@ export function initForm(form: HTMLFormElement) {
   const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
   const result = form.querySelector<HTMLElement>('[data-form-result]')!;
   const submit = form.querySelector<HTMLButtonElement>('[data-form-submit]')!;
+  const message = field('message') as HTMLTextAreaElement;
 
-  // subject from the button that led here
-  const thema = new URLSearchParams(location.search).get('thema');
-  if (thema) field('topic').value = thema.slice(0, 200);
+  // the message box grows with its text (browsers without field-sizing: content)
+  const grow = () => {
+    if (CSS.supports('field-sizing', 'content')) return;
+    message.style.height = 'auto';
+    message.style.height = `${message.scrollHeight + message.offsetHeight - message.clientHeight}px`;
+  };
+  message.addEventListener('input', grow);
 
-  const setError = (name: keyof Strings['errors'], show: boolean) => {
+  // subject from the button that led here: in the e-mail subject and as the first line of the message
+  const thema = new URLSearchParams(location.search).get('thema')?.trim().slice(0, 200);
+  if (thema) {
+    field('topic').value = thema;
+    if (!message.value) message.value = `${s.about.replace('{topic}', thema)}\n\n`;
+    grow();
+  }
+
+  const checks = {
+    email: () => EMAIL_RE.test(field('email').value.trim()),
+    message: () => !!message.value.trim(),
+    consent: () => (field('consent') as HTMLInputElement).checked,
+  };
+  type Check = keyof typeof checks;
+  const setError = (name: Check, show: boolean) => {
     const wrap = form.querySelector<HTMLElement>(`[data-field="${name}"]`);
     const err = wrap?.querySelector<HTMLElement>('.field__error');
-    const input = name === 'consent' ? field('consent') : field(name);
     if (!wrap || !err) return;
     wrap.classList.toggle('has-error', show);
     err.hidden = !show;
     err.textContent = show ? s.errors[name] : '';
-    input.setAttribute('aria-invalid', String(show));
+    field(name).setAttribute('aria-invalid', String(show));
   };
   const check = () => {
-    const bad: (keyof Strings['errors'])[] = [];
-    if (!field('name').value.trim()) bad.push('name');
-    if (!EMAIL_RE.test(field('email').value.trim())) bad.push('email');
-    if (!field('message').value.trim()) bad.push('message');
-    if (!(field('consent') as HTMLInputElement).checked) bad.push('consent');
-    (['name', 'email', 'message', 'consent'] as const).forEach((n) => setError(n, bad.includes(n)));
+    const bad = (Object.keys(checks) as Check[]).filter((n) => !checks[n]());
+    (Object.keys(checks) as Check[]).forEach((n) => setError(n, bad.includes(n)));
     return bad;
   };
   // clear an error as soon as it is fixed
-  ['name', 'email', 'message', 'consent'].forEach((n) =>
+  (Object.keys(checks) as Check[]).forEach((n) =>
     field(n).addEventListener(n === 'consent' ? 'change' : 'input', () => {
       if (form.querySelector(`[data-field="${n}"]`)?.classList.contains('has-error')) check();
     }),
   );
 
   const topic = () => field('topic').value.trim() || s.topicDefault;
+  const name = () => [field('firstName').value.trim(), field('lastName').value.trim()].filter(Boolean).join(' ');
   const mailBody = () => {
     const f = s.mailFields;
     const company = field('company').value.trim();
-    const phone = field('phone').value.trim();
     return [
-      field('message').value.trim(),
+      message.value.trim(),
       '',
       '—',
-      `${f.name}: ${field('name').value.trim()}`,
+      name() ? `${f.name}: ${name()}` : null,
       company ? `${f.company}: ${company}` : null,
       `${f.email}: ${field('email').value.trim()}`,
-      phone ? `${f.phone}: ${phone}` : null,
     ].filter((l) => l !== null).join('\n');
   };
   const show = (html: string) => {
@@ -81,7 +96,7 @@ export function initForm(form: HTMLFormElement) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const bad = check();
-    if (bad.length) { field(bad[0] === 'consent' ? 'consent' : bad[0]).focus(); return; }
+    if (bad.length) { field(bad[0]).focus(); return; }
     if ((field('website') as HTMLInputElement).value) return; // bot trap
     const subject = `${s.subject} – ${topic()}`;
     if (endpoint) {
@@ -94,8 +109,8 @@ export function initForm(form: HTMLFormElement) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
-            topic: topic(), name: field('name').value.trim(), email: field('email').value.trim(),
-            company: field('company').value.trim(), phone: field('phone').value.trim(), message: field('message').value.trim(),
+            topic: topic(), firstName: field('firstName').value.trim(), lastName: field('lastName').value.trim(), name: name(),
+            email: field('email').value.trim(), company: field('company').value.trim(), message: message.value.trim(),
             consent: true, language: form.dataset.lang, page: location.pathname, submittedAt: new Date().toISOString(),
             _subject: subject,
           }),
@@ -104,6 +119,7 @@ export function initForm(form: HTMLFormElement) {
         clearTimeout(timer);
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
+        grow();
         show(`<p class="h4">${esc(s.success.title)}</p><p>${esc(s.success.text)}</p>`);
       } catch {
         show(`<p>${esc(s.failure)} <a href="mailto:${s.address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailBody())}">${s.address}</a>.</p>`);

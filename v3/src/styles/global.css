@@ -73,13 +73,15 @@ main:focus { outline: none; }
 .is-red { color: var(--red); } /* red text exactly where the design has it (Academy testimonials, contact page) */
 
 /* Vertical trim (Figma "leading trim: cap height", 2 Dec): a text's box runs from the top of its capitals to its
-   baseline, so every space in the design is measured between capitals and baselines. A line adds (1lh − 1cap) / 2
-   above the capitals and below the baseline with these fonts (exact for Inter, within half a pixel for the serif),
-   so that much is taken off above the first and below the last line. As in the file, the 20 px labels, the
+   baseline, so every space in the design is measured between capitals and baselines. A line adds about
+   (1lh − 1cap) / 2 above the capitals and below the baseline, so that much is taken off above the first and below
+   the last line. The licensed fonts set their capitals slightly above the middle of the line (Suisse Intl by
+   0.0535 em, SangBleu Republic by 0.0245 em, from their metrics): Base.astro sets that as --trim-up when they are
+   there, and the trim moves by it (exact; the stand-ins Inter and Source Serif 4 need none). As in the file, the 20 px labels, the
    separators, buttons and picture captions keep their full line height. Trimmed texts sit in flex or grid
    containers, where these margins do not collapse. */
 .h1, .h2, .h4, .b2, .b3, .b4, .intro__label, .intro__text, .intro__list, .card__text, .card__list, .quote__text, .quote__by,
-.course__meta, .member__lines > p, .office__lines, .menu__links li { margin-block: calc((1cap - 1lh) / 2); }
+.course__meta, .member__lines > p, .office__lines, .menu__links li { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 .hyphens { hyphens: auto; -webkit-hyphens: auto; }
 
 /* links that turn green on hover (the primary colour, used for buttons) */
@@ -410,19 +412,18 @@ main:focus { outline: none; }
 
 /* ------------------------------------------------------------------ team (Figma "Team" / "Team Member") */
 .team { padding-inline: clamp(24px, 3.264vw, 47px); }
-.team__grid { max-width: 1346px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 30px; row-gap: 105px; }
+.team__grid { max-width: 1346px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 30px; row-gap: 90px; }
 .member__photo { position: relative; aspect-ratio: 1; background: var(--tile); overflow: hidden; }
 .member__photo img { width: 100%; height: 100%; object-fit: cover; }
 .member__initials { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 450; font-size: 45px; color: rgba(53, 52, 47, 0.66); }
 .member__info { margin-top: 30px; display: flex; flex-direction: column; gap: 30px; }
-.member__lines { display: flex; flex-direction: column; gap: 10px; font-size: 18px; line-height: 1.5; }
+.member__lines { display: flex; flex-direction: column; gap: 15px; font-size: 18px; line-height: 1.5; }
 .member__links a { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; line-height: 1.5; transition: color 0.2s var(--ease); }
 .member__links svg { width: 13px; height: 13px; }
 @media (hover: hover) { .member__links a:hover { color: var(--green); } }
 
 /* ------------------------------------------------------------------ offices (Figma "Kontakt") + footer */
 .offices { background: var(--grey); border-top: var(--hair); padding-top: 30px; padding-bottom: 30px; }
-.offices--page { background: var(--white); border-top: 0; padding-block: 0; }
 .offices__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; min-height: 220px; }
 .office { display: flex; flex-direction: column; gap: 30px; }
 .office__lines { font-size: 18px; line-height: 1.5; }
@@ -476,7 +477,7 @@ main:focus { outline: none; }
 .event-banner__tab, .event-banner__body { opacity: 0; transition: opacity 0.2s linear; }
 .event-banner.is-in .event-banner__tab, .event-banner.is-in .event-banner__body { opacity: 1; transition: opacity 0.45s linear 0.35s; }
 .event-banner__tab { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 15px; border-bottom: var(--hair); }
-.event-banner__label { font-size: 18px; line-height: 1.5; margin-block: calc((1cap - 1lh) / 2); }
+.event-banner__label { font-size: 18px; line-height: 1.5; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 .event-banner__close { width: 33px; height: 33px; margin: -10px; display: grid; place-items: center; color: var(--ink); transition: color 0.2s var(--ease); }
 .event-banner__close svg { width: 13px; height: 13px; }
 @media (hover: hover) { .event-banner__close:hover { color: var(--green); } }
@@ -536,8 +537,8 @@ main:focus { outline: none; }
   .offices__grid { grid-template-columns: 1fr; gap: 60px; min-height: 0; }
   .footer__row { flex-direction: column-reverse; align-items: stretch; gap: 0; padding: 0; }
   .footer__links { flex-direction: column; align-items: flex-start; gap: 30px; padding: 30px var(--gutter); }
-  .footer__links a:not(.footer__linkedin) { margin-block: calc((1cap - 1lh) / 2); } /* trimmed: 30 px between the links */
-  .footer__copy { padding: calc(10px - (1lh - 1cap) / 2) var(--gutter); border-top: var(--hair); } /* 10 px to the trimmed line */
+  .footer__links a:not(.footer__linkedin) { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); } /* trimmed: 30 px between the links */
+  .footer__copy { padding: calc(10px - (1lh - 1cap) / 2 + var(--trim-up, 0em)) var(--gutter) calc(10px - (1lh - 1cap) / 2 - var(--trim-up, 0em)); border-top: var(--hair); } /* 10 px to the trimmed line */
 }
 
 /* ================================================================== phone: < 640 px (phone frames, 390 px) */
@@ -563,7 +564,7 @@ main:focus { outline: none; }
   .intro__row { display: flex; flex-direction: column; gap: 30px; width: auto; }
   .intro__body { gap: 30px; }
   .intro__label { text-align: center; } /* centred on phones (2 Dec) */
-  .intro--tailored .intro__label, .intro__label--20 { font-size: 18px; margin-block: calc((1cap - 1lh) / 2); }
+  .intro--tailored .intro__label, .intro__label--20 { font-size: 18px; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
   .intro__list { font-size: 14px; padding-left: 21px; margin-block: 0; } /* 14 px, not trimmed */
   .title-block { padding-inline: 20px; }
   .title-block .h1 { font-size: 26px; line-height: 1.4; }
@@ -598,35 +599,49 @@ main:focus { outline: none; }
   .offices__grid { display: flex; flex-direction: column; gap: 60px; }
 }
 
-/* ------------------------------------------------------------------ enquiry form (contact page; as in v4, not in Figma) */
-.form { margin-top: 10px; display: flex; flex-direction: column; gap: 30px; width: 100%; }
+/* ------------------------------------------------------------------ enquiry form (Figma "Kontakt Forumular", 2 Dec) */
+/* in the text column of the introduction above it: boxes 53 px high with the field name inside, 60 px apart (the
+   two names side by side, 30 px apart), the consent box 30 px below, the button 30 px below that */
+.contact-form .form { grid-column: 2; }
+.form { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; width: 100%; }
+.form__fields { align-self: stretch; display: flex; flex-direction: column; gap: 60px; }
 .form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
-.field { display: flex; flex-direction: column; gap: 6px; }
-.field__label { font-size: 16px; line-height: 1.5; }
-.field__label small { font-size: 14px; color: #6b6a65; }
+.field { display: flex; flex-direction: column; gap: 8px; }
 .field__input {
-  width: 100%; border: 0; border-bottom: var(--hair); border-radius: 0; background: none; padding: 6px 0 8px; color: var(--ink);
-  font: inherit; font-size: 18px; line-height: 1.5; outline: none; transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  display: block; width: 100%; height: 53px; margin: 0; padding: 0 15px; border: var(--hair); border-radius: 0;
+  background: var(--white); color: var(--ink); font: inherit; font-size: 18px; line-height: 1.5; outline: none;
+  appearance: none; transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
-textarea.field__input { resize: vertical; min-height: 140px; }
-.field__input:focus { border-bottom-color: var(--green); box-shadow: 0 1px 0 var(--green); }
-.has-error .field__input { border-bottom-color: var(--red); box-shadow: 0 1px 0 var(--red); }
+.field__input::placeholder { color: var(--ink); opacity: 1; }
+/* one line like the other boxes; grows with the text (form.ts where field-sizing is not supported) */
+textarea.field__input { height: auto; min-height: 53px; max-height: 70vh; padding-block: 12px; resize: vertical; field-sizing: content; }
+.field__input:focus { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.has-error .field__input { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
 .field__error { font-size: 14px; line-height: 1.5; color: var(--red); }
-.consent { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 12px; align-items: start; font-size: 16px; line-height: 1.5; }
-.consent input { width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--green); }
-.consent a { text-decoration: underline; text-underline-offset: 3px; }
-.consent .field__error { grid-column: 2; }
+/* a 20 px square with a 1 px line, the text 15 px to its right and centred on it; ticked: green with a white tick */
+.consent { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 15px; align-items: start; font-size: 18px; line-height: 1.5; }
+.consent input {
+  appearance: none; width: 20px; height: 20px; margin: 0; border: 1px solid var(--ink); border-radius: 0; background: var(--white);
+  cursor: pointer; transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.consent input:checked {
+  border-color: var(--green); background: var(--green) no-repeat center / 14px 14px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.3l3.2 3.2L12 3.6' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+.consent input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.consent.has-error input { border-color: var(--red); }
+.consent label { margin-block: calc((20px - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); cursor: pointer; }
+.consent a { text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s var(--ease); }
+@media (hover: hover) { .consent a:hover { color: var(--green); } }
+.consent .field__error { grid-column: 2; margin-top: 8px; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.form__foot { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-.form__note { font-size: 14px; line-height: 1.5; color: #6b6a65; }
-.form__result { padding: 24px 0 0; border-top: var(--hair); display: flex; flex-direction: column; gap: 12px; align-items: flex-start; font-size: 18px; line-height: 1.5; }
+.form__result { align-self: stretch; padding: 24px 0 0; border-top: var(--hair); display: flex; flex-direction: column; gap: 12px; align-items: flex-start; font-size: 18px; line-height: 1.5; }
 .form__result a { text-decoration: underline; text-underline-offset: 3px; }
 .form__result:focus { outline: none; }
 .form__result[hidden] { display: none; }
 
 @media (max-width: 639px) {
-  .form__row { grid-template-columns: 1fr; }
-  .form { gap: 24px; }
+  .form__fields, .form__row { grid-template-columns: 1fr; gap: 30px; } /* one box below the other (no phone frame yet) */
 }
 
 /* ------------------------------------------------------------------ reduced motion */

@@ -11,12 +11,30 @@ import Icon from '../components/Icon.astro';
 import { getContent, href, locales, type Locale, type PageSlug } from '../i18n';
 import { withBase } from '../lib/url';
 
+// Fonts: the design's Suisse Intl (300, 400, 600) and SangBleu Republic Book (450), self-hosted from public/fonts
+// when the build has them (licensed to PRS; tools/fonts/fonts.mjs). Otherwise the free stand-ins Inter and
+// Source Serif 4, which the font stacks in global.css name after them.
+declare const __LICENSED_FONTS__: boolean;
+const licensedFonts = __LICENSED_FONTS__;
+const FONTS = [
+  ['Suisse Intl', 300, 'SuisseIntl-Light'],
+  ['Suisse Intl', 400, 'SuisseIntl-Regular'],
+  ['Suisse Intl', 600, 'SuisseIntl-Semibold'],
+  ['SangBleu Republic', 450, 'SangBleuRepublic-Book'],
+] as const;
+const fontCss = licensedFonts
+  ? FONTS.map(([family, weight, file]) => `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(${withBase(`/fonts/${file}.woff2`)}) format('woff2')}`).join('') +
+    // the stacks without the stand-ins, so the browser never fetches them as well; --trim-up: global.css, vertical trim
+    "html:root{--sans:'Suisse Intl','Helvetica Neue',Arial,sans-serif;--serif:'SangBleu Republic',Georgia,'Times New Roman',serif;--trim-up:0.0535em}" +
+    '.h1,.h2,.h4{--trim-up:0.0245em}'
+  : '';
+
 interface Props {
   lang: Locale;
   page: PageSlug;
   title: string;
   description?: string;
-  /** the grey offices band above the footer (the contact page shows its own) */
+  /** the grey offices band above the footer (every page since 2 Dec, 16:16 UTC) */
   offices?: boolean;
   /** the page's largest picture, fetched first (home: the first hero slide) */
   preload?: { srcset: string; sizes: string; media?: string }[];
@@ -42,8 +60,18 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined);
     <link rel="icon" type="image/png" sizes="64x64" href={withBase('/favicon-64.png')} />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     {preload.map((p) => <link rel="preload" as="image" imagesrcset={p.srcset} imagesizes={p.sizes} media={p.media} fetchpriority="high" />)}
-    <link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={serifLatin} crossorigin />
+    {licensedFonts ? (
+      <>
+        <link rel="preload" as="font" type="font/woff2" href={withBase('/fonts/SuisseIntl-Regular.woff2')} crossorigin />
+        <link rel="preload" as="font" type="font/woff2" href={withBase('/fonts/SangBleuRepublic-Book.woff2')} crossorigin />
+        <style is:inline set:html={fontCss} />
+      </>
+    ) : (
+      <>
+        <link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin />
+        <link rel="preload" as="font" type="font/woff2" href={serifLatin} crossorigin />
+      </>
+    )}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={c.meta.siteName} />
     <meta property="og:title" content={fullTitle} />

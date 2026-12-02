@@ -39,12 +39,13 @@ const log = (...a) => console.log(...a);
   // form
   await p.goto(base + '/de/contact/?thema=Workshop%20(16%20Stunden)#anfrage', { waitUntil: 'networkidle' });
   await p.waitForTimeout(300);
-  log('form subject prefilled:', await p.inputValue('#f-topic'));
+  log('form subject:', await p.inputValue('input[name="topic"]'), '| message starts:', JSON.stringify(await p.inputValue('#f-message')));
   await p.click('[data-form-submit]');
   await p.waitForTimeout(200);
   log('errors shown:', await p.locator('.field__error:not([hidden])').count(), '| focused:', await p.evaluate(() => document.activeElement.id));
   await p.screenshot({ path: `${out}/form-errors.png`, fullPage: false });
-  await p.fill('#f-name', 'Test Person');
+  await p.fill('#f-first', 'Test');
+  await p.fill('#f-last', 'Person');
   await p.fill('#f-email', 'test@example.com');
   await p.fill('#f-message', 'Wir interessieren uns für einen Workshop.');
   await p.check('#f-consent');

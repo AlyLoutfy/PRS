@@ -1,10 +1,14 @@
 ---
-// v4: enquiry form (contact page, #anfrage). Every "anfragen" button of the site leads here with the subject
-// filled in (?thema=…). It works in three ways, so no enquiry is lost while there is no backend yet:
-//  1. PUBLIC_LEAD_ENDPOINT set at build time → the script (src/scripts/form.ts) POSTs JSON to it.
+// v4: enquiry form of the contact page (#anfrage) — Figma "Kontakt Forumular" (2 Dec, 16:16 UTC): boxes with the
+// field name inside (Vorname | Nachname, E-Mail *, Firma, Nachricht *), the consent box with the link to the privacy
+// policy, and "Nachricht senden". The field names are the boxes' placeholders; each box also has a label for screen
+// readers. Every "anfragen" button of the site leads here with the subject (?thema=…): it goes into the e-mail subject
+// and the first line of the message (src/scripts/form.ts). It works in three ways, so no enquiry is lost while there
+// is no backend yet:
+//  1. PUBLIC_LEAD_ENDPOINT set at build time → the script POSTs JSON to it.
 //  2. No endpoint (today) → the script opens the visitor's e-mail app with the enquiry written out.
 //  3. No JavaScript → the browser submits the form itself as an e-mail (mailto:).
-// Same variable and payload as v2 (README "Enquiry form").
+// Same variable as v2 (README "Enquiry form").
 import { getContent, href, type Locale } from '../i18n';
 import { EMAIL } from '../data/offices';
 
@@ -25,47 +29,40 @@ const strings = JSON.stringify({ ...f, address: EMAIL, subject: c.mail.subject }
   data-endpoint={endpoint || undefined}
   data-lang={lang}
 >
-  <div class="field">
-    <label class="field__label" for="f-topic">{f.topic}</label>
-    <input class="field__input" id="f-topic" name="topic" type="text" value={f.topicDefault} data-default={f.topicDefault} autocomplete="off" />
-  </div>
-  <div class="form__row">
-    <div class="field" data-field="name">
-      <label class="field__label" for="f-name">{f.name}</label>
-      <input class="field__input" id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-error" />
-      <p class="field__error" id="f-name-error" hidden></p>
+  <input type="hidden" name="topic" value={f.topicDefault} />
+  <div class="form__fields">
+    <div class="form__row">
+      <div class="field">
+        <label class="sr-only" for="f-first">{f.firstName}</label>
+        <input class="field__input" id="f-first" name="firstName" type="text" autocomplete="given-name" placeholder={f.firstName} />
+      </div>
+      <div class="field">
+        <label class="sr-only" for="f-last">{f.lastName}</label>
+        <input class="field__input" id="f-last" name="lastName" type="text" autocomplete="family-name" placeholder={f.lastName} />
+      </div>
     </div>
     <div class="field" data-field="email">
-      <label class="field__label" for="f-email">{f.email}</label>
-      <input class="field__input" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required aria-describedby="f-email-error" />
+      <label class="sr-only" for="f-email">{f.email}</label>
+      <input class="field__input" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required aria-describedby="f-email-error" placeholder={`${f.email} *`} />
       <p class="field__error" id="f-email-error" hidden></p>
     </div>
-  </div>
-  <div class="form__row">
     <div class="field">
-      <label class="field__label" for="f-company">{f.company} <small>{f.optional}</small></label>
-      <input class="field__input" id="f-company" name="company" type="text" autocomplete="organization" />
+      <label class="sr-only" for="f-company">{f.company}</label>
+      <input class="field__input" id="f-company" name="company" type="text" autocomplete="organization" placeholder={f.company} />
     </div>
-    <div class="field">
-      <label class="field__label" for="f-phone">{f.phone} <small>{f.optional}</small></label>
-      <input class="field__input" id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" />
+    <div class="field" data-field="message">
+      <label class="sr-only" for="f-message">{f.message}</label>
+      <textarea class="field__input" id="f-message" name="message" rows="1" maxlength="3000" required aria-describedby="f-message-error" placeholder={`${f.message} *`}></textarea>
+      <p class="field__error" id="f-message-error" hidden></p>
     </div>
-  </div>
-  <div class="field" data-field="message">
-    <label class="field__label" for="f-message">{f.message}</label>
-    <textarea class="field__input" id="f-message" name="message" rows="5" maxlength="3000" required aria-describedby="f-message-error"></textarea>
-    <p class="field__error" id="f-message-error" hidden></p>
   </div>
   <div class="consent" data-field="consent">
     <input type="checkbox" id="f-consent" name="consent" value="yes" required aria-describedby="f-consent-error" />
-    <label for="f-consent">{f.consent} <a href={href(lang, 'legal', 'datenschutz')}>{f.privacy}</a></label>
+    <label for="f-consent">{f.consent[0]}<a href={href(lang, 'legal', 'datenschutz')} target="_blank" rel="noopener">{f.privacy}</a>{f.consent[1]}<span aria-hidden="true"> *</span></label>
     <p class="field__error" id="f-consent-error" hidden></p>
   </div>
   <p class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></p>
-  <div class="form__foot">
-    <button class="btn" type="submit" data-form-submit>{f.submit}</button>
-    <p class="form__note">{f.required}</p>
-  </div>
+  <button class="btn" type="submit" data-form-submit>{f.submit}</button>
   <div class="form__result" data-form-result role="status" tabindex="-1" hidden></div>
   <script type="application/json" data-form-strings set:html={strings} />
 </form>

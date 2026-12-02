@@ -195,13 +195,23 @@ v3 and v4 follow them.
 
 ## Fonts
 
-The Figma styles use **SangBleu Republic** (headings, Medium) and **Suisse Int'l** (text, Regular/Book) by Swiss
-Typefaces — as *Trial* versions, which are not licensed for websites. The CSS already lists `'SangBleu Republic'`
-and `'Suisse Intl'` first; once PRS buys web licences, add the `@font-face` rules under those names and they take
-over. Until then the sites fall back to free, self-hosted fonts:
+The design uses **SangBleu Republic** (headings) and **Suisse Intl** (text) by Swiss Typefaces. PRS bought a company
+licence on 2 Dec 2026; since then v3 and v4 use them: Suisse Intl Light (300, the 22 px text),
+Regular (400) and Semibold (600), and SangBleu Republic Book (450), self-hosted as WOFF2.
 
-- v1 and v2: Crimson Pro and Inter. v2 tightens heading line-height (1.16–1.3 instead of 1.5) for the stand-in serif;
-  revisit with the licensed fonts.
+**The font files are not in this repository in readable form.** The licence allows them on PRS's website but not
+anywhere third parties can take the files (EULA C.3, D.1), and the repository is public. They are stored encrypted
+in `tools/fonts/licensed-fonts.enc`; the build unpacks them into `v3/public/fonts` and `v4/public/fonts` (ignored by
+git) with the key in the repository secret **`PRS_FONT_KEY`** (Settings → Secrets and variables → Actions →
+*Secrets*), see `tools/fonts/fonts.mjs`. Without the key the build goes on with the free stand-ins and says so in
+the Actions log. Locally, either set `PRS_FONT_KEY` and run `npm run fonts`, or copy the four `.woff2` files of the
+PRS font package into both folders. New font files: `PRS_FONT_KEY=… node tools/fonts/fonts.mjs pack <folder>`. For
+launch, the licence also asks that the site runs on a domain of PRS (the preview runs on github.io).
+
+Stand-ins, used when the licensed files are missing:
+
+- v1 and v2 (always): Crimson Pro and Inter. v2 tightens heading line-height (1.16–1.3 instead of 1.5) for the
+  stand-in serif.
 - v3 and v4: **Source Serif 4** (weight 450, as the design) and **Inter** (Regular), chosen by setting the design's
   texts in candidate fonts and comparing the widths with the Figma text boxes, so lines break where they break in the
   design. Sizes and line heights are the style guide's (since 1 Dec, evening: H1 47/125 %, H2 26/140 %, H3 20/140 %
@@ -211,7 +221,7 @@ over. Until then the sites fall back to free, self-hosted fonts:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 2 Dec 2026, 13:58 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 2 Dec 2026, 16:16 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -219,6 +229,17 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 2 Dec, late afternoon (to 16:16 UTC)**
+- The file now uses the licensed fonts (no more *Trial*), and so does the site (see *Fonts*).
+- Contact page: the designed form (*Kontakt Forumular*) in the text column, 150 px below the introduction: boxes with
+  the field name inside (Vorname and Nachname side by side, E-Mail *, Firma, Nachricht *), 60 px apart, the consent
+  box with the link to the privacy policy, and *Nachricht senden*; then the grey offices band as on every page. The
+  subject from an "anfragen" button goes into the e-mail subject and the first line of the message ("Ich
+  interessiere mich für «…».") instead of a subject field. Phones: the boxes one below the other, 30 px apart (the
+  phone frame still shows the earlier contact page).
+- Team: the person's details 15 px apart, rows 90 px apart, 120 px below the last row.
+- PRS Academy: 90 px below the enquiry text.
 
 **Revision of 2 Dec, afternoon (to 13:58 UTC)**
 - H1 55 px (hero, section titles, headings beside the photos, figures).
@@ -240,8 +261,8 @@ from 640 to 1099 px, the phone layout below 640 px.
 - *Vertical trim:* the file now trims texts to their capitals and baseline, so every space is measured between the
   top of the capitals and the baseline. The site does the same: each such text loses the part of its line height
   above the capitals and below the baseline (`margin-block: calc((1cap - 1lh) / 2)`, see "vertical trim" in
-  `global.css`; exact for Inter, within half a pixel for the serif; browsers without the `cap` unit show slightly
-  more space). The 20 px labels, separators, buttons and picture captions keep their line height, as in the file.
+  `global.css`; with the licensed fonts corrected by `--trim-up`, as their capitals sit a little above the middle of
+  the line; browsers without the `cap` unit show slightly more space). The 20 px labels, separators, buttons and picture captions keep their line height, as in the file.
 - Page introductions 120 px above and 150 px below the text (phones 100 / 120); section titles of the home page in a
   218 px band; card titles 20 px everywhere.
 - Expertise and PRS Academy without section titles and red labels: the title is now the introduction's label
@@ -295,9 +316,8 @@ from 640 to 1099 px, the phone layout below 640 px.
 - "Experts for Experts. In Zug since 2011." is removed from the footer ("Experts for Experts" stays as the label of
   the homepage introduction, as in the design).
 - Curriculum kept: the 19 topics in the Figma grid.
-- Enquiry form (1 Dec, not in the design): the contact page has the same form as v4 (`#anfrage`), and every
-  "anfragen" button of the site leads to it with the subject filled in, instead of opening an e-mail. Connecting it
-  to a form service: see *Enquiry form (v2)*.
+- Enquiry form (`#anfrage`, as designed since 2 Dec, 16:16 UTC): every "anfragen" button of the site leads to it
+  with the subject filled in, instead of opening an e-mail. Connecting it to a form service: see *Enquiry form (v4)*.
 
 **Where the design was open or inconsistent**
 - Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations
@@ -317,8 +337,9 @@ from 640 to 1099 px, the phone layout below 640 px.
 - Card titles: 20 px everywhere since 2 Dec ("Kommende Veranstaltung" 26 px on iPads, as in the iPad frame).
 - 2 Dec: the iPad home frame lists "Standards & Regulierung" twice; the second service stays "Produkte & Prozesse".
   The new frame of hero picture 2 carries the text of picture A; the slide keeps its own text. The phone Academy
-  figures use 16 px semibold for all three labels (the file has one at 18 px regular). The contact page shows the
-  enquiry form where the design has a "Kontakt aufnehmen" button. iPad buttons stay 44 px high (55 px in the file).
+  figures use 16 px semibold for all three labels (the file has one at 18 px regular). The phone contact frame still
+  has the earlier "Kontakt aufnehmen" button and white offices; phones show the designed form and the offices band
+  like the desktop. iPad buttons stay 44 px high (55 px in the file).
 - iPad home (1 Dec): "Mehr erfahren" under the introduction (→ Über uns) and under both cards of *Unsere
   Arbeitsweise* (→ Expertise, → Academy). The desktop and phone frames don't have them, so v3 shows them on iPads only;
   v4 shows them at every size (keeping "Academy kennenlernen" for the Academy).
@@ -343,12 +364,14 @@ Everything in v3, plus:
 
 ## Enquiry form (v4)
 
-Files: `v4/src/components/EnquiryForm.astro`, `v4/src/scripts/form.ts`. Fields: subject (filled in by the button that
-led there), name, e-mail, company and phone (optional), message, consent. It uses the same variable as v2: without
-`PUBLIC_LEAD_ENDPOINT` it opens the visitor's e-mail app with the enquiry written out and says so on the page (with a
-copy button); with it (see *Enquiry form (v2)* for the GitHub variable and Formspree), it POSTs
-`{ topic, name, email, company, phone, message, consent, language, page, submittedAt, _subject }` as JSON. CORS and the
-`website` bot trap work as described for v2.
+Files: `v4/src/components/EnquiryForm.astro`, `v4/src/scripts/form.ts` (v3 has the same form). Fields as designed
+on 2 Dec: first and last name and company (optional), e-mail, message, consent; the subject comes from the button
+that led there (`?thema=…`, also the first line of the message) and is otherwise "Allgemeine Anfrage". It uses the
+same variable as v2: without `PUBLIC_LEAD_ENDPOINT` it opens the visitor's e-mail app with the enquiry written out
+and says so on the page (with a copy button); with it (see *Enquiry form (v2)* for the GitHub variable and
+Formspree), it POSTs `{ topic, firstName, lastName, name, email, company, message, consent, language, page,
+submittedAt, _subject }` as JSON (`name` is both names together). CORS and the `website` bot trap work as described
+for v2.
 
 ## Content (Sanity) — v3 and v4
 
@@ -444,6 +467,6 @@ Paths are relative to the version's folder (`./` for v1, `v2/`, `v3/`, `v4/`).
   `src/content.ts`; `src/i18n` holds only interface texts, `src/data/` hands the team, curriculum, offices and logos
   to the pages · all styles in `src/styles/global.css` (tokens at the top, one block per Figma component, the iPad and
   phone layouts in two media queries; v4's additions are in the last block) · behaviour in `src/scripts/main.ts`
-  (no hero, globe or animation library) · v4 only: enquiry form `src/components/EnquiryForm.astro` +
-  `src/scripts/form.ts`
+  (no hero, globe or animation library) · enquiry form `src/components/EnquiryForm.astro` + `src/scripts/form.ts` ·
+  licensed fonts: `tools/fonts/` (encrypted; see *Fonts*), loaded in `src/layouts/Base.astro`
 - Studio (editing screens): `studio/` — content model `studio/schemaTypes/`, menu `studio/structure.ts`

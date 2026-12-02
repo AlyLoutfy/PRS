@@ -26,6 +26,7 @@ const de = {
     slide: 'Bild',
     slides: 'Bilder',
     toTop: 'Nach oben',
+    facts: 'PRS in Zahlen',
     close: 'Schliessen',
     version: 'Version',
     countries: { ch: 'Schweiz', si: 'Slowenien', mx: 'Mexiko', pe: 'Peru', ec: 'Ecuador' },
@@ -41,7 +42,8 @@ const de = {
     expertise: 'Expertise',
     about: 'Über uns',
     contact: 'Kontakt',
-    // Figma "Drop-down" (desktop) and "Phone Drop-down" (1 Dec); "Aktuelles" is left out for now (no news on the site)
+    // Figma "Drop-down Expertise", "Drop-down Über uns" and "Phone Drop-down" (2 Dec); "Aktuelles" leads to the PRS
+    // LinkedIn page (no news page on the site)
     groups: [
       {
         title: 'Expertise',
@@ -60,7 +62,7 @@ const de = {
         links: [
           { label: 'Über uns', page: 'about' },
           { label: 'Unser Team', page: 'team' },
-          { label: 'PRS Academy', page: 'academy' },
+          { label: 'Aktuelles', news: true },
         ],
       },
     ],

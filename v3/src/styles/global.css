@@ -62,7 +62,7 @@ main { display: block; }
 main:focus { outline: none; }
 
 /* ------------------------------------------------------------------ type (01_Style Guide) */
-.h1 { font-family: var(--serif); font-weight: 450; font-size: 47px; line-height: 1.25; }     /* H1 47/125 % */
+.h1 { font-family: var(--serif); font-weight: 450; font-size: 55px; line-height: 1.25; }     /* H1 55/125 % (2 Dec, afternoon) */
 .h2 { font-family: var(--serif); font-weight: 450; font-size: 26px; line-height: 1.4; }      /* H2 26/140 % */
 .h4 { font-family: var(--serif); font-weight: 450; font-size: 20px; line-height: 1.4; }      /* H4 20/140 % */
 .b1 { font-size: 26px; line-height: 1.5; }                                                    /* B1 */
@@ -146,7 +146,7 @@ main:focus { outline: none; }
 .bar__nav a[aria-current='page'] { color: var(--ink); }
 @media (hover: hover) { .bar__nav a:hover { color: var(--green); } }
 .bar__tools { justify-self: end; display: flex; align-items: center; gap: 10px; }
-.bar__contact { display: none; font-size: 18px; line-height: 1.5; transition: color 0.2s var(--ease); }
+.bar__contact { display: block; font-size: 18px; line-height: 1.5; transition: color 0.2s var(--ease); } /* desktop bar (2 Dec) */
 @media (hover: hover) { .bar__contact:hover { color: var(--green); } }
 .lang { display: flex; gap: 10px; font-size: 18px; line-height: 1.5; }
 .lang a { display: block; min-width: 24px; transition: color 0.2s var(--ease); }
@@ -154,18 +154,19 @@ main:focus { outline: none; }
 .icon-btn { display: grid; place-items: center; color: var(--ink); transition: color 0.2s var(--ease); -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) { .icon-btn:hover { color: var(--green); } }
 .icon-btn svg { overflow: visible; }
-.icon-search { width: 17px; height: 17px; }
-.icon-menu { width: 28px; height: 23px; }
+.icon-search { width: 13px; height: 13px; }
+.icon-menu { display: none; width: 22px; height: 13px; } /* iPads and phones; the desktop bar has none (2 Dec) */
 .icon-menu .x { display: none; }
 .site-header.is-open .icon-menu .lines { display: none; }
 .site-header.is-open .icon-menu .x { display: block; }
-.site-header.is-open .bar__nav { visibility: hidden; }
-.site-header.is-open .icon-search { display: none; }
-.site-header.is-open .bar__contact { display: block; }
+/* desktop: Expertise and Über uns open their own drop-down; the open one is green */
+.bar__nav a[aria-expanded='true'] { color: var(--green); }
 
 /* ------------------------------------------------------------------ menu (Figma "Drop-down") */
 /* The panel unrolls downwards out of the bar (clip from the top edge) while its columns fade in, the way the
-   Swiss Re flyout does; the page behind is dimmed. */
+   Swiss Re flyout does; the page behind is dimmed. Desktop (2 Dec): "Expertise" and "Über uns" in the bar each open
+   their own links — a 60 px row with the close button (47 px from the edge), then the links in a centred column,
+   20 px apart, 60 px above the panel's end. iPads and phones: the menu button opens both sections. */
 .menu {
   position: absolute; left: 0; right: 0; top: 100%; z-index: 1; background: var(--white);
   padding: 30px var(--side);
@@ -182,6 +183,18 @@ main:focus { outline: none; }
 .menu__links a::before {
   content: ''; width: 0; height: 1.5px; margin-right: 0; background: var(--green);
   transition: width 0.25s var(--ease-out), margin-right 0.25s var(--ease-out);
+}
+.menu__bar { display: none; }
+@media (min-width: 1100px) {
+  .menu { padding: 0 0 60px; }
+  .menu__bar { display: flex; justify-content: flex-end; align-items: center; height: 60px; padding-inline: 47px; }
+  .menu__close { width: 40px; height: 40px; margin-right: -13.5px; }
+  .menu__close svg { width: 13px; height: 13px; }
+  .menu__cols { display: block; }
+  .menu__col { display: none; align-items: center; }
+  .site-header[data-section='expertise'] .menu__col[data-section='expertise'],
+  .site-header[data-section='about'] .menu__col[data-section='about'] { display: flex; }
+  .menu__col > .menu__title { display: none; }
 }
 @media (hover: hover) {
   .menu__title a:hover, .menu__links a:hover { color: var(--green); }
@@ -228,12 +241,14 @@ main:focus { outline: none; }
 .hero__slide.is-active { opacity: 1; visibility: visible; transition: opacity 1.1s ease; z-index: 1; }
 .hero__slide picture, .hero__slide img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero__slide img { object-fit: cover; object-position: 50% 50%; }
-/* the shade of every hero (desktop, iPad and phone since 2 Dec): 20 % black over the upper half, 70 % at the bottom */
+/* the shade of every hero (desktop, iPad and phone, 2 Dec): 20 % black over the upper half rising to 70 % at the
+   bottom, and over it a second one darkening the lowest fifth by another 30 % */
 .hero__slide::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.7) 100%);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 80%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.7) 100%);
 }
-.hero__text { position: absolute; z-index: 1; left: var(--gutter); bottom: 220px; width: min(610px, 100% - 2 * var(--gutter)); display: flex; flex-direction: column; gap: 30px; }
+.hero__text { position: absolute; z-index: 1; left: var(--gutter); bottom: 190px; width: min(610px, 100% - 2 * var(--gutter)); display: flex; flex-direction: column; gap: 30px; }
 .hero__title { color: var(--white); }
 .js .hero__title, .js .hero__sub { opacity: 0; transform: translateY(36px); transition: opacity 0.35s ease, transform 0s linear 0.35s; }
 .js .hero__slide.is-in .hero__title, .js .hero__slide.is-in .hero__sub {
@@ -352,10 +367,10 @@ main:focus { outline: none; }
 
 /* ------------------------------------------------------------------ client logos (Figma "Kunden"), auto-scrolling */
 .clients__rule { padding-inline: var(--wide); }
-.clients__strip { overflow: hidden; padding-block: 38px; margin-inline: var(--wide); }
+.clients__strip { overflow: hidden; padding-top: 42px; margin-inline: var(--wide); }
 .clients__track { display: flex; width: max-content; padding-left: 0; animation: marquee var(--dur, 110s) linear infinite; }
 .clients__set { display: flex; align-items: center; gap: 60px; padding-right: 60px; }
-.clients__set img { height: calc(48px * var(--fit, 1)); width: auto; max-width: none; }
+.clients__set img { height: calc(30px * var(--fit, 1)); width: auto; max-width: none; } /* 30 px since 2 Dec */
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(var(--shift, -50%)); } }
 @media (hover: hover) { .clients__strip:hover .clients__track { animation-play-state: paused; } }
 
@@ -417,7 +432,7 @@ main:focus { outline: none; }
 
 /* ------------------------------------------------------------------ back to top (Figma "Moving Up") */
 .to-top {
-  position: fixed; z-index: 40; right: clamp(20px, 5.139vw, 74px); bottom: 14px; opacity: 0; visibility: hidden;
+  position: fixed; z-index: 40; right: 47px; bottom: 14px; opacity: 0; visibility: hidden;
   transform: translateY(8px); transition: opacity 0.25s linear, transform 0.25s var(--ease-out), visibility 0s linear 0.25s;
 }
 .to-top::before { box-shadow: inset 0 0 0 1px var(--hair-green), 0 0 4px rgba(0, 0, 0, 0.3); }
@@ -435,36 +450,39 @@ main:focus { outline: none; }
 .prose .note { color: #6b6a65; }
 
 /* ------------------------------------------------------------------ event banner (Figma "Event Banner", 2 Dec) */
-/* A grey card at the bottom left, in line with the logo (phones: across the screen, 20 px from the edges): a 62 px tab
-   with the label and the close button above a hairline, then date, title and "Mehr erfahren" (30 px apart). It comes
-   up shortly after the page; closed, it stays closed for this event (main.ts). */
+/* A white card 15 px from the left and bottom edges (the file's template): the label and a small close cross 20 px
+   above a hairline, then date, title and "Mehr erfahren", 30 px apart and 15 px from the sides. It stays folded until
+   the visitor starts scrolling down, then unfolds from left to right (main.ts); closed, it folds back and stays
+   closed for this event. */
 .event-banner {
-  position: fixed; z-index: 45; left: clamp(20px, 3.264vw, 47px); bottom: 20px; width: 351px; max-width: calc(100% - 40px);
-  background: var(--grey); border: var(--hair); box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
-  animation: banner-in 0.6s var(--ease-out) 1.2s both;
+  position: fixed; z-index: 45; left: 15px; bottom: 15px; width: 341px; max-width: calc(100% - 30px);
+  background: var(--white); border: var(--hair); box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+  clip-path: inset(0 100% 0 0); visibility: hidden;
+  transition: clip-path 0.45s var(--ease-out), visibility 0s linear 0.45s;
 }
 .event-banner[hidden] { display: none; }
-.event-banner.is-closing { opacity: 0; transform: translateY(12px); transition: opacity 0.25s linear, transform 0.25s var(--ease-out); }
-@keyframes banner-in { from { opacity: 0; transform: translateY(16px); } }
-.event-banner__tab { display: flex; align-items: center; justify-content: space-between; height: 62px; padding-left: 12px; border-bottom: var(--hair); }
-.event-banner__label { font-size: 18px; line-height: 1.5; }
-.event-banner__close { width: 57px; height: 47px; display: grid; place-items: center; color: var(--ink); transition: color 0.2s var(--ease); }
-.event-banner__close svg { width: 27px; height: 27px; }
+.event-banner.is-in { clip-path: inset(-10px); visibility: visible; transition: clip-path 0.9s var(--ease-out); }
+.event-banner__tab, .event-banner__body { opacity: 0; transition: opacity 0.2s linear; }
+.event-banner.is-in .event-banner__tab, .event-banner.is-in .event-banner__body { opacity: 1; transition: opacity 0.45s linear 0.35s; }
+.event-banner__tab { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 15px; border-bottom: var(--hair); }
+.event-banner__label { font-size: 18px; line-height: 1.5; margin-block: calc((1cap - 1lh) / 2); }
+.event-banner__close { width: 33px; height: 33px; margin: -10px; display: grid; place-items: center; color: var(--ink); transition: color 0.2s var(--ease); }
+.event-banner__close svg { width: 13px; height: 13px; }
 @media (hover: hover) { .event-banner__close:hover { color: var(--green); } }
-.event-banner__body { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; padding: 30px 15px 20px; }
+.event-banner__body { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; padding: 30px 15px; }
 .event-banner .btn { padding-inline: 25px; }
-.event-banner .btn::before { background: var(--grey); } /* the button on the grey of the card, as in the file */
-@media (prefers-reduced-motion: reduce) { .event-banner { animation: none; } }
 @media print { .event-banner { display: none; } }
 /* phones: the banner spans the screen; the back-to-top arrow waits until it is closed */
-@media (max-width: 639px) { body:has(.event-banner:not([hidden])) .to-top { visibility: hidden; } }
+@media (max-width: 639px) { body:has(.event-banner.is-in:not([hidden])) .to-top { visibility: hidden; } }
 
 /* ================================================================== tablet: 640–1099 px (iPad frame, 834 px) */
 @media (max-width: 1099px) {
   :root { --side: 60px; }
   .bar { padding: 10px 30px; grid-template-columns: 1fr auto; }
   .bar__nav { display: none; }
-  .site-header.is-open .bar__contact { display: none; }
+  .bar__contact { display: none; }
+  .icon-menu { display: grid; }
+  .site-header.is-open .icon-search { display: none; } /* open menu: languages and the close cross */
   .site-header.is-open .lang { margin-right: 0; }
   .menu__links li.phone-only { display: flex; }
 
@@ -494,9 +512,12 @@ main:focus { outline: none; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards--duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quotes { display: none; } /* the iPad frame has no testimonials (neither have the phone frames) */
-  .clients__rule { padding-inline: var(--gutter); }
+  /* hairline and logos 30 px from the edges, the logos 30 px below the line (iPad, 2 Dec) */
+  .clients__rule { padding-inline: 30px; }
   .clients__strip { padding: 30px 0 0; margin-inline: 0; }
-  .clients__track { padding-left: var(--gutter); }
+  .clients__track { padding-left: 30px; }
+  .stats__grid { grid-template-columns: 1fr; gap: 60px; max-width: 350px; margin-inline: auto; } /* one below the other */
+  .to-top { right: 30px; }
   .team__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .event__label { font-size: 26px; line-height: 1.4; } /* "Kommende Veranstaltung" at H2 on the iPad */
 
@@ -546,14 +567,9 @@ main:focus { outline: none; }
   .trio .card > :not(.line) { width: 100%; }
   .trio .card .line { margin-inline: calc(-1 * var(--gutter)); } /* hairlines across the screen */
 
-  .clients .line { width: auto; }
-  .clients__strip { padding: 20px 0 0; }
-  .clients__set { gap: 40px; padding-right: 40px; }
-  .clients__set img { height: calc(28.21px * var(--fit, 1)); }
-
-  .stats__grid { grid-template-columns: 1fr; gap: 50px; }
-  .stat { gap: 30px; }
-  .stat .b3 { font-size: 16px; font-weight: 600; }
+  .clients__rule { padding-inline: 20px; }
+  .clients__track { padding-left: 20px; }
+  .to-top { right: 20px; }
 
   .course { gap: 30px; }
   .course__body { gap: 19px; } /* a 21 px row, then 10 px */

@@ -36,6 +36,7 @@ export interface Copy {
     title: string;
     slides: { title: string; sub: string; image: HeroImg }[];
     intro: { label: string; text: string };
+    stats: { value: number; suffix: string; label: string }[];
     services: { title: string; label: string; text: string };
     method: { title: string; text: string; alt: string; image: PhotoImg };
     trio: { key: 'models' | 'products' | 'standards'; title: string; text: string }[];
@@ -285,6 +286,7 @@ async function build(): Promise<Site> {
         title: L(h.title),
         slides: (h.slides ?? []).map((s: Doc, i: number) => ({ title: L(s.title), sub: L(s.sub), image: slides[i] })),
         intro: L(h.intro),
+        stats: (h.stats ?? []).map((s: Doc) => ({ value: s.value, suffix: s.suffix ?? '', label: L(s.label) })),
         services: L(h.services),
         method: { title: L(h.method.title), text: L(h.method.text), alt: L(h.method.alt), image: method },
         trio: (['models', 'products', 'standards'] as const).map((key) => ({ key, title: L(h.trio[key].title), text: L(h.trio[key].text) })),

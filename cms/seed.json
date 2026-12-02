@@ -180,6 +180,44 @@
         "es": "PRS es una empresa independiente de actuarias y actuarios experimentados, convencida de que los profesionales merecen un interlocutor a su altura. Fundada en Zug en 2011, PRS trabaja hoy en cinco países y pertenece íntegramente a sus colaboradores."
       }
     },
+    "stats": [
+      {
+        "_key": "founded",
+        "_type": "stat",
+        "value": 2011,
+        "suffix": "",
+        "label": {
+          "_type": "localeString",
+          "de": "gegründet in Zug",
+          "en": "founded in Zug",
+          "es": "fundada en Zug"
+        }
+      },
+      {
+        "_key": "countries",
+        "_type": "stat",
+        "value": 5,
+        "suffix": "",
+        "label": {
+          "_type": "localeString",
+          "de": "Länder, in denen PRS arbeitet",
+          "en": "countries where PRS works",
+          "es": "países en los que trabaja PRS"
+        }
+      },
+      {
+        "_key": "alumni",
+        "_type": "stat",
+        "value": 900,
+        "suffix": "+",
+        "label": {
+          "_type": "localeString",
+          "de": "Alumni PRS Academy",
+          "en": "PRS Academy alumni",
+          "es": "exalumnos de la PRS Academy"
+        }
+      }
+    ],
     "services": {
       "title": {
         "_type": "localeString",

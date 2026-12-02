@@ -11,6 +11,7 @@ import Illustration from '../../components/Illustration.astro';
 import Button from '../../components/Button.astro';
 import Quotes from '../../components/Quotes.astro';
 import Clients from '../../components/Clients.astro';
+import Stats from '../../components/Stats.astro';
 import CardImage from '../../components/CardImage.astro';
 import { spaceStyle } from '../../lib/space';
 import { getContent, href, staticLangPaths, type Locale } from '../../i18n';
@@ -39,6 +40,8 @@ const first = h.slides[0].image;
     <p class="intro__text">{h.intro.text}</p>
     <Button class="only-tablet" href={href(lang, 'about')} label={c.buttons.more} />
   </Intro>
+
+  <Stats items={h.stats} label={c.ui.facts} space={{ d: [120, 30], t: [120, 12], p: [80, 20] }} />
 
   <TitleBlock title={h.services.title} id="leistungen" />
   <Intro label={h.services.label} space={{ d: [60, 60], p: [40, 40] }} tailored>

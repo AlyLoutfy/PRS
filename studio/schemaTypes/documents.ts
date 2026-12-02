@@ -77,6 +77,22 @@ export const settings = defineType({
   preview: {prepare: () => ({title: 'Allgemein'})},
 })
 
+/** a figure with its label (Figma "Zahlen"): the home page and the PRS Academy */
+const stat = defineArrayMember({
+  type: 'object',
+  name: 'stat',
+  title: 'Zahl',
+  fields: [
+    defineField({name: 'value', title: 'Zahl', type: 'number', validation: (r) => r.required().min(0)}),
+    defineField({name: 'suffix', title: 'Zusatz', type: 'string', description: 'z. B. «+»'}),
+    ls('label', 'Beschriftung'),
+  ],
+  preview: {
+    select: {value: 'value', suffix: 'suffix', label: 'label.de'},
+    prepare: ({value, suffix, label}) => ({title: `${value ?? ''}${suffix ?? ''}`, subtitle: label}),
+  },
+})
+
 export const home = defineType({
   name: 'home',
   title: 'Startseite',
@@ -120,6 +136,14 @@ export const home = defineType({
       ],
     }),
     labelText('intro', 'Einleitung', {group: 'sections'}),
+    defineField({
+      name: 'stats',
+      title: 'Zahlen',
+      type: 'array',
+      group: 'sections',
+      description: 'Unter der Einleitung: drei Zahlen nebeneinander (iPad und Handy untereinander).',
+      of: [stat],
+    }),
     defineField({
       name: 'services',
       title: 'Unsere Leistungen',
@@ -376,20 +400,7 @@ export const academy = defineType({
       type: 'array',
       description: 'Die Zahlen zählen beim Scrollen hoch.',
       of: [
-        defineArrayMember({
-          type: 'object',
-          name: 'stat',
-          title: 'Zahl',
-          fields: [
-            defineField({name: 'value', title: 'Zahl', type: 'number', validation: (r) => r.required().min(0)}),
-            defineField({name: 'suffix', title: 'Zusatz', type: 'string', description: 'z. B. «+»'}),
-            ls('label', 'Beschriftung'),
-          ],
-          preview: {
-            select: {value: 'value', suffix: 'suffix', label: 'label.de'},
-            prepare: ({value, suffix, label}) => ({title: `${value ?? ''}${suffix ?? ''}`, subtitle: label}),
-          },
-        }),
+        stat,
       ],
     }),
     ls('offer', 'Titel «Unser Angebot»', {description: 'Seit 2. Dez. 2026 nicht sichtbar; nur noch für Screenreader (Workshop und Seminar).'}),
@@ -588,7 +599,7 @@ export const clients = defineType({
               name: 'logo',
               title: 'Logo',
               type: 'image',
-              description: 'PNG oder SVG mit transparentem Hintergrund, in Schwarz/Grau. Wird 48 px hoch gezeigt.',
+              description: 'PNG oder SVG mit transparentem Hintergrund, in Schwarz/Grau. Wird 30 px hoch gezeigt.',
               validation: (r) => r.required().assetRequired(),
             }),
             defineField({

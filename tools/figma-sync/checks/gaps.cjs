@@ -13,7 +13,8 @@ const PAGES = {
   '824:11326': ['/de/academy/', 1440], '827:12065': ['/de/curriculum/', 1440], '828:17853': ['/de/contact/', 1440], '836:2760': ['/de/', 834],
   '828:18594': ['/de/', 390], '828:18780': ['/de/expertise/', 390], '832:5406': ['/de/team/', 390], '832:5402': ['/de/academy/', 390],
   '832:5400': ['/de/curriculum/', 390], '828:18816': ['/de/about/', 390], '828:18814': ['/de/contact/', 390],
-  '828:17468': ['/de/', 1440, 'menu'], '836:3149': ['/de/', 390, 'menu'],
+  '828:17468': ['/de/', 1440, 'menu', '[data-section-toggle="expertise"]'], '899:12092': ['/de/', 1440, 'menu', '[data-section-toggle="about"]'],
+  '836:3149': ['/de/', 390, 'menu', '[data-menu-toggle]'],
 };
 const key = (t) => t.replace(/[“”"„«»\s]+/g, ' ').trim().toLowerCase().slice(0, 18);
 const SEL = '.h1,.h2,.h4,.b2,.b3,.b4,.intro__label,.intro__text,.intro__list,.card__text,.card__list,.quote__text,.quote__by,' +
@@ -38,14 +39,14 @@ function gaps(items) {
 (async () => {
   const browser = await chromium.launch();
   let bad = 0;
-  for (const [id, [path, width, mode]] of Object.entries(PAGES)) {
+  for (const [id, [path, width, mode, opener]] of Object.entries(PAGES)) {
     if (only.length && !only.includes(id)) continue;
     const fr = figma[id];
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     await page.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
     await page.goto(base + path, { waitUntil: 'load' });
     await page.waitForTimeout(600);
-    if (mode === 'menu') { await page.click('[data-menu-toggle]'); await page.waitForTimeout(800); }
+    if (mode === 'menu') { await page.click(opener); await page.waitForTimeout(800); }
     const dom = await page.evaluate(({ SEL, mode }) => {
       const scope = mode === 'menu' ? document.querySelector('.menu') : document;
       return [...scope.querySelectorAll(SEL)].filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !(mode !== 'menu' && el.closest('.menu, .search')))

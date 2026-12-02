@@ -24,6 +24,7 @@ const en: Interface = {
     slide: 'Slide',
     slides: 'Slides',
     toTop: 'Back to top',
+    facts: 'PRS in figures',
     close: 'Close',
     version: 'Version',
     countries: { ch: 'Switzerland', si: 'Slovenia', mx: 'Mexico', pe: 'Peru', ec: 'Ecuador' },
@@ -57,7 +58,7 @@ const en: Interface = {
         links: [
           { label: 'About us', page: 'about' },
           { label: 'Our team', page: 'team' },
-          { label: 'PRS Academy', page: 'academy' },
+          { label: 'News', news: true },
           { label: 'Contact', page: 'contact', phoneOnly: true },
         ],
       },

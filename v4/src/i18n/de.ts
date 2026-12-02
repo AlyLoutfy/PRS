@@ -26,6 +26,7 @@ const de = {
     slide: 'Bild',
     slides: 'Bilder',
     toTop: 'Nach oben',
+    facts: 'PRS in Zahlen',
     close: 'Schliessen',
     version: 'Version',
     countries: { ch: 'Schweiz', si: 'Slowenien', mx: 'Mexiko', pe: 'Peru', ec: 'Ecuador' },
@@ -60,7 +61,7 @@ const de = {
         links: [
           { label: 'Über uns', page: 'about' },
           { label: 'Unser Team', page: 'team' },
-          { label: 'PRS Academy', page: 'academy' },
+          { label: 'Aktuelles', news: true },
           { label: 'Kontakt', page: 'contact', phoneOnly: true },
         ],
       },

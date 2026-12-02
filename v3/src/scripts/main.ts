@@ -12,6 +12,9 @@ const menuBtn = $<HTMLButtonElement>('[data-menu-toggle]');
 const searchBtn = $<HTMLButtonElement>('[data-search-toggle]');
 const searchInput = $<HTMLInputElement>('[data-search-input]');
 let panel: 'menu' | 'search' | null = null;
+// desktop (2 Dec): Expertise and Über uns in the bar each open their own links; the open one is green
+const desk = matchMedia('(min-width: 1100px)');
+const sectionLinks = $$<HTMLAnchorElement>('[data-section-toggle]');
 
 function setPanel(next: 'menu' | 'search' | null) {
   if (!header) return;
@@ -25,17 +28,33 @@ function setPanel(next: 'menu' | 'search' | null) {
     btn.setAttribute('aria-expanded', String(open));
     btn.setAttribute('aria-label', (open ? btn.dataset.labelClose : btn.dataset.labelOpen) ?? '');
   }
+  for (const a of sectionLinks) a.setAttribute('aria-expanded', String(next === 'menu' && desk.matches && header.dataset.section === a.dataset.sectionToggle));
   document.documentElement.style.overflow = next && matchMedia('(max-width: 639px)').matches ? 'hidden' : '';
   if (next === 'search') setTimeout(() => searchInput?.focus(), 60);
 }
 menuBtn?.addEventListener('click', () => setPanel(panel === 'menu' ? null : 'menu'));
+sectionLinks.forEach((a) => {
+  a.setAttribute('role', 'button');
+  a.setAttribute('aria-controls', 'menu');
+  a.setAttribute('aria-expanded', 'false');
+  a.addEventListener('click', (e) => {
+    if (!header || !desk.matches) return;
+    e.preventDefault();
+    const s = a.dataset.sectionToggle!;
+    const same = panel === 'menu' && header.dataset.section === s;
+    header.dataset.section = s;
+    setPanel(same ? null : 'menu');
+  });
+});
+const sectionLink = () => $<HTMLElement>(`[data-section-toggle="${header?.dataset.section}"]`);
+$('[data-menu-close]')?.addEventListener('click', () => { setPanel(null); sectionLink()?.focus(); });
 searchBtn?.addEventListener('click', () => setPanel(panel === 'search' ? null : 'search'));
 scrim?.addEventListener('click', () => setPanel(null));
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && panel) {
     const was = panel;
     setPanel(null);
-    (was === 'menu' ? menuBtn : searchBtn)?.focus();
+    (was === 'menu' ? (desk.matches ? sectionLink() : null) ?? menuBtn : searchBtn)?.focus();
   }
   if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !/input|textarea/i.test((e.target as HTMLElement).tagName))) {
     e.preventDefault();
@@ -229,17 +248,28 @@ const form = $<HTMLFormElement>('[data-form]');
 if (form) import('./form').then(({ initForm }) => initForm(form));
 
 /* ------------------------------------------------------------------ event banner (Figma "Event Banner", 2 Dec) */
-// Shown until closed; closing it keeps it closed for this event (a new event shows again).
+// It stays folded until the visitor starts scrolling down, then unfolds from left to right; closing folds it back and
+// keeps it closed for this event (a new event shows again).
 const banner = $('[data-event-banner]');
 if (banner) {
   const KEY = 'prs-event-closed';
   let closed = false;
   try { closed = localStorage.getItem(KEY) === banner.dataset.event; } catch { /* storage blocked: show it */ }
   if (banner.dataset.ends && Date.now() > Date.parse(banner.dataset.ends)) banner.remove(); // v4: the event is over
-  else if (!closed) banner.hidden = false;
+  else if (!closed) {
+    banner.hidden = false;
+    const start = window.scrollY;
+    const unfold = () => {
+      if (window.scrollY < start + 60 && window.scrollY < 120) return;
+      removeEventListener('scroll', unfold);
+      banner.classList.add('is-in');
+    };
+    addEventListener('scroll', unfold, { passive: true });
+    if (start > 120) requestAnimationFrame(() => banner.classList.add('is-in')); // the page opened further down
+  }
   $('[data-event-close]', banner)?.addEventListener('click', () => {
     try { localStorage.setItem(KEY, banner.dataset.event ?? ''); } catch { /* storage blocked: closed for this page */ }
-    banner.classList.add('is-closing');
-    setTimeout(() => { banner.hidden = true; }, reduced ? 0 : 260);
+    banner.classList.remove('is-in');
+    setTimeout(() => { banner.hidden = true; }, reduced ? 0 : 460);
   });
 }

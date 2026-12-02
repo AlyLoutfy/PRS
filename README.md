@@ -211,7 +211,7 @@ over. Until then the sites fall back to free, self-hosted fonts:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 2 Dec 2026, 07:58 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 2 Dec 2026, 13:58 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -219,6 +219,22 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 2 Dec, afternoon (to 13:58 UTC)**
+- H1 55 px (hero, section titles, headings beside the photos, figures).
+- Bars: desktop with *Kontakt* and without the menu button; *Expertise* and *Über uns* each open their own
+  drop-down (green while open: a row with a small close cross, then the section's links in a centred column);
+  without JavaScript they lead to their pages. iPads and phones: a smaller search (13 px) and menu icon (22 px);
+  their menu still shows both sections. *Über uns* now lists Über uns, Unser Team and Aktuelles (→ the PRS
+  LinkedIn page, as the Über uns card).
+- Heroes: the text 90 px above the indicators (desktop, iPad); a second shade darkens the lowest fifth; the desktop
+  framing of pictures A, 2 and D and the iPad framing of A as in the file (Sanity).
+- Home: three figures under the introduction (Sanity: *Startseite → Zahlen*; they do not count up — one is a year);
+  figures on iPads and phones one below the other, labels 16 px semibold everywhere (also PRS Academy).
+- Client strip: the design's 22 logos (11 new, AMF left out) at 30 px height.
+- Phone section titles 100 px below the section above; the event card 5 px further from its neighbours.
+- Event banner: white, 15 px from the left and bottom edges (the file's template), smaller close cross; it unfolds
+  from the left once the visitor starts scrolling down. Back-to-top 47 px from the right edge (iPad 30, phone 20).
 
 **Revision of 2 Dec (to 07:58 UTC)**
 - *Vertical trim:* the file now trims texts to their capitals and baseline, so every space is measured between the
@@ -250,11 +266,12 @@ from 640 to 1099 px, the phone layout below 640 px.
   in. The red on the iPad home frame is treated as a mistake (not used).
 - Buttons fill with the style-guide green and grow slightly on hover, like swissre.com (no bottom-up wipe). The
   testimonial arrows and the back-to-top arrow do the same; arrows that cannot be pressed are grey.
-- Names in the top bar turn green on hover; in the menu the text and its dash turn green (no blue).
-- The menu unrolls downwards out of the bar (Swiss Re style).
-- Navigation as in the *V2* map in Figma (blue rectangles): Expertise → Unsere Leistung, Unsere Arbeitsweise,
-  PRS Academy, Lehrplan, Unsere Kunden; Über uns → Über uns, Unser Team, PRS Academy. On phones Expertise comes
-  first (since 2 Dec; v4 also lists Kontakt under Über uns).
+- Names in the top bar turn green on hover (and while their drop-down is open); in the menu the text and its dash
+  turn green (no blue).
+- The menu and the desktop drop-downs unroll downwards out of the bar (Swiss Re style).
+- Navigation (Figma, 2 Dec): Expertise → Unsere Leistung, Unsere Arbeitsweise, PRS Academy, Lehrplan, Unsere Kunden;
+  Über uns → Über uns, Unser Team, Aktuelles (the PRS LinkedIn page). On phones Expertise comes first (v4 also lists
+  Kontakt under Über uns).
 - Client logos scroll slowly and continuously.
 - Kept from v2: the count-up figures (Academy) and the moving illustrations for Modelle, Produkte & Prozesse and
   Standards.
@@ -267,14 +284,14 @@ from 640 to 1099 px, the phone layout below 640 px.
   *E-Mail* writes to solutions@prs-zug.com with the person's name in the subject (a personal address can be added
   per person in the Studio); *Lebenslauf* and the LinkedIn icon open the PRS LinkedIn page until personal profile
   URLs are added (Studio: *Team → LinkedIn*).
-- No news: no news page or section and no "Aktuelles" in the menu. The Über uns card *Aktuelles* (review of 2 Dec:
+- No news page or section: "Aktuelles" in the menu and the Über uns card *Aktuelles* (review of 2 Dec:
   all six cards of the design) leads with "Aktuelles lesen" to the PRS LinkedIn page; its painting is Holbein's
   *Erasmus von Rotterdam* (1523, Kunstmuseum Basel), framed as in the file.
-- Event banner (Figma *Event Banner*, 2 Dec): the upcoming event in a grey card at the bottom left of every page
-  (phones: across the screen), with "Mehr erfahren" leading to the event on the Academy page (`#veranstaltung`). It
-  comes up shortly after the page has loaded and shows while the event is switched on in Sanity (*Kommende
-  Veranstaltung → Anzeigen*); once closed it stays closed for that event (a new event shows again). The event card
-  stays on the Academy and Lehrplan pages.
+- Event banner (Figma *Event Banner*, 2 Dec): the upcoming event in a white card at the bottom left of every page,
+  with "Mehr erfahren" leading to the event on the Academy page (`#veranstaltung`). It stays folded until the
+  visitor starts scrolling down, then unfolds from left to right (review of 2 Dec, afternoon); it shows while the
+  event is switched on in Sanity (*Kommende Veranstaltung → Anzeigen*); once closed it folds back and stays closed
+  for that event (a new event shows again). The event card stays on the Academy and Lehrplan pages.
 - "Experts for Experts. In Zug since 2011." is removed from the footer ("Experts for Experts" stays as the label of
   the homepage introduction, as in the design).
 - Curriculum kept: the 19 topics in the Figma grid.
@@ -315,8 +332,8 @@ iPad, phone; lake and glacier: landscape and the iPad's portrait).
 Everything in v3, plus:
 
 1. **The bar stays at hand:** it sticks to the top, slides away while scrolling down and comes back on the way up.
-2. **Kontakt** is always in the desktop bar; the current section and language are underlined; the footer links to
-   the contact page too.
+2. The current section and language are underlined in the bar (since 2 Dec *Kontakt* is in the desktop bar in v3
+   too); the footer links to the contact page as well.
 3. **Hero:** pause/play button; the rotation pauses on hover and keyboard focus and waits for the logo intro;
    swipe on touch screens; arrow keys on the circles.
 4. **Enquiry form** on the contact page (`/de/contact/#anfrage`): every "anfragen" button (Academy formats, topics,

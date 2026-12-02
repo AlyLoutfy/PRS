@@ -8,6 +8,7 @@ import Button from '../../components/Button.astro';
 import EventCard from '../../components/EventCard.astro';
 import Quotes from '../../components/Quotes.astro';
 import CardImage from '../../components/CardImage.astro';
+import Stats from '../../components/Stats.astro';
 import { spaceStyle } from '../../lib/space';
 import { getContent, href, enquiry, staticLangPaths, type Locale } from '../../i18n';
 import { courses } from '../../data/courses';
@@ -25,16 +26,7 @@ const a = c.academy;
     <Button href={href(lang, 'curriculum')} label={c.buttons.curriculum} />
   </Intro>
 
-  <section class="stats sp gutter" style={spaceStyle({ d: [0, 0], p: [30, 0] })} aria-label={a.title}>
-    <ul class="stats__grid">
-      {a.stats.map((s) => (
-        <li class="stat">
-          <p class="h1 stat__num" data-count={s.value} data-suffix={s.suffix}>{s.value}{s.suffix}</p>
-          <p class="b3">{s.label}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
+  <Stats items={a.stats} label={a.title} count />
 
   <section class="cards-section sp gutter" style={spaceStyle({ d: [150, 0], p: [120, 0] })} aria-label={a.offer}>
     <div class="cards cards--duo">
@@ -58,7 +50,7 @@ const a = c.academy;
     </ul>
   </Intro>
 
-  <EventCard lang={lang} space={{ d: [0, 0] }} />
+  <EventCard lang={lang} space={{ d: [5, 5] }} />
   <Quotes lang={lang} label={c.ui.voices} red space={{ d: [90, 0] }} />
 
   <Intro label={a.enquiry.label} largeLabel space={{ d: [150, 60], p: [120, 40] }}>

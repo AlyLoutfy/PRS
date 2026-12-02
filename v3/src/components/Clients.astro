@@ -2,11 +2,11 @@
 // Figma "Kunden": hairline, then the client logos in one row (desktop: both 47 px from the edges since 1 Dec). The row
 // scrolls slowly and endlessly (the set is repeated once); it pauses while the pointer is on it, and stands still
 // with reduced motion.
-// Logos, order and size correction: Sanity ("Kunden-Logos"). The files are 96 px high (shown at 48 px).
+// Logos, order and size correction: Sanity ("Kunden-Logos"). Shown 30 px high (2 Dec).
 import { clients } from '../data/clients';
 import { spaceStyle, type Space } from '../lib/space';
 interface Props { label: string; space?: Space }
-const { label, space = { d: [30, 60], t: [60, 90], p: [40, 80] } } = Astro.props;
+const { label, space = { d: [60, 90], t: [60, 90], p: [40, 80] } } = Astro.props;
 ---
 <section class="clients sp" style={spaceStyle(space)} aria-label={label}>
   <div class="clients__rule"><span class="line"></span></div>

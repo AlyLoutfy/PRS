@@ -295,6 +295,12 @@ from 640 to 1099 px, the phone layout below 640 px.
   testimonial arrows and the back-to-top arrow do the same; arrows that cannot be pressed are grey.
 - Names in the top bar turn green on hover (and while their drop-down is open); in the menu the text and its dash
   turn green (no blue).
+- Desktop drop-downs (review of 2 Dec, evening, like ensoie.com): with a mouse, *Expertise* and *Über uns* open their
+  links on hover (after a short rest, so passing over the bar doesn't flash them open), switch when the pointer moves
+  to the other name, and close once it leaves names and links; a click on the name opens the page. The links only
+  turn green under the pointer: they don't slide and get no dash (the current page neither, as in the Figma
+  frames). Keyboard (Enter) and touch screens open the links with a press, as before. iPads and phones keep their
+  menu, with the dash at the current page. Checked by `tools/figma-sync/checks/menucheck.cjs`.
 - The menu and the desktop drop-downs unroll downwards out of the bar (Swiss Re style).
 - Navigation (Figma, 2 Dec): Expertise → Unsere Leistung, Unsere Arbeitsweise, PRS Academy, Lehrplan, Unsere Kunden;
   Über uns → Über uns, Unser Team, Aktuelles (the PRS LinkedIn page). On phones Expertise comes first (v4 also lists

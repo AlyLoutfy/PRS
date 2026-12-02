@@ -167,8 +167,9 @@ main:focus { outline: none; }
 /* ------------------------------------------------------------------ menu (Figma "Drop-down") */
 /* The panel unrolls downwards out of the bar (clip from the top edge) while its columns fade in, the way the
    Swiss Re flyout does; the page behind is dimmed. Desktop (2 Dec): "Expertise" and "Über uns" in the bar each open
-   their own links — a 60 px row with the close button (47 px from the edge), then the links in a centred column,
-   20 px apart, 60 px above the panel's end. iPads and phones: the menu button opens both sections. */
+   their own links (on hover with a mouse, main.ts) — a 60 px row with the close button (47 px from the edge), then the
+   links in a centred column, 20 px apart, 60 px above the panel's end. iPads and phones: the menu button opens both
+   sections. */
 .menu {
   position: absolute; left: 0; right: 0; top: 100%; z-index: 1; background: var(--white);
   padding: 30px var(--side);
@@ -197,17 +198,9 @@ main:focus { outline: none; }
   .site-header[data-section='expertise'] .menu__col[data-section='expertise'],
   .site-header[data-section='about'] .menu__col[data-section='about'] { display: flex; }
   .menu__col > .menu__title { display: none; }
-  /* The dash and the slide of a hovered or current link are drawn without changing the column's width: in a centred
-     column a wider line (the longest one, e.g. "Unsere Arbeitsweise") would move the whole list (2 Dec). The line's
-     box keeps 30 px of room for the slide, which its negative margin takes back out of the column's width. */
-  .menu__links li { padding-right: 30px; margin-right: -30px; }
-  .menu__links a { position: relative; transition: color 0.2s var(--ease), transform 0.25s var(--ease-out); }
-  .menu__links a::before { position: absolute; left: -30px; top: calc(50% - 0.75px); }
-  .menu__links a[aria-current='page'] { transform: translateX(30px); }
-}
-@media (min-width: 1100px) and (hover: hover) {
-  .menu__links li:hover > a { color: var(--green); transform: translateX(30px); }
-  .menu__links li:hover > a::before { width: 18px; }
+  /* the links only turn green under the pointer: no dash and no slide, also not for the current page (2 Dec, evening,
+     as on enSoie; the Figma frames show none) */
+  .menu__links a::before { display: none; }
 }
 @media (hover: hover) {
   .menu__title a:hover, .menu__links a:hover { color: var(--green); }

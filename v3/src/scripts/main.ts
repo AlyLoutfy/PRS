@@ -12,12 +12,21 @@ const menuBtn = $<HTMLButtonElement>('[data-menu-toggle]');
 const searchBtn = $<HTMLButtonElement>('[data-search-toggle]');
 const searchInput = $<HTMLInputElement>('[data-search-input]');
 let panel: 'menu' | 'search' | null = null;
-// desktop (2 Dec): Expertise and Über uns in the bar each open their own links; the open one is green
+// desktop (2 Dec): Expertise and Über uns in the bar each open their own links; the open one is green. With a mouse
+// they open on hover and a click goes to the page, as on enSoie (2 Dec, evening); keyboard and touch screens open
+// them with a press.
 const desk = matchMedia('(min-width: 1100px)');
 const sectionLinks = $$<HTMLAnchorElement>('[data-section-toggle]');
+const menuPanel = $('[data-menu]');
+let lastPointer = '';
+document.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; }, true);
+let byHover = false;
+let openTimer = 0;
+let closeTimer = 0;
 
 function setPanel(next: 'menu' | 'search' | null) {
   if (!header) return;
+  if (next !== 'menu') byHover = false;
   panel = next;
   header.classList.toggle('is-open', next === 'menu');
   header.classList.toggle('is-search', next === 'search');
@@ -32,20 +41,47 @@ function setPanel(next: 'menu' | 'search' | null) {
   document.documentElement.style.overflow = next && matchMedia('(max-width: 639px)').matches ? 'hidden' : '';
   if (next === 'search') setTimeout(() => searchInput?.focus(), 60);
 }
-menuBtn?.addEventListener('click', () => setPanel(panel === 'menu' ? null : 'menu'));
+menuBtn?.addEventListener('click', () => { byHover = false; setPanel(panel === 'menu' ? null : 'menu'); });
 sectionLinks.forEach((a) => {
   a.setAttribute('role', 'button');
   a.setAttribute('aria-controls', 'menu');
   a.setAttribute('aria-expanded', 'false');
   a.addEventListener('click', (e) => {
     if (!header || !desk.matches) return;
+    if (e.detail > 0 && lastPointer === 'mouse') return; // a mouse click: the page (the links opened on hover)
     e.preventDefault();
     const s = a.dataset.sectionToggle!;
     const same = panel === 'menu' && header.dataset.section === s;
     header.dataset.section = s;
+    byHover = false;
     setPanel(same ? null : 'menu');
   });
+  // hover: open after a short rest on the name (passing over the bar does not flash it open); switch at once
+  a.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse' || !header || !desk.matches || panel === 'search') return;
+    clearTimeout(closeTimer);
+    clearTimeout(openTimer);
+    const open = () => {
+      header.dataset.section = a.dataset.sectionToggle!;
+      if (panel !== 'menu') byHover = true;
+      setPanel('menu');
+    };
+    if (panel === 'menu') open();
+    else openTimer = window.setTimeout(open, 120);
+  });
+  a.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') leave(); });
 });
+/** the pointer left the name or the links: close a hover-opened panel unless it comes back within a moment */
+function leave() {
+  clearTimeout(openTimer);
+  clearTimeout(closeTimer);
+  if (!byHover || panel !== 'menu') return;
+  closeTimer = window.setTimeout(() => {
+    if (panel === 'menu' && byHover && !menuPanel?.contains(document.activeElement)) setPanel(null);
+  }, 300);
+}
+menuPanel?.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') clearTimeout(closeTimer); });
+menuPanel?.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && desk.matches) leave(); });
 const sectionLink = () => $<HTMLElement>(`[data-section-toggle="${header?.dataset.section}"]`);
 $('[data-menu-close]')?.addEventListener('click', () => { setPanel(null); sectionLink()?.focus(); });
 searchBtn?.addEventListener('click', () => setPanel(panel === 'search' ? null : 'search'));

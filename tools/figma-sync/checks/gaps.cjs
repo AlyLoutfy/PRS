@@ -46,7 +46,8 @@ function gaps(items) {
     await page.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
     await page.goto(base + path, { waitUntil: 'load' });
     await page.waitForTimeout(600);
-    if (mode === 'menu') { await page.click(opener); await page.waitForTimeout(800); }
+    // desktop drop-downs open on hover (a mouse click goes to the page); the phone menu with its button
+    if (mode === 'menu') { await (opener.includes('section-toggle') ? page.hover(opener) : page.click(opener)); await page.waitForTimeout(800); }
     const dom = await page.evaluate(({ SEL, mode }) => {
       const scope = mode === 'menu' ? document.querySelector('.menu') : document;
       return [...scope.querySelectorAll(SEL)].filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !(mode !== 'menu' && el.closest('.menu, .search')))

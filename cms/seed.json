@@ -32,9 +32,9 @@
       },
       "overview": {
         "_type": "localeString",
-        "de": "Leistungsüberblick ansehen",
-        "en": "View the service overview",
-        "es": "Ver resumen de servicios"
+        "de": "Expertise ansehen",
+        "en": "View our expertise",
+        "es": "Ver nuestra expertise"
       },
       "academyFull": {
         "_type": "localeString",
@@ -860,9 +860,9 @@
         "_type": "card",
         "title": {
           "_type": "localeString",
-          "de": "Leistungsüberblick",
-          "en": "Services at a glance",
-          "es": "Resumen de servicios"
+          "de": "Expertise",
+          "en": "Expertise",
+          "es": "Expertise"
         },
         "text": {
           "_type": "localeText",
@@ -1717,15 +1717,15 @@
     },
     "formLabel": {
       "_type": "localeString",
-      "de": "Anfrage",
-      "en": "Enquiry",
-      "es": "Consulta"
+      "de": "Kontakt",
+      "en": "Contact",
+      "es": "Contacto"
     },
     "formIntro": {
       "_type": "localeText",
-      "de": "Schreiben Sie uns, worum es geht. Sie arbeiten vom ersten Gespräch bis zum Abschluss mit denselben Ansprechpersonen.",
-      "en": "Tell us what it is about. You will work with the same people from the first conversation to the final sign-off.",
-      "es": "Cuéntenos de qué se trata. Trabajará con las mismas personas desde la primera conversación hasta el cierre."
+      "de": "Sie haben direkten Zugang zu uns und arbeiten vom ersten Gespräch bis zum Abschluss mit denselben Ansprechpersonen.",
+      "en": "You have direct access to us and work with the same people from the first conversation to the final sign-off.",
+      "es": "Tiene acceso directo a nosotros y trabaja con las mismas personas desde la primera conversación hasta el cierre."
     }
   },
   {

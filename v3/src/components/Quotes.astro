@@ -3,12 +3,13 @@
 // one quote; an arrow that cannot be pressed is grey. (With three quotes all of them fit on a desktop screen,
 // so both arrows are grey there.) The phone frames have no testimonials.
 import Icon from './Icon.astro';
+import { spaceStyle, type Space } from '../lib/space';
 import { getContent, type Locale } from '../i18n';
-interface Props { lang: Locale; label: string; red?: boolean }
-const { lang, label, red = false } = Astro.props;
+interface Props { lang: Locale; label: string; red?: boolean; space?: Space }
+const { lang, label, red = false, space = { d: [60, 60] } } = Astro.props;
 const c = getContent(lang);
 ---
-<section class="quotes sp gutter" style="--sp-dt:60px;--sp-db:60px;" data-quotes aria-roledescription="carousel" aria-label={label}>
+<section class="quotes sp gutter" style={spaceStyle(space)} data-quotes aria-roledescription="carousel" aria-label={label}>
   <div class="quotes__viewport">
     <ul class="quotes__track" data-quotes-track>
       {c.testimonials.map((q) => (

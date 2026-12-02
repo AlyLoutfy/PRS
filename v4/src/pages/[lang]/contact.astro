@@ -1,7 +1,7 @@
 ---
-// Kontakt — Figma 03_Web Design / "Kontakt" and "Phone Kontakt": the three offices, then the footer.
-// v4 adds the enquiry form above the offices (#anfrage); every "anfragen" button of the site opens it with the
-// subject filled in.
+// Kontakt — Figma 03_Web Design / "Kontakt" and "Phone Kontakt" (2 Dec): the label "Kontakt" and the introduction in
+// red, then the three offices (no hairline) and the footer. In place of the design's "Kontakt aufnehmen" button the
+// enquiry form (#anfrage): every "anfragen" button of the site leads here with the subject filled in.
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
@@ -16,22 +16,21 @@ const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 ---
 <Base lang={lang} page="contact" title={c.contact.title} offices={false}>
-  <h1 class="sr-only">{c.contact.title}</h1>
-  <Intro label={c.form.label} id="anfrage" space={{ d: [90, 30], p: [40, 0] }}>
-    <p class="intro__text">{c.form.intro}</p>
+  <Intro label={c.form.label} labelTag="h1" id="anfrage">
+    <p class="intro__text is-red">{c.form.intro}</p>
     <EnquiryForm lang={lang} />
   </Intro>
-  <div class="sp" style={spaceStyle({ d: [60, 60], p: [40, 40] })}>
+  <div class="sp" style={spaceStyle({ d: [0, 150], p: [30, 70] })}>
   <section class="offices offices--page gutter" aria-label={c.contact.title}>
     <div class="offices__grid">
-      {offices.map((o, i) => (
+      {offices.map((o) => (
         <div class="office">
           <h2 class="h4">{o.name[lang]}</h2>
           <p class="office__lines">
             {o.address && o.address.map((l) => <>{l}<br /></>)}
             {o.country && <>{o.country[lang]}<br /></>}
-            <a href={telHref(o.phone)}>T {o.phone}</a>
-            <span class:list={[{ 'phone-email': i > 0 }]}><br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></span>
+            <a href={telHref(o.phone)}>T {o.phone}</a><br />
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </p>
         </div>
       ))}

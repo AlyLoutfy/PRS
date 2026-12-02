@@ -11,14 +11,13 @@ interface Props {
   largeLabel?: boolean;
   red?: boolean;
   id?: string;
-  about?: boolean;
   /** "Tailored Thinking": label 20 px on iPad and phone */
   tailored?: boolean;
 }
-const { label, labelTag = 'h2', space = { d: [120, 120], p: [100, 100] }, largeLabel = false, red = false, id, about = false, tailored = false } = Astro.props;
+const { label, labelTag = 'h2', space = { d: [120, 150], p: [100, 120] }, largeLabel = false, red = false, id, tailored = false } = Astro.props;
 const Tag = labelTag;
 ---
-<section class:list={['intro sp gutter', { 'intro--about': about, 'intro--tailored': tailored }]} style={spaceStyle(space)} id={id}>
+<section class:list={['intro sp gutter', { 'intro--tailored': tailored }]} style={spaceStyle(space)} id={id}>
   <div class="intro__row">
     <Tag class:list={['intro__label', { 'intro__label--20': largeLabel, 'is-red': red }]}>{label}</Tag>
     <div class="intro__body"><slot /></div>

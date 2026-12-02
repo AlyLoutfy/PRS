@@ -12,8 +12,11 @@ last applied state and the changes are built into v3 and v4, checked, committed 
   new applied state (`baseline.json.gz`, `state.json`), committed together with the site changes.
 - `figdiff.py` (texts, fonts, pictures per frame), `figprops.py` (spacing and text properties by node),
   `figeffective.py` (text styles after per-character overrides), `figgaps.py` (space above and below each section),
-  `figinspect.py` (one section's layers with positions) — Python 3, run with `-I`.
+  `figinspect.py` (one section's layers with positions), `figtexts.py` (the frames' texts for `checks/gaps.cjs`)
+  — Python 3, run with `-I`.
 - `checks/` — the browser checks used after each update (behaviour of the intro, hero, captions and team links;
-  v4 extras; accessibility with axe-core; links in `dist/`; screenshots; measurements at 1440, 834 and 390 px).
+  v4 extras; accessibility with axe-core; links in `dist/`; screenshots; measurements at 1440, 834 and 390 px;
+  `gaps.cjs`: the vertical space between texts on each page against the Figma frames, measured between capitals and
+  baselines as the file's vertical trim does).
 
 The Figma token is not stored here: it is the environment's network secret for api.figma.com.

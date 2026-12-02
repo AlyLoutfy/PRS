@@ -3,7 +3,6 @@
 // placeholders in the design; they show the moving illustrations (kept from v2).
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
-import TitleBlock from '../../components/TitleBlock.astro';
 import Illustration from '../../components/Illustration.astro';
 import Painting from '../../components/Painting.astro';
 import Button from '../../components/Button.astro';
@@ -19,16 +18,16 @@ const c = getContent(lang);
 const x = c.expertise;
 ---
 <Base lang={lang} page="expertise" title={x.title} description={x.intro.text}>
-  <Intro label={x.intro.label} labelTag="h1" space={{ d: [120, 120], p: [100, 100] }}>
+  <Intro label={x.intro.label} labelTag="h1">
     <p class="intro__text">{x.intro.text}</p>
   </Intro>
 
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 90], p: [0, 60] })} id="leistungen" aria-label={x.intro.label}>
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 0] })} id="leistungen" aria-label={x.intro.label}>
     <div class="cards">
       {x.services.map((s, i) => (
         <article class="card">
           <span class="line"></span>
-          <h2 class="h2">{s.title}</h2>
+          <h2 class="h4">{s.title}</h2>
           <Illustration kind={s.key} index={i + 1} lang={lang} label={s.text} />
           <p class="card__text">{s.text}</p>
           <ul class="card__list">
@@ -39,11 +38,10 @@ const x = c.expertise;
     </div>
   </section>
 
-  <TitleBlock title={x.approach.title} id="arbeitsweise" />
-  <Intro label={x.approach.label} red space={{ d: [60, 60], p: [40, 40] }}>
+  <Intro label={x.approach.title} id="arbeitsweise" space={{ d: [150, 120], p: [120, 100] }}>
     <p class="intro__text">{x.approach.text}</p>
   </Intro>
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 90], p: [40, 80] })} aria-label={x.approach.title}>
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 0], p: [0, 20] })} aria-label={x.approach.title}>
     <div class="cards cards--duo">
       <article class="card">
         <span class="line"></span>
@@ -60,15 +58,14 @@ const x = c.expertise;
     </div>
   </section>
 
-  <TitleBlock title={x.academy.title} />
-  <Intro label={x.academy.label} red space={{ d: [60, 60], p: [40, 40] }}>
+  <Intro label={x.academy.title} space={{ d: [150, 120], p: [120, 100] }}>
     <p class="intro__text">{x.academy.text}</p>
   </Intro>
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 90], p: [40, 60] })} aria-label={x.academy.title}>
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 0] })} aria-label={x.academy.title}>
     <div class="cards cards--solo">
       <article class="card">
         <span class="line"></span>
-        <h3 class="h2">{x.academy.card.title}</h3>
+        <h3 class="h4">{x.academy.card.title}</h3>
         <Painting painting={x.academy.card.painting} />
         <p class="card__text">{x.academy.card.text}</p>
         <Button class="card__cta" href={href(lang, 'academy')} label={c.buttons.academyFull} />
@@ -76,9 +73,8 @@ const x = c.expertise;
     </div>
   </section>
 
-  <TitleBlock title={x.clients.title} id="kunden" />
-  <Intro label={x.clients.label} red space={{ d: [60, 90], p: [40, 40] }}>
+  <Intro label={x.clients.title} id="kunden" space={{ d: [150, 120], p: [120, 100] }}>
     <p class="intro__text">{x.clients.text}</p>
   </Intro>
-  <Clients label={x.clients.title} space={{ d: [30, 60], t: [60, 90], p: [60, 40] }} />
+  <Clients label={x.clients.title} space={{ d: [0, 60], t: [0, 90], p: [0, 40] }} />
 </Base>

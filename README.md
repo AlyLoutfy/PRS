@@ -208,20 +208,41 @@ over. Until then the sites fall back to free, self-hosted fonts:
 - v3 and v4: **Source Serif 4** (weight 450, as the design) and **Inter** (Regular), chosen by setting the design's
   texts in candidate fonts and comparing the widths with the Figma text boxes, so lines break where they break in the
   design. Sizes and line heights are the style guide's (since 1 Dec, evening: H1 47/125 %, H2 26/140 %, H3 20/140 %
-  serif; B1 22 light, B2 18, B3 16 semibold, B4 12, all 150 %).
+  serif; B1 22 light, B2 18, B3 16 semibold, B4 12, all 150 %; since 2 Dec trimmed to cap height and baseline).
 
 ## v3 — the Figma file, 1:1
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 1 Dec 2026, 19:31 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 2 Dec 2026, 07:58 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
 the offices band and footer with full-width hairlines, the first section after each page introduction moved up,
-more space inside blocks on phones). Each
+more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 2 Dec (to 07:58 UTC)**
+- *Vertical trim:* the file now trims texts to their capitals and baseline, so every space is measured between the
+  top of the capitals and the baseline. The site does the same: each such text loses the part of its line height
+  above the capitals and below the baseline (`margin-block: calc((1cap - 1lh) / 2)`, see "vertical trim" in
+  `global.css`; exact for Inter, within half a pixel for the serif; browsers without the `cap` unit show slightly
+  more space). The 20 px labels, separators, buttons and picture captions keep their line height, as in the file.
+- Page introductions 120 px above and 150 px below the text (phones 100 / 120); section titles of the home page in a
+  218 px band; card titles 20 px everywhere.
+- Expertise and PRS Academy without section titles and red labels: the title is now the introduction's label
+  (Unsere Arbeitsweise, PRS Academy, Unsere Kunden, Unser Lehrplan), "Unser Angebot" is gone, the figures have no
+  hairlines.
+- Home on iPads and phones: the three services as text with a hairline below each, without pictures.
+- Menu links 20 px apart; on phones Expertise comes first and the hairlines are gone. Phone introductions have
+  their label centred; the phone copyright line is left-aligned.
+- Team rows 105 px apart; offices band 220 px high on desktop.
+- Contact page: label "Kontakt" with a red introduction ("Sie haben direkten Zugang zu uns …"), then the form, then
+  the offices without hairline, each with its e-mail address.
+- Content (Sanity): the Über uns card "Leistungsüberblick" is now "Expertise" ("Expertise ansehen"), the contact
+  label and introduction (DE, EN, ES), and the desktop framing of hero pictures A (the design's new crop) and 2
+  (centred, as the design now fills the hero with it).
 
 **Review comments applied** (v4 has them too)
 - German is the default language (`/` opens `/de/`).
@@ -235,8 +256,8 @@ from 640 to 1099 px, the phone layout below 640 px.
 - Names in the top bar turn green on hover; in the menu the text and its dash turn green (no blue).
 - The menu unrolls downwards out of the bar (Swiss Re style).
 - Navigation as in the *V2* map in Figma (blue rectangles): Expertise → Unsere Leistung, Unsere Arbeitsweise,
-  PRS Academy, Lehrplan, Unsere Kunden; Über uns → Über uns, Unser Team, PRS Academy. On phones Über uns comes
-  first (v4 also lists Kontakt there).
+  PRS Academy, Lehrplan, Unsere Kunden; Über uns → Über uns, Unser Team, PRS Academy. On phones Expertise comes
+  first (since 2 Dec; v4 also lists Kontakt under Über uns).
 - Client logos scroll slowly and continuously.
 - Kept from v2: the count-up figures (Academy) and the moving illustrations for Modelle, Produkte & Prozesse and
   Standards.
@@ -257,20 +278,23 @@ from 640 to 1099 px, the phone layout below 640 px.
   to a form service: see *Enquiry form (v2)*.
 
 **Where the design was open or inconsistent**
-- Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations.
-- The red texts on the Expertise and Academy pages are kept as designed.
+- Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations
+  (desktop home and the Expertise page; the iPad and phone home show the services without pictures, as designed).
+- Red text where the file has it: the Academy testimonials and the contact page introduction (2 Dec).
 - Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and the photos next to the text
   by about 6 % (now 580 × 440); they are shown undistorted with the same framing.
 - Copy: Rebeca Juárez is "Aktuarin" (Figma: "Aktuar"); the phone Academy frame repeats the Expertise introduction, so
   the Academy text is used; "Unsere Angebot" → "Unser Angebot"; the Academy testimonials in Figma are three copies of
   one quote, so the three real ones are shown.
 - The iPad and phone frames leave out the testimonials, so v3 does too (v4 shows them).
-- "Leistungsüberblick ansehen" (Über uns) opens the Expertise page; there is no track-record page yet.
+- "Expertise ansehen" (Über uns) opens the Expertise page (Figma: "Expterise ansehen", a typo).
 - Startseite introduction (1 Dec, evening): the Figma frame holds Swiss Re's company text as a placeholder; the PRS
   text stays.
-- Card titles (1 Dec, evening): 20 px for the three services on the home page, "Expertise in Practice / Shared" on
-  the Expertise page and the Lehrplan; the same two cards on the home page, the other cards and the iPad frame keep
-  26 px, as in the file.
+- Card titles: 20 px everywhere since 2 Dec ("Kommende Veranstaltung" 26 px on iPads, as in the iPad frame).
+- 2 Dec: the iPad home frame lists "Standards & Regulierung" twice; the second service stays "Produkte & Prozesse".
+  The new frame of hero picture 2 carries the text of picture A; the slide keeps its own text. The phone Academy
+  figures use 16 px semibold for all three labels (the file has one at 18 px regular). The contact page shows the
+  enquiry form where the design has a "Kontakt aufnehmen" button. iPad buttons stay 44 px high (55 px in the file).
 - iPad home (1 Dec): "Mehr erfahren" under the introduction (→ Über uns) and under both cards of *Unsere
   Arbeitsweise* (→ Expertise, → Academy). The desktop and phone frames don't have them, so v3 shows them on iPads only;
   v4 shows them at every size (keeping "Academy kennenlernen" for the Academy).

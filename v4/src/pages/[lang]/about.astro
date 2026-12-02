@@ -1,6 +1,6 @@
 ---
 // Über uns — Figma 03_Web Design / "Über uns" and "Phone Über uns". Left out for now: the "Aktuelles" card.
-// "Leistungsüberblick ansehen" leads to the Expertise page (the "Track Record" page of the V2 map has no design).
+// "Expertise ansehen" leads to the Expertise page.
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Painting from '../../components/Painting.astro';
@@ -20,16 +20,16 @@ const ctas = {
 };
 ---
 <Base lang={lang} page="about" title={a.title} description={a.intro.text}>
-  <Intro label={a.intro.label} labelTag="h1" about space={{ d: [120, 120], p: [100, 100] }}>
+  <Intro label={a.intro.label} labelTag="h1">
     <p class="intro__text">{a.intro.text}</p>
   </Intro>
 
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 90], p: [0, 40] })} aria-label={a.title}>
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 90], p: [0, 60] })} aria-label={a.title}>
     <div class="cards">
       {a.cards.map((card) => (
         <article class="card" id={card.key}>
           <span class="line"></span>
-          <h2 class="h2">{card.title}</h2>
+          <h2 class="h4">{card.title}</h2>
           <Painting painting={card.painting} />
           <p class="card__text">{card.text}</p>
           {card.cta && <Button class="card__cta" href={ctas[card.cta].href} label={ctas[card.cta].label} />}

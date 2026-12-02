@@ -319,7 +319,7 @@ function band(labels: string[]): Scene {
       // grid
       ctx.strokeStyle = rgba(INK, 0.07);
       ctx.lineWidth = 1;
-      for (let gx = x0; gx <= x1 + 0.5; gx += (x1 - x0) / 8) { ctx.beginPath(); ctx.moveTo(Math.round(gx) + 0.5, h * 0.16); ctx.lineTo(Math.round(gx) + 0.5, h * 0.84); ctx.stroke(); }
+      for (let gx = x0; gx <= x1 + 0.5; gx += Math.max(1, (x1 - x0) / 8)) { ctx.beginPath(); ctx.moveTo(Math.round(gx) + 0.5, h * 0.16); ctx.lineTo(Math.round(gx) + 0.5, h * 0.84); ctx.stroke(); }
       // band
       ctx.fillStyle = rgba(SAGE, 0.07);
       ctx.beginPath();
@@ -424,6 +424,7 @@ export function initIllustrations(canvases: HTMLCanvasElement[], opts: { reduced
     let t = 0;
     const size = () => {
       const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return; // hidden (the iPad and phone home pages show no pictures in the service cards)
       canvas.width = Math.max(1, Math.round(r.width * dpr));
       canvas.height = Math.max(1, Math.round(r.height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

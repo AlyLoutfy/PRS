@@ -5,18 +5,18 @@
 // v4: the card is left out once the event is over — at build time, and in the browser for pages built earlier.
 import Button from './Button.astro';
 import CardImage from './CardImage.astro';
-import { spaceStyle } from '../lib/space';
+import { spaceStyle, type Space } from '../lib/space';
 import { getContent, enquiry, type Locale } from '../i18n';
-interface Props { lang: Locale }
-const { lang } = Astro.props;
+interface Props { lang: Locale; space?: Space }
+const { lang, space = { d: [60, 60], p: [40, 60] } } = Astro.props;
 const c = getContent(lang);
 const e = c.event;
 const over = !e.show || Date.now() > Date.parse(e.end);
 ---
 {!over && (
-<section class="event-section sp gutter" style={spaceStyle({ d: [60, 60], p: [40, 60] })} aria-label={e.label} data-ends={e.end}>
+<section class="event-section sp gutter" style={spaceStyle(space)} aria-label={e.label} data-ends={e.end}>
   <article class="event">
-    <h2 class="h2">{e.label}</h2>
+    <h2 class="h4 event__label">{e.label}</h2>
     <CardImage img={e.image} label={c.ui.placeholder} class="event__media" sizes="(min-width: 1100px) 397px, 100vw" />
     <p class="b4">{e.date}</p>
     <h3 class="h4">{e.title}</h3>

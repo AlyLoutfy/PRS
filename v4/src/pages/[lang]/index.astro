@@ -35,12 +35,12 @@ const first = h.slides[0].image;
 >
   <Hero lang={lang} />
 
-  <Intro label={h.intro.label} space={{ d: [120, 90], p: [100, 100] }}>
+  <Intro label={h.intro.label} space={{ d: [120, 90], p: [100, 80] }}>
     <p class="intro__text">{h.intro.text}</p>
     <Button href={href(lang, 'about')} label={c.buttons.more} />
   </Intro>
 
-  <TitleBlock title={h.services.title} id="leistungen" space={{ d: [124, 34], t: [120, 30], p: [80, 20] }} />
+  <TitleBlock title={h.services.title} id="leistungen" />
   <Intro label={h.services.label} space={{ d: [60, 60], p: [40, 40] }} tailored>
     <p class="intro__text">{h.services.text}</p>
     <Button href={href(lang, 'expertise')} label={c.buttons.more} />
@@ -62,18 +62,18 @@ const first = h.slides[0].image;
   </section>
 
   <TitleBlock title={h.approach.title} id="arbeitsweise" />
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 60], p: [40, 40] })} aria-label={h.approach.title}>
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 60], p: [40, 60] })} aria-label={h.approach.title}>
     <div class="cards cards--duo">
       <article class="card">
         <span class="line"></span>
-        <h3 class="h2">{h.approach.practice.title}</h3>
+        <h3 class="h4">{h.approach.practice.title}</h3>
         <CardImage img={h.approach.practice.image} label={c.ui.placeholder} />
         <p class="card__text">{h.approach.practice.text}</p>
         <Button class="card__cta" href={href(lang, 'expertise', 'arbeitsweise')} label={c.buttons.more} />
       </article>
       <article class="card">
         <span class="line"></span>
-        <h3 class="h2">{h.approach.shared.title}</h3>
+        <h3 class="h4">{h.approach.shared.title}</h3>
         <CardImage img={h.approach.shared.image} label={c.ui.placeholder} />
         <p class="card__text">{h.approach.shared.text}</p>
         <Button class="card__cta" href={href(lang, 'academy')} label={c.buttons.academy} />

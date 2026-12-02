@@ -6,6 +6,7 @@ import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal
 import serifLatin from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import EventBanner from '../components/EventBanner.astro';
 import Icon from '../components/Icon.astro';
 import { getContent, href, locales, type Locale, type PageSlug } from '../i18n';
 import { withBase } from '../lib/url';
@@ -78,6 +79,7 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined);
       <slot />
     </main>
     <Footer lang={lang} offices={offices} />
+    <EventBanner lang={lang} />
     <button class="arrow to-top" type="button" data-to-top aria-label={c.ui.toTop}><Icon name="chevron-up" /></button>
     <script>
       import '../scripts/main';

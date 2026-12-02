@@ -12,7 +12,7 @@ const c = getContent(lang);
 const e = c.event;
 ---
 {e.show && (
-<section class="event-section sp gutter" style={spaceStyle(space)} aria-label={e.label}>
+<section class="event-section sp gutter" id="veranstaltung" style={spaceStyle(space)} aria-label={e.label}>
   <article class="event">
     <h2 class="h4 event__label">{e.label}</h2>
     <CardImage img={e.image} label={c.ui.placeholder} class="event__media" sizes="(min-width: 1100px) 397px, 100vw" />

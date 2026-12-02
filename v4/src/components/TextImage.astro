@@ -19,7 +19,7 @@ const { title, text, image, alt, space = { d: [60, 60], p: [40, 40] } } = Astro.
       <h2 class="h1">{title}</h2>
       <p class="b2">{text}</p>
     </div>
-    <figure class="photo" style={`--tone:${image.landscape.tone}`}>
+    <figure class="photo" data-drift style={`--tone:${image.landscape.tone}`}>
       <picture>
         <source media="(min-width: 640px) and (max-width: 1099px)" srcset={image.portrait.srcset} sizes="33vw" />
         <img src={image.landscape.src} srcset={image.landscape.srcset} sizes="(min-width: 1440px) 580px, (min-width: 1100px) 41vw, 100vw" alt={alt} width={image.landscape.width} height={image.landscape.height} loading="lazy" decoding="async" />

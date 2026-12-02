@@ -258,15 +258,23 @@ from 640 to 1099 px, the phone layout below 640 px.
 - Client logos scroll slowly and continuously.
 - Kept from v2: the count-up figures (Academy) and the moving illustrations for Modelle, Produkte & Prozesse and
   Standards.
-- No picture animations on scroll; the team page shows plain photos (no zoom).
+- No picture animations on scroll, except (review of 2 Dec) the two photos beside a text on the home page, which
+  drift slowly inside their frames while the page scrolls (CSS scroll-driven animation; browsers without it, and
+  reduced motion, show them still). The team page shows plain photos (no zoom).
 - Paintings: when the pointer is on the picture, the designed dark shade rises from its bottom edge (Figma *Photo
   Hoover*) with title, painter and year in white on it (always shown on touch screens, which have no hover).
 - Team: 12 people with the v2 portraits (Carla Bellido Balbuena removed), in a new random order on every load.
   *E-Mail* writes to solutions@prs-zug.com with the person's name in the subject (a personal address can be added
   per person in the Studio); *Lebenslauf* and the LinkedIn icon open the PRS LinkedIn page until personal profile
   URLs are added (Studio: *Team → LinkedIn*).
-- No news: no news page or section and no "Aktuelles" in the menu; v2's event notice (bottom left) is removed. The
-  event card stays on the Academy and Lehrplan pages.
+- No news: no news page or section and no "Aktuelles" in the menu. The Über uns card *Aktuelles* (review of 2 Dec:
+  all six cards of the design) leads with "Aktuelles lesen" to the PRS LinkedIn page; its painting is Holbein's
+  *Erasmus von Rotterdam* (1523, Kunstmuseum Basel), framed as in the file.
+- Event banner (Figma *Event Banner*, 2 Dec): the upcoming event in a grey card at the bottom left of every page
+  (phones: across the screen), with "Mehr erfahren" leading to the event on the Academy page (`#veranstaltung`). It
+  comes up shortly after the page has loaded and shows while the event is switched on in Sanity (*Kommende
+  Veranstaltung → Anzeigen*); once closed it stays closed for that event (a new event shows again). The event card
+  stays on the Academy and Lehrplan pages.
 - "Experts for Experts. In Zug since 2011." is removed from the footer ("Experts for Experts" stays as the label of
   the homepage introduction, as in the design).
 - Curriculum kept: the 19 topics in the Figma grid.
@@ -287,6 +295,8 @@ from 640 to 1099 px, the phone layout below 640 px.
 - "Expertise ansehen" (Über uns) opens the Expertise page (Figma: "Expterise ansehen", a typo).
 - Startseite introduction (1 Dec, evening): the Figma frame holds Swiss Re's company text as a placeholder; the PRS
   text stays.
+- Hero shade (2 Dec): 20 % black over the upper half of every hero picture, 70 % at the bottom, on desktop, iPad
+  and phone (as the file's page frames; the hero components of *02_Components* still have 10 %).
 - Card titles: 20 px everywhere since 2 Dec ("Kommende Veranstaltung" 26 px on iPads, as in the iPad frame).
 - 2 Dec: the iPad home frame lists "Standards & Regulierung" twice; the second service stays "Produkte & Prozesse".
   The new frame of hero picture 2 carries the text of picture A; the slide keeps its own text. The phone Academy

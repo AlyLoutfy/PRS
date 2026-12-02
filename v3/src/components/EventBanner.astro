@@ -1,0 +1,26 @@
+---
+// Figma "Event Banner" (2 Dec): the upcoming event in a grey card at the bottom left of every page (phones: across the
+// screen) — a tab with "Kommende Veranstaltung" and a close button, the date, the title and "Mehr erfahren" (to the
+// event on the PRS Academy page). Shown while the event is switched on in Sanity ("Kommende Veranstaltung"); once
+// closed it stays closed for this event (main.ts). Without JavaScript it stays hidden, as it could not be closed.
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { getContent, href, type Locale } from '../i18n';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const c = getContent(lang);
+const e = c.event;
+---
+{e.show && (
+  <aside class="event-banner" data-event-banner data-event={`${e.title}|${e.date}`} aria-label={e.label} hidden>
+    <div class="event-banner__tab">
+      <p class="event-banner__label">{e.label}</p>
+      <button class="event-banner__close" type="button" data-event-close aria-label={c.ui.close}><Icon name="close" /></button>
+    </div>
+    <div class="event-banner__body">
+      <p class="b4">{e.date}</p>
+      <p class="h4">{e.title}</p>
+      <Button href={href(lang, 'academy', 'veranstaltung')} label={c.buttons.more} />
+    </div>
+  </aside>
+)}

@@ -36,6 +36,12 @@
         "en": "View our expertise",
         "es": "Ver nuestra expertise"
       },
+      "news": {
+        "_type": "localeString",
+        "de": "Aktuelles lesen",
+        "en": "Read the news",
+        "es": "Ver novedades"
+      },
       "academyFull": {
         "_type": "localeString",
         "de": "Die PRS Academy kennenlernen",
@@ -896,6 +902,46 @@
           "collection": "The Metropolitan Museum of Art, New York"
         },
         "cta": "overview"
+      },
+      {
+        "_key": "news",
+        "_type": "card",
+        "cta": "news",
+        "title": {
+          "_type": "localeString",
+          "de": "Aktuelles",
+          "en": "News",
+          "es": "Novedades"
+        },
+        "text": {
+          "_type": "localeText",
+          "de": "Wir berichten über aktuelle Projekte, Fachthemen und Workshops. Hier erfahren Sie, was bei PRS gerade passiert.",
+          "en": "We report on current projects, specialist topics and workshops. Find out what is happening at PRS right now.",
+          "es": "Informamos sobre proyectos actuales, temas especializados y talleres. Descubra lo que está pasando ahora en PRS."
+        },
+        "painting": {
+          "_type": "painting",
+          "image": {},
+          "title": {
+            "_type": "localeString",
+            "de": "Erasmus von Rotterdam",
+            "en": "Erasmus of Rotterdam",
+            "es": "Erasmo de Róterdam"
+          },
+          "artist": {
+            "_type": "localeString",
+            "de": "Hans Holbein d. J.",
+            "en": "Hans Holbein the Younger",
+            "es": "Hans Holbein el Joven"
+          },
+          "year": {
+            "_type": "localeString",
+            "de": "1523",
+            "en": "1523",
+            "es": "1523"
+          },
+          "collection": "Kunstmuseum Basel"
+        }
       }
     ]
   },

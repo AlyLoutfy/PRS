@@ -1,7 +1,7 @@
 // v4 behaviour: v3 (menu and search panels, hero rotation, testimonial arrows, client-logo marquee, count-up
 // figures, back-to-top button, service illustrations) plus: the bar hides while scrolling down and returns on
 // the way up; hero timing follows the filling dash, with pause, swipe and arrow keys; testimonials can be
-// swiped; the enquiry form. No scroll-triggered picture effects.
+// swiped; the enquiry form; the event banner. (The two home photos drift with the scroll in CSS: global.css.)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => Array.from(el.querySelectorAll<T>(s));
@@ -280,3 +280,19 @@ if (canvases.length) {
 /* ------------------------------------------------------------------ enquiry form (contact page) */
 const form = $<HTMLFormElement>('[data-form]');
 if (form) import('./form').then(({ initForm }) => initForm(form));
+
+/* ------------------------------------------------------------------ event banner (Figma "Event Banner", 2 Dec) */
+// Shown until closed; closing it keeps it closed for this event (a new event shows again).
+const banner = $('[data-event-banner]');
+if (banner) {
+  const KEY = 'prs-event-closed';
+  let closed = false;
+  try { closed = localStorage.getItem(KEY) === banner.dataset.event; } catch { /* storage blocked: show it */ }
+  if (banner.dataset.ends && Date.now() > Date.parse(banner.dataset.ends)) banner.remove(); // v4: the event is over
+  else if (!closed) banner.hidden = false;
+  $('[data-event-close]', banner)?.addEventListener('click', () => {
+    try { localStorage.setItem(KEY, banner.dataset.event ?? ''); } catch { /* storage blocked: closed for this page */ }
+    banner.classList.add('is-closing');
+    setTimeout(() => { banner.hidden = true; }, reduced ? 0 : 260);
+  });
+}

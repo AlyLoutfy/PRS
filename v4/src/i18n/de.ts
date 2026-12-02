@@ -26,6 +26,7 @@ const de = {
     slide: 'Bild',
     slides: 'Bilder',
     toTop: 'Nach oben',
+    close: 'Schliessen',
     version: 'Version',
     countries: { ch: 'Schweiz', si: 'Slowenien', mx: 'Mexiko', pe: 'Peru', ec: 'Ecuador' },
     format: { workshop: 'Workshop', seminar: 'Seminar', hours: 'Stunden' },

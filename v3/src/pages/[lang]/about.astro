@@ -1,11 +1,12 @@
 ---
-// Über uns — Figma 03_Web Design / "Über uns" and "Phone Über uns". Left out for now: the "Aktuelles" card.
-// "Expertise ansehen" leads to the Expertise page.
+// Über uns — Figma 03_Web Design / "Über uns" and "Phone Über uns": six cards. "Expertise ansehen" leads to the
+// Expertise page, "Aktuelles lesen" to the PRS LinkedIn page (the site has no news page).
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Painting from '../../components/Painting.astro';
 import Button from '../../components/Button.astro';
 import { spaceStyle } from '../../lib/space';
+import { COMPANY_LINKEDIN } from '../../data/team';
 import { getContent, href, staticLangPaths, type Locale } from '../../i18n';
 
 export function getStaticPaths() {
@@ -14,9 +15,10 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 const a = c.about;
-const ctas = {
+const ctas: Record<'team' | 'overview' | 'news', { href: string; label: string; attrs?: Record<string, string> }> = {
   team: { href: href(lang, 'team'), label: c.buttons.team },
   overview: { href: href(lang, 'expertise'), label: c.buttons.overview },
+  news: { href: COMPANY_LINKEDIN, label: c.buttons.news, attrs: { target: '_blank', rel: 'noopener' } },
 };
 ---
 <Base lang={lang} page="about" title={a.title} description={a.intro.text}>
@@ -32,7 +34,7 @@ const ctas = {
           <h2 class="h4">{card.title}</h2>
           <Painting painting={card.painting} />
           <p class="card__text">{card.text}</p>
-          {card.cta && <Button class="card__cta" href={ctas[card.cta].href} label={ctas[card.cta].label} />}
+          {card.cta && <Button class="card__cta" href={ctas[card.cta].href} label={ctas[card.cta].label} {...ctas[card.cta].attrs} />}
         </article>
       ))}
     </div>

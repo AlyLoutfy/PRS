@@ -29,7 +29,7 @@ export interface Painting { img: Img; title: string; artist: string; year: strin
 
 export interface Copy {
   meta: { description: string };
-  buttons: Record<'more' | 'academy' | 'team' | 'overview' | 'academyFull' | 'curriculum' | 'workshop' | 'seminar' | 'enquiry' | 'course', string>;
+  buttons: Record<'more' | 'academy' | 'team' | 'overview' | 'news' | 'academyFull' | 'curriculum' | 'workshop' | 'seminar' | 'enquiry' | 'course', string>;
   testimonials: { quote: string; by: string }[];
   event: { show: boolean; end: string; label: string; date: string; title: string; text: string; meta: string[]; image?: Img };
   home: {
@@ -54,7 +54,7 @@ export interface Copy {
   about: {
     title: string;
     intro: { label: string; text: string };
-    cards: { key: string; title: string; text: string; painting: Painting; cta?: 'team' | 'overview' }[];
+    cards: { key: string; title: string; text: string; painting: Painting; cta?: 'team' | 'overview' | 'news' }[];
   };
   team: { title: string; label: string; text: string; cv: string; email: string };
   academy: {
@@ -322,7 +322,7 @@ async function build(): Promise<Site> {
         intro: L(d.about.intro),
         cards: aboutCards.map((c, i) => ({
           key: c._key, title: L(c.title), text: L(c.text), painting: aboutArt[i][lang],
-          cta: c.cta === 'team' || c.cta === 'overview' ? c.cta : undefined,
+          cta: c.cta === 'team' || c.cta === 'overview' || c.cta === 'news' ? c.cta : undefined,
         })),
       },
       team: { title: L(d.team.title), label: L(d.team.label), text: L(d.team.text), cv: L(d.team.cv), email: L(d.team.email) },

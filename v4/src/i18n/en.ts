@@ -24,6 +24,7 @@ const en: Interface = {
     slide: 'Slide',
     slides: 'Slides',
     toTop: 'Back to top',
+    close: 'Close',
     version: 'Version',
     countries: { ch: 'Switzerland', si: 'Slovenia', mx: 'Mexico', pe: 'Peru', ec: 'Ecuador' },
     format: { workshop: 'Workshop', seminar: 'Seminar', hours: 'hours' },

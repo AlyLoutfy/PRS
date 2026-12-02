@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 2 Dec 2026, 16:40 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 2 Dec 2026, 21:13 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,19 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 2 Dec, evening (to 21:13 UTC)**
+- Desktop drop-downs without the row with the close cross: the links start 30 px below the bar and end 30 px
+  above the panel's edge (they close when the pointer leaves, with Escape, or by tapping the name again).
+- Contact form 610 px wide (Vorname and Nachname 290 px each); the message box 150 px high with its name at the
+  top.
+- iPads and phones: the light 22 px texts (introductions, hero text) at 18 px; phones also the texts beside the
+  photos (the iPad keeps 22 px there). Phone home: hero heading and the headings beside the photos 35/44 px
+  (section titles stay 26 px).
+- Figures: 90 px below them on the iPad home, 80 px on the phone home; on the PRS Academy page (desktop) 5 px
+  above and below.
+- Kept: the PRS Academy figure labels "Unterrichtssprachen" and "Jahre PRS Academy" (the file has them
+  half-edited, e.g. "AlumnUnterrichtsspracheni").
 
 **Revision of 2 Dec, 16:40 UTC**
 - Hero on desktop and iPad 650 px high instead of 700 (it still grows and shrinks with the window width), the

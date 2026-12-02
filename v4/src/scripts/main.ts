@@ -84,7 +84,6 @@ function leave() {
 menuPanel?.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') clearTimeout(closeTimer); });
 menuPanel?.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && desk.matches) leave(); });
 const sectionLink = () => $<HTMLElement>(`[data-section-toggle="${header?.dataset.section}"]`);
-$('[data-menu-close]')?.addEventListener('click', () => { setPanel(null); sectionLink()?.focus(); });
 searchBtn?.addEventListener('click', () => setPanel(panel === 'search' ? null : 'search'));
 scrim?.addEventListener('click', () => setPanel(null));
 document.addEventListener('keydown', (e) => {

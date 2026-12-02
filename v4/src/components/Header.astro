@@ -73,7 +73,6 @@ const searchData = JSON.stringify({ groups: c.ui.groups, empty: c.ui.searchEmpty
   </div>
 
   <div class="menu" id="menu" data-menu>
-    <div class="menu__bar"><button class="icon-btn menu__close" type="button" data-menu-close aria-label={c.ui.menuClose}><Icon name="cross" /></button></div>
     <nav class="menu__cols" aria-label={c.ui.menu}>
       {c.nav.groups.map((g) => (
         <div class="menu__col" data-section={g.page}>

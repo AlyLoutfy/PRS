@@ -1,8 +1,6 @@
 ---
-// Figma "Kontakt" (the three offices on grey, above the footer on every page) and "Footer". The version
-// switch under it is for the preview only.
+// Figma "Kontakt" (the three offices on grey, above the footer on every page) and "Footer".
 import Icon from './Icon.astro';
-import VersionSwitch from './VersionSwitch.astro';
 import { getContent, href, type Locale } from '../i18n';
 import { offices, EMAIL, telHref } from '../data/offices';
 import { COMPANY_LINKEDIN } from '../data/team';
@@ -42,5 +40,4 @@ const c = getContent(lang);
       <a class="footer__linkedin" href={COMPANY_LINKEDIN} target="_blank" rel="noopener" aria-label={c.footer.linkedin}><Icon name="linkedin" /></a>
     </nav>
   </div>
-  <div class="footer__versions gutter"><VersionSwitch lang={lang} current="v3" /></div>
 </footer>

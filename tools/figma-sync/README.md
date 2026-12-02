@@ -1,6 +1,7 @@
 # Figma sync (v3 and v4)
 
-Keeps v3 and v4 in step with the Figma file *PRS_Rebranding* (pages 03_Web Design, 02_Components, 01_Style Guide).
+Keeps v3 (the site, served at the root) and v4 (under /v4/) in step with the Figma file *PRS_Rebranding* (pages
+03_Web Design, 02_Components, 01_Style Guide).
 An hourly check looks for edits; once the file has been quiet for an hour, the new state is read, compared with the
 last applied state and the changes are built into v3 and v4, checked, committed and deployed.
 

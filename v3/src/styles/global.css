@@ -400,12 +400,6 @@ main:focus { outline: none; }
 .footer__links a { transition: color 0.2s var(--ease); }
 @media (hover: hover) { .footer__links a:hover { color: var(--green); } }
 .footer__linkedin svg { width: 19px; height: 19px; }
-/* comparison switch (preview only) */
-.footer__versions { padding-top: 14px; padding-bottom: 16px; }
-.versions { display: flex; justify-content: flex-end; align-items: center; gap: 14px; font-size: 12px; line-height: 1.6; color: #6b6a65; }
-.versions a { transition: color 0.2s var(--ease); }
-.versions a[aria-current='true'] { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-@media (hover: hover) { .versions a:hover { color: var(--green); } }
 
 /* ------------------------------------------------------------------ back to top (Figma "Moving Up") */
 .to-top {
@@ -538,7 +532,6 @@ main:focus { outline: none; }
   .team__grid { grid-template-columns: 1fr; padding: 0; row-gap: 40px; }
 
   .offices__grid { display: flex; flex-direction: column; gap: 60px; }
-  .versions { justify-content: flex-start; }
 }
 
 /* ------------------------------------------------------------------ enquiry form (contact page; as in v4, not in Figma) */

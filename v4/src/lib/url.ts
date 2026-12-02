@@ -5,6 +5,3 @@
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 export const withBase = (path: string): string => `${BASE}${path}`;
-
-/** Base of v1 (the repository root); the other versions live one level below it. */
-export const ROOT_BASE = BASE.replace(/\/v4$/, '');

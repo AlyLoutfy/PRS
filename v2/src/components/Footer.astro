@@ -2,7 +2,6 @@
 // Footer: claim, sitemap, the four offices (Figma: 03_Web Design / Kontakt + Footer), legal line and the
 // v1 / v2 comparison switch.
 import Pill from './Pill.astro';
-import VersionSwitch from './VersionSwitch.astro';
 import { getContent, href, type Locale, type PageSlug } from '../i18n';
 import { offices, EMAIL, telHref } from '../data/offices';
 
@@ -61,7 +60,6 @@ const groups = c.nav.mega.filter((g) => g.links.length > 0);
 
     <div class="footer-bottom">
       <span>{c.footer.copyright}</span>
-      <VersionSwitch lang={lang} />
       <a class="footer-bottom__top" href="#top" data-to-top>
         {c.cta.backToTop}
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 11V1M2 5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>

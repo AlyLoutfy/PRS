@@ -41,9 +41,10 @@ for p, s in pages.items():
         fp = resolve(sp.path)
         if not fp:
             bad.append((p, u, 'missing file')); continue
-        src_v = p[len(root):].split('/')[1] if p[len(root):].split('/')[1] in ('v2', 'v3', 'v4') else 'v1'
+        # the main site (v3) at the root; v1, v2, v4 and the old v3 addresses (forwarding pages) in sub-folders
+        src_v = p[len(root):].split('/')[1] if p[len(root):].split('/')[1] in ('v1', 'v2', 'v3', 'v4') else 'main'
         rel = sp.path[len(base):]
-        dst_v = rel.split('/')[1] if rel.split('/')[1] in ('v2', 'v3', 'v4') else 'v1'
+        dst_v = rel.split('/')[1] if rel.split('/')[1] in ('v1', 'v2', 'v3', 'v4') else 'main'
         if src_v != dst_v:
             cross[(src_v, dst_v)] = cross.get((src_v, dst_v), 0) + 1
         if sp.fragment and fp.endswith('.html') and sp.fragment not in ids(fp):

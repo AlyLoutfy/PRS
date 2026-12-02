@@ -1,15 +1,15 @@
 import { defineConfig } from 'astro/config';
 
-// v3 — the Figma file (PRS_Rebranding / 03_Web Design) built 1:1, with the review comments applied.
-// A self-contained Astro project built into dist/v3/ and served under "<base>/v3/", next to v1 (the
-// repository root), v2 (./v2) and v4 (./v4). BASE_PATH and SITE_URL are the variables the root project
-// reads (see ../astro.config.mjs and .github/workflows/pages.yml).
+// v3 — the Figma file (PRS_Rebranding / 03_Web Design) built 1:1, with the review comments applied. The main
+// site: built into dist/ and served at the deploy base. The other versions are built after it into sub-folders
+// of dist/ (v1 → dist/v1, v2, v4) and are not linked from it. BASE_PATH and SITE_URL are set for the GitHub
+// Pages deployment (.github/workflows/pages.yml); locally both stay unset.
 const parentBase = (process.env.BASE_PATH || '').replace(/\/+$/, '');
 
 export default defineConfig({
   site: process.env.SITE_URL || undefined,
-  base: `${parentBase}/v3`,
-  outDir: '../dist/v3',
+  base: parentBase || '/',
+  outDir: '../dist',
   trailingSlash: 'ignore',
   devToolbar: { enabled: false },
   server: { port: 4323, host: '127.0.0.1' },

@@ -998,19 +998,6 @@ textarea.field__control { resize: vertical; min-height: 124px; field-sizing: con
   .nav-primary a { padding-inline: 6px; }
 }
 
-/* Version switch (v1 ↔ v2 comparison, see VersionSwitch.astro) */
-.version-switch { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; max-width: 100%; }
-.version-switch__options { display: inline-flex; gap: 2px; padding: 3px; border: var(--hair) solid var(--sage); border-radius: 999px; max-width: 100%; }
-.version-switch a {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 16px; border-radius: 999px;
-  font-size: var(--fs-small); white-space: nowrap; color: var(--sage-deep); transition: background-color 0.3s, color 0.3s;
-}
-.version-switch a b { font-weight: 600; }
-.version-switch a[aria-current='true'] { background: var(--sage-deep); color: #fff; }
-@media (hover: hover) { .version-switch a:not([aria-current='true']):hover { background: color-mix(in srgb, var(--sage) 16%, white); } }
-@media (pointer: coarse) { .version-switch a { min-height: 44px; } }
-@media (max-width: 359px) { .version-switch a { padding: 0 12px; } }
-@media (max-width: 559px) { .version-switch a span { display: none; } }
 
 /* ==========================================================================
    Search overlay (⌘K)
@@ -1109,7 +1096,7 @@ textarea.field__control { resize: vertical; min-height: 124px; field-sizing: con
 
 /* Print: everything visible, chrome removed */
 @media print {
-  .site-header, .menu, .search, .toast, .shortlist-bar, .intro, .skip-link, .hero__canvas, .hero__foot, .quotes-nav, .filterbar, .band, .version-switch, .globe-wrap { display: none !important; }
+  .site-header, .menu, .search, .toast, .shortlist-bar, .intro, .skip-link, .hero__canvas, .hero__foot, .quotes-nav, .filterbar, .band, .globe-wrap { display: none !important; }
   .js [data-reveal], .js [data-rule], .js [data-hero-title], .js [data-hero-sub], .js [data-hero-actions] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
   .js [data-draw] { visibility: visible !important; }
   .hero { min-height: 0; color: var(--ink); background: none; }

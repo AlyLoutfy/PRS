@@ -3,51 +3,48 @@
 Built from the Figma file **PRS_Rebranding** (pages *01_Style Guide*, *02_Components*, *03_Web Design*).
 Static Astro sites in German (default), English and Spanish.
 
-The repository holds **four versions side by side**, so they can be compared page by page:
+**v3 is the main site** (since 2 Dec 2026). The repository still holds the four versions that were compared; the
+others are built too, but nothing links to them any more (the version switch is gone):
 
 | | Where | URL | What it is |
 | --- | --- | --- | --- |
-| **v1** | repository root (`src/`, `public/`) | `/` | the current site, unchanged |
+| **v3** | `v3/` | `/` | **the site:** the Figma file (*03_Web Design*) built 1:1, with the review comments applied — see *v3* |
+| **v1** | repository root (`src/`, `public/`) | `/v1/` | the first site |
 | **v2** | `v2/` (`v2/src/`, `v2/public/`) | `/v2/` | the redesign |
-| **v3** | `v3/` | `/v3/` | the Figma file (*03_Web Design*) built 1:1, with the review comments applied — see *v3* |
 | **v4** | `v4/` | `/v4/` | v3 plus improvements — see *v4* |
+
+Old v3 addresses (`/v3/…`) forward to the same page at its new address (`tools/v3-redirects.mjs`, run by
+`npm run build`).
 
 The **content of v3 and v4** (texts, pictures, team, curriculum, event, …) is edited in **Sanity** and shared by
 both — see *Content (Sanity)*. v1 and v2 keep their content in their code.
 
-Every footer carries a **Version** switch (v1 · v2 · v3 · v4) that opens the same page and language in another
-version (v1/v2's news page opens the start page of v3/v4, which have no news).
-
 ```bash
 npm install
-npm run dev       # v1 → http://localhost:4321
+npm run dev       # v3 → http://localhost:4323
+npm run dev:v1    # v1 → http://localhost:4321/v1/
 npm run dev:v2    # v2 → http://localhost:4322/v2/
-npm run dev:v3    # v3 → http://localhost:4323/v3/
 npm run dev:v4    # v4 → http://localhost:4324/v4/
-npm run build     # builds v1 into dist/ and the others into dist/v2/, dist/v3/, dist/v4/
-npm run preview   # serves dist/ → http://localhost:4321 (v1), /v2/, /v3/, /v4/; the switch works here
+npm run build     # builds v3 into dist/, the others into dist/v1/, dist/v2/, dist/v4/, and the /v3/ forwarding pages
+npm run preview   # serves dist/ → http://localhost:4323 (v3), /v1/, /v2/, /v4/
 ```
-
-In `dev` mode every version runs on its own port, and the switch points to the other ports.
 
 ## Preview deployment
 
 Every push to `main` builds all versions and publishes them to GitHub Pages (`.github/workflows/pages.yml`):
-**https://alyloutfy.github.io/PRS/** (v1), **…/PRS/v2/**, **…/PRS/v3/** and **…/PRS/v4/**. Pages serves the site
+**https://alyloutfy.github.io/PRS/** (v3, the site); the others at **…/PRS/v1/**, **…/PRS/v2/** and **…/PRS/v4/**,
+unlinked. Pages serves the site
 under `/PRS/`, so the workflow sets `BASE_PATH` and `SITE_URL`, and every internal URL goes through `withBase()`
 (`src/lib/url.ts` in each version). It also sets `PUBLIC_NOINDEX=true`, which adds a `noindex` tag so search
 engines skip the preview. Locally, and on a host that serves the site from the domain root, leave all three unset.
 
-## Choosing a version
+## Removing the other versions
 
-- **Keep v1:** delete `v2/`, `v3/`, `v4/`, their `dev:` / `build:` scripts in `package.json`, and
-  `src/components/VersionSwitch.astro` with its call in `src/components/Footer.astro`.
-- **Go with v2, v3 or v4:** replace `src/` and `public/` with that version's `src/` and `public/` (v2: also move
-  `v2/scripts/` to `scripts/`), keep the root `astro.config.mjs` (v3/v4: add their `image` setting), delete the
-  version folders and the version switch (`src/components/VersionSwitch.astro` and its call in `Footer.astro`), and
-  drop the extra lines from `package.json`. `withBase()` then resolves to the root again. For v3 or v4, fix the
-  relative imports of `cms/` (one folder up less) and keep `cms/` and `studio/`; they need neither GSAP, Lenis, the
-  globe packages nor Crimson Pro, so those dependencies can go too.
+v3 is the site. To take v1, v2 and v4 offline as well: delete their `build:` steps from the `build` script in
+`package.json` (and their `dev:` scripts); the folders can stay or go. To make the repository v3-only, move
+`v3/src/` and `v3/public/` to the root, adapt the root `astro.config.mjs` (v3's `image` setting, no `outDir`), fix
+the relative imports of `cms/` (one folder up less) and keep `cms/` and `studio/`; GSAP, Lenis, the globe packages
+and Crimson Pro are then no longer needed.
 
 ## Stack
 

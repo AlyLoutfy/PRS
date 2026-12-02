@@ -3,18 +3,18 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "PRS Prime Re Solutions — website. v1 (current site, repository root), v2 (./v2), v3 (Figma 1:1, ./v3) and v4 (Figma with improvements, ./v4) are built side by side for comparison.",
+  "description": "PRS Prime Re Solutions — website. v3 (Figma 1:1, ./v3) is the main site; v1 (repository root), v2 (./v2) and v4 (./v4) are built into sub-folders and not linked.",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "astro dev --root v3",
+    "dev:v1": "astro dev",
     "dev:v2": "astro dev --root v2",
-    "dev:v3": "astro dev --root v3",
     "dev:v4": "astro dev --root v4",
-    "build": "npm run build:v1 && npm run build:v2 && npm run build:v3 && npm run build:v4",
+    "build": "npm run build:v3 && npm run build:v1 && npm run build:v2 && npm run build:v4 && node tools/v3-redirects.mjs",
     "build:v1": "astro build",
     "build:v2": "astro build --root v2",
     "build:v3": "astro build --root v3",
     "build:v4": "astro build --root v4",
-    "preview": "astro preview"
+    "preview": "astro preview --root v3"
   },
   "dependencies": {
     "@fontsource-variable/crimson-pro": "5.3.0",

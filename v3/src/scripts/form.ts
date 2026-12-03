@@ -64,12 +64,17 @@ export function initForm(form: HTMLFormElement) {
     (Object.keys(checks) as Check[]).forEach((n) => setError(n, bad.includes(n)));
     return bad;
   };
+  // the button turns green on hover only once the fields with * are filled (3 Dec, review); until then it is grey,
+  // and pressing it shows what is missing
+  const ready = () => submit.setAttribute('aria-disabled', String(!(Object.keys(checks) as Check[]).every((n) => checks[n]())));
   // clear an error as soon as it is fixed
   (Object.keys(checks) as Check[]).forEach((n) =>
     field(n).addEventListener(n === 'consent' ? 'change' : 'input', () => {
       if (form.querySelector(`[data-field="${n}"]`)?.classList.contains('has-error')) check();
+      ready();
     }),
   );
+  ready();
 
   const topic = () => field('topic').value.trim() || s.topicDefault;
   const name = () => [field('firstName').value.trim(), field('lastName').value.trim()].filter(Boolean).join(' ');
@@ -120,6 +125,7 @@ export function initForm(form: HTMLFormElement) {
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
         grow();
+        ready();
         show(`<p class="h4">${esc(s.success.title)}</p><p>${esc(s.success.text)}</p>`);
       } catch {
         show(`<p>${esc(s.failure)} <a href="mailto:${s.address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailBody())}">${s.address}</a>.</p>`);

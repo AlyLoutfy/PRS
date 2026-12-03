@@ -99,43 +99,92 @@ document.addEventListener('keydown', (e) => {
 // links to a section of the current page close the menu
 $$<HTMLAnchorElement>('.menu a').forEach((a) => a.addEventListener('click', () => setPanel(null)));
 
-/* search: pages, curriculum topics, people */
+/* search (rebuilt 3 Dec, review): the whole site — pages and their sections, topics, people — from /<lang>/search.json,
+   loaded when the search first opens. Each word may be the start or part of a word on the site; umlauts may be
+   written as ae/oe/ue, endings (plural, cases) are ignored, a small typo in a longer word is forgiven. Results that
+   contain every word come first; if none does, those with most of the words are shown. */
 type Item = { g: 'pages' | 'courses' | 'people'; t: string; d: string; u: string; m?: string };
+type Prepared = { it: Item; t: string; d: string; words: string[] };
 const searchIndex = $('[data-search-index]');
 const results = $('[data-search-results]');
-const data: { groups: Record<string, string>; empty: string; items: Item[] } | null = searchIndex ? JSON.parse(searchIndex.textContent || 'null') : null;
-const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const meta: { groups: Record<string, string>; empty: string; src: string } | null = searchIndex ? JSON.parse(searchIndex.textContent || 'null') : null;
+const norm = (s: string) =>
+  s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
 const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
+let index: Prepared[] | null = null;
+let loading: Promise<void> | null = null;
+const loadIndex = () =>
+  (loading ??= fetch(meta!.src)
+    .then((r) => r.json())
+    .then((items: Item[]) => {
+      index = items.map((it) => {
+        const t = norm(it.t);
+        const d = norm(`${it.d} ${it.m ?? ''}`);
+        return { it, t, d, words: [...new Set(`${t} ${d}`.split(/[^a-z0-9+]+/).filter((w) => w.length > 2))] };
+      });
+    })
+    .catch(() => { index = []; }));
+/** at most `max` edits apart (insert, delete, replace), comparing `w` with the start of `v` when that is longer */
+function near(w: string, v: string, max: number) {
+  const b = v.length > w.length + max ? v.slice(0, w.length + max) : v;
+  if (Math.abs(w.length - b.length) > max) return false;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= w.length; i++) {
+    const cur = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (w[i - 1] === b[j - 1] ? 0 : 1));
+      best = Math.min(best, cur[j]);
+    }
+    if (best > max) return false;
+    prev = cur;
+  }
+  // a prefix of v may match too (the visitor is still typing)
+  return Math.min(...prev.slice(Math.max(0, w.length - max))) <= max;
+}
+const stem = (w: string) => (w.length >= 6 ? w.replace(/(ern|en|er|es|em|n|e|s)$/, '') : w);
+function wordScore(w: string, p: Prepared) {
+  if (p.t.startsWith(w)) return 8;
+  if (p.t.split(/[^a-z0-9+]+/).some((x) => x.startsWith(w))) return 6;
+  if (p.t.includes(w)) return 4;
+  if (p.words.some((x) => x.startsWith(w))) return 2;
+  if (p.d.includes(w)) return 1;
+  const s = stem(w);
+  if (s !== w && (p.t.includes(s) || p.d.includes(s))) return 1;
+  if (w.length >= 5 && p.words.some((x) => near(w, x, w.length >= 9 ? 2 : 1))) return 0.5;
+  return 0;
+}
 let hits: Item[] = [];
 let active = -1;
-function runSearch(q: string) {
-  if (!results || !data) return;
-  const words = norm(q).split(/\s+/).filter(Boolean);
+async function runSearch(q: string) {
+  if (!results || !meta) return;
+  const words = norm(q).split(/[^a-z0-9+]+/).filter((w) => w.length > 1);
   active = -1;
   if (!words.length) { results.innerHTML = ''; hits = []; return; }
-  hits = data.items
-    .map((it) => {
-      const t = norm(it.t), d = norm(`${it.d} ${it.m ?? ''}`);
-      let score = 0;
-      for (const w of words) {
-        if (t.startsWith(w)) score += 6; else if (t.includes(w)) score += 4; else if (d.includes(w)) score += 1; else return null;
-      }
-      return { it, score };
+  if (!index) { await loadIndex(); if (norm(searchInput?.value ?? '') !== norm(q)) return; }
+  const scored = index!
+    .map((p) => {
+      const scores = words.map((w) => wordScore(w, p));
+      return { it: p.it, found: scores.filter((s) => s > 0).length, score: scores.reduce((a, b) => a + b, 0) };
     })
-    .filter((x): x is { it: Item; score: number } => !!x)
+    .filter((x) => x.found > 0);
+  const all = scored.filter((x) => x.found === words.length);
+  const best = Math.max(0, ...scored.map((x) => x.found));
+  hits = (all.length ? all : scored.filter((x) => x.found === best))
     .sort((a, b) => b.score - a.score)
     .slice(0, 12)
     .map((x) => x.it);
-  if (!hits.length) { results.innerHTML = `<p class="search__empty">${esc(data.empty)} «${esc(q)}»</p>`; return; }
+  if (!hits.length) { results.innerHTML = `<p class="search__empty">${esc(meta.empty)} «${esc(q)}»</p>`; return; }
   const order: Item['g'][] = ['pages', 'courses', 'people'];
   results.innerHTML = order
     .filter((g) => hits.some((h) => h.g === g))
-    .map((g) => `<div class="search__group"><p>${esc(data.groups[g])}</p><ul>${hits
+    .map((g) => `<div class="search__group"><p>${esc(meta.groups[g])}</p><ul>${hits
       .filter((h) => h.g === g)
       .map((h) => `<li class="search__item"><a href="${h.u}">${esc(h.t)}${h.m ? `<small>${esc(h.m)}</small>` : ''}</a></li>`)
       .join('')}</ul></div>`)
     .join('');
 }
+searchInput?.addEventListener('focus', () => { if (meta) loadIndex(); });
 searchInput?.addEventListener('input', () => runSearch(searchInput.value));
 searchInput?.addEventListener('keydown', (e) => {
   const links = $$<HTMLAnchorElement>('a', results ?? document.body);
@@ -154,21 +203,26 @@ searchInput?.addEventListener('keydown', (e) => {
 
 /* ------------------------------------------------------------------ hero: 3 slides, auto-rotating */
 // Each picture comes first, then its text slides in (Swiss Re): on load — after the logo intro on a first visit —
-// and on every change of slide. The squares at the bottom show the current slide and switch on click.
+// and on every change of slide. The circles at the bottom show the current slide and switch on click. Since 3 Dec
+// (review): a calmer change (every 8 s, a 1.8 s cross-fade); the rotation stops while the pointer is over the hero,
+// as the logo strip does (and while the keyboard is in it); on touch screens a swipe to the left or right changes
+// the slide. Changes the visitor makes (circle, swipe) are quicker than the automatic ones.
 const hero = $('[data-hero]');
 if (hero) {
   const slides = $$('[data-slide]', hero);
   const dots = $$<HTMLButtonElement>('[data-dot]', hero);
-  const INTERVAL = 6500;
+  const INTERVAL = 8000;
   const intro = document.documentElement.classList.contains('is-intro');
   let current = 0;
   let timer = 0;
   let textTimer = 0;
+  let paused = false;
   const textIn = (k: number, delay: number) => {
     clearTimeout(textTimer);
     textTimer = window.setTimeout(() => slides.forEach((s, j) => s.classList.toggle('is-in', j === k)), reduced ? 0 : delay);
   };
-  const show = (i: number) => {
+  const show = (i: number, quick = false) => {
+    hero.classList.toggle('is-quick', quick);
     slides[current]?.classList.remove('is-in'); // the old text fades with its picture
     current = (i + slides.length) % slides.length;
     slides.forEach((s, k) => {
@@ -176,16 +230,64 @@ if (hero) {
       if (k === current) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
     });
     dots.forEach((d, k) => d.setAttribute('aria-current', String(k === current)));
-    textIn(current, 550);
+    textIn(current, quick ? 400 : 900);
   };
   const schedule = () => {
-    clearInterval(timer);
-    if (!reduced) timer = window.setInterval(() => !document.hidden && show(current + 1), INTERVAL);
+    clearTimeout(timer);
+    if (reduced || paused || slides.length < 2) return;
+    timer = window.setTimeout(() => { if (!document.hidden) show(current + 1); schedule(); }, INTERVAL);
   };
-  dots.forEach((d) => d.addEventListener('click', () => { show(Number(d.dataset.dot)); schedule(); }));
+  dots.forEach((d) => d.addEventListener('click', () => { show(Number(d.dataset.dot), true); schedule(); }));
+  // stop while the pointer is over the hero (or the keyboard is in it), go on when it leaves
+  const pause = (on: boolean) => { paused = on; if (on) clearTimeout(timer); else schedule(); };
+  hero.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause(true); });
+  hero.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pause(false); });
+  hero.addEventListener('focusin', () => pause(true));
+  hero.addEventListener('focusout', (e) => { if (!hero.contains(e.relatedTarget as Node | null)) pause(false); });
+  // swipe on touch screens: to the left → next slide, to the right → previous one (vertical scrolling stays free)
+  let startX = 0;
+  let startY = 0;
+  let swiping = false;
+  hero.addEventListener('touchstart', (e) => {
+    swiping = e.touches.length === 1;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  hero.addEventListener('touchend', (e) => {
+    if (!swiping) return;
+    swiping = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { show(current + (dx < 0 ? 1 : -1), true); schedule(); }
+  }, { passive: true });
   textIn(0, intro ? 2250 : 350);
   window.setTimeout(schedule, intro ? 2250 : 0);
 }
+
+/* ------------------------------------------------------------------ painting captions on touch screens */
+// Phones and iPads (3 Dec, review): the title of a painting shows while a finger rests on it and a moment after,
+// or for a few seconds after a tap; scrolling across a picture does not show it (the browser cancels the touch).
+$$('.pic').forEach((pic) => {
+  if (!pic.querySelector('figcaption')) return;
+  let showTimer = 0;
+  let hideTimer = 0;
+  const show = () => {
+    $$('.pic.is-shown').forEach((other) => other !== pic && other.classList.remove('is-shown'));
+    pic.classList.add('is-shown');
+  };
+  pic.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    clearTimeout(hideTimer);
+    showTimer = window.setTimeout(show, 150);
+  });
+  pic.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'touch') return;
+    clearTimeout(showTimer);
+    show();
+    hideTimer = window.setTimeout(() => pic.classList.remove('is-shown'), 2500);
+  });
+  pic.addEventListener('pointercancel', () => { clearTimeout(showTimer); pic.classList.remove('is-shown'); });
+});
 
 /* ------------------------------------------------------------------ testimonials: move by one quote */
 $$('[data-quotes]').forEach((root) => {

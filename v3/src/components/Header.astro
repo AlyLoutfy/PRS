@@ -7,8 +7,7 @@
 import Icon from './Icon.astro';
 import { getContent, href, locales, type Locale, type PageSlug } from '../i18n';
 import { withBase } from '../lib/url';
-import { courses } from '../data/courses';
-import { team, personTitle, COMPANY_LINKEDIN } from '../data/team';
+import { COMPANY_LINKEDIN } from '../data/team';
 
 interface Props {
   lang: Locale;
@@ -18,24 +17,8 @@ const { lang, page } = Astro.props;
 const c = getContent(lang);
 const isCurrent = (p: string, hash?: string) => !hash && p === page;
 
-// search index (pages, curriculum topics, people)
-type Entry = { g: 'pages' | 'courses' | 'people'; t: string; d: string; u: string; m?: string };
-const pages: [PageSlug, string, string][] = [
-  ['', c.ui.home, c.home.slides[0].title],
-  ['expertise', c.expertise.title, c.expertise.intro.text],
-  ['academy', c.academy.title, c.academy.intro.text],
-  ['curriculum', c.curriculum.title, c.curriculum.text],
-  ['about', c.about.title, c.about.intro.text],
-  ['team', c.team.title, c.team.text],
-  ['contact', c.contact.title, 'solutions@prs-zug.com'],
-];
-const index: Entry[] = [
-  ...pages.map(([slug, t, d]) => ({ g: 'pages' as const, t, d, u: href(lang, slug) })),
-  ...c.expertise.services.map((s) => ({ g: 'pages' as const, t: s.title, d: `${s.text} ${s.bullets.join(' · ')}`, u: href(lang, 'expertise', 'leistungen'), m: c.expertise.title })),
-  ...courses.map((k) => ({ g: 'courses' as const, t: k.title[lang], d: k.text[lang], u: href(lang, 'curriculum', k.id), m: `${c.ui.format[k.format]} · ${k.hours} ${c.ui.format.hours}` })),
-  ...team.map((p) => ({ g: 'people' as const, t: p.name, d: personTitle(p, lang), u: href(lang, 'team'), m: c.ui.countries[p.country] })),
-];
-const searchData = JSON.stringify({ groups: c.ui.groups, empty: c.ui.searchEmpty, items: index });
+// search: the labels and the address of the index, which the search loads when it first opens (src/lib/search.ts)
+const searchData = JSON.stringify({ groups: c.ui.groups, empty: c.ui.searchEmpty, src: withBase(`/${lang}/search.json`) });
 ---
 <header class="site-header" data-header>
   <div class="bar">

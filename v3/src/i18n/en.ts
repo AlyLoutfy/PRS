@@ -25,6 +25,7 @@ const en: Interface = {
     slides: 'Slides',
     toTop: 'Back to top',
     facts: 'PRS in figures',
+    news: 'News',
     close: 'Close',
     version: 'Version',
     countries: { ch: 'Switzerland', si: 'Slovenia', mx: 'Mexico', pe: 'Peru', ec: 'Ecuador' },

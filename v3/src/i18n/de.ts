@@ -27,6 +27,7 @@ const de = {
     slides: 'Bilder',
     toTop: 'Nach oben',
     facts: 'PRS in Zahlen',
+    news: 'Aktuelles',
     close: 'Schliessen',
     version: 'Version',
     countries: { ch: 'Schweiz', si: 'Slowenien', mx: 'Mexiko', pe: 'Peru', ec: 'Ecuador' },

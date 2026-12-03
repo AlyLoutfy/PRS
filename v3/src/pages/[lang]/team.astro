@@ -6,7 +6,7 @@ import Intro from '../../components/Intro.astro';
 import { withBase } from '../../lib/url';
 import { spaceStyle } from '../../lib/space';
 import { getContent, staticLangPaths, type Locale } from '../../i18n';
-import { team, personTitle, initials, COMPANY_LINKEDIN } from '../../data/team';
+import { team, personTitle, COMPANY_LINKEDIN } from '../../data/team';
 import { EMAIL } from '../../data/offices';
 
 export function getStaticPaths() {
@@ -37,9 +37,7 @@ const t = c.team;
                 loading="lazy"
                 decoding="async"
               />
-            ) : (
-              <span class="member__initials" aria-hidden="true">{initials(p.name)}</span>
-            )}
+            ) : null /* no photo: the plain grey square of the design (3 Dec) */}
           </div>
           <div class="member__info">
             <h2 class="h4">{p.name}</h2>

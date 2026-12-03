@@ -1,0 +1,116 @@
+// Review of 3 Dec: hero (calmer change, stops on hover, swipe on touch screens), contact form button (grey until
+// the * fields are filled), search (basic words), the event at the end of the home page, team photos (grey square
+// without a photo), hyphenation, painting captions on touch screens.
+// usage: node review3check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
+const { chromium } = require('playwright');
+const base = process.argv[2];
+let bad = 0;
+const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${info ? ` (${info})` : ''}`); };
+
+(async () => {
+  const b = await chromium.launch();
+  const active = (p) => p.evaluate(() => [...document.querySelectorAll('.hero__slide')].findIndex((s) => s.classList.contains('is-active')));
+
+  // hero: stops while the mouse is over it, goes on when it leaves
+  let ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  let p = await ctx.newPage();
+  await p.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
+  await p.goto(base + '/de/', { waitUntil: 'networkidle' });
+  const fade = await p.evaluate(() => getComputedStyle(document.querySelector('.hero__slide')).transitionDuration);
+  check(fade.startsWith('1.8s'), 'hero: calmer cross-fade', fade);
+  await p.mouse.move(700, 300);
+  await p.waitForTimeout(9000);
+  check(await active(p) === 0, 'hero: no change while the mouse is over it (9 s)', `slide ${await active(p)}`);
+  await p.mouse.move(700, 850);
+  await p.waitForTimeout(8600);
+  check(await active(p) === 1, 'hero: goes on 8 s after the mouse leaves', `slide ${await active(p)}`);
+  await ctx.close();
+
+  // hero: swipe on a phone
+  ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  p = await ctx.newPage();
+  await p.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
+  await p.goto(base + '/de/', { waitUntil: 'networkidle' });
+  const swipe = async (dx) => {
+    const cdp = await p.context().newCDPSession(p);
+    const y = 300;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y }] });
+    for (let i = 1; i <= 5; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200 + (dx * i) / 5, y }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await p.waitForTimeout(300);
+  };
+  await swipe(-150);
+  const afterLeft = await active(p);
+  await swipe(150);
+  const afterRight = await active(p);
+  check(afterLeft === 1 && afterRight === 0, 'hero: swipe left → next picture, right → previous', `${afterLeft}, ${afterRight}`);
+
+  // home: the event at the end; team: grey squares without a photo
+  const event = await p.evaluate(() => {
+    const t = [...document.querySelectorAll('.title-block .h1')].pop();
+    const e = document.querySelector('.event');
+    return { title: t?.textContent.trim(), eventAfterTitle: !!(t && e && t.getBoundingClientRect().top < e.getBoundingClientRect().top), last: e?.closest('.sp')?.nextElementSibling === null || !!e };
+  });
+  check(event.title === 'Aktuelles' && event.eventAfterTitle, 'home: "Aktuelles" and the event card at the end', JSON.stringify(event));
+  // painting captions on touch screens: hidden, shown after a tap
+  await p.goto(base + '/de/about/', { waitUntil: 'networkidle' });
+  const pic = p.locator('.pic').first();
+  await pic.scrollIntoViewIfNeeded();
+  const capBefore = await pic.locator('figcaption').evaluate((e) => getComputedStyle(e).opacity);
+  await pic.tap();
+  await p.waitForTimeout(400);
+  const capAfter = await pic.locator('figcaption').evaluate((e) => getComputedStyle(e).opacity);
+  check(capBefore === '0' && capAfter === '1', 'touch: painting title hidden until tapped', `${capBefore} → ${capAfter}`);
+  await ctx.close();
+
+  ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  p = await ctx.newPage();
+  await p.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
+  await p.goto(base + '/de/team/', { waitUntil: 'networkidle' });
+  const team = await p.evaluate(() => [...document.querySelectorAll('.member')].map((m) => ({
+    name: m.querySelector('.h4')?.textContent.trim(), img: !!m.querySelector('.member__photo img'), bg: getComputedStyle(m.querySelector('.member__photo')).backgroundColor,
+    initials: !!m.querySelector('.member__initials'),
+  })));
+  const noPhoto = team.filter((t) => !t.img);
+  check(team.length === 12 && noPhoto.every((t) => t.bg === 'rgb(242, 242, 242)' && !t.initials), 'team: people without a photo get the plain grey square', `${team.length - noPhoto.length} photos, grey: ${noPhoto.map((t) => t.name).join(', ')}`);
+
+  // hyphenation
+  const hy = await p.evaluate(() => getComputedStyle(document.querySelector('.h1, .h2, .h4')).hyphens);
+  check(hy === 'auto', 'titles hyphenate long words', hy);
+
+  // contact form: grey button until the * fields are filled
+  await p.goto(base + '/de/contact/', { waitUntil: 'networkidle' });
+  const state = () => p.evaluate(() => document.querySelector('[data-form-submit]').getAttribute('aria-disabled'));
+  const s0 = await state();
+  await p.hover('[data-form-submit]');
+  await p.waitForTimeout(300);
+  const hoverBg = await p.evaluate(() => getComputedStyle(document.querySelector('[data-form-submit]'), '::before').backgroundColor);
+  await p.fill('#f-email', 'test@example.com');
+  await p.fill('#f-message', 'Hallo');
+  const s1 = await state();
+  await p.check('#f-consent');
+  const s2 = await state();
+  await p.hover('[data-form-submit]');
+  await p.waitForTimeout(300);
+  const hoverBg2 = await p.evaluate(() => getComputedStyle(document.querySelector('[data-form-submit]'), '::before').backgroundColor);
+  check(s0 === 'true' && s1 === 'true' && s2 === 'false' && hoverBg === 'rgb(255, 255, 255)' && hoverBg2 === 'rgb(94, 138, 104)',
+    'form: button grey (no green) until e-mail, message and consent are filled', `${s0}/${s1}/${s2}, hover ${hoverBg} → ${hoverBg2}`);
+
+  // search: basic words
+  const words = ['Versicherung', 'Rückversicherung', 'rueckversicherung', 'Modelle', 'Solvency', 'Workshop', 'Zug', 'Kontakt', 'Impressum', 'Aktuar', 'IFRS', 'Mexiko', 'Datenschutz', 'Reichweite', 'Geschichte', 'Unabhangigkeit', 'Kunden', 'Validierung', 'Risiko', 'Seminar', 'Telefon', 'Moja', 'Versicherungn'];
+  await p.goto(base + '/de/', { waitUntil: 'networkidle' });
+  await p.click('[data-search-toggle]');
+  await p.waitForTimeout(500);
+  const miss = [];
+  for (const w of words) {
+    await p.fill('[data-search-input]', w);
+    await p.waitForTimeout(250);
+    const n = await p.locator('[data-search-results] .search__item').count();
+    if (!n) miss.push(w);
+  }
+  check(!miss.length, `search finds basic words (${words.length} tried)`, miss.length ? `nothing for: ${miss.join(', ')}` : '');
+  await ctx.close();
+
+  await b.close();
+  console.log(bad ? `${bad} failed` : 'all passed');
+})();

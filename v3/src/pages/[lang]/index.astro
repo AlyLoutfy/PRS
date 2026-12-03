@@ -11,6 +11,7 @@ import Illustration from '../../components/Illustration.astro';
 import Button from '../../components/Button.astro';
 import Quotes from '../../components/Quotes.astro';
 import Clients from '../../components/Clients.astro';
+import EventCard from '../../components/EventCard.astro';
 import Stats from '../../components/Stats.astro';
 import CardImage from '../../components/CardImage.astro';
 import { spaceStyle } from '../../lib/space';
@@ -90,4 +91,12 @@ const first = h.slides[0].image;
   <TitleBlock title={h.clients.title} id="kunden" />
   <Quotes lang={lang} label={c.ui.voices} />
   <Clients label={h.clients.title} />
+
+  {/* the upcoming event at the end, as in the file (all sizes; review of 3 Dec) */}
+  {c.event.show && (
+    <>
+      <TitleBlock title={c.ui.news} id="aktuelles" />
+      <EventCard lang={lang} space={{ d: [65, 95], t: [60, 90], p: [40, 40] }} />
+    </>
+  )}
 </Base>

@@ -230,6 +230,31 @@ more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
 
+**Review of 3 Dec, afternoon (v3)**
+- Hero: a calmer change (every 8 s, a 1.8 s cross-fade, the text following more slowly); it stops while the mouse
+  is over it, like the client logos, and goes on when it leaves; on phones and iPads a swipe to the left or right
+  shows the next or previous picture. Changes made with the circles or a swipe are quicker (0.7 s).
+- Long words are hyphenated by the browser in the page's language (titles especially; words of 10 letters or
+  more, at least 4 letters on each side). Figma cannot do this, so some titles and texts take a line less than
+  in the file.
+- Home: the file's end of the page — *Aktuelles* and the upcoming event (all sizes; only while the event is
+  switched on in Sanity).
+- Contact form: *Nachricht senden* stays grey (no green on hover) until e-mail, message and consent are filled;
+  pressing it still shows what is missing.
+- Search: the whole site — every section of every page with its text, the About cards, Academy formats, the
+  event, offices, legal pages, the 19 topics and the people (`src/lib/search.ts`, served as `/<lang>/search.json`
+  and loaded when the search first opens). A word may be the start or part of a word on the site; umlauts may be
+  typed as ae/oe/ue, endings (plurals) are ignored and a small typo in a longer word is forgiven; if no result has
+  every word, the ones with most of them are shown.
+- Team photos as in the file: the photos of the desktop *Team* frame are copied to Sanity
+  (`tools/figma-sync/team-photos.mjs`, run with each Figma sync); a person without a photo there gets the plain
+  grey square (#f2f2f2, no initials). The old v2 portraits are no longer used (they stay in the Sanity media
+  library). The cut-out portraits are set on the same grey.
+- Paintings on phones and iPads: the title shows while a finger rests on the picture, or for a few seconds after a
+  tap (no longer always).
+- Offices band and footer (desktop and iPad, the file as of 3 Dec, 16:53 UTC): office names 18 px, their lines and
+  the footer 16 px light; the band as high as its content. Phones keep 20 / 18 px, as their frames.
+
 **Revision of 3 Dec (to 12:53 UTC; v3 only, see v4)**
 - Body text light: card and course texts, the event text, the offices, the footer and the contact form. Labels,
   the topic list of the Academy introduction, testimonials and the navigation stay regular.
@@ -316,7 +341,7 @@ from 640 to 1099 px, the phone layout below 640 px.
 - German is the default language (`/` opens `/de/`).
 - First visit (as in v1 and v2): a white screen with only the logo (the design's, as in the bar), whose two bars
   slide together before the wordmark appears; then the page opens. Once per visit; not with reduced motion or when a link leads to a section.
-- Hero: the design's three pictures (since 1 Dec: A, the new second picture and D) rotate every 6.5 s; the circles
+- Hero: the design's three pictures (since 1 Dec: A, the new second picture and D) rotate every 8 s (3 Dec); the circles
   show the position and switch the picture on click. As on swissre.com the picture comes first, then its text slides
   in. The red on the iPad home frame is treated as a mistake (not used).
 - Buttons fill with the style-guide green and grow slightly on hover, like swissre.com (no bottom-up wipe). The
@@ -340,8 +365,9 @@ from 640 to 1099 px, the phone layout below 640 px.
   drift slowly inside their frames while the page scrolls (CSS scroll-driven animation; browsers without it, and
   reduced motion, show them still). The team page shows plain photos (no zoom).
 - Paintings: when the pointer is on the picture, the designed dark shade rises from its bottom edge (Figma *Photo
-  Hoover*) with title, painter and year in white on it (always shown on touch screens, which have no hover).
-- Team: 12 people with the v2 portraits (Carla Bellido Balbuena removed), in a new random order on every load.
+  Hoover*) with title, painter and year in white on it (touch screens: while a finger is on it or after a tap, 3 Dec).
+- Team: 12 people with the photos of the Figma file (3 Dec; grey square without one), in a new random order on
+  every load (Carla Bellido Balbuena removed).
   *E-Mail* writes to solutions@prs-zug.com with the person's name in the subject (a personal address can be added
   per person in the Studio); LinkedIn's logo below it opens the PRS LinkedIn page until personal profile URLs are
   added (Studio: *Team → LinkedIn*).

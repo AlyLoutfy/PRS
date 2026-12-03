@@ -59,7 +59,7 @@ const ok = (cond, msg) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
     ok(!(await p2.evaluate(() => !!document.querySelector('[data-intro]'))), 'no intro when arriving at an anchor');
     await ctx2.close();
   }
-  // 3) painting captions: hidden until the pointer is on the picture (mouse); shown on touch screens
+  // 3) painting captions: hidden until the pointer is on the picture (mouse) or a finger touches it (3 Dec)
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
@@ -77,8 +77,14 @@ const ok = (cond, msg) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
     const tctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
     const tp = await tctx.newPage();
     await tp.goto(base + '/de/about/', { waitUntil: 'networkidle' });
-    const touch = await tp.locator('.pic figcaption').first().evaluate((e) => getComputedStyle(e).opacity);
-    ok(touch === '1', `caption shown on touch screens (${touch})`);
+    const pic1 = tp.locator('.pic').first();
+    await pic1.scrollIntoViewIfNeeded();
+    await tp.waitForTimeout(300);
+    const idle = await pic1.locator('figcaption').evaluate((e) => getComputedStyle(e).opacity);
+    await pic1.tap();
+    await tp.waitForTimeout(300);
+    const tapped = await pic1.locator('figcaption').evaluate((e) => getComputedStyle(e).opacity);
+    ok(idle === '0' && tapped === '1', `touch screens: caption hidden until the picture is touched (before ${idle}, after a tap ${tapped})`);
     await tctx.close();
   }
   // 4) team: e-mail to the general address with the person in the subject; the LinkedIn logo to the company LinkedIn

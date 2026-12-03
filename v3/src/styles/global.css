@@ -83,6 +83,11 @@ main:focus { outline: none; }
 .h1, .h2, .h4, .b2, .b3, .b4, .intro__label, .intro__text, .intro__list, .card__text, .card__list, .quote__text, .quote__by,
 .course__meta, .member__lines > p, .office__lines, .menu__links li { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 .hyphens { hyphens: auto; -webkit-hyphens: auto; }
+/* long words break with a hyphen where the line is too short (3 Dec, review; especially the titles), in the
+   page's language; only words of 10 letters or more, at least 4 letters on each side of the break */
+.h1, .h2, .h4, .b2, .b3, .intro__text, .card__text, .card__list, .quote__text, .office__lines, .member__lines, .form__result {
+  hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4;
+}
 
 /* links that turn green on hover (the primary colour, used for buttons) */
 .link { transition: color 0.2s var(--ease); }
@@ -105,10 +110,13 @@ main:focus { outline: none; }
   transition: background-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
 }
 @media (hover: hover) {
-  .btn:hover { color: var(--white); }
-  .btn:hover::before { background: var(--green); box-shadow: inset 0 0 0 1px var(--green); transform: scale(1.025, 1.1); }
+  .btn:not([aria-disabled='true']):hover { color: var(--white); }
+  .btn:not([aria-disabled='true']):hover::before { background: var(--green); box-shadow: inset 0 0 0 1px var(--green); transform: scale(1.025, 1.1); }
 }
-.btn:active::before { transform: scale(1.01, 1.04); }
+.btn:not([aria-disabled='true']):active::before { transform: scale(1.01, 1.04); }
+/* inactive (the contact form until the fields with * are filled, 3 Dec): grey like the arrows that cannot be pressed */
+.btn[aria-disabled='true'] { color: var(--muted); cursor: default; }
+.btn[aria-disabled='true']::before { box-shadow: inset 0 0 0 1px var(--muted); }
 .btn:focus-visible { outline: none; }
 .btn:focus-visible::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 0 2px var(--white), 0 0 0 4px var(--green); }
 
@@ -241,8 +249,12 @@ main:focus { outline: none; }
    above the circles (158 px from the bottom since the 8 px circles of 3 Dec). Not lower than 560 px (desktop) and 600 px (iPad layout), so the longest texts (German,
    Spanish) still fit on narrow screens. */
 .hero { position: relative; height: clamp(560px, 45.139vw, 760px); overflow: hidden; color: var(--white); background: #8f8c80; }
-.hero__slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1.1s ease, visibility 0s linear 1.1s; }
-.hero__slide.is-active { opacity: 1; visibility: visible; transition: opacity 1.1s ease; z-index: 1; }
+/* a calm cross-fade between the pictures (1.8 s, 3 Dec); quicker when the visitor switches (circle, swipe) */
+.hero { touch-action: pan-y; }
+.hero__slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1.8s ease, visibility 0s linear 1.8s; }
+.hero__slide.is-active { opacity: 1; visibility: visible; transition: opacity 1.8s ease; z-index: 1; }
+.hero.is-quick .hero__slide { transition: opacity 0.7s ease, visibility 0s linear 0.7s; }
+.hero.is-quick .hero__slide.is-active { transition: opacity 0.7s ease; }
 .hero__slide picture, .hero__slide img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero__slide img { object-fit: cover; object-position: 50% 50%; }
 /* the shade of every hero (desktop, iPad and phone, 2 Dec): 20 % black over the upper half rising to 70 % at the
@@ -256,9 +268,9 @@ main:focus { outline: none; }
 .hero__title { color: var(--white); }
 .js .hero__title, .js .hero__sub { opacity: 0; transform: translateY(36px); transition: opacity 0.35s ease, transform 0s linear 0.35s; }
 .js .hero__slide.is-in .hero__title, .js .hero__slide.is-in .hero__sub {
-  opacity: 1; transform: none; transition: opacity 0.9s ease 0.05s, transform 1.1s var(--ease-out) 0.05s;
+  opacity: 1; transform: none; transition: opacity 1.2s ease 0.05s, transform 1.4s var(--ease-out) 0.05s;
 }
-.js .hero__slide.is-in .hero__sub { transition-delay: 0.22s; }
+.js .hero__slide.is-in .hero__sub { transition-delay: 0.3s; }
 .hero__sub { text-shadow: 1px 1px 0 var(--ink); }
 .hero__dots { position: absolute; z-index: 3; left: 50%; bottom: 52px; transform: translateX(-50%); display: flex; }
 /* Figma "Scroll Circles": 8 px circles 10 px apart (3 Dec; 10 px before); the current one green with a white outline, the
@@ -348,9 +360,11 @@ main:focus { outline: none; }
   background: linear-gradient(to bottom, rgba(53, 52, 47, 0), rgba(53, 52, 47, 0.74));
 }
 .pic figcaption { position: absolute; z-index: 1; left: 10px; right: 10px; bottom: 10px; color: var(--white); font-size: 12px; line-height: 1.5; }
+/* hidden until the pointer is on the picture; on phones and iPads while a finger is on it, or after a tap (main.ts) */
+.pic::after { opacity: 0; transition: opacity 0.35s var(--ease); }
+.pic figcaption { opacity: 0; transform: translateY(8px); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
+.pic.is-shown::after, .pic.is-shown figcaption { opacity: 1; transform: none; }
 @media (hover: hover) and (pointer: fine) {
-  .pic::after { opacity: 0; transition: opacity 0.35s var(--ease); }
-  .pic figcaption { opacity: 0; transform: translateY(8px); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
   .pic:hover::after, .pic:hover figcaption { opacity: 1; transform: none; }
 }
 /* grey box where the design still has a placeholder image */
@@ -405,9 +419,8 @@ main:focus { outline: none; }
 /* ------------------------------------------------------------------ team (Figma "Team" / "Team Member") */
 .team { padding-inline: clamp(24px, 3.264vw, 47px); }
 .team__grid { max-width: 1346px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 30px; row-gap: 60px; }
-.member__photo { position: relative; aspect-ratio: 1; background: var(--tile); overflow: hidden; }
+.member__photo { position: relative; aspect-ratio: 1; background: var(--grey); overflow: hidden; } /* #f2f2f2 as in the file */
 .member__photo img { width: 100%; height: 100%; object-fit: cover; }
-.member__initials { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 450; font-size: 45px; color: rgba(53, 52, 47, 0.66); }
 .member__info { margin-top: 30px; display: flex; flex-direction: column; gap: 30px; }
 .member__lines { display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.5; font-weight: 300; } /* 3 Dec */
 .member__links a { display: inline-flex; align-items: center; gap: 10px; transition: color 0.2s var(--ease), opacity 0.2s var(--ease); }
@@ -418,21 +431,25 @@ main:focus { outline: none; }
 
 /* ------------------------------------------------------------------ offices (Figma "Kontakt") + footer */
 .offices { background: var(--grey); border-top: var(--hair); padding-top: 30px; padding-bottom: 30px; }
-.offices__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; min-height: 220px; }
+/* desktop and iPad (3 Dec, afternoon): the office names 18/27, the lines 16/24 light, the band as high as its content;
+   phones keep 20 / 18 px */
+.offices__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
 .office { display: flex; flex-direction: column; gap: 30px; }
-.office__lines { font-size: 18px; line-height: 1.5; font-weight: 300; }
+.office .h4 { font-size: 18px; line-height: 1.5; }
+.office__lines { font-size: 16px; line-height: 1.5; font-weight: 300; }
 .office__lines a { transition: color 0.2s var(--ease); }
 @media (hover: hover) { .office__lines a:hover { color: var(--green); } }
 .footer { background: var(--grey); }
 /* one row between two full-width hairlines (desktop); links above the copyright line on iPads and phones */
 .footer__row {
-  display: flex; justify-content: space-between; align-items: center; gap: 30px; font-size: 18px; line-height: 1.5;
-  /* 18 px from the hairlines to the capitals and the baseline (3 Dec); the top one includes the 1 px line */
-  padding: calc(17px - (1lh - 1cap) / 2 + var(--trim-up, 0em)) var(--gutter) calc(18px - (1lh - 1cap) / 2 - var(--trim-up, 0em));
+  display: flex; justify-content: space-between; align-items: center; gap: 30px; font-size: 16px; line-height: 1.5;
+  /* 16 px text (3 Dec, afternoon), 18 px from the top hairline to the capitals (including the 1 px line) and 19 px from
+     the baseline to the bottom one: the text centred on the 19 px LinkedIn logo */
+  padding: calc(17px - (1lh - 1cap) / 2 + var(--trim-up, 0em)) var(--gutter) calc(19px - (1lh - 1cap) / 2 - var(--trim-up, 0em));
   border-top: var(--hair); border-bottom: var(--hair);
 }
-.footer__copy { font-size: 18px; line-height: 1.5; font-weight: 300; }
-.footer__links { display: flex; align-items: center; gap: 30px; font-size: 18px; line-height: 1.5; font-weight: 300; }
+.footer__copy { font-size: 16px; line-height: 1.5; font-weight: 300; }
+.footer__links { display: flex; align-items: center; gap: 30px; font-size: 16px; line-height: 1.5; font-weight: 300; }
 .footer__links a { transition: color 0.2s var(--ease); }
 @media (hover: hover) { .footer__links a:hover { color: var(--green); } }
 /* LinkedIn's own black logo (3 Dec), 21 × 19 px; it keeps its colour, so it only fades a little on hover */
@@ -598,6 +615,9 @@ main:focus { outline: none; }
   .member__lines { gap: 15px; }
 
   .offices__grid { display: flex; flex-direction: column; gap: 60px; }
+  .office .h4 { font-size: 20px; line-height: 1.4; } /* phones unchanged on 3 Dec: 20 / 18 px */
+  .office__lines { font-size: 18px; }
+  .footer__copy, .footer__links { font-size: 18px; }
 }
 
 /* ------------------------------------------------------------------ enquiry form (Figma "Kontakt Forumular", 2 Dec) */

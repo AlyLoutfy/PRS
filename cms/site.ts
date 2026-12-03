@@ -135,7 +135,7 @@ function localize(v: any, lang: Locale): any {
 const each = (v: any): Localized => ({ de: localize(v, 'de'), en: localize(v, 'en'), es: localize(v, 'es') });
 
 /* --------------------------------------------------------------------------------------------- pictures */
-interface Spec { aspect?: number; widths: number[]; quality: number; fit?: 'height' }
+interface Spec { aspect?: number; widths: number[]; quality: number; fit?: 'height'; /** colour under transparent parts (hex without #) */ bg?: string }
 const HERO = {
   desktop: { aspect: 1440 / 650, widths: [960, 1520], quality: 78 },
   ipad: { aspect: 834 / 650, widths: [834, 1520], quality: 78 },
@@ -146,7 +146,8 @@ const PHOTO_PORTRAIT = { aspect: 298 / 420, widths: [596, 894], quality: 80 } sa
 const CARD = { aspect: 397 / 281, widths: [400, 800], quality: 82 } satisfies Spec;
 /** optional pictures of the wider cards (two per row) and the event card */
 const CARD_WIDE = { aspect: 397 / 281, widths: [610, 1220], quality: 80 } satisfies Spec;
-const PORTRAIT = { aspect: 1, widths: [360, 720], quality: 80 } satisfies Spec;
+// team photos: the cut-out portraits of the Figma file on its light grey (3 Dec)
+const PORTRAIT = { aspect: 1, widths: [360, 720], quality: 80, bg: 'f2f2f2' } satisfies Spec;
 const LOGO = { widths: [96], quality: 100, fit: 'height' } satisfies Spec;
 
 /**
@@ -173,7 +174,7 @@ async function render(img: Doc | undefined, assets: Map<string, Asset>, spec: Sp
   const asset = img?.asset?._ref && assets.get(img.asset._ref);
   if (!asset) return undefined;
   const { width: W, height: H } = asset.metadata.dimensions;
-  const tone = asset.metadata.palette?.dominant?.background ?? '#ebebea';
+  const tone = spec.bg ? `#${spec.bg}` : asset.metadata.palette?.dominant?.background ?? '#ebebea';
   const files: { url: string; w: number; h: number }[] = [];
   for (const target of spec.widths) {
     let w: number, h: number, params: string;
@@ -187,7 +188,7 @@ async function render(img: Doc | undefined, assets: Map<string, Asset>, spec: Sp
       const [l, t, rw, rh] = region(img!, W, H, aspect);
       w = target;
       h = Math.round(w / aspect);
-      params = `rect=${l},${t},${rw},${rh}&w=${w}&h=${h}&fit=crop&fm=jpg&q=92`;
+      params = `rect=${l},${t},${rw},${rh}&w=${w}&h=${h}&fit=crop&fm=jpg&q=92${spec.bg ? `&bg=${spec.bg}` : ''}`;
     }
     const out = await getImage({ src: `${asset.url}?${params}`, width: w, height: h, format: 'webp', quality: spec.quality });
     files.push({ url: out.src, w, h });

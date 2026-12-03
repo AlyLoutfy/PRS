@@ -25,6 +25,7 @@ const es: Interface = {
     slides: 'Imágenes',
     toTop: 'Volver arriba',
     facts: 'PRS en cifras',
+    news: 'Novedades',
     close: 'Cerrar',
     version: 'Versión',
     countries: { ch: 'Suiza', si: 'Eslovenia', mx: 'México', pe: 'Perú', ec: 'Ecuador' },

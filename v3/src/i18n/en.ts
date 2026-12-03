@@ -16,7 +16,7 @@ const en: Interface = {
     search: 'Search',
     searchOpen: 'Open search',
     searchClose: 'Close search',
-    searchPlaceholder: 'Search — e.g. Solvency II, copulas, team',
+    searchPlaceholder: 'Search the website …',
     searchEmpty: 'No results for',
     groups: { pages: 'Pages', courses: 'Curriculum', people: 'Team' },
     prev: 'Previous',

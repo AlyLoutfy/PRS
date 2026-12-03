@@ -18,7 +18,7 @@ const de = {
     search: 'Suche',
     searchOpen: 'Suche öffnen',
     searchClose: 'Suche schliessen',
-    searchPlaceholder: 'Suchen – z. B. Solvency II, Copulas, Team',
+    searchPlaceholder: 'Website durchsuchen …', // Figma "Search" (3 Dec, evening)
     searchEmpty: 'Keine Treffer für',
     groups: { pages: 'Seiten', courses: 'Lehrplan', people: 'Team' },
     prev: 'Zurück',

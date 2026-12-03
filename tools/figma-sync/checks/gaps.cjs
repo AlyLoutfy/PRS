@@ -18,7 +18,7 @@ const PAGES = {
 };
 const key = (t) => t.replace(/[“”"„«»\s]+/g, ' ').trim().toLowerCase().slice(0, 18);
 const SEL = '.h1,.h2,.h4,.b2,.b3,.b4,.intro__label,.intro__text,.intro__list,.card__text,.card__list,.quote__text,.quote__by,' +
-  '.course__meta,.member__lines > p,.office__lines,.menu__links li,.footer__copy,.footer__links a,.event__meta,.stat .b3,.btn';
+  '.course__meta,.member__lines > p,.office__lines,.menu__links li,.topics__list a,.footer__copy,.footer__links a,.event__meta,.stat .b3,.btn';
 
 /** the text just above: in the same column (overlapping x) unless something else ends much lower above it */
 function gaps(items) {

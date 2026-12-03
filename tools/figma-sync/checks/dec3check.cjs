@@ -1,5 +1,6 @@
 // Figma state of 3 Dec, 17:08 (v3): menu sub-links, smaller bar texts, the Academy's curriculum section, the new
 // buttons (About card, Expertise clients), team envelope and names, card titles, home photos, curriculum label.
+// 19:24: the search bar ("Search", "iPhone Search") and the topics under hairlines ("Lehrplan", "Phone Lehrplan").
 // usage: node dec3check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
 const base = process.argv[2];
@@ -36,18 +37,21 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const ac = await p.evaluate(() => {
     const intros = [...document.querySelectorAll('.intro')];
     const first = intros[0], cur = document.querySelector('.topics').previousElementSibling;
-    const ol = document.querySelector('.topics ol');
+    const lists = [...document.querySelectorAll('.topics__list')];
     const red = cur.querySelector('.intro__text');
     return {
       firstBtn: [...first.querySelectorAll('.btn')].filter((e) => e.checkVisibility()).length,
       curBtn: [...cur.querySelectorAll('.btn')].filter((e) => e.checkVisibility()).map((e) => e.getAttribute('href')),
       red: red && getComputedStyle(red).color,
-      list: ol && [getComputedStyle(ol).listStyleType, ol.children.length, Math.round(ol.getBoundingClientRect().left), Math.round(ol.querySelector('a').getBoundingClientRect().left)],
+      list: lists.map((u) => [u.children.length, Math.round(u.getBoundingClientRect().left), Math.round(u.getBoundingClientRect().width), getComputedStyle(u).listStyleType,
+        [...u.children].every((li) => getComputedStyle(li, '::before').borderTopStyle === 'solid'), getComputedStyle(u, '::after').display]),
+      item: lists[0] && Math.round(lists[0].children[0].getBoundingClientRect().height),
     };
   });
   check(ac.firstBtn === 0 && ac.curBtn.length === 1 && /\/de\/curriculum\/$/.test(ac.curBtn[0]) && ac.red === 'rgb(191, 71, 44)',
     'Academy: "Lehrplan ansehen" under "Unser Lehrplan" with its (red) text, none in the page intro', JSON.stringify(ac));
-  check(ac.list && ac.list[0] === 'decimal' && ac.list[1] === 19 && ac.list[2] === 415 && ac.list[3] === 448, 'Academy: the 19 topics numbered in the text column (415 / 448 px)', JSON.stringify(ac.list));
+  check(ac.list.length === 2 && ac.list[0][0] === 10 && ac.list[1][0] === 9 && ac.list[0][1] === 415 && ac.list[1][1] === 735 && ac.list.every((l) => l[2] === 290 && l[3] === 'none' && l[4] && l[5] === 'block') && ac.item === 33,
+    'Academy: the 19 topics in two columns of 290 px (415 / 735 px, 10 + 9), each under a hairline, 33 px apart', JSON.stringify([ac.list, ac.item]));
 
   await p.goto(base + '/de/about/', { waitUntil: 'networkidle' });
   const story = await p.evaluate(() => { const a = document.querySelector('#story .btn'); return a && [a.textContent.trim(), a.getAttribute('href')]; });
@@ -68,6 +72,26 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   await p.goto(base + '/de/curriculum/', { waitUntil: 'networkidle' });
   const lbl = await p.evaluate(() => getComputedStyle(document.querySelector('.intro__label')).fontSize);
   check(lbl === '18px', 'Lehrplan: "Unser Lehrplan" 18 px', lbl);
+
+  // search bar (Figma "Search"): 53 px under the bar, magnifier at 47, text at 90, the cross at 1380 closes it
+  await p.goto(base + '/de/', { waitUntil: 'networkidle' });
+  await p.click('[data-search-toggle]');
+  await p.waitForTimeout(700);
+  const sb = await p.evaluate(() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    const i = document.querySelector('.search input');
+    return { h: r('.search__bar').height, top: r('.search__bar').top, icon: Math.round(r('.search__field svg').left), text: Math.round(r('.search input').left),
+      x: Math.round(r('.search__close svg').left), ph: i.placeholder, size: getComputedStyle(i).fontSize, focus: document.activeElement === i };
+  });
+  check(sb.h === 53 && sb.top === 50 && sb.icon === 47 && sb.text === 90 && sb.x === 1380 && sb.ph === 'Website durchsuchen …' && sb.size === '16px' && sb.focus,
+    'search: the bar of the design (53 px; magnifier 47, "Website durchsuchen …" 16 px at 90, cross at 1380)', JSON.stringify(sb));
+  await p.fill('[data-search-input]', 'Solvency');
+  await p.waitForTimeout(600);
+  const hitsLeft = await p.evaluate(() => [...document.querySelectorAll('.search__results a')].map((a) => Math.round(a.getBoundingClientRect().left)));
+  await p.click('[data-search-close]');
+  await p.waitForTimeout(600);
+  const closed = await p.evaluate(() => !document.querySelector('[data-header]').classList.contains('is-search'));
+  check(hitsLeft.length > 0 && hitsLeft.every((x) => x === 90) && closed, 'search: results in line with the text; the cross closes the bar', JSON.stringify({ hitsLeft, closed }));
   await p.close();
 
   // phone
@@ -81,13 +105,29 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     return { title: [t.textContent.trim(), getComputedStyle(t).fontSize, getComputedStyle(t).fontFamily.split(',')[0]], line: l.checkVisibility(), order: tr.bottom < lr.top && lr.bottom < fr.top };
   }));
   check(pm.length === 2 && pm.every((c) => c.title[1] === '18px' && !/SangBleu|Source Serif/.test(c.title[2]) && c.line && c.order), 'phone menu: section titles 18 px sans with a hairline under them', JSON.stringify(pm));
+  // phone search (Figma "iPhone Search"): the bar's search and menu buttons give way to a cross that closes it
+  await p.goto(base + '/de/', { waitUntil: 'networkidle' });
+  await p.click('[data-search-toggle]');
+  await p.waitForTimeout(700);
+  const ps = await p.evaluate(() => {
+    const vis = (s) => { const e = document.querySelector(s); return !!e && e.checkVisibility() && getComputedStyle(e).display !== 'none'; };
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    return { searchIcon: vis('.icon-search'), cross: vis('.icon-menu .x'), lines: vis('.icon-menu .lines'), label: document.querySelector('[data-menu-toggle]').getAttribute('aria-label'),
+      icon: Math.round(r('.search__field svg').left), text: Math.round(r('.search input').left), x: Math.round(r('.search__close svg').left) };
+  });
+  await p.click('[data-menu-toggle]');
+  await p.waitForTimeout(600);
+  const pClosed = await p.evaluate(() => { const h = document.querySelector('[data-header]'); return !h.classList.contains('is-search') && !h.classList.contains('is-open'); });
+  check(!ps.searchIcon && ps.cross && !ps.lines && ps.label === 'Suche schliessen' && ps.icon === 20 && ps.text === 53 && ps.x === 357 && pClosed,
+    'phone search: header cross instead of search and menu, bar at 20 / 53 / 357; the cross closes it', JSON.stringify({ ...ps, pClosed }));
   await p.goto(base + '/de/academy/', { waitUntil: 'networkidle' });
   const pa = await p.evaluate(() => ({
     introBtn: [...document.querySelector('.intro').querySelectorAll('.btn')].filter((e) => e.checkVisibility()).length,
     curVisible: [...document.querySelector('.topics').previousElementSibling.querySelectorAll('.btn, .intro__text')].filter((e) => e.checkVisibility()).length,
-    list: getComputedStyle(document.querySelector('.topics ol')).listStyleType,
+    lists: [...document.querySelectorAll('.topics__list')].map((u) => [Math.round(u.getBoundingClientRect().left), Math.round(u.getBoundingClientRect().width), getComputedStyle(u, '::after').display]),
   }));
-  check(pa.introBtn === 1 && pa.curVisible === 0 && pa.list === 'disc', 'phone Academy: button in the page intro, topics with bullets (phone frame unchanged)', JSON.stringify(pa));
+  check(pa.introBtn === 0 && pa.curVisible === 2 && pa.lists.length === 2 && pa.lists.every((l) => l[0] === 20 && l[1] === 350) && pa.lists[0][2] === 'none' && pa.lists[1][2] === 'block',
+    'phone Academy: no button in the page intro; "Unser Lehrplan" with its red text and button; the topics in one column under hairlines', JSON.stringify(pa));
   await p.goto(base + '/de/expertise/', { waitUntil: 'networkidle' });
   check(await visible(p, '#kunden .btn') === 0, 'phone Expertise: no reviews button (no quotes on phones)');
   await p.close();

@@ -37,11 +37,24 @@ function setPanel(next: 'menu' | 'search' | null) {
     btn.setAttribute('aria-expanded', String(open));
     btn.setAttribute('aria-label', (open ? btn.dataset.labelClose : btn.dataset.labelOpen) ?? '');
   }
+  // iPads and phones (Figma "iPhone Search", 3 Dec): while the search is open, the menu button is a cross that closes it
+  if (menuBtn) {
+    menuBtn.setAttribute('aria-controls', next === 'search' ? 'search' : 'menu');
+    if (next === 'search') {
+      menuBtn.setAttribute('aria-expanded', 'true');
+      menuBtn.setAttribute('aria-label', searchBtn?.dataset.labelClose ?? '');
+    }
+  }
   for (const a of sectionLinks) a.setAttribute('aria-expanded', String(next === 'menu' && desk.matches && header.dataset.section === a.dataset.sectionToggle));
   document.documentElement.style.overflow = next && matchMedia('(max-width: 639px)').matches ? 'hidden' : '';
   if (next === 'search') setTimeout(() => searchInput?.focus(), 60);
 }
-menuBtn?.addEventListener('click', () => { byHover = false; setPanel(panel === 'menu' ? null : 'menu'); });
+menuBtn?.addEventListener('click', () => {
+  byHover = false;
+  const was = panel;
+  setPanel(panel ? null : 'menu'); // an open search is closed by it (the button shows the cross then)
+  if (was === 'search') searchBtn?.focus();
+});
 sectionLinks.forEach((a) => {
   a.setAttribute('role', 'button');
   a.setAttribute('aria-controls', 'menu');
@@ -84,6 +97,8 @@ menuPanel?.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mous
 menuPanel?.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && desk.matches) leave(); });
 const sectionLink = () => $<HTMLElement>(`[data-section-toggle="${header?.dataset.section}"]`);
 searchBtn?.addEventListener('click', () => setPanel(panel === 'search' ? null : 'search'));
+// the cross at the end of the search bar
+$('[data-search-close]')?.addEventListener('click', () => { setPanel(null); searchBtn?.focus(); });
 scrim?.addEventListener('click', () => setPanel(null));
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && panel) {

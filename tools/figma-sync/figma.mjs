@@ -51,9 +51,13 @@ if (cmd === 'status') {
   }, null, 2));
 } else if (cmd === 'nodes') {
   mkdirSync(dir, { recursive: true });
+  // the file's last touch, read first: "applied" records the later of it and the content's lastModified, so a touch
+  // that does not change lastModified (seen 3 Dec) does not make the next status ask for another full read
+  const meta = await get('/meta').catch(() => null);
+  const touchedAt = (meta?.data?.file ?? meta?.data ?? {}).last_touched_at ?? null;
   const r = await get(`/nodes?ids=${state.pages.join(',')}`);
   if (r.limited) { state.tier1BlockedUntil = r.limited; save(); console.log(`Figma limit reached; next try after ${r.limited}`); process.exit(2); }
-  writeFileSync(join(dir, 'nodes.json'), JSON.stringify(r.data));
+  writeFileSync(join(dir, 'nodes.json'), JSON.stringify({ ...r.data, touchedAt }));
   console.log('saved', join(dir, 'nodes.json'), 'version', r.data.version, 'lastModified', r.data.lastModified);
 } else if (cmd === 'baseline') {
   mkdirSync(dir, { recursive: true });
@@ -63,7 +67,8 @@ if (cmd === 'status') {
   const raw = readFileSync(join(dir, 'nodes.json'));
   const d = JSON.parse(raw);
   writeFileSync(BASELINE, gzipSync(raw, { level: 9 }));
-  state.applied = { version: d.version, lastModified: d.lastModified, appliedAt: new Date().toISOString() };
+  const last = [d.lastModified, d.touchedAt].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+  state.applied = { version: d.version, lastModified: last, appliedAt: new Date().toISOString() };
   save();
   console.log('baseline updated to', JSON.stringify(state.applied));
 } else {

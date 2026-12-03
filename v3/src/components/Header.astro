@@ -5,7 +5,9 @@
 // other two), search, menu; the menu shows both sections, each titled, with a hairline under the title. Sub-links
 // (PRS Academy › kennenlernen / Lehrplan, Aktuelles › Veranstaltung) are indented and smaller. The panel unrolls
 // downwards out of the bar.
-// The search (icon in the design, no search design) opens the same kind of panel.
+// The search (Figma "Search" / "iPhone Search", 3 Dec, evening) unrolls a slim bar under it: magnifier, "Website
+// durchsuchen …" and a cross that closes it; the results appear below. On iPads and phones the bar's search and menu
+// buttons give way to a cross meanwhile, as when the menu is open.
 import Icon from './Icon.astro';
 import { getContent, href, locales, type Locale, type PageSlug } from '../i18n';
 import { withBase } from '../lib/url';
@@ -89,10 +91,13 @@ const searchData = JSON.stringify({ groups: c.ui.groups, empty: c.ui.searchEmpty
   </div>
 
   <div class="search" id="search" data-search role="search">
-    <div class="search__row">
-      <Icon name="search" />
-      <label class="sr-only" for="search-q">{c.ui.search}</label>
-      <input id="search-q" type="search" placeholder={c.ui.searchPlaceholder} autocomplete="off" spellcheck="false" enterkeyhint="search" data-search-input />
+    <div class="search__bar">
+      <div class="search__field">
+        <Icon name="search" />
+        <label class="sr-only" for="search-q">{c.ui.search}</label>
+        <input id="search-q" type="search" placeholder={c.ui.searchPlaceholder} autocomplete="off" spellcheck="false" enterkeyhint="search" data-search-input />
+      </div>
+      <button class="icon-btn search__close" type="button" data-search-close aria-label={c.ui.searchClose}><Icon name="cross" /></button>
     </div>
     <div class="search__results" data-search-results aria-live="polite"></div>
     <script type="application/json" data-search-index set:html={searchData} />

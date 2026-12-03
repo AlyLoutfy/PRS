@@ -16,7 +16,7 @@ const es: Interface = {
     search: 'Búsqueda',
     searchOpen: 'Abrir búsqueda',
     searchClose: 'Cerrar búsqueda',
-    searchPlaceholder: 'Buscar, p. ej. Solvencia II, cópulas, equipo',
+    searchPlaceholder: 'Buscar en el sitio web …',
     searchEmpty: 'Sin resultados para',
     groups: { pages: 'Páginas', courses: 'Plan de estudios', people: 'Equipo' },
     prev: 'Anterior',

@@ -70,7 +70,7 @@ export const settings = defineType({
         ls('reviews', '«Kundenrezensionen ansehen»', {
           description: 'Expertise, Einleitung «Unsere Kunden» (nur am Computer); führt zu den Kundenstimmen auf der Startseite',
         }),
-        ls('curriculum', '«Lehrplan ansehen»', {description: 'PRS Academy, «Unser Lehrplan» (Handy: Einleitung)'}),
+        ls('curriculum', '«Lehrplan ansehen»', {description: 'PRS Academy, «Unser Lehrplan»'}),
         ls('workshop', '«Workshop anfragen»', {description: 'PRS Academy, Unser Angebot'}),
         ls('seminar', '«Seminar anfragen»', {description: 'PRS Academy, Unser Angebot'}),
         ls('enquiry', '«Anfrage stellen»', {description: 'Am Ende der Seiten PRS Academy und Lehrplan'}),
@@ -425,7 +425,7 @@ export const academy = defineType({
       fields: [
         ls('title', 'Titel', {description: 'Links in der Einleitung über der Liste.'}),
         lt('text', 'Text', {
-          description: 'Rechts in der Einleitung, über dem Button «Lehrplan ansehen» (Computer und iPad; im Entwurf noch ein Platzhalter, daher rot).',
+          description: 'Rechts in der Einleitung, über dem Button «Lehrplan ansehen» (im Entwurf noch ein Platzhalter, daher rot).',
         }),
         ls('label', 'Kleiner Titel', {description: 'Seit 2. Dez. 2026 nicht angezeigt.'}),
       ],

@@ -228,22 +228,36 @@ main:focus { outline: none; }
 .site-header.is-open .menu__col + .menu__col { transition-delay: 0.18s; }
 .scrim.is-on { opacity: 1; visibility: visible; transition: opacity 0.3s linear; }
 
-/* ------------------------------------------------------------------ search (not in Figma: same panel as the menu) */
+/* ------------------------------------------------------------------ search (Figma "Search", "iPhone Search", 3 Dec, evening) */
+/* A bar unrolls under the header: 53 px with a hairline, the row 20 px from its top; at the bar's edges (47 px as the
+   header; iPad 30, phone 20) the magnifier, 30 px (phone 20) on "Website durchsuchen …" (16/24, its baseline on the
+   magnifier's foot) and the cross that closes it. Results appear under the hairline, in line with the text. */
 .search {
+  --search-side: 47px; --search-gap: 30px;
   position: absolute; left: 0; right: 0; top: 100%; z-index: 1; background: var(--white);
-  padding: 50px max(var(--side), calc((100% - 824px) / 2)) 60px;
   clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path 0.45s var(--ease-out), visibility 0s linear 0.45s;
 }
 .site-header.is-search .search { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path 0.45s var(--ease-out); }
-.search__row { display: flex; align-items: center; gap: 20px; border-bottom: var(--hair); }
-.search__row svg { width: 22px; height: 22px; flex: none; }
-.search input {
-  flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 26px;
-  line-height: 1.5; padding: 8px 0;
+.search__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--search-gap); height: 53px;
+  padding: 0 var(--search-side); border-bottom: var(--hair);
 }
-.search input::placeholder { color: #8f8e89; }
+.search__field { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: var(--search-gap); }
+.search__field svg { width: 13px; height: 13px; flex: none; }
+.search input {
+  flex: 1; min-width: 0; height: 1lh; border: 0; outline: 0; border-radius: 0; background: none; color: var(--ink); font: inherit;
+  font-size: 16px; line-height: 1.5; padding: 0;
+  margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em));
+}
+.search input::placeholder { color: var(--ink); opacity: 1; } /* as dark as the text in the file */
 .search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-.search__results { margin-top: 24px; max-height: min(60vh, 520px); overflow: auto; }
+.search__close { flex: none; width: 33px; height: 33px; margin: -10px; }
+.search__close svg { width: 13px; height: 13px; }
+.search__results {
+  max-height: min(60vh, 520px); overflow: auto;
+  padding: 0 var(--search-side) 0 calc(var(--search-side) + 13px + var(--search-gap));
+}
+.search__results:not(:empty) { padding-block: 30px; }
 .search__group { margin-top: 18px; }
 .search__group:first-child { margin-top: 0; }
 .search__group p { font-size: 16px; line-height: 1.5; color: #6b6a65; }
@@ -323,9 +337,19 @@ main:focus { outline: none; }
 .intro__body { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; }
 .intro__text { font-size: 22px; line-height: 1.5; font-weight: 300; }
 .intro__list { font-size: 18px; line-height: 1.5; padding-left: 27px; list-style: disc; }
-.topics .intro__list { grid-column: 2; padding-left: 33px; list-style: decimal; } /* the 19 topics, numbered (3 Dec) */
 .intro__list a { transition: color 0.2s var(--ease); }
 @media (hover: hover) { .intro__list a:hover { color: var(--green); } }
+/* the Academy's 19 topics (Figma "Lehrplan", 3 Dec, evening): in the text column, two columns of 290 px, 30 px apart;
+   each topic under a hairline, 10 px from it to the capitals and from the baseline to the next hairline, which also
+   closes each column. Phones: one column ("Phone Lehrplan"). */
+.topics__cols { grid-column: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 290px)); column-gap: 30px; align-items: start; }
+.topics__list { position: relative; font-size: 18px; line-height: 1.5; }
+.topics__list li { position: relative; display: flex; padding-block: 10px; }
+.topics__list li::before, .topics__list::after { content: ''; position: absolute; left: 0; right: 0; border-top: var(--hair); }
+.topics__list li::before { top: 0; }
+.topics__list::after { bottom: 0; }
+.topics__list a { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); transition: color 0.2s var(--ease); }
+@media (hover: hover) { .topics__list a:hover { color: var(--green); } }
 
 /* ------------------------------------------------------------------ "Titel": centred section title */
 .title-block { text-align: center; }
@@ -521,6 +545,14 @@ main:focus { outline: none; }
   .icon-menu { display: grid; }
   .site-header.is-open .icon-search { display: none; } /* open menu: languages and the close cross */
   .site-header.is-open .lang { margin-right: 0; }
+  /* open search: the same (Figma "iPhone Search"); the cross closes the search */
+  .site-header.is-search .icon-search { display: none; }
+  .site-header.is-search .icon-menu .lines { display: none; }
+  .site-header.is-search .icon-menu .x { display: block; }
+  .search { --search-side: 30px; }
+  /* the Academy topics in one column (two would be too narrow in the iPad's text column; no iPad frame) */
+  .topics__cols { grid-template-columns: minmax(0, 1fr); }
+  .topics__list:first-child::after { display: none; } /* no second hairline where the halves meet */
   .menu__links li.phone-only { display: flex; }
 
   .sp { padding-top: var(--sp-tt, var(--sp-dt, 0px)); padding-bottom: var(--sp-tb, var(--sp-db, 0px)); }
@@ -574,8 +606,8 @@ main:focus { outline: none; }
   .lang .is-current { display: none; }
   .menu { position: fixed; top: var(--bar-h); bottom: 0; overflow-y: auto; padding: 30px var(--side); overscroll-behavior: contain; }
   .menu__cols { grid-template-columns: 1fr; row-gap: 90px; } /* Figma "Phone Drop-down" (3 Dec): Expertise first, 90 px apart */
-  .search { position: fixed; top: var(--bar-h); bottom: 0; padding: 30px var(--side); overflow-y: auto; }
-  .search input { font-size: 22px; }
+  .search { --search-side: 20px; --search-gap: 20px; position: fixed; top: var(--bar-h); max-height: calc(100dvh - var(--bar-h)); overflow-y: auto; overscroll-behavior: contain; }
+  .search__results { max-height: none; overflow: visible; }
 
   /* below the bar (since 1 Dec, 19:31) */
   .hero { height: 600px; }
@@ -594,7 +626,6 @@ main:focus { outline: none; }
   .intro__label { text-align: center; } /* centred on phones (2 Dec) */
   .intro--tailored .intro__label, .intro__label--20 { font-size: 18px; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
   .intro__list { font-size: 14px; padding-left: 21px; margin-block: 0; } /* 14 px, not trimmed */
-  .topics .intro__list { padding-left: 21px; list-style: disc; } /* phones: still bullets (phone frame) */
   .title-block { padding-inline: 20px; }
   .title-block .h1 { font-size: 26px; line-height: 1.4; }
 

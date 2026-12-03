@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 3 Dec 2026, 17:08 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 3 Dec 2026, 19:24 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,23 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 3 Dec, evening (to 19:24 UTC; v3)**
+- Search (*Search*, *iPhone Search*): a slim bar unrolls under the header instead of the large panel — 53 px with a
+  hairline; the magnifier at the bar's edge (47 px; iPad 30, phone 20), *Website durchsuchen …* 16 px, 30 px (phone
+  20) after it, and a cross at the other end that closes the bar. Results appear under the hairline in line with
+  the text. On phones and iPads the search and menu buttons give way to a cross meanwhile (as with the open menu),
+  which also closes it.
+- Academy (*Lehrplan*, *Phone Lehrplan*): the 19 topics without numbers, each under a hairline (10 px to the
+  capitals and from the baseline to the next line; a line closes the list) — two columns of 290 px in the text
+  column on desktop (10 and 9 topics), one column on iPads (two would be too narrow there; no iPad frame) and
+  phones. The phone frame now follows desktop: no button in the page introduction; *Unser Lehrplan* with its (red
+  placeholder) text and *Lehrplan ansehen* above the topics.
+- *Impressum & Datenschutz*: the new frame is a copy of the site's page (layer names of the web page, the search
+  panel of before inside); nothing to change. The legal notice, privacy policy and disclaimer of the old website
+  placed beside it (English) are not on the site: the page keeps its placeholders, as in the frame, until PRS
+  provides the texts (the old privacy policy describes the old Wix site: Visitor Analytics, Mailchimp, comments).
+- Check: `tools/figma-sync/checks/dec3check.cjs` (now also the search bar and the new topic list).
 
 **Revision of 3 Dec, afternoon (to 17:08 UTC; v3)**
 - Menu: *PRS Academy* has two sub-links, *PRS Academy kennenlernen* and *Lehrplan*; *Aktuelles* has

@@ -12,7 +12,7 @@ const { items, label, space = { d: [0, 0] }, count = false } = Astro.props;
       {items.map((s) => (
         <li class="stat">
           <p class="h1 stat__num" data-count={count ? s.value : undefined} data-suffix={count ? s.suffix : undefined}>{s.value}{s.suffix}</p>
-          <p class="b4">{s.label}</p>
+          <p class="b3">{s.label}</p>
         </li>
       ))}
     </ul>

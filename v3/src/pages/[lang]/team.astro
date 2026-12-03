@@ -3,7 +3,7 @@
 // no one is listed first (no hierarchy). Pictures load as they are: no zoom or fade.
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
-import Icon from '../../components/Icon.astro';
+import { withBase } from '../../lib/url';
 import { spaceStyle } from '../../lib/space';
 import { getContent, staticLangPaths, type Locale } from '../../i18n';
 import { team, personTitle, initials, COMPANY_LINKEDIN } from '../../data/team';
@@ -21,7 +21,7 @@ const t = c.team;
     <p class="intro__text">{t.text}</p>
   </Intro>
 
-  <section class="team sp" style={spaceStyle({ d: [0, 120], p: [20, 60] })} aria-label={t.label}>
+  <section class="team sp" style={spaceStyle({ d: [0, 90], p: [20, 60] })} aria-label={t.label}>
     <ul class="team__grid" data-shuffle>
       {team.map((p) => (
         <li class="member">
@@ -46,10 +46,10 @@ const t = c.team;
             <div class="member__lines">
               <p>{personTitle(p, lang)}</p>
               <p>{c.ui.countries[p.country]}</p>
-              <p class="member__links">
-                <a href={p.linkedin ?? COMPANY_LINKEDIN} target="_blank" rel="noopener" aria-label={`${t.cvOf} ${p.name} (LinkedIn)`}>{t.cv} <Icon name="linkedin" /></a>
-              </p>
               <p class="member__links"><a href={p.email === EMAIL ? `mailto:${EMAIL}?subject=${encodeURIComponent(`${c.mail.subject} – ${p.name}`)}` : `mailto:${p.email}`} aria-label={`${t.emailTo} ${p.name}`}>{t.email}</a></p>
+              <p class="member__links member__in">
+                <a href={p.linkedin ?? COMPANY_LINKEDIN} target="_blank" rel="noopener" aria-label={`${t.cvOf} ${p.name} (LinkedIn)`}><img src={withBase('/brand/linkedin.png')} width="14" height="13" alt="" /></a>
+              </p>
             </div>
           </div>
         </li>

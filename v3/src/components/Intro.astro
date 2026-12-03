@@ -14,7 +14,7 @@ interface Props {
   /** "Tailored Thinking": label 20 px on iPad and phone */
   tailored?: boolean;
 }
-const { label, labelTag = 'h2', space = { d: [120, 150], p: [100, 120] }, largeLabel = false, red = false, id, tailored = false } = Astro.props;
+const { label, labelTag = 'h2', space = { d: [120, 180], p: [100, 120] }, largeLabel = false, red = false, id, tailored = false } = Astro.props;
 const Tag = labelTag;
 ---
 <section class:list={['intro sp gutter', { 'intro--tailored': tailored }]} style={spaceStyle(space)} id={id}>

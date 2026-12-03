@@ -81,16 +81,16 @@ const ok = (cond, msg) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
     ok(touch === '1', `caption shown on touch screens (${touch})`);
     await tctx.close();
   }
-  // 4) team: e-mail to the general address with the person in the subject; Lebenslauf + icon to the company LinkedIn
+  // 4) team: e-mail to the general address with the person in the subject; the LinkedIn logo to the company LinkedIn
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     await page.goto(base + '/de/team/', { waitUntil: 'domcontentloaded' });
     const links = await page.$$eval('.member', (ms) => ms.map((m) => [...m.querySelectorAll('.member__links a')].map((a) => a.getAttribute('href'))));
-    const mails = links.map((l) => l[1]); const cvs = links.map((l) => l[0]);
+    const mails = links.map((l) => l.find((h) => h.startsWith('mailto:'))); const cvs = links.map((l) => l.find((h) => h.includes('linkedin')));
     ok(links.length > 0 && mails.every((h) => /^mailto:solutions@prs-zug\.com\?subject=/.test(h)), `${links.length} members, e-mail → solutions@prs-zug.com (e.g. ${decodeURIComponent(mails[0])})`);
-    ok(cvs.every((h) => h.replace(/\/$/, '') === 'https://www.linkedin.com/company/prs-prime-re-solutions'), `Lebenslauf + icon → company LinkedIn (${[...new Set(cvs)].join(', ')})`);
-    const iconInside = await page.$$eval('.member__links a[href*="linkedin"]', (as) => as.every((a) => !!a.querySelector('svg')));
-    ok(iconInside, 'the LinkedIn icon is part of the "Lebenslauf" link');
+    ok(cvs.every((h) => h.replace(/\/$/, '') === 'https://www.linkedin.com/company/prs-prime-re-solutions'), `LinkedIn logo → company LinkedIn (${[...new Set(cvs)].join(', ')})`);
+    const iconInside = await page.$$eval('.member__links a[href*="linkedin"]', (as) => as.every((a) => !!a.querySelector('img') && !!a.getAttribute('aria-label')));
+    ok(iconInside, 'each LinkedIn link shows the LinkedIn logo and has a name');
     await page.close();
   }
   await browser.close();

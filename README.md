@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 2 Dec 2026, 21:13 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 3 Dec 2026, 12:53 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,21 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 3 Dec (to 12:53 UTC; v3 only, see v4)**
+- Body text light: card and course texts, the event text, the offices, the footer and the contact form. Labels,
+  the topic list of the Academy introduction, testimonials and the navigation stay regular.
+- Figure labels 18 px regular (were 16 px semibold).
+- Page introductions 180 px above the next section (contact page 90 px, where the form follows); on Expertise,
+  *Unsere Arbeitsweise* and *PRS Academy* 180 px above and 150 px below.
+- Team: details 16 px light, 12 px apart (phones 15 px): title, country, *E-Mail*, then LinkedIn's logo (14 px; no
+  more *Lebenslauf*); rows 60 px apart, 90 px below the last.
+- Offices band: the e-mail address only at the head office (Schweiz).
+- Footer: light text and LinkedIn's own black logo (21 px, `public/brand/linkedin.png` from the file); desktop 18 px
+  from the hairlines to the text, iPads and phones 30 px above and below the copyright line.
+- Hero circles 8 px, 10 px apart (the text still 90 px above them).
+- Kept: the hero heading as in Sanity (the file has a typo, "angewant"); the loose photo *foto_mejorada_v2* on the
+  canvas is not part of any page.
 
 **Revision of 2 Dec, evening (to 21:13 UTC)**
 - Desktop drop-downs without the row with the close cross: the links start 30 px below the bar and end 30 px
@@ -328,8 +343,8 @@ from 640 to 1099 px, the phone layout below 640 px.
   Hoover*) with title, painter and year in white on it (always shown on touch screens, which have no hover).
 - Team: 12 people with the v2 portraits (Carla Bellido Balbuena removed), in a new random order on every load.
   *E-Mail* writes to solutions@prs-zug.com with the person's name in the subject (a personal address can be added
-  per person in the Studio); *Lebenslauf* and the LinkedIn icon open the PRS LinkedIn page until personal profile
-  URLs are added (Studio: *Team → LinkedIn*).
+  per person in the Studio); LinkedIn's logo below it opens the PRS LinkedIn page until personal profile URLs are
+  added (Studio: *Team → LinkedIn*).
 - No news page or section: "Aktuelles" in the menu and the Über uns card *Aktuelles* (review of 2 Dec:
   all six cards of the design) leads with "Aktuelles lesen" to the PRS LinkedIn page; its painting is Holbein's
   *Erasmus von Rotterdam* (1523, Kunstmuseum Basel), framed as in the file.
@@ -375,7 +390,9 @@ iPad, phone; lake and glacier: landscape and the iPad's portrait).
 
 ## v4 — v3 plus improvements
 
-Everything in v3, plus:
+**Not updated any more** (3 Dec): Figma edits go into v3 only. v4 has the state of the file of 2 Dec, 21:13 UTC.
+
+Everything in v3 (as of that state), plus:
 
 1. **The bar stays at hand:** it sticks to the top, slides away while scrolling down and comes back on the way up.
 2. The current section and language are underlined in the bar (since 2 Dec *Kontakt* is in the desktop bar in v3
@@ -470,8 +487,8 @@ replaces every document, so it is only for setting up a new project.
 
 For v3 and v4 also:
 
-13. **LinkedIn profiles:** in the Studio, *Team* → person → *LinkedIn-Profil*; until then *Lebenslauf* opens the PRS
-    company page.
+13. **LinkedIn profiles:** in the Studio, *Team* → person → *LinkedIn-Profil*; until then the LinkedIn logo opens the
+    PRS company page.
 14. **Pictures still missing in Figma:** the grey placeholders (Arbeitsweise, Academy formats, event card) and
     Rebeca Juárez's portrait (she shows her initials). Each can be added in the Studio.
 15. **Track record:** decide whether "Leistungsüberblick ansehen" gets its own page; it opens the Expertise page now.

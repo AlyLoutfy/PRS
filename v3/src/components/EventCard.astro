@@ -18,7 +18,7 @@ const e = c.event;
     <CardImage img={e.image} label={c.ui.placeholder} class="event__media" sizes="(min-width: 1100px) 397px, 100vw" />
     <p class="b4">{e.date}</p>
     <h3 class="h4">{e.title}</h3>
-    <p class="b3">{e.text}</p>
+    <p class="card__text">{e.text}</p>
     <p class="event__meta">
       {e.meta.map((m, i) => (
         <>

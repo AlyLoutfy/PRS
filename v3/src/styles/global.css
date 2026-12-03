@@ -56,6 +56,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* where the iPad frame differs from the desktop and phone frames (home: "Mehr erfahren" buttons, 1 Dec) */
 @media (min-width: 1100px), (max-width: 639px) { .only-tablet { display: none !important; } }
 @media (min-width: 640px) and (max-width: 1099px) { .not-tablet { display: none !important; } }
+@media (max-width: 1099px) { .only-desktop { display: none !important; } }
+@media (min-width: 640px) { .only-phone { display: none !important; } }
+@media (max-width: 639px) { .not-phone { display: none !important; } }
 .skip-link { position: absolute; left: 16px; top: -60px; z-index: 100; background: var(--white); padding: 10px 16px; border: var(--hair); transition: top 0.2s; }
 .skip-link:focus { top: 12px; }
 main { display: block; }
@@ -156,10 +159,10 @@ main:focus { outline: none; }
 .bar__nav a[aria-current='page'] { color: var(--ink); }
 @media (hover: hover) { .bar__nav a:hover { color: var(--green); } }
 .bar__tools { justify-self: end; display: flex; align-items: center; gap: 10px; }
-.bar__contact { display: block; font-size: 18px; line-height: 1.5; transition: color 0.2s var(--ease); } /* desktop bar (2 Dec) */
+.bar__contact { display: block; font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); } /* desktop bar: 16/24 (3 Dec) */
 @media (hover: hover) { .bar__contact:hover { color: var(--green); } }
-.lang { display: flex; gap: 10px; font-size: 18px; line-height: 1.5; }
-.lang a { display: block; min-width: 24px; transition: color 0.2s var(--ease); }
+.lang { display: flex; gap: 10px; font-size: 16px; line-height: 1.5; } /* 16/24 on every size (3 Dec) */
+.lang a { display: block; transition: color 0.2s var(--ease); }
 @media (hover: hover) { .lang a:hover { color: var(--green); } }
 .icon-btn { display: grid; place-items: center; color: var(--ink); transition: color 0.2s var(--ease); -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) { .icon-btn:hover { color: var(--green); } }
@@ -185,10 +188,12 @@ main:focus { outline: none; }
 }
 .menu__cols { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 120px; justify-content: center; }
 .menu__col { display: flex; flex-direction: column; gap: 30px; opacity: 0; transform: translateY(-8px); transition: opacity 0.2s linear, transform 0.35s var(--ease-out); }
-.menu__col > .line { display: none; } /* no hairline above the columns (phones too since 2 Dec) */
+.menu__col > .line { margin-top: -15px; } /* under the section title, 15 px below it, 30 px above the links (3 Dec) */
+.menu__title { font-size: 18px; line-height: 1.5; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 .menu__title a { transition: color 0.2s var(--ease); }
 .menu__links { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; font-size: 18px; line-height: 1.5; }
 .menu__links li { display: flex; } /* one line box per link, trimmed (an inline link would add a line box around it) */
+.menu__links li.menu__sub { padding-left: 30px; font-size: 16px; } /* sub-links: 16/24, 30 px in (3 Dec) */
 .menu__links a { display: inline-flex; align-items: center; transition: color 0.2s var(--ease); }
 .menu__links a::before {
   content: ''; width: 0; height: 1.5px; margin-right: 0; background: var(--green);
@@ -200,7 +205,10 @@ main:focus { outline: none; }
   .menu__col { display: none; align-items: center; }
   .site-header[data-section='expertise'] .menu__col[data-section='expertise'],
   .site-header[data-section='about'] .menu__col[data-section='about'] { display: flex; }
-  .menu__col > .menu__title { display: none; }
+  .menu__col > .menu__title, .menu__col > .line { display: none; }
+  /* the columns of the frames (3 Dec): 254 and 166 px wide, centred (left edge at 593 / 637 px on 1440) */
+  .menu__col[data-section='expertise'] .menu__links { min-width: 254px; }
+  .menu__col[data-section='about'] .menu__links { min-width: 166px; }
   /* the links only turn green under the pointer: no dash and no slide, also not for the current page (2 Dec, evening,
      as on enSoie; the Figma frames show none) */
   .menu__links a::before { display: none; }
@@ -315,6 +323,7 @@ main:focus { outline: none; }
 .intro__body { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; }
 .intro__text { font-size: 22px; line-height: 1.5; font-weight: 300; }
 .intro__list { font-size: 18px; line-height: 1.5; padding-left: 27px; list-style: disc; }
+.topics .intro__list { grid-column: 2; padding-left: 33px; list-style: decimal; } /* the 19 topics, numbered (3 Dec) */
 .intro__list a { transition: color 0.2s var(--ease); }
 @media (hover: hover) { .intro__list a:hover { color: var(--green); } }
 
@@ -424,8 +433,10 @@ main:focus { outline: none; }
 .member__info { margin-top: 30px; display: flex; flex-direction: column; gap: 30px; }
 .member__lines { display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.5; font-weight: 300; } /* 3 Dec */
 .member__links a { display: inline-flex; align-items: center; gap: 10px; transition: color 0.2s var(--ease), opacity 0.2s var(--ease); }
-.member__lines > .member__in { display: flex; margin-block: 0; } /* the LinkedIn logo, 14 × 13 px, not a text line */
-.member__in img { display: block; width: 14px; height: 13px; object-fit: cover; }
+.member .h4 { font-size: 18px; line-height: 1.5; } /* names 18/27 (3 Dec, all sizes) */
+.member__lines > .member__in, .member__lines > .member__mail { display: flex; margin-block: 0; } /* icons, not text lines */
+.member__in img { display: block; width: 14px; height: 13px; object-fit: cover; } /* the LinkedIn logo, 14 × 13 px */
+.member__mail svg { display: block; width: 16px; height: 13px; fill: none; stroke: currentColor; stroke-width: 0.6; } /* envelope */
 @media (hover: hover) { .member__in a:hover { opacity: 0.7; } }
 @media (hover: hover) { .member__links a:hover { color: var(--green); } }
 
@@ -561,8 +572,8 @@ main:focus { outline: none; }
   :root { --side: 20px; }
   .bar { padding: 10px 20px; }
   .lang .is-current { display: none; }
-  .menu { position: fixed; top: var(--bar-h); bottom: 0; overflow-y: auto; padding: 40px var(--side); overscroll-behavior: contain; }
-  .menu__cols { grid-template-columns: 1fr; row-gap: 60px; } /* Figma "Phone Drop-down" (2 Dec): Expertise first, no hairlines */
+  .menu { position: fixed; top: var(--bar-h); bottom: 0; overflow-y: auto; padding: 30px var(--side); overscroll-behavior: contain; }
+  .menu__cols { grid-template-columns: 1fr; row-gap: 90px; } /* Figma "Phone Drop-down" (3 Dec): Expertise first, 90 px apart */
   .search { position: fixed; top: var(--bar-h); bottom: 0; padding: 30px var(--side); overflow-y: auto; }
   .search input { font-size: 22px; }
 
@@ -583,6 +594,7 @@ main:focus { outline: none; }
   .intro__label { text-align: center; } /* centred on phones (2 Dec) */
   .intro--tailored .intro__label, .intro__label--20 { font-size: 18px; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
   .intro__list { font-size: 14px; padding-left: 21px; margin-block: 0; } /* 14 px, not trimmed */
+  .topics .intro__list { padding-left: 21px; list-style: disc; } /* phones: still bullets (phone frame) */
   .title-block { padding-inline: 20px; }
   .title-block .h1 { font-size: 26px; line-height: 1.4; }
 

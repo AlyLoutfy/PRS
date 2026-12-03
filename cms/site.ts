@@ -29,7 +29,7 @@ export interface Painting { img: Img; title: string; artist: string; year: strin
 
 export interface Copy {
   meta: { description: string };
-  buttons: Record<'more' | 'academy' | 'team' | 'overview' | 'news' | 'academyFull' | 'curriculum' | 'workshop' | 'seminar' | 'enquiry' | 'course', string>;
+  buttons: Record<'more' | 'academy' | 'academyPrs' | 'team' | 'overview' | 'news' | 'academyFull' | 'reviews' | 'curriculum' | 'workshop' | 'seminar' | 'enquiry' | 'course', string>;
   testimonials: { quote: string; by: string }[];
   event: { show: boolean; end: string; label: string; date: string; title: string; text: string; meta: string[]; image?: Img };
   home: {
@@ -55,7 +55,7 @@ export interface Copy {
   about: {
     title: string;
     intro: { label: string; text: string };
-    cards: { key: string; title: string; text: string; painting: Painting; cta?: 'team' | 'overview' | 'news' }[];
+    cards: { key: string; title: string; text: string; painting: Painting; cta?: 'academy' | 'team' | 'overview' | 'news' }[];
   };
   team: { title: string; label: string; text: string; cv: string; email: string };
   academy: {
@@ -64,7 +64,7 @@ export interface Copy {
     stats: { value: number; suffix: string; label: string }[];
     offer: string;
     formats: { key: 'workshop' | 'seminar'; title: string; text: string; image?: Img }[];
-    curriculum: { title: string; label: string };
+    curriculum: { title: string; label: string; text: string };
     enquiry: { label: string; text: string };
   };
   curriculum: { title: string; label: string; text: string; enquiry: { label: string; text: string } };
@@ -245,8 +245,8 @@ async function build(): Promise<Site> {
 
   // pictures (the same files for every language)
   const slides = await Promise.all((d.home.slides ?? []).map((s: Doc) => hero(s, assets)));
-  const method = await photo(d.home.method ?? {}, assets, 'Startseite, «Text und Foto (See)»');
-  const audience = await photo(d.home.audience ?? {}, assets, 'Startseite, «Text und Foto (Gletscher)»');
+  const method = await photo(d.home.method ?? {}, assets, 'Startseite, «Text und Foto («Genau in der Methode»)»');
+  const audience = await photo(d.home.audience ?? {}, assets, 'Startseite, «Text und Foto («Für alle, die Risiken tragen»)»');
   const cardImg = (v: Doc | undefined) => render(v?.image, assets, CARD_WIDE);
   const [practiceImg, sharedImg, workshopImg, seminarImg, eventImg] = await Promise.all([
     cardImg(d.home.approach?.practice), cardImg(d.home.approach?.shared),
@@ -325,7 +325,7 @@ async function build(): Promise<Site> {
         intro: L(d.about.intro),
         cards: aboutCards.map((c, i) => ({
           key: c._key, title: L(c.title), text: L(c.text), painting: aboutArt[i][lang],
-          cta: c.cta === 'team' || c.cta === 'overview' || c.cta === 'news' ? c.cta : undefined,
+          cta: ['academy', 'team', 'overview', 'news'].includes(c.cta) ? c.cta : undefined,
         })),
       },
       team: { title: L(d.team.title), label: L(d.team.label), text: L(d.team.text), cv: L(d.team.cv), email: L(d.team.email) },

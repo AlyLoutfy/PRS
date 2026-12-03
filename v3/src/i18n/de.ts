@@ -43,8 +43,9 @@ const de = {
     expertise: 'Expertise',
     about: 'Über uns',
     contact: 'Kontakt',
-    // Figma "Drop-down Expertise", "Drop-down Über uns" and "Phone Drop-down" (2 Dec); "Aktuelles" leads to the PRS
-    // LinkedIn page (no news page on the site)
+    // Figma "Drop-down Expertise", "Drop-down Über uns" and "Phone Drop-down" (3 Dec); "Aktuelles" leads to the PRS
+    // LinkedIn page (no news page on the site). `sub`: indented, smaller (16 px) under the link before it;
+    // "Veranstaltung" leads to the event at the end of the home page (only while the event is shown).
     groups: [
       {
         title: 'Expertise',
@@ -53,7 +54,8 @@ const de = {
           { label: 'Unsere Leistung', page: 'expertise', hash: 'leistungen' },
           { label: 'Unsere Arbeitsweise', page: 'expertise', hash: 'arbeitsweise' },
           { label: 'PRS Academy', page: 'academy' },
-          { label: 'Lehrplan', page: 'curriculum' },
+          { label: 'PRS Academy kennenlernen', page: 'academy', sub: true },
+          { label: 'Lehrplan', page: 'curriculum', sub: true },
           { label: 'Unsere Kunden', page: 'expertise', hash: 'kunden' },
         ],
       },
@@ -64,6 +66,7 @@ const de = {
           { label: 'Über uns', page: 'about' },
           { label: 'Unser Team', page: 'team' },
           { label: 'Aktuelles', news: true },
+          { label: 'Veranstaltung', page: '', hash: 'aktuelles', sub: true, event: true },
         ],
       },
     ],

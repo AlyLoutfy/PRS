@@ -42,8 +42,10 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   check(st.color === 'rgb(94, 138, 104)', 'hovered link turns green', st.color);
   check(Math.abs(after.x - before.x) < 0.5 && Math.abs(after.y - before.y) < 0.5 && (st.transform === 'none' || /matrix\(1, 0, 0, 1, 0, 0\)/.test(st.transform)), 'hovered link does not move', `${before.x}→${after.x}, ${st.transform}`);
   check(st.dash === 'none', 'no dash next to the hovered link', st.dash);
-  const cols = await p.evaluate(() => [...document.querySelectorAll('.menu__col[data-section="about"] .menu__links a')].filter((a) => a.checkVisibility()).map((a) => Math.round(a.getBoundingClientRect().left)));
-  check(new Set(cols).size === 1, 'the links stay aligned', cols.join(','));
+  // the links stay aligned; sub-links (since 3 Dec) sit 30 px further in
+  const cols = await p.evaluate(() => [...document.querySelectorAll('.menu__col[data-section="about"] .menu__links a')].filter((a) => a.checkVisibility()).map((a) => [Math.round(a.getBoundingClientRect().left), !!a.closest('.menu__sub')]));
+  const main = cols.filter(([, sub]) => !sub).map(([x]) => x), subs = cols.filter(([, sub]) => sub).map(([x]) => x);
+  check(new Set(main).size === 1 && subs.every((x) => x === main[0] + 30), 'the links stay aligned (sub-links 30 px in)', cols.map(([x, sub]) => `${x}${sub ? ' sub' : ''}`).join(','));
   await p.mouse.move(700, 700, { steps: 5 }); await p.waitForTimeout(700);
   check(!(await open(p)).open, 'leaving the links closes them');
   // a mouse click on the name goes to the page

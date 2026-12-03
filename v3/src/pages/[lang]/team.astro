@@ -1,6 +1,7 @@
 ---
 // Team — Figma 03_Web Design / "Team" and "Phone Team". The order of the people is random on every load, so
-// no one is listed first (no hierarchy). Pictures load as they are: no zoom or fade.
+// no one is listed first (no hierarchy). Pictures load as they are: no zoom or fade. Below the name: title, country,
+// an envelope (e-mail) and the LinkedIn logo.
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import { withBase } from '../../lib/url';
@@ -44,7 +45,12 @@ const t = c.team;
             <div class="member__lines">
               <p>{personTitle(p, lang)}</p>
               <p>{c.ui.countries[p.country]}</p>
-              <p class="member__links"><a href={p.email === EMAIL ? `mailto:${EMAIL}?subject=${encodeURIComponent(`${c.mail.subject} – ${p.name}`)}` : `mailto:${p.email}`} aria-label={`${t.emailTo} ${p.name}`}>{t.email}</a></p>
+              {/* an envelope (16 × 13 px, 0.6 px lines) instead of the word "E-Mail" since 3 Dec */}
+              <p class="member__links member__mail">
+                <a href={p.email === EMAIL ? `mailto:${EMAIL}?subject=${encodeURIComponent(`${c.mail.subject} – ${p.name}`)}` : `mailto:${p.email}`} aria-label={`${t.emailTo} ${p.name}`}>
+                  <svg viewBox="0 0 16 13" width="16" height="13" aria-hidden="true"><rect x="0.3" y="0.3" width="15.4" height="12.4" /><path d="M0 2.44 8 8.13 16 2.44" /></svg>
+                </a>
+              </p>
               <p class="member__links member__in">
                 <a href={p.linkedin ?? COMPANY_LINKEDIN} target="_blank" rel="noopener" aria-label={`${t.cvOf} ${p.name} (LinkedIn)`}><img src={withBase('/brand/linkedin.png')} width="14" height="13" alt="" /></a>
               </p>

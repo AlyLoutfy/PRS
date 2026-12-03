@@ -75,6 +75,8 @@ const x = c.expertise;
 
   <Intro label={x.clients.title} id="kunden" space={{ d: [150, 120], p: [120, 100] }}>
     <p class="intro__text">{x.clients.text}</p>
+    {/* to the client quotes on the home page, which only the desktop layout has (3 Dec; not in the phone frame) */}
+    <Button class="only-desktop" href={href(lang, '', 'kunden')} label={c.buttons.reviews} />
   </Intro>
   <Clients label={x.clients.title} space={{ d: [60, 90], p: [0, 40] }} />
 </Base>

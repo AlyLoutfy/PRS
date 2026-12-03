@@ -34,7 +34,7 @@ const ctas: Record<'team' | 'overview' | 'news', { href: string; label: string; 
           <h2 class="h4">{card.title}</h2>
           <Painting painting={card.painting} />
           <p class="card__text">{card.text}</p>
-          {card.cta && <Button class="card__cta" href={ctas[card.cta].href} label={ctas[card.cta].label} {...ctas[card.cta].attrs} />}
+          {card.cta && card.cta in ctas && <Button class="card__cta" href={ctas[card.cta as keyof typeof ctas].href} label={ctas[card.cta as keyof typeof ctas].label} {...ctas[card.cta as keyof typeof ctas].attrs} />}
         </article>
       ))}
     </div>

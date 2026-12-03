@@ -61,12 +61,16 @@ export const settings = defineType({
       options: {collapsible: true, collapsed: true},
       fields: [
         ls('more', '«Mehr erfahren»', {description: 'Startseite (Unsere Leistungen) und kommende Veranstaltung'}),
-        ls('academy', '«Academy kennenlernen»', {description: 'Startseite, Karte «Expertise Shared»'}),
+        ls('academy', '«Academy kennenlernen»', {description: 'Startseite, Karte «Shared Expertise»'}),
+        ls('academyPrs', '«PRS Academy kennenlernen»', {description: 'Über uns, Karte «Unsere Geschichte»'}),
         ls('team', '«Uns kennenlernen»', {description: 'Über uns, Karte «Unser Team»'}),
         ls('overview', '«Expertise ansehen»', {description: 'Über uns, Karte «Expertise»'}),
         ls('news', '«Aktuelles lesen»', {description: 'Über uns, Karte «Aktuelles» (führt zur LinkedIn-Seite von PRS)'}),
         ls('academyFull', '«Die PRS Academy kennenlernen»', {description: 'Expertise, Karte «PRS Academy»'}),
-        ls('curriculum', '«Lehrplan ansehen»', {description: 'PRS Academy, Einleitung'}),
+        ls('reviews', '«Kundenrezensionen ansehen»', {
+          description: 'Expertise, Einleitung «Unsere Kunden» (nur am Computer); führt zu den Kundenstimmen auf der Startseite',
+        }),
+        ls('curriculum', '«Lehrplan ansehen»', {description: 'PRS Academy, «Unser Lehrplan» (Handy: Einleitung)'}),
         ls('workshop', '«Workshop anfragen»', {description: 'PRS Academy, Unser Angebot'}),
         ls('seminar', '«Seminar anfragen»', {description: 'PRS Academy, Unser Angebot'}),
         ls('enquiry', '«Anfrage stellen»', {description: 'Am Ende der Seiten PRS Academy und Lehrplan'}),
@@ -152,7 +156,7 @@ export const home = defineType({
       options: collapsible,
       fields: [ls('title', 'Titel'), ls('label', 'Kleiner Titel'), lt('text', 'Text')],
     }),
-    textPhoto('method', 'Text und Foto (See)', 'sections'),
+    textPhoto('method', 'Text und Foto («Genau in der Methode»)', 'sections'),
     defineField({
       name: 'trio',
       title: 'Die drei Felder',
@@ -182,7 +186,7 @@ export const home = defineType({
         ]),
       ],
     }),
-    textPhoto('audience', 'Text und Foto (Gletscher)', 'sections'),
+    textPhoto('audience', 'Text und Foto («Für alle, die Risiken tragen»)', 'sections'),
     defineField({
       name: 'clients',
       title: 'Unsere Kunden',
@@ -293,6 +297,7 @@ export const about = defineType({
               options: {
                 list: [
                   {title: 'Kein Button', value: 'none'},
+                  {title: '«PRS Academy kennenlernen» → PRS Academy', value: 'academy'},
                   {title: '«Uns kennenlernen» → Team', value: 'team'},
                   {title: '«Expertise ansehen» → Expertise', value: 'overview'},
                   {title: '«Aktuelles lesen» → LinkedIn', value: 'news'},
@@ -418,7 +423,10 @@ export const academy = defineType({
       description: 'Die Themen selbst werden unter «Lehrplan» gepflegt.',
       options: collapsible,
       fields: [
-        ls('title', 'Titel', {description: 'Links in der Einleitung mit der Liste.'}),
+        ls('title', 'Titel', {description: 'Links in der Einleitung über der Liste.'}),
+        lt('text', 'Text', {
+          description: 'Rechts in der Einleitung, über dem Button «Lehrplan ansehen» (Computer und iPad; im Entwurf noch ein Platzhalter, daher rot).',
+        }),
         ls('label', 'Kleiner Titel', {description: 'Seit 2. Dez. 2026 nicht angezeigt.'}),
       ],
     }),

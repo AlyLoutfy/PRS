@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 3 Dec 2026, 12:53 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 3 Dec 2026, 17:08 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,27 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 3 Dec, afternoon (to 17:08 UTC; v3)**
+- Menu: *PRS Academy* has two sub-links, *PRS Academy kennenlernen* and *Lehrplan*; *Aktuelles* has
+  *Veranstaltung* (the event at the end of the home page; only while the event is shown). Sub-links are 16 px and
+  30 px in. Desktop columns as wide as in the frames (254 / 166 px, centred). Phones (and iPads): the section titles
+  18 px regular with a hairline 15 px below them, 30 px above the links; phone sections 90 px apart, 30 px from
+  the bar.
+- Bar: *Kontakt* and DE EN ES 16 px (all sizes); *Expertise* and *Über uns* stay 18 px.
+- Cards *Practical Expertise* and *Shared Expertise* (were *Expertise in Practice* / *Expertise Shared*; Sanity).
+- Home photos: the glacier photo moved to *Genau in der Methode* (same crops), a new photo of crevassed ice by *Für
+  alle, die Risiken tragen* (Sanity, crops from the file).
+- About: *Unsere Geschichte* has the button *PRS Academy kennenlernen* (to the Academy).
+- Expertise: *Unsere Kunden* has the button *Kundenrezensionen ansehen*, which leads to the client quotes on the
+  home page; desktop only, as the quotes and the phone frame.
+- Academy (desktop and iPad): *Lehrplan ansehen* moved from the page introduction to *Unser Lehrplan*, which got a
+  text of its own (still a red placeholder in the file: the introduction again; Sanity, *Lehrplan* → *Text*); the 19
+  topics follow in the text column, numbered. Phones keep their frame: the button in the introduction, the topics
+  with bullets.
+- Team: names 18 px; an envelope (16 × 13 px) instead of the word *E-Mail*.
+- Lehrplan: *Unser Lehrplan* at 18 px like the other labels.
+- Check: `tools/figma-sync/checks/dec3check.cjs`.
 
 **Review of 3 Dec, afternoon (v3)**
 - Hero: a calmer change (every 8 s, a 1.8 s cross-fade, the text following more slowly); it stops while the mouse

@@ -2,6 +2,9 @@
 // PRS Academy — Figma 03_Web Design / "PRS Academy" and "Phone PRS Academy". Red text exactly where the design
 // has it. The Workshop / Seminar pictures are still placeholders in the design (grey boxes here). The design
 // repeats one quote three times as a placeholder; the three client quotes of the home page are shown instead.
+// Since 3 Dec (desktop frame): "Lehrplan ansehen" moved from the page intro to "Unser Lehrplan", which has a text
+// of its own (a red placeholder in the design: the intro text again), and the 19 topics are numbered below it in the
+// text column. The phone frame keeps the earlier layout: the button in the page intro, the label above the topics.
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Button from '../../components/Button.astro';
@@ -23,7 +26,7 @@ const a = c.academy;
 <Base lang={lang} page="academy" title={a.title} description={a.intro.text}>
   <Intro label={a.intro.label} labelTag="h1">
     <p class="intro__text">{a.intro.text}</p>
-    <Button href={href(lang, 'curriculum')} label={c.buttons.curriculum} />
+    <Button class="only-phone" href={href(lang, 'curriculum')} label={c.buttons.curriculum} />
   </Intro>
 
   <Stats items={a.stats} label={a.title} count space={{ d: [5, 5], p: [0, 0] }} />
@@ -42,13 +45,19 @@ const a = c.academy;
     </div>
   </section>
 
-  <Intro label={a.curriculum.title} space={{ d: [150, 120], p: [120, 100] }}>
-    <ul class="intro__list">
-      {courses.map((k) => (
-        <li><a href={href(lang, 'curriculum', k.id)}>{k.title[lang]}</a></li>
-      ))}
-    </ul>
+  <Intro label={a.curriculum.title} space={{ d: [180, 90], p: [120, 0] }}>
+    {a.curriculum.text && <p class="intro__text is-red not-phone">{a.curriculum.text}</p>}
+    <Button class="not-phone" href={href(lang, 'curriculum')} label={c.buttons.curriculum} />
   </Intro>
+  <section class="topics sp gutter" style={spaceStyle({ d: [0, 150], p: [0, 100] })} aria-label={a.curriculum.title}>
+    <div class="intro__row">
+      <ol class="intro__list">
+        {courses.map((k) => (
+          <li><a href={href(lang, 'curriculum', k.id)}>{k.title[lang]}</a></li>
+        ))}
+      </ol>
+    </div>
+  </section>
 
   <EventCard lang={lang} space={{ d: [5, 5] }} />
   <Quotes lang={lang} label={c.ui.voices} red space={{ d: [90, 0] }} />

@@ -1,8 +1,10 @@
 ---
-// Figma "Navigation" + "Drop-down Expertise" / "Drop-down Über uns" (desktop) / "Phone Drop-down" (2 Dec). Desktop
+// Figma "Navigation" + "Drop-down Expertise" / "Drop-down Über uns" (desktop) / "Phone Drop-down" (3 Dec). Desktop
 // bar: logo · Expertise, Über uns · Kontakt, DE EN ES, search; Expertise and Über uns each open their own links
 // (main.ts; without JavaScript they lead to their pages). iPad and phone bars: logo · languages (phone: only the
-// other two), search, menu; the menu shows both sections. The panel unrolls downwards out of the bar.
+// other two), search, menu; the menu shows both sections, each titled, with a hairline under the title. Sub-links
+// (PRS Academy › kennenlernen / Lehrplan, Aktuelles › Veranstaltung) are indented and smaller. The panel unrolls
+// downwards out of the bar.
 // The search (icon in the design, no search design) opens the same kind of panel.
 import Icon from './Icon.astro';
 import { getContent, href, locales, type Locale, type PageSlug } from '../i18n';
@@ -15,7 +17,17 @@ interface Props {
 }
 const { lang, page } = Astro.props;
 const c = getContent(lang);
-const isCurrent = (p: string, hash?: string) => !hash && p === page;
+// the link of the page you are on (marked with a dash on iPads and phones); a link followed by a sub-link to the same
+// page ("PRS Academy" › "PRS Academy kennenlernen") leaves the mark to the sub-link
+type NavLink = { page?: string; hash?: string; sub?: boolean; news?: boolean; event?: boolean; phoneOnly?: boolean; label: string };
+const isCurrent = (links: NavLink[], i: number) => {
+  const l = links[i];
+  if (l.hash || l.news || l.page !== page) return false;
+  const next = links[i + 1];
+  return !(!l.sub && next?.sub && next.page === l.page);
+};
+// "Veranstaltung" only while the event is shown (it leads to the event at the end of the home page)
+const linksOf = (g: (typeof c.nav.groups)[number]) => (g.links as NavLink[]).filter((l) => !l.event || c.event.show);
 
 // search: the labels and the address of the index, which the search loads when it first opens (src/lib/search.ts)
 const searchData = JSON.stringify({ groups: c.ui.groups, empty: c.ui.searchEmpty, src: withBase(`/${lang}/search.json`) });
@@ -58,18 +70,15 @@ const searchData = JSON.stringify({ groups: c.ui.groups, empty: c.ui.searchEmpty
     <nav class="menu__cols" aria-label={c.ui.menu}>
       {c.nav.groups.map((g) => (
         <div class="menu__col" data-section={g.page}>
+          <p class="menu__title"><a href={href(lang, g.page as PageSlug)}>{g.title}</a></p>
           <span class="line"></span>
-          <p class="menu__title h4"><a href={href(lang, g.page as PageSlug)}>{g.title}</a></p>
           <ul class="menu__links">
-            {g.links.map((l) => (
-              <li class:list={[{ 'phone-only': 'phoneOnly' in l && l.phoneOnly }]}>
-                {'news' in l ? (
+            {linksOf(g).map((l, i, links) => (
+              <li class:list={[{ 'phone-only': l.phoneOnly, 'menu__sub': l.sub }]}>
+                {l.news ? (
                   <a href={COMPANY_LINKEDIN} target="_blank" rel="noopener">{l.label}</a>
                 ) : (
-                  <a
-                    href={href(lang, l.page as PageSlug, 'hash' in l ? (l.hash as string) : undefined)}
-                    aria-current={isCurrent(l.page as string, 'hash' in l ? (l.hash as string) : undefined) ? 'page' : undefined}
-                  >{l.label}</a>
+                  <a href={href(lang, l.page as PageSlug, l.hash)} aria-current={isCurrent(links, i) ? 'page' : undefined}>{l.label}</a>
                 )}
               </li>
             ))}

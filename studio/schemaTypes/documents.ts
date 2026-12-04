@@ -136,9 +136,9 @@ export const home = defineType({
             }),
             defineField({
               name: 'link',
-              title: 'Titel führt zu',
+              title: 'Text führt zu',
               type: 'string',
-              description: 'Die Seite, die sich öffnet, wenn man auf den Titel klickt.',
+              description: 'Die Seite, die sich öffnet, wenn man auf den Text des Bildes (Titel oder Untertitel) klickt.',
               options: {
                 list: [
                   {title: 'Kein Link', value: 'none'},

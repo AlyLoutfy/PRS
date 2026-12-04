@@ -3,7 +3,8 @@
 // the three dashes at the bottom show the current slide and move to a slide when pressed.
 // Each slide has the photograph cropped as in the design for desktop, iPad and phone (Sanity: Startseite →
 // "Wechselnde Bilder"; the iPad and phone crops are the slide's own or follow the desktop photo's focus point).
-// Since 4 Dec each title can lead to a page (Sanity «Titel führt zu»: 1 PRS Academy, 2 Expertise, 3 Über uns).
+// Since 4 Dec the text of each slide can lead to a page (Sanity «Text führt zu»: 1 PRS Academy, 2 Expertise,
+// 3 Über uns): title and subtitle form one link (4 Dec, evening: cleaner than the title alone).
 import { getContent, href, type Locale } from '../i18n';
 
 interface Props { lang: Locale }
@@ -14,6 +15,8 @@ const slides = c.home.slides;
 <section class="hero" data-hero aria-roledescription="carousel" aria-label={c.home.title} style={`background:${slides[0].image.desktop.tone}`}>
   {slides.map((s, i) => {
     const img = s.image;
+    const Text = s.link ? 'a' : 'div';
+    const Title = i === 0 ? 'h1' : 'p';
     return (
       <div
         class:list={['hero__slide', { 'is-active': i === 0 }]}
@@ -40,14 +43,10 @@ const slides = c.home.slides;
             decoding="async"
           />
         </picture>
-        <div class="hero__text">
-          {i === 0 ? (
-            <h1 class="h1 hero__title">{s.link ? <a href={href(lang, s.link)}>{s.title}</a> : s.title}</h1>
-          ) : (
-            <p class="h1 hero__title">{s.link ? <a href={href(lang, s.link)}>{s.title}</a> : s.title}</p>
-          )}
+        <Text class="hero__text" href={s.link ? href(lang, s.link) : undefined}>
+          <Title class="h1 hero__title">{s.title}</Title>
           <p class="b2 hero__sub">{s.sub}</p>
-        </div>
+        </Text>
       </div>
     );
   })}

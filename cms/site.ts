@@ -36,7 +36,7 @@ export interface Copy {
   event: { show: boolean; end: string; label: string; date: string; title: string; text: string; meta: string[]; image?: Img };
   home: {
     title: string;
-    /** link: the page the title opens (Sanity «Titel führt zu»; none: no link) */
+    /** link: the page the slide's text opens (Sanity «Text führt zu»; none: no link) */
     slides: { title: string; sub: string; image: HeroImg; link?: SlideLink }[];
     intro: { label: string; text: string };
     stats: { value: number; suffix: string; label: string }[];

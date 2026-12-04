@@ -1,5 +1,5 @@
-// Review of 4 Dec (v3): the search bar's magnifier is not clipped, the hero titles lead to their pages (Sanity
-// «Titel führt zu»), the menu's "PRS Academy" leads to the Academy section of the Expertise page, the phone footer
+// Review of 4 Dec (v3): the search bar's magnifier is not clipped, the hero texts (title and subtitle, one link) lead
+// to their pages (Sanity «Text führt zu»), the menu's "PRS Academy" leads to the Academy section of Expertise, the phone footer
 // matches "Phone Footer", and the event card folds away while the offices band or the footer is on screen.
 // usage: node dec4check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium, devices } = require('playwright');
@@ -27,22 +27,25 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const icons = await p.evaluate(() => [...document.querySelectorAll('.search__field svg, .icon-btn svg, .event-banner__close svg')].map((s) => getComputedStyle(s).overflow));
   check(icons.length >= 4 && icons.every((o) => o === 'visible'), 'icons: not clipped to their box (search bar magnifier, bar buttons, event card cross)', icons.join(','));
 
-  // 2. hero titles → Academy, Expertise, Über uns (all languages); pale green on hover
+  // 2. hero texts (title + subtitle, one link) → Academy, Expertise, Über uns (all languages); both pale green on hover
   for (const l of ['de', 'en', 'es']) {
     await p.goto(`${base}/${l}/`, { waitUntil: 'networkidle' });
-    const hrefs = await p.$$eval('.hero__title a', (as) => as.map((a) => new URL(a.href).pathname));
+    const hrefs = await p.$$eval('a.hero__text', (as) => as.map((a) => new URL(a.href).pathname));
+    const whole = await p.$$eval('a.hero__text', (as) => as.every((a) => a.querySelector('.hero__title') && a.querySelector('.hero__sub') && !a.querySelector('a')));
     const want = ['academy', 'expertise', 'about'].map((x) => `${root}/${l}/${x}/`);
-    check(JSON.stringify(hrefs) === JSON.stringify(want), `hero (${l}): titles lead to Academy, Expertise, Über uns`, hrefs.join(' '));
+    check(JSON.stringify(hrefs) === JSON.stringify(want) && whole, `hero (${l}): title and subtitle lead to Academy, Expertise, Über uns`, hrefs.join(' '));
   }
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
-  await p.waitForTimeout(1500);
-  const a = p.locator('.hero__slide.is-active .hero__title a');
-  await a.hover();
+  await p.waitForTimeout(2500);
+  const sub = p.locator('.hero__slide.is-active .hero__sub');
+  const colours = () => p.evaluate(() => ['.hero__title', '.hero__sub'].map((s) => getComputedStyle(document.querySelector(`.hero__slide.is-active ${s}`)).color));
+  const before = await colours();
+  await sub.hover();
   await p.waitForTimeout(400);
-  const hover = await a.evaluate((e) => getComputedStyle(e).color);
-  check(hover === 'rgb(223, 232, 225)', 'hero: title pale green on hover', hover);
-  await Promise.all([p.waitForURL('**/de/academy/'), a.click()]);
-  check(true, 'hero: the first title opens the Academy page');
+  const hover = await colours();
+  check(before.every((c) => c === 'rgb(255, 255, 255)') && hover.every((c) => c === 'rgb(223, 232, 225)'), 'hero: title and subtitle turn pale green together on hover', `${before} → ${hover}`);
+  await Promise.all([p.waitForURL('**/de/academy/'), sub.click()]);
+  check(true, 'hero: a click on the first subtitle opens the Academy page');
 
   // 3. menu: "PRS Academy" → Expertise #academy, "PRS Academy kennenlernen" → Academy page
   await p.goto(base + '/de/team/', { waitUntil: 'networkidle' });

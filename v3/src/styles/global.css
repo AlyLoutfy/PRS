@@ -288,11 +288,12 @@ main:focus { outline: none; }
 }
 .hero__text { position: absolute; z-index: 1; left: var(--gutter); bottom: 158px; width: min(610px, 100% - 2 * var(--gutter)); display: flex; flex-direction: column; gap: 30px; }
 .hero__title { color: var(--white); }
-/* the titles lead to their pages (4 Dec). On hover the pale green of the circles (the site's green would sink into
-   the photographs), a white focus ring on the photo */
-.hero__title a { transition: color 0.2s var(--ease); }
-@media (hover: hover) { .hero__title a:hover { color: #dfe8e1; } }
-.hero__title a:focus-visible { outline-color: var(--white); }
+/* the text of a slide leads to its page (4 Dec; title and subtitle as one link since the evening). On hover both turn
+   the pale green of the circles (the site's green would sink into the photographs); a white focus ring around them */
+a.hero__text { transition: color 0.2s var(--ease); }
+a.hero__text .hero__title { color: inherit; }
+@media (hover: hover) { a.hero__text:hover { color: #dfe8e1; } }
+a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; }
 .js .hero__title, .js .hero__sub { opacity: 0; transform: translateY(36px); transition: opacity 0.35s ease, transform 0s linear 0.35s; }
 .js .hero__slide.is-in .hero__title, .js .hero__slide.is-in .hero__sub {
   opacity: 1; transform: none; transition: opacity 1.2s ease 0.05s, transform 1.4s var(--ease-out) 0.05s;

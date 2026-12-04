@@ -235,14 +235,17 @@ from 640 to 1099 px, the phone layout below 640 px.
   reaches 0.9 px past the icon's 13 px box, as in the file, whose icon components do not clip; the bar clipped it.
   Every icon now draws past its box (`Icon.astro`). The file's save of 4 Dec, 15:59 UTC only doubled the two strokes
   of the 24 px *Search* icon of the icon set, which the site does not use.
-- Hero: each title leads to a page — 1 *PRS Academy*, 2 *Expertise*, 3 *Über uns* — chosen per picture in Sanity
-  (Startseite → Wechselnde Bilder → «Titel führt zu»), so a link stays with its picture when the order changes. On
-  hover the pale green of the circles (the site's green sinks into the photographs).
+- Hero: the text of each slide leads to a page — 1 *PRS Academy*, 2 *Expertise*, 3 *Über uns* — chosen per picture
+  in Sanity (Startseite → Wechselnde Bilder → «Text führt zu»), so a link stays with its picture when the order
+  changes. Title and subtitle form one link (evening: cleaner than the title alone); on hover both turn the pale
+  green of the circles (the site's green sinks into the photographs).
 - Menu: *PRS Academy* leads to the Academy section of the Expertise page (`/expertise/#academy`), *PRS Academy
   kennenlernen* to the Academy page; the search result for that section leads there too.
 - Phone footer: already as *Phone Footer* (compared with the render), but the event card covered it at the bottom of
   every page (on phones nearly all of it, on desktop and iPads its left part). The card now folds away while the
-  offices band or the footer is on screen and unfolds again above them; closed, it stays closed.
+  offices band or the footer is on screen and unfolds again above them; closed, it stays closed. Checked again in the
+  evening: every phone frame uses *Phone Footer*, unchanged since 3 Dec, 12:31 UTC (applied that day), with no
+  overrides; the file has no branches, and its page *00_Project Development* (not synced) holds only older mockups.
 - Check: `tools/figma-sync/checks/dec4check.cjs`.
 
 **Revision of 3 Dec, evening (to 19:24 UTC; v3)**

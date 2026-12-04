@@ -472,8 +472,8 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 
 /* ------------------------------------------------------------------ offices (Figma "Kontakt") + footer */
 .offices { background: var(--grey); border-top: var(--hair); padding-top: 30px; padding-bottom: 30px; }
-/* desktop and iPad (3 Dec, afternoon): the office names 18/27, the lines 16/24 light, the band as high as its content;
-   phones keep 20 / 18 px */
+/* the office names 18/27, the lines 16/24 light, the band as high as its content (desktop and iPad since 3 Dec,
+   afternoon; phones too since 4 Dec, 20:25 UTC) */
 .offices__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
 .office { display: flex; flex-direction: column; gap: 30px; }
 .office .h4 { font-size: 18px; line-height: 1.5; }
@@ -663,10 +663,8 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .team__grid { grid-template-columns: 1fr; padding: 0; row-gap: 40px; }
   .member__lines { gap: 15px; }
 
+  /* offices and footer in the sizes of desktop and iPad (4 Dec, 20:25 UTC: names 18/27, lines, links and copyright 16/24) */
   .offices__grid { display: flex; flex-direction: column; gap: 60px; }
-  .office .h4 { font-size: 20px; line-height: 1.4; } /* phones unchanged on 3 Dec: 20 / 18 px */
-  .office__lines { font-size: 18px; }
-  .footer__copy, .footer__links { font-size: 18px; }
 }
 
 /* ------------------------------------------------------------------ enquiry form (Figma "Kontakt Forumular", 2 Dec) */

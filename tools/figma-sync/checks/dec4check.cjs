@@ -1,6 +1,7 @@
 // Review of 4 Dec (v3): the search bar's magnifier is not clipped, the hero texts (title and subtitle, one link) lead
-// to their pages (Sanity «Text führt zu»), the menu's "PRS Academy" leads to the Academy section of Expertise, the phone footer
-// matches "Phone Footer", and the event card folds away while the offices band or the footer is on screen.
+// to their pages (Sanity «Text führt zu»), the menu's "PRS Academy" leads to the Academy section of Expertise, the phone
+// offices band and footer match "Phone Kontakt" and "Phone Footer" (since 20:25 UTC in the sizes of desktop and iPad), and
+// the event card folds away while the offices band or the footer is on screen.
 // usage: node dec4check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -60,24 +61,36 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   check(Math.abs(land.top) <= 2 && land.label === 'PRS Academy', 'menu: lands on the Academy section of the Expertise page', JSON.stringify(land));
   await ctx.close();
 
-  // 4. phone footer as "Phone Footer" (832:5074): links 30 px apart from the top line, LinkedIn, line, copyright, line
+  // 4. phone offices band and footer as "Phone Kontakt" (832:5041) and "Phone Footer" (832:5074), 4 Dec, 20:25 UTC: office
+  // names 18/27, lines 16/24 (30 px within an office, 60 px between them); footer links 30 px apart from the top line,
+  // LinkedIn, line, copyright, line, all 16/24
   ctx = await context(PHONE);
   p = await ctx.newPage();
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
   const f = await p.evaluate(() => {
+    // trimmed texts: their negative margins trim them to cap height and baseline, so border box minus margin = the capitals' top
+    const capTop = (el, top) => Math.round((el.getBoundingClientRect().top - top - parseFloat(getComputedStyle(el).marginTop)) * 10) / 10;
+    const font = (el) => `${getComputedStyle(el).fontSize}/${getComputedStyle(el).lineHeight}`;
+    const o = document.querySelector('.offices'); const otop = o.getBoundingClientRect().top;
     const ft = document.querySelector('.footer'); const top = ft.getBoundingClientRect().top;
-    // the links' negative margins trim them to cap height and baseline: border box minus margin = the capitals' top
-    const capTop = (el) => el.getBoundingClientRect().top - top - parseFloat(getComputedStyle(el).marginTop);
     return {
-      links: [...ft.querySelectorAll('.footer__links a')].map((x) => Math.round(capTop(x) * 10) / 10),
-      font: getComputedStyle(ft.querySelector('.footer__copy')).fontSize,
-      height: Math.round(ft.getBoundingClientRect().height),
+      names: [...o.querySelectorAll('.office .h4')].map((x) => capTop(x, otop)),
+      lines: [...o.querySelectorAll('.office__lines')].map((x) => capTop(x, otop)),
+      officeFonts: [...new Set([...o.querySelectorAll('.office .h4, .office__lines')].map(font))].join(' '),
+      officesHeight: Math.round(o.getBoundingClientRect().height * 10) / 10,
+      links: [...ft.querySelectorAll('.footer__links a')].map((x) => capTop(x, top)),
+      font: [...new Set([ft.querySelector('.footer__copy'), ...ft.querySelectorAll('.footer__links a')].map(font))].join(' '),
+      height: Math.round(ft.getBoundingClientRect().height * 10) / 10,
     };
   });
-  // Figma (cap tops from the top line): 30, 73, 116, LinkedIn 159, copyright 238, height 281.6 (+1 px lines here)
+  // Figma (cap tops from the top line; the lines are 1 px here, 0.6 px there, and Figma rounds each trimmed text box up
+  // by up to 0.4 px): offices names 30, 266, 382, lines 74, 310, 426, height 468; footer links 30, 72, 114, LinkedIn 156, height 277.6
   const near = (x, y) => Math.abs(x - y) <= 2.5;
-  check(f.links.length === 4 && near(f.links[0], 31) && near(f.links[1], 74) && near(f.links[2], 117) && near(f.links[3], 160) && near(f.height, 284) && f.font === '18px',
-    'phone footer: as "Phone Footer"', JSON.stringify(f));
+  const all = (xs, ys) => xs.length === ys.length && xs.every((x, i) => near(x, ys[i]));
+  check(all(f.names, [31, 266.4, 382.4]) && all(f.lines, [74.4, 310.4, 426.4]) && near(f.officesHeight, 468.4) && f.officeFonts === '18px/27px 16px/24px',
+    'phone offices band: as "Phone Kontakt"', JSON.stringify({ names: f.names, lines: f.lines, h: f.officesHeight, fonts: f.officeFonts }));
+  check(all(f.links, [31, 73, 115, 157]) && near(f.height, 278.4) && f.font === '16px/24px',
+    'phone footer: as "Phone Footer"', JSON.stringify({ links: f.links, h: f.height, font: f.font }));
 
   // 5. event card: folds away at the offices band / footer, comes back above them, stays closed once closed
   for (const [name, o] of [['phone', PHONE], ['desktop', DESK]]) {

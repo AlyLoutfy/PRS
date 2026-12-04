@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 4 Dec 2026, 15:59 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 4 Dec 2026, 20:25 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,12 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 4 Dec, evening (20:25 UTC; v3)**
+- Phone offices band and footer (*Phone Kontakt*, *Phone Footer*): the office names 18/27 (were 20/28), their
+  lines, the footer links and the copyright 16/24 light (were 18/27) — the sizes of desktop and iPad. The spacing
+  stays (30 px within an office, 60 px between offices, 30 px in the footer); the band is 21 px lower, the footer 4 px.
+- Check: `tools/figma-sync/checks/dec4check.cjs` (phone offices band and footer).
 
 **Review of 4 Dec (v3)**
 - Search bar: the magnifier was cut off (top and left of the circle, the end of the handle). Its 1.75 px stroke
@@ -246,6 +252,7 @@ from 640 to 1099 px, the phone layout below 640 px.
   offices band or the footer is on screen and unfolds again above them; closed, it stays closed. Checked again in the
   evening: every phone frame uses *Phone Footer*, unchanged since 3 Dec, 12:31 UTC (applied that day), with no
   overrides; the file has no branches, and its page *00_Project Development* (not synced) holds only older mockups.
+  At 20:25 UTC the phone footer and offices band then got smaller texts (see above).
 - Check: `tools/figma-sync/checks/dec4check.cjs`.
 
 **Revision of 3 Dec, evening (to 19:24 UTC; v3)**
@@ -309,7 +316,8 @@ from 640 to 1099 px, the phone layout below 640 px.
 - Paintings on phones and iPads: the title shows while a finger rests on the picture, or for a few seconds after a
   tap (no longer always).
 - Offices band and footer (desktop and iPad, the file as of 3 Dec, 16:53 UTC): office names 18 px, their lines and
-  the footer 16 px light; the band as high as its content. Phones keep 20 / 18 px, as their frames.
+  the footer 16 px light; the band as high as its content. Phones kept 20 / 18 px, as their frames, until 4 Dec,
+  20:25 UTC (since then the same sizes, see above).
 
 **Revision of 3 Dec (to 12:53 UTC; v3 only, see v4)**
 - Body text light: card and course texts, the event text, the offices, the footer and the contact form. Labels,

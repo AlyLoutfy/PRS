@@ -23,6 +23,8 @@ type Localized<T = string> = Record<Locale, T>;
 export interface Img { src: string; srcset: string; width: number; height: number; tone: string }
 /** hero picture: the design's crop for desktop, iPad and phone */
 export interface HeroImg { desktop: Img; ipad: Img; phone: Img }
+export const SLIDE_LINKS = ['academy', 'expertise', 'about', 'team', 'curriculum', 'contact'] as const;
+export type SlideLink = (typeof SLIDE_LINKS)[number];
 /** photograph next to a text: landscape crop, and the portrait crop the iPad layout uses */
 export interface PhotoImg { landscape: Img; portrait: Img }
 export interface Painting { img: Img; title: string; artist: string; year: string; collection: string; caption: string }
@@ -34,7 +36,8 @@ export interface Copy {
   event: { show: boolean; end: string; label: string; date: string; title: string; text: string; meta: string[]; image?: Img };
   home: {
     title: string;
-    slides: { title: string; sub: string; image: HeroImg }[];
+    /** link: the page the title opens (Sanity «Titel führt zu»; none: no link) */
+    slides: { title: string; sub: string; image: HeroImg; link?: SlideLink }[];
     intro: { label: string; text: string };
     stats: { value: number; suffix: string; label: string }[];
     services: { title: string; label: string; text: string };
@@ -285,7 +288,10 @@ async function build(): Promise<Site> {
       },
       home: {
         title: L(h.title),
-        slides: (h.slides ?? []).map((s: Doc, i: number) => ({ title: L(s.title), sub: L(s.sub), image: slides[i] })),
+        slides: (h.slides ?? []).map((s: Doc, i: number) => ({
+          title: L(s.title), sub: L(s.sub), image: slides[i],
+          link: (SLIDE_LINKS as readonly string[]).includes(s.link) ? (s.link as SlideLink) : undefined,
+        })),
         intro: L(h.intro),
         stats: (h.stats ?? []).map((s: Doc) => ({ value: s.value, suffix: s.suffix ?? '', label: L(s.label) })),
         services: L(h.services),

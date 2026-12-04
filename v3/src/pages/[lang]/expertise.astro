@@ -1,6 +1,7 @@
 ---
 // Expertise — Figma 03_Web Design / "Expertise" and "Phone Expertise". The three service pictures are still
-// placeholders in the design; they show the moving illustrations (kept from v2).
+// placeholders in the design; they show the moving illustrations (kept from v2). Anchors for the drop-down:
+// #leistungen, #arbeitsweise, #academy (4 Dec: the drop-down's "PRS Academy"), #kunden.
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Illustration from '../../components/Illustration.astro';
@@ -58,7 +59,7 @@ const x = c.expertise;
     </div>
   </section>
 
-  <Intro label={x.academy.title} space={{ d: [180, 150], p: [120, 100] }}>
+  <Intro label={x.academy.title} id="academy" space={{ d: [180, 150], p: [120, 100] }}>
     <p class="intro__text">{x.academy.text}</p>
   </Intro>
   <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 0] })} aria-label={x.academy.title}>

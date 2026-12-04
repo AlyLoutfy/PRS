@@ -134,6 +134,25 @@ export const home = defineType({
               description:
                 'Eigener Ausschnitt für Handys (Hochformat 390 × 600). Leer: der Fokuspunkt des Desktop-Fotos bestimmt den Ausschnitt.',
             }),
+            defineField({
+              name: 'link',
+              title: 'Titel führt zu',
+              type: 'string',
+              description: 'Die Seite, die sich öffnet, wenn man auf den Titel klickt.',
+              options: {
+                list: [
+                  {title: 'Kein Link', value: 'none'},
+                  {title: 'PRS Academy', value: 'academy'},
+                  {title: 'Expertise', value: 'expertise'},
+                  {title: 'Über uns', value: 'about'},
+                  {title: 'Unser Team', value: 'team'},
+                  {title: 'Lehrplan', value: 'curriculum'},
+                  {title: 'Kontakt', value: 'contact'},
+                ],
+                layout: 'radio',
+              },
+              initialValue: 'none',
+            }),
           ],
           preview: {select: {title: 'title.de', media: 'image'}},
         }),

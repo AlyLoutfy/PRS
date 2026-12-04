@@ -45,7 +45,8 @@ const de = {
     contact: 'Kontakt',
     // Figma "Drop-down Expertise", "Drop-down Über uns" and "Phone Drop-down" (3 Dec); "Aktuelles" leads to the PRS
     // LinkedIn page (no news page on the site). `sub`: indented, smaller (16 px) under the link before it;
-    // "Veranstaltung" leads to the event at the end of the home page (only while the event is shown).
+    // "Veranstaltung" leads to the event at the end of the home page (only while the event is shown). Since 4 Dec
+    // "PRS Academy" leads to the Academy section of the Expertise page, "PRS Academy kennenlernen" to the Academy page.
     groups: [
       {
         title: 'Expertise',
@@ -53,7 +54,7 @@ const de = {
         links: [
           { label: 'Unsere Leistung', page: 'expertise', hash: 'leistungen' },
           { label: 'Unsere Arbeitsweise', page: 'expertise', hash: 'arbeitsweise' },
-          { label: 'PRS Academy', page: 'academy' },
+          { label: 'PRS Academy', page: 'expertise', hash: 'academy' },
           { label: 'PRS Academy kennenlernen', page: 'academy', sub: true },
           { label: 'Lehrplan', page: 'curriculum', sub: true },
           { label: 'Unsere Kunden', page: 'expertise', hash: 'kunden' },

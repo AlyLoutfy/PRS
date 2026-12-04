@@ -3,7 +3,8 @@
 // the three dashes at the bottom show the current slide and move to a slide when pressed.
 // Each slide has the photograph cropped as in the design for desktop, iPad and phone (Sanity: Startseite →
 // "Wechselnde Bilder"; the iPad and phone crops are the slide's own or follow the desktop photo's focus point).
-import { getContent, type Locale } from '../i18n';
+// Since 4 Dec each title can lead to a page (Sanity «Titel führt zu»: 1 PRS Academy, 2 Expertise, 3 Über uns).
+import { getContent, href, type Locale } from '../i18n';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -40,7 +41,11 @@ const slides = c.home.slides;
           />
         </picture>
         <div class="hero__text">
-          {i === 0 ? <h1 class="h1 hero__title">{s.title}</h1> : <p class="h1 hero__title">{s.title}</p>}
+          {i === 0 ? (
+            <h1 class="h1 hero__title">{s.link ? <a href={href(lang, s.link)}>{s.title}</a> : s.title}</h1>
+          ) : (
+            <p class="h1 hero__title">{s.link ? <a href={href(lang, s.link)}>{s.title}</a> : s.title}</p>
+          )}
           <p class="b2 hero__sub">{s.sub}</p>
         </div>
       </div>

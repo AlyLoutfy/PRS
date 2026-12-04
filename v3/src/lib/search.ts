@@ -30,7 +30,7 @@ export function searchIndex(lang: Locale): SearchItem[] {
     page(x.title, join(x.intro.label, x.intro.text), href(lang, 'expertise')),
     ...x.services.map((s) => page(s.title, join(s.text, ...s.bullets), href(lang, 'expertise', 'leistungen'), x.title)),
     page(x.approach.title, join(x.approach.label, x.approach.text, x.approach.practice.title, x.approach.practice.text, x.approach.shared.title, x.approach.shared.text), href(lang, 'expertise', 'arbeitsweise'), x.title),
-    page(x.academy.title, join(x.academy.label, x.academy.text, x.academy.card.title, x.academy.card.text), href(lang, 'academy'), x.title),
+    page(x.academy.title, join(x.academy.label, x.academy.text, x.academy.card.title, x.academy.card.text), href(lang, 'expertise', 'academy'), x.title),
     page(x.clients.title, join(x.clients.label, x.clients.text, ...clients.map((cl) => cl.name)), href(lang, 'expertise', 'kunden'), x.title),
     page(ab.title, join(ab.intro.label, ab.intro.text), href(lang, 'about')),
     ...ab.cards.map((card) => page(card.title, card.text, href(lang, 'about'), ab.title)),

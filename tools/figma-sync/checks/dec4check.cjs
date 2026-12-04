@@ -1,0 +1,103 @@
+// Review of 4 Dec (v3): the search bar's magnifier is not clipped, the hero titles lead to their pages (Sanity
+// «Titel führt zu»), the menu's "PRS Academy" leads to the Academy section of the Expertise page, the phone footer
+// matches "Phone Footer", and the event card folds away while the offices band or the footer is on screen.
+// usage: node dec4check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
+const { chromium, devices } = require('playwright');
+const base = process.argv[2];
+const root = new URL(base).pathname.replace(/\/$/, '');
+let bad = 0;
+const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${info ? ` (${info})` : ''}`); };
+
+(async () => {
+  const b = await chromium.launch();
+  const context = async (o) => {
+    const ctx = await b.newContext(o);
+    await ctx.addInitScript(() => sessionStorage.setItem('prs-intro', '1')); // no logo intro
+    return ctx;
+  };
+  const DESK = { viewport: { width: 1440, height: 900 } };
+  const PHONE = { ...devices['iPhone 13'] };
+
+  // 1. icons draw past their box: the magnifier in the search bar keeps its whole circle
+  let ctx = await context(DESK);
+  let p = await ctx.newPage();
+  await p.goto(base + '/de/', { waitUntil: 'networkidle' });
+  await p.click('[data-search-toggle]');
+  await p.waitForTimeout(600);
+  const icons = await p.evaluate(() => [...document.querySelectorAll('.search__field svg, .icon-btn svg, .event-banner__close svg')].map((s) => getComputedStyle(s).overflow));
+  check(icons.length >= 4 && icons.every((o) => o === 'visible'), 'icons: not clipped to their box (search bar magnifier, bar buttons, event card cross)', icons.join(','));
+
+  // 2. hero titles → Academy, Expertise, Über uns (all languages); pale green on hover
+  for (const l of ['de', 'en', 'es']) {
+    await p.goto(`${base}/${l}/`, { waitUntil: 'networkidle' });
+    const hrefs = await p.$$eval('.hero__title a', (as) => as.map((a) => new URL(a.href).pathname));
+    const want = ['academy', 'expertise', 'about'].map((x) => `${root}/${l}/${x}/`);
+    check(JSON.stringify(hrefs) === JSON.stringify(want), `hero (${l}): titles lead to Academy, Expertise, Über uns`, hrefs.join(' '));
+  }
+  await p.goto(base + '/de/', { waitUntil: 'networkidle' });
+  await p.waitForTimeout(1500);
+  const a = p.locator('.hero__slide.is-active .hero__title a');
+  await a.hover();
+  await p.waitForTimeout(400);
+  const hover = await a.evaluate((e) => getComputedStyle(e).color);
+  check(hover === 'rgb(223, 232, 225)', 'hero: title pale green on hover', hover);
+  await Promise.all([p.waitForURL('**/de/academy/'), a.click()]);
+  check(true, 'hero: the first title opens the Academy page');
+
+  // 3. menu: "PRS Academy" → Expertise #academy, "PRS Academy kennenlernen" → Academy page
+  await p.goto(base + '/de/team/', { waitUntil: 'networkidle' });
+  const menu = await p.$$eval('.menu a', (as) => Object.fromEntries(as.map((x) => [x.textContent.trim(), new URL(x.href).pathname + new URL(x.href).hash])));
+  check(menu['PRS Academy'] === `${root}/de/expertise/#academy` && menu['PRS Academy kennenlernen'] === `${root}/de/academy/`, 'menu: PRS Academy → Expertise #academy, kennenlernen → Academy page',
+    `${menu['PRS Academy']} · ${menu['PRS Academy kennenlernen']}`);
+  await p.hover('[data-section-toggle="expertise"]');
+  await p.waitForTimeout(600);
+  await Promise.all([p.waitForURL('**/expertise/#academy'), p.locator('.menu a', { hasText: /^PRS Academy$/ }).click()]);
+  await p.waitForTimeout(2200); // the page scrolls there smoothly
+  const land = await p.evaluate(() => ({ top: Math.round(document.getElementById('academy').getBoundingClientRect().top), label: document.querySelector('#academy .intro__label').textContent.trim() }));
+  check(Math.abs(land.top) <= 2 && land.label === 'PRS Academy', 'menu: lands on the Academy section of the Expertise page', JSON.stringify(land));
+  await ctx.close();
+
+  // 4. phone footer as "Phone Footer" (832:5074): links 30 px apart from the top line, LinkedIn, line, copyright, line
+  ctx = await context(PHONE);
+  p = await ctx.newPage();
+  await p.goto(base + '/de/', { waitUntil: 'networkidle' });
+  const f = await p.evaluate(() => {
+    const ft = document.querySelector('.footer'); const top = ft.getBoundingClientRect().top;
+    // the links' negative margins trim them to cap height and baseline: border box minus margin = the capitals' top
+    const capTop = (el) => el.getBoundingClientRect().top - top - parseFloat(getComputedStyle(el).marginTop);
+    return {
+      links: [...ft.querySelectorAll('.footer__links a')].map((x) => Math.round(capTop(x) * 10) / 10),
+      font: getComputedStyle(ft.querySelector('.footer__copy')).fontSize,
+      height: Math.round(ft.getBoundingClientRect().height),
+    };
+  });
+  // Figma (cap tops from the top line): 30, 73, 116, LinkedIn 159, copyright 238, height 281.6 (+1 px lines here)
+  const near = (x, y) => Math.abs(x - y) <= 2.5;
+  check(f.links.length === 4 && near(f.links[0], 31) && near(f.links[1], 74) && near(f.links[2], 117) && near(f.links[3], 160) && near(f.height, 284) && f.font === '18px',
+    'phone footer: as "Phone Footer"', JSON.stringify(f));
+
+  // 5. event card: folds away at the offices band / footer, comes back above them, stays closed once closed
+  for (const [name, o] of [['phone', PHONE], ['desktop', DESK]]) {
+    const c2 = await context(o);
+    const q = await c2.newPage();
+    await q.goto(base + '/de/', { waitUntil: 'networkidle' });
+    const st = () => q.evaluate(() => { const e = document.querySelector('.event-banner'); return { in: e.classList.contains('is-in'), hidden: e.hidden }; });
+    await q.mouse.wheel(0, 600); await q.waitForTimeout(900);
+    const s1 = await st();
+    await q.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await q.waitForTimeout(900);
+    const s2 = await st();
+    await q.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2)); await q.waitForTimeout(900);
+    const s3 = await st();
+    check(s1.in && !s2.in && s3.in, `event card (${name}): out after scrolling, folded at the footer, back above it`, JSON.stringify([s1, s2, s3]));
+    await q.click('[data-event-close]'); await q.waitForTimeout(600);
+    await q.evaluate(() => window.scrollTo(0, 300)); await q.waitForTimeout(300);
+    await q.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2)); await q.waitForTimeout(900);
+    const s4 = await st();
+    check(!s4.in && s4.hidden, `event card (${name}): stays closed once closed`, JSON.stringify(s4));
+    await c2.close();
+  }
+
+  await b.close();
+  console.log(bad ? `${bad} FAILED` : 'all passed');
+  process.exit(bad ? 1 : 0);
+})();

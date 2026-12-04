@@ -401,12 +401,16 @@ if (form) import('./form').then(({ initForm }) => initForm(form));
 
 /* ------------------------------------------------------------------ event banner (Figma "Event Banner", 2 Dec) */
 // It stays folded until the visitor starts scrolling down, then unfolds from left to right; closing folds it back and
-// keeps it closed for this event (a new event shows again).
+// keeps it closed for this event (a new event shows again). Since 4 Dec it also folds away while the offices band or
+// the footer is on screen (on phones it covered the whole footer) and unfolds again above them.
 const banner = $('[data-event-banner]');
 if (banner) {
   const KEY = 'prs-event-closed';
   let closed = false;
   try { closed = localStorage.getItem(KEY) === banner.dataset.event; } catch { /* storage blocked: show it */ }
+  let started = false; // the visitor has scrolled down
+  let atFoot = false; // the offices band or the footer is on screen
+  const update = () => banner.classList.toggle('is-in', started && !atFoot && !closed);
   if (banner.dataset.ends && Date.now() > Date.parse(banner.dataset.ends)) banner.remove(); // v4: the event is over
   else if (!closed) {
     banner.hidden = false;
@@ -414,14 +418,26 @@ if (banner) {
     const unfold = () => {
       if (window.scrollY < start + 60 && window.scrollY < 120) return;
       removeEventListener('scroll', unfold);
-      banner.classList.add('is-in');
+      started = true;
+      update();
     };
     addEventListener('scroll', unfold, { passive: true });
-    if (start > 120) requestAnimationFrame(() => banner.classList.add('is-in')); // the page opened further down
+    if (start > 120) requestAnimationFrame(() => { started = true; update(); }); // the page opened further down
+    const foot = $$('.offices, .footer');
+    if (foot.length && 'IntersectionObserver' in window) {
+      const onScreen = new Set<Element>();
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => (en.isIntersecting ? onScreen.add(en.target) : onScreen.delete(en.target)));
+        atFoot = onScreen.size > 0;
+        update();
+      });
+      foot.forEach((el) => io.observe(el));
+    }
   }
   $('[data-event-close]', banner)?.addEventListener('click', () => {
     try { localStorage.setItem(KEY, banner.dataset.event ?? ''); } catch { /* storage blocked: closed for this page */ }
-    banner.classList.remove('is-in');
+    closed = true;
+    update();
     setTimeout(() => { banner.hidden = true; }, reduced ? 0 : 460);
   });
 }

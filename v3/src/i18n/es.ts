@@ -48,7 +48,7 @@ const es: Interface = {
         links: [
           { label: 'Nuestros servicios', page: 'expertise', hash: 'leistungen' },
           { label: 'Cómo trabajamos', page: 'expertise', hash: 'arbeitsweise' },
-          { label: 'PRS Academy', page: 'academy' },
+          { label: 'PRS Academy', page: 'expertise', hash: 'academy' },
           { label: 'Conocer la PRS Academy', page: 'academy', sub: true },
           { label: 'Plan de estudios', page: 'curriculum', sub: true },
           { label: 'Nuestros clientes', page: 'expertise', hash: 'kunden' },

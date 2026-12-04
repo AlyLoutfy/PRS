@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 3 Dec 2026, 19:24 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 4 Dec 2026, 15:59 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,21 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Review of 4 Dec (v3)**
+- Search bar: the magnifier was cut off (top and left of the circle, the end of the handle). Its 1.75 px stroke
+  reaches 0.9 px past the icon's 13 px box, as in the file, whose icon components do not clip; the bar clipped it.
+  Every icon now draws past its box (`Icon.astro`). The file's save of 4 Dec, 15:59 UTC only doubled the two strokes
+  of the 24 px *Search* icon of the icon set, which the site does not use.
+- Hero: each title leads to a page — 1 *PRS Academy*, 2 *Expertise*, 3 *Über uns* — chosen per picture in Sanity
+  (Startseite → Wechselnde Bilder → «Titel führt zu»), so a link stays with its picture when the order changes. On
+  hover the pale green of the circles (the site's green sinks into the photographs).
+- Menu: *PRS Academy* leads to the Academy section of the Expertise page (`/expertise/#academy`), *PRS Academy
+  kennenlernen* to the Academy page; the search result for that section leads there too.
+- Phone footer: already as *Phone Footer* (compared with the render), but the event card covered it at the bottom of
+  every page (on phones nearly all of it, on desktop and iPads its left part). The card now folds away while the
+  offices band or the footer is on screen and unfolds again above them; closed, it stays closed.
+- Check: `tools/figma-sync/checks/dec4check.cjs`.
 
 **Revision of 3 Dec, evening (to 19:24 UTC; v3)**
 - Search (*Search*, *iPhone Search*): a slim bar unrolls under the header instead of the large panel — 53 px with a

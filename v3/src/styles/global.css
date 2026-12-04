@@ -288,6 +288,11 @@ main:focus { outline: none; }
 }
 .hero__text { position: absolute; z-index: 1; left: var(--gutter); bottom: 158px; width: min(610px, 100% - 2 * var(--gutter)); display: flex; flex-direction: column; gap: 30px; }
 .hero__title { color: var(--white); }
+/* the titles lead to their pages (4 Dec). On hover the pale green of the circles (the site's green would sink into
+   the photographs), a white focus ring on the photo */
+.hero__title a { transition: color 0.2s var(--ease); }
+@media (hover: hover) { .hero__title a:hover { color: #dfe8e1; } }
+.hero__title a:focus-visible { outline-color: var(--white); }
 .js .hero__title, .js .hero__sub { opacity: 0; transform: translateY(36px); transition: opacity 0.35s ease, transform 0s linear 0.35s; }
 .js .hero__slide.is-in .hero__title, .js .hero__slide.is-in .hero__sub {
   opacity: 1; transform: none; transition: opacity 1.2s ease 0.05s, transform 1.4s var(--ease-out) 0.05s;
@@ -514,7 +519,7 @@ main:focus { outline: none; }
 /* A white card 15 px from the left and bottom edges (the file's template): the label and a small close cross 20 px
    above a hairline, then date, title and "Mehr erfahren", 30 px apart and 15 px from the sides. It stays folded until
    the visitor starts scrolling down, then unfolds from left to right (main.ts); closed, it folds back and stays
-   closed for this event. */
+   closed for this event. It also folds away while the offices band or the footer is on screen (4 Dec). */
 .event-banner {
   position: fixed; z-index: 45; left: 15px; bottom: 15px; width: 341px; max-width: calc(100% - 30px);
   background: var(--white); border: var(--hair); box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);

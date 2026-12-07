@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 7 Dec 2026, 14:25 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 7 Dec 2026, 19:30 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,17 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 7 Dec, evening (16:42–19:30 UTC; v3)**
+- Home hero, first heading: the designer corrected the typo "angewant" to "angewandt". The German heading now reads
+  "Wissen wird stärker, wenn es angewandt, hinterfragt und geteilt wird." (in Sanity, which had "angewendet" from the
+  old site, and in `cms/seed.json`). v4 reads the same content and shows it too.
+- No change needed:
+  - The desktop home introduction now holds the PRS text the site already showed (until now Swiss Re's text).
+  - The two example cards of *Phone Lehrplan* now show the first two courses, as the site does (Aktuarielle Methodik,
+    Marktrisikomodelle); they match within 1.5 px.
+  - A button style inside the *6-Teiler* component, which its one use on *Über uns* already had.
+  - Export settings.
 
 **Review of 7 Dec, evening (v3)**
 - Menu on phones and iPads: the texts no longer move. They don't slide down 8 px when the menu opens (they only fade
@@ -352,8 +363,8 @@ from 640 to 1099 px, the phone layout below 640 px.
 - Footer: light text and LinkedIn's own black logo (21 px, `public/brand/linkedin.png` from the file); desktop 18 px
   from the hairlines to the text, iPads and phones 30 px above and below the copyright line.
 - Hero circles 8 px, 10 px apart (the text still 90 px above them).
-- Kept: the hero heading as in Sanity (the file has a typo, "angewant"); the loose photo *foto_mejorada_v2* on the
-  canvas is not part of any page.
+- Kept: the hero heading as in Sanity (the file had a typo, "angewant"; corrected on 7 Dec, see there); the loose
+  photo *foto_mejorada_v2* on the canvas is not part of any page.
 
 **Revision of 2 Dec, evening (to 21:13 UTC)**
 - Desktop drop-downs without the row with the close cross: the links start 30 px below the bar and end 30 px
@@ -486,8 +497,8 @@ from 640 to 1099 px, the phone layout below 640 px.
   one quote, so the three real ones are shown.
 - The iPad and phone frames leave out the testimonials, so v3 does too (v4 shows them).
 - "Expertise ansehen" (Über uns) opens the Expertise page (Figma: "Expterise ansehen", a typo).
-- Startseite introduction (1 Dec, evening): the Figma frame holds Swiss Re's company text as a placeholder; the PRS
-  text stays.
+- Startseite introduction (1 Dec, evening): the Figma frame held Swiss Re's company text as a placeholder; the PRS
+  text stayed (since 7 Dec, evening, the frame has the PRS text too).
 - Hero shade (2 Dec): 20 % black over the upper half of every hero picture, 70 % at the bottom, on desktop, iPad
   and phone (as the file's page frames; the hero components of *02_Components* still have 10 %).
 - Card titles: 20 px everywhere since 2 Dec ("Kommende Veranstaltung" 26 px on iPads, as in the iPad frame).

@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 6 Dec 2026, 20:10 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 7 Dec 2026, 14:25 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,15 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 7 Dec (13:50–14:25 UTC; v3)**
+- Team grid (*Team*, desktop): rows of equal height, 8 px higher than their cards (482 px for 474 px of content),
+  so each card has 4 px above and below it. The rows are 8 px further apart and the page is 24 px longer. The iPad
+  follows the desktop grid in two columns. The phone frame (*Phone Team*) is unchanged: its rows are as high as
+  their cards, 40 px apart. The cards' content stays at the top of each row, so the photos in a row line up when a
+  title wraps.
+- No visible change: an export setting, and a phone *Über uns* text override that repeats the same style.
+- Check: `tools/figma-sync/checks/dec7check.cjs` (team grid at 1440, 834 and 390 px).
 
 **Revision of 4 Dec, evening (20:25 UTC; v3)**
 - Phone offices band and footer (*Phone Kontakt*, *Phone Footer*): the office names 18/27 (were 20/28), their

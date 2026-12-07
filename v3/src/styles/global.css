@@ -457,7 +457,10 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 
 /* ------------------------------------------------------------------ team (Figma "Team" / "Team Member") */
 .team { padding-inline: clamp(24px, 3.264vw, 47px); }
-.team__grid { max-width: 1346px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 30px; row-gap: 60px; }
+.team__grid { max-width: 1346px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; column-gap: 30px; row-gap: 60px; }
+/* rows of equal height, 8 px higher than their cards: 4 px above and below each card (Figma 7 Dec, 14:25 UTC: rows of
+   482 px for 474 px of content; desktop and iPad, the phone frame keeps its rows) */
+.member { padding-block: 4px; }
 .member__photo { position: relative; aspect-ratio: 1; background: var(--grey); overflow: hidden; } /* #f2f2f2 as in the file */
 .member__photo img { width: 100%; height: 100%; object-fit: cover; }
 .member__info { margin-top: 30px; display: flex; flex-direction: column; gap: 30px; }
@@ -660,7 +663,8 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .event__meta i { font-size: 14px; }
 
   .team { padding-inline: 20px; }
-  .team__grid { grid-template-columns: 1fr; padding: 0; row-gap: 40px; }
+  .team__grid { grid-template-columns: 1fr; grid-auto-rows: auto; padding: 0; row-gap: 40px; }
+  .member { padding-block: 0; }
   .member__lines { gap: 15px; }
 
   /* offices and footer in the sizes of desktop and iPad (4 Dec, 20:25 UTC: names 18/27, lines, links and copyright 16/24) */

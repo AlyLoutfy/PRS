@@ -19,8 +19,9 @@ interface Props {
 }
 const { lang, page } = Astro.props;
 const c = getContent(lang);
-// the link of the page you are on (marked with a dash on iPads and phones); a link followed by a sub-link to the same
-// page ("PRS Academy" › "PRS Academy kennenlernen") leaves the mark to the sub-link
+// the link of the page you are on, for screen readers (aria-current; no visible mark since 7 Dec: the links do not
+// move and the Figma frames show none); a link followed by a sub-link to the same page ("PRS Academy" ›
+// "PRS Academy kennenlernen") leaves the mark to the sub-link
 type NavLink = { page?: string; hash?: string; sub?: boolean; news?: boolean; event?: boolean; phoneOnly?: boolean; label: string };
 const isCurrent = (links: NavLink[], i: number) => {
   const l = links[i];

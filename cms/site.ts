@@ -25,8 +25,8 @@ export interface Img { src: string; srcset: string; width: number; height: numbe
 export interface HeroImg { desktop: Img; ipad: Img; phone: Img }
 export const SLIDE_LINKS = ['academy', 'expertise', 'about', 'team', 'curriculum', 'contact'] as const;
 export type SlideLink = (typeof SLIDE_LINKS)[number];
-/** photograph next to a text: landscape crop, and the portrait crop the iPad layout uses */
-export interface PhotoImg { landscape: Img; portrait: Img }
+/** photograph next to a text: landscape crop, the portrait crop the iPad layout uses, and the phone's wider crop */
+export interface PhotoImg { landscape: Img; portrait: Img; phone: Img }
 export interface Painting { img: Img; title: string; artist: string; year: string; collection: string; caption: string }
 
 export interface Copy {
@@ -146,6 +146,8 @@ const HERO = {
 } satisfies Record<string, Spec>;
 const PHOTO = { aspect: 580 / 440, widths: [580, 1160], quality: 80 } satisfies Spec;
 const PHOTO_PORTRAIT = { aspect: 298 / 420, widths: [596, 894], quality: 80 } satisfies Spec;
+// the phone frames' photo box (350 × 249, a little wider than desktop's 580 × 440): the same crop, re-fitted (7 Dec)
+const PHOTO_PHONE = { aspect: 350 / 249, widths: [700, 1050], quality: 80 } satisfies Spec;
 const CARD = { aspect: 397 / 281, widths: [400, 800], quality: 82 } satisfies Spec;
 /** optional pictures of the wider cards (two per row) and the event card */
 const CARD_WIDE = { aspect: 397 / 281, widths: [610, 1220], quality: 80 } satisfies Spec;
@@ -215,12 +217,13 @@ async function hero(slide: Doc, assets: Map<string, Asset>): Promise<HeroImg> {
 
 async function photo(field: Doc, assets: Map<string, Asset>, where: string): Promise<PhotoImg> {
   const uncropped = field.image && { ...field.image, crop: undefined };
-  const [landscape, portrait] = await Promise.all([
+  const [landscape, portrait, phone] = await Promise.all([
     render(field.image, assets, PHOTO),
     render(field.imagePortrait?.asset ? field.imagePortrait : uncropped, assets, PHOTO_PORTRAIT),
+    render(field.image, assets, PHOTO_PHONE),
   ]);
-  if (!landscape || !portrait) throw new Error(`${where} has no photo.`);
-  return { landscape, portrait };
+  if (!landscape || !portrait || !phone) throw new Error(`${where} has no photo.`);
+  return { landscape, portrait, phone };
 }
 
 /** a painting with its caption "Title, Painter, Year" in each language */

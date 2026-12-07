@@ -1,6 +1,7 @@
 // Desktop drop-downs (review of 2 Dec, evening, like enSoie): open on hover, switch between Expertise and Über uns,
 // close when the pointer leaves, links only change colour (no slide, no dash); a mouse click on a name goes to its
-// page, keyboard and touch open the links with a press. Phones keep their menu.
+// page, keyboard and touch open the links with a press. iPads and phones keep their menu, whose texts don't move either
+// (review of 7 Dec: no slide when it opens, no dash, also not at the current page).
 // usage: node menucheck.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
 const base = process.argv[2];
@@ -37,7 +38,7 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   await p.mouse.move(lc.x + lc.width / 2, lc.y + lc.height / 2, { steps: 6 }); await p.waitForTimeout(400);
   s = await open(p);
   check(s.open, 'moving down into the links keeps them open');
-  const st = await link.evaluate((a) => ({ color: getComputedStyle(a).color, transform: getComputedStyle(a).transform, dash: getComputedStyle(a, '::before').display }));
+  const st = await link.evaluate((a) => ({ color: getComputedStyle(a).color, transform: getComputedStyle(a).transform, dash: getComputedStyle(a, '::before').content }));
   const after = await link.boundingBox();
   check(st.color === 'rgb(94, 138, 104)', 'hovered link turns green', st.color);
   check(Math.abs(after.x - before.x) < 0.5 && Math.abs(after.y - before.y) < 0.5 && (st.transform === 'none' || /matrix\(1, 0, 0, 1, 0, 0\)/.test(st.transform)), 'hovered link does not move', `${before.x}→${after.x}, ${st.transform}`);
@@ -75,14 +76,39 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   check(s.open && s.section === 'expertise' && /\/de\/$/.test(p.url()), 'touch: a tap on Expertise opens its links', JSON.stringify(s));
   await ctx.close();
 
-  // phone: the menu button and the dash at the current page, as before
-  ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  // iPads and phones (review of 7 Dec): the menu button opens both sections; the texts stay where they are while the
+  // panel unrolls (they only fade in) and under the pointer, and no link has a dash, the current page neither
+  const textX = (sel) => p.evaluate((s) => [...document.querySelectorAll(s)].map((a) => { const r = document.createRange(); r.selectNodeContents(a); return Math.round([...r.getClientRects()][0].left * 10) / 10; }), sel);
+  for (const [name, o] of [['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }], ['iPad', { viewport: { width: 834, height: 1194 }, hasTouch: true }]]) {
+    ctx = await b.newContext(o);
+    p = await ctx.newPage();
+    await p.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
+    await p.goto(base + '/de/team/', { waitUntil: 'networkidle' });
+    await p.evaluate(() => { // the first link's height on screen, every frame while the menu opens
+      window.__y = []; const a = document.querySelector('.menu__links a'); const t0 = performance.now();
+      const f = () => { window.__y.push(a.getBoundingClientRect().top); if (performance.now() - t0 < 800) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    });
+    await p.tap('[data-menu-toggle]'); await p.waitForTimeout(900);
+    const ys = await p.evaluate(() => window.__y);
+    const marks = await p.evaluate(() => [...document.querySelectorAll('.menu__links a')].filter((a) => getComputedStyle(a, '::before').content !== 'none').length);
+    const cur = await p.evaluate(() => !!document.querySelector('.menu__links a[aria-current="page"]'));
+    check((await open(p)).open && ys.length > 20 && Math.max(...ys) - Math.min(...ys) < 0.5 && marks === 0 && cur,
+      `${name}: the menu opens without moving its texts, no dash (the current page still marked for screen readers)`, `moved ${Math.round((Math.max(...ys) - Math.min(...ys)) * 10) / 10} px, dashes ${marks}`);
+    await ctx.close();
+  }
+  // the iPad layout with a mouse (e.g. a narrow window or an iPad with a trackpad): a hovered link only turns green
+  ctx = await b.newContext({ viewport: { width: 834, height: 1194 } });
   p = await ctx.newPage();
   await p.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
   await p.goto(base + '/de/team/', { waitUntil: 'networkidle' });
-  await p.tap('[data-menu-toggle]'); await p.waitForTimeout(600);
-  const dash = await p.evaluate(() => { const a = document.querySelector('.menu__links a[aria-current="page"]'); return a ? getComputedStyle(a, '::before').width : null; });
-  check((await open(p)).open && dash === '18px', 'phone: menu opens, the current page keeps its dash', String(dash));
+  await p.click('[data-menu-toggle]'); await p.waitForTimeout(900);
+  const x0 = await textX('.menu__links a');
+  const hov = p.locator('.menu__links a', { hasText: /^Unsere Arbeitsweise$/ });
+  await hov.hover(); await p.waitForTimeout(400);
+  const x1 = await textX('.menu__links a');
+  const colour = await hov.evaluate((a) => getComputedStyle(a).color);
+  check(x0.every((x, i) => Math.abs(x - x1[i]) < 0.5) && colour === 'rgb(94, 138, 104)', 'iPad layout with a mouse: a hovered link turns green and no text moves', `${x0.join(',')} → ${x1.join(',')}`);
   await ctx.close();
 
   await b.close();

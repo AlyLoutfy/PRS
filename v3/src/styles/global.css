@@ -187,7 +187,8 @@ main:focus { outline: none; }
   transition: clip-path 0.45s var(--ease-out), visibility 0s linear 0.45s;
 }
 .menu__cols { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 120px; justify-content: center; }
-.menu__col { display: flex; flex-direction: column; gap: 30px; opacity: 0; transform: translateY(-8px); transition: opacity 0.2s linear, transform 0.35s var(--ease-out); }
+/* the texts stay where they are: the columns only fade in while the panel unrolls (no slide; review of 7 Dec) */
+.menu__col { display: flex; flex-direction: column; gap: 30px; opacity: 0; transition: opacity 0.2s linear; }
 .menu__col > .line { margin-top: -15px; } /* under the section title, 15 px below it, 30 px above the links (3 Dec) */
 .menu__title { font-size: 18px; line-height: 1.5; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 .menu__title a { transition: color 0.2s var(--ease); }
@@ -195,10 +196,6 @@ main:focus { outline: none; }
 .menu__links li { display: flex; } /* one line box per link, trimmed (an inline link would add a line box around it) */
 .menu__links li.menu__sub { padding-left: 30px; font-size: 16px; } /* sub-links: 16/24, 30 px in (3 Dec) */
 .menu__links a { display: inline-flex; align-items: center; transition: color 0.2s var(--ease); }
-.menu__links a::before {
-  content: ''; width: 0; height: 1.5px; margin-right: 0; background: var(--green);
-  transition: width 0.25s var(--ease-out), margin-right 0.25s var(--ease-out);
-}
 @media (min-width: 1100px) {
   .menu { padding: 30px 0; }
   .menu__cols { display: block; }
@@ -209,22 +206,19 @@ main:focus { outline: none; }
   /* the columns of the frames (3 Dec): 254 and 166 px wide, centred (left edge at 593 / 637 px on 1440) */
   .menu__col[data-section='expertise'] .menu__links { min-width: 254px; }
   .menu__col[data-section='about'] .menu__links { min-width: 166px; }
-  /* the links only turn green under the pointer: no dash and no slide, also not for the current page (2 Dec, evening,
-     as on enSoie; the Figma frames show none) */
-  .menu__links a::before { display: none; }
 }
+/* the links only turn green under the pointer: no dash and no slide, also not for the current page (desktop since
+   2 Dec, evening, as on enSoie; iPads and phones since 7 Dec; the Figma frames show none) */
 @media (hover: hover) {
   .menu__title a:hover, .menu__links a:hover { color: var(--green); }
-  .menu__links a:hover::before { width: 18px; margin-right: 12px; }
 }
-.menu__links a[aria-current='page']::before { width: 18px; margin-right: 12px; }
 .menu__links li.phone-only { display: none; }
 .scrim {
   position: fixed; inset: 0; z-index: 55; background: rgba(53, 52, 47, 0.28); opacity: 0; visibility: hidden;
   transition: opacity 0.3s linear, visibility 0s linear 0.3s;
 }
 .site-header.is-open .menu { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path 0.45s var(--ease-out); }
-.site-header.is-open .menu__col { opacity: 1; transform: none; transition: opacity 0.25s linear 0.12s, transform 0.4s var(--ease-out) 0.12s; }
+.site-header.is-open .menu__col { opacity: 1; transition: opacity 0.25s linear 0.12s; }
 .site-header.is-open .menu__col + .menu__col { transition-delay: 0.18s; }
 .scrim.is-on { opacity: 1; visibility: visible; transition: opacity 0.3s linear; }
 
@@ -365,19 +359,21 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .tb__text { display: flex; flex-direction: column; gap: 30px; padding-left: clamp(0px, 6.25vw, 90px); }
 .photo { position: relative; aspect-ratio: 580 / 440; margin-right: clamp(0px, 2.083vw, 30px); overflow: hidden; background: var(--tone, var(--tile)); }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
-/* review of 2 Dec: while the page scrolls the photo drifts slowly inside its frame and the text beside it stays —
-   the picture is 20 % taller than its frame and moves from its upper to its lower edge as the frame crosses the
-   screen (a scroll-driven animation; browsers without it show the photo still, as does reduced motion) */
+/* review of 2 Dec: while the page scrolls the photo moves a little and the text beside it stays. Since 7 Dec the
+   whole frame moves (30 px either way, at its place when the section is in the middle of the screen) and the picture
+   in it keeps the crop of the design; until then the picture drifted inside its frame, which needed it 20 % larger
+   than designed, cut around its edges. Desktop and iPad (text beside the photo); phones show it still, the text
+   below it. A scroll-driven animation: browsers without it show the photo still, as does reduced motion. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* the frame's passage through the screen drives it (the frame clips, so the picture's own view would not move) */
-    .photo[data-drift] { view-timeline: --photo-drift block; }
-    .photo[data-drift] img { position: absolute; left: 0; top: -10%; height: 120%; animation: photo-drift linear both; }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
+    /* the section's passage through the screen drives it (not the frame's own, which moves) */
+    .tb { view-timeline: --photo-drift block; }
+    .photo[data-drift] { animation: photo-drift linear both; }
     /* a rule of its own: the CSS minifier would fold the timeline into the shorthand, which browsers reject */
-    figure.photo[data-drift] img { animation-duration: auto; animation-timeline: --photo-drift; }
+    .tb figure.photo[data-drift] { animation-duration: auto; animation-timeline: --photo-drift; }
   }
 }
-@keyframes photo-drift { from { transform: translateY(-8%); } to { transform: translateY(8%); } }
+@keyframes photo-drift { from { transform: translateY(-30px); } to { transform: translateY(30px); } }
 
 /* ------------------------------------------------------------------ cards (3-Teiler, Text mit Bild, Übersicht) */
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 30px; row-gap: 60px; }

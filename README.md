@@ -230,6 +230,18 @@ more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
 
+**Review of 7 Dec, evening (v3)**
+- Menu on phones and iPads: the texts no longer move. They don't slide down 8 px when the menu opens (they only fade
+  in), and get no dash or slide under the pointer or at the current page (as *Phone Drop-down*). The desktop
+  drop-downs fade in the same way.
+- Home photos (*Genau in der Methode*, *Für alle, die Risiken tragen*): each shows exactly the crop of its Figma frame.
+  Until now the scroll effect enlarged the picture by 20 % inside its frame, cutting about a tenth from its edges, and
+  phones showed the desktop crop cut to their wider frame. Now the whole frame moves gently while the page scrolls
+  (desktop and iPad; phones keep it still) and the picture keeps its crop. Phones get their own rendering at the phone
+  frame's 350 × 249. Where Figma stretches a photo (*Genau in der Methode* on desktop, *Für alle…* on phones, by about
+  7 %), it is shown undistorted around the same centre, about 3 % less at two edges.
+- Checks: `menucheck.cjs` (phone and iPad menus), `dec7check.cjs` (home photos at 1440, 834 and 390 px).
+
 **Revision of 7 Dec (13:50–14:25 UTC; v3)**
 - Team grid (*Team*, desktop): rows of equal height, 8 px higher than their cards (482 px for 474 px of content),
   so each card has 4 px above and below it. The rows are 8 px further apart and the page is 24 px longer. The iPad
@@ -419,24 +431,28 @@ from 640 to 1099 px, the phone layout below 640 px.
   in. The red on the iPad home frame is treated as a mistake (not used).
 - Buttons fill with the style-guide green and grow slightly on hover, like swissre.com (no bottom-up wipe). The
   testimonial arrows and the back-to-top arrow do the same; arrows that cannot be pressed are grey.
-- Names in the top bar turn green on hover (and while their drop-down is open); in the menu the text and its dash
-  turn green (no blue).
+- Names in the top bar turn green on hover (and while their drop-down is open); in the menu the text turns green
+  (no blue).
 - Desktop drop-downs (review of 2 Dec, evening, like ensoie.com): with a mouse, *Expertise* and *Über uns* open their
   links on hover (after a short rest, so passing over the bar doesn't flash them open), switch when the pointer moves
   to the other name, and close once it leaves names and links; a click on the name opens the page. The links only
   turn green under the pointer: they don't slide and get no dash (the current page neither, as in the Figma
   frames). Keyboard (Enter) and touch screens open the links with a press, as before. iPads and phones keep their
-  menu, with the dash at the current page. Checked by `tools/figma-sync/checks/menucheck.cjs`.
-- The menu and the desktop drop-downs unroll downwards out of the bar (Swiss Re style).
+  menu (the menu button opens both sections); since the review of 7 Dec its links don't move either: no dash and no
+  slide, also not at the current page (as in *Phone Drop-down*). Checked by `tools/figma-sync/checks/menucheck.cjs`.
+- The menu and the desktop drop-downs unroll downwards out of the bar (Swiss Re style); the texts stay in place and
+  fade in (they slid down 8 px until 7 Dec).
 - Navigation (Figma, 2 Dec): Expertise → Unsere Leistung, Unsere Arbeitsweise, PRS Academy, Lehrplan, Unsere Kunden;
   Über uns → Über uns, Unser Team, Aktuelles (the PRS LinkedIn page). On phones Expertise comes first (v4 also lists
   Kontakt under Über uns).
 - Client logos scroll slowly and continuously.
 - Kept from v2: the count-up figures (Academy) and the moving illustrations for Modelle, Produkte & Prozesse and
   Standards.
-- No picture animations on scroll, except (review of 2 Dec) the two photos beside a text on the home page, which
-  drift slowly inside their frames while the page scrolls (CSS scroll-driven animation; browsers without it, and
-  reduced motion, show them still). The team page shows plain photos (no zoom).
+- No picture animations on scroll, except (review of 2 Dec) the two photos beside a text on the home page. On desktop
+  and iPad their frame moves gently while the page scrolls: up to 30 px either way, in place when its section is
+  centred. The text beside it stays put, and the picture keeps the design's crop. Until 7 Dec the picture drifted
+  inside a 20 % larger image, which cut its edges. This is a CSS scroll-driven animation; phones, browsers without
+  it, and reduced motion show the photos still. The team page shows plain photos (no zoom).
 - Paintings: when the pointer is on the picture, the designed dark shade rises from its bottom edge (Figma *Photo
   Hoover*) with title, painter and year in white on it (touch screens: while a finger is on it or after a tap, 3 Dec).
 - Team: 12 people with the photos of the Figma file (3 Dec; grey square without one), in a new random order on
@@ -462,8 +478,9 @@ from 640 to 1099 px, the phone layout below 640 px.
 - Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations
   (desktop home and the Expertise page; the iPad and phone home show the services without pictures, as designed).
 - Red text where the file has it: the Academy testimonials and the contact page introduction (2 Dec).
-- Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and the photos next to the text
-  by about 6 % (now 580 × 440); they are shown undistorted with the same framing.
+- Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and two home photos next to the
+  text by about 7 % (*Genau in der Methode* on desktop, *Für alle, die Risiken tragen* on phones). They are shown
+  undistorted with the same framing.
 - Copy: Rebeca Juárez is "Aktuarin" (Figma: "Aktuar"); the phone Academy frame repeats the Expertise introduction, so
   the Academy text is used; "Unsere Angebot" → "Unser Angebot"; the Academy testimonials in Figma are three copies of
   one quote, so the three real ones are shown.
@@ -485,7 +502,8 @@ from 640 to 1099 px, the phone layout below 640 px.
 
 **Pictures** are the original files of the Figma file, uploaded to Sanity with the design's framing stored as each
 picture's crop and focus point, and a crop of their own per screen size where the design has one (hero: desktop,
-iPad, phone; lake and glacier: landscape and the iPad's portrait).
+iPad, phone; the photos beside a text: landscape and the iPad's portrait). Phones render the landscape crop at their
+own frame's proportions (350 × 249, since 7 Dec).
 
 ## v4 — v3 plus improvements
 

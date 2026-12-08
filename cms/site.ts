@@ -409,7 +409,7 @@ export interface NewsPost {
   /** the pictures (a gallery's one below the other) and videos as HTML, in their order: below the text (Figma
    *  "Aktuelles Bericht Fotos", 8 Dec) */
   media: string;
-  /** the beginning of the text, cut after a word (the tiles) */
+  /** the beginning of the text in whole sentences, at most 170 characters (the tiles) */
   excerpt: string;
   /** the plain text (search) */
   text: string;
@@ -475,9 +475,16 @@ function newsFiles(lang: Locale, files: Map<string, FileAsset>) {
   };
 }
 
-/** the beginning of a text for the tiles: about four lines, cut after a word (the tiles also stop at four lines) */
-function excerpt(text: string, max = 170): string {
+/** the beginning of a text for the tiles: as many whole sentences as fit in `max` characters (Figma, 8 Dec, 22:29 UTC:
+ *  the first two sentences of "Frank is 65"); when that is less than `min`, the text cut after a word, with " …".
+ *  A full stop after a title (Dr., Prof., …), an initial or a day ("7. Dezember") does not end a sentence. */
+function excerpt(text: string, max = 170, min = 60): string {
   if (text.length <= max) return text;
+  const ends = [...text.matchAll(/[.!?…]["'”’»)\]]*(?=\s)/g)]
+    .filter((m) => !/(?:\b(?:Dr|Prof|Mr|Mrs|Ms|St|Nr|No|ca|bzw|vs|etc|e\.g|i\.e|z\.B)|\b[A-Z]|(?:^|\s)\d{1,2})\.$/.test(text.slice(0, m.index! + 1)))
+    .map((m) => m.index! + m[0].length);
+  const fit = ends.filter((e) => e <= max).pop();
+  if (fit && fit >= min) return text.slice(0, fit);
   return `${text.slice(0, max + 1).replace(/\s+\S*$/, '').replace(/[\s,;:(–—-]+$/, '')} …`;
 }
 interface FileAsset { _id: string; url: string; originalFilename?: string; size?: number; extension?: string }

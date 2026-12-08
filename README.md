@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 8 Dec 2026, 19:13 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 8 Dec 2026, 22:29 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,20 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 8 Dec, late evening (19:13–22:29 UTC; v3)**
+- Team: *Filter* moved up into the space below the introduction. Its text is now 137 px below the introduction's text
+  (phones 88 px; were 181 and 120 px). The portraits stay where they are without the filter; until now the phone
+  showed the filter 20 px too low. When it is open, the choices are 30 px apart (phones 25 px; were 60 and 40 px) and
+  each icon is 10 px from its box (was 15 px).
+- News page: the tiles form a grid 46 px from the sides (phones 20 px; iPads in proportion). Tiles are 449 px wide at
+  1440 (phones 350 px), and neighbouring tiles share one 0.6 px line. Inside, the same five parts sit 26 px from the
+  frame (phones 20 px), 30 px apart. The grid ends 60 px (phones 40 px) above the offices band; phones show the tiles
+  one below the other.
+- Tile text: as many whole sentences as fit in 170 characters (the file shows the first two sentences of *Frank is
+  65*). Only when the first sentence alone is longer is it cut after a word, with "…". At most six lines.
+- Post: the row of other posts uses the same tiles, 46 px from the sides (phones 20 px). Its frame stays whole while
+  the row moves.
 
 **Revision of 8 Dec, evening (to 19:13 UTC; v3)**
 - Header, search bar, menu and event banner: the magnifier, the menu lines and the crosses are drawn with 1 px lines
@@ -610,7 +624,8 @@ shows them.
 **News** (v3, since 8 Dec). `/{lang}/news/` lists the posts, newest first; each post has its own page,
 `/{lang}/news/<web address>/`. Posts are not translated: the same text appears on the German, English and Spanish
 site, marked with the language it is written in. The news page shows each post as a tile with its main picture,
-date and the beginning of its text; a post's page shows its text first, then its pictures, galleries and videos one
+date and the beginning of its text: its first whole sentences, up to about 170 characters, so the first one or two
+sentences should work as a teaser. A post's page shows its text first, then its pictures, galleries and videos one
 below the other, in their order. In the Studio:
 - *Add a post:* **News** → the *+* (*Create*) at the top of the list. Fill in the title, click *Generate* next
   to *Web address*, check the date, choose the *Language of the post*, add a main picture if there is one, write

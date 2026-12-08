@@ -23,19 +23,22 @@
   --sans: 'Suisse Intl', 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
   /* 0.6 px strokes of the design: one pixel at 62 % reads the same on 1× screens */
   --hair: 1px solid rgba(53, 52, 47, 0.62);
-  --hair-inset: inset 0 0 0 1px rgba(53, 52, 47, 0.62); /* a 0.6 px frame drawn inside a box (news tiles) */
+  /* the same line, opaque (as it shows on white), for lines that may meet one another (the news tiles' frames) */
+  --line-w: 1px;
+  --line-c: #82817e;
   --hair-green: rgba(94, 138, 104, 0.62);
   --side: clamp(40px, 6.597vw, 95px); /* 95 px at 1440 */
   --max: 1250px;
   --gutter: max(var(--side), calc((100% - var(--max)) / 2));
   --wide: max(clamp(24px, 3.264vw, 47px), calc((100% - 1346px) / 2)); /* 47 px at 1440 */
+  --news-side: max(clamp(20px, 3.194vw, 46px), calc((100% - 1348px) / 2)); /* the news tiles: 46 px at 1440, 20 on phones */
   --bar-h: 50px;
   /* Swiss Re's motion: buttons and links ease-out-sine 0.2 s, panels ease-out-quart */
   --ease: cubic-bezier(0.39, 0.575, 0.565, 1);
   --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
 }
 @media (min-resolution: 2dppx) {
-  :root { --hair: 0.5px solid var(--ink); --hair-inset: inset 0 0 0 0.5px var(--ink); }
+  :root { --hair: 0.5px solid var(--ink); --line-w: 0.5px; --line-c: var(--ink); }
 }
 
 /* ------------------------------------------------------------------ base */
@@ -453,7 +456,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .event__meta i { font-style: normal; line-height: 1.5; }
 
 /* ------------------------------------------------------------------ team (Figma "Team" / "Team Member") */
-.team { padding-inline: clamp(24px, 3.264vw, 47px); }
+.team { display: flow-root; padding-inline: clamp(24px, 3.264vw, 47px); } /* flow-root: the filter's pull-up stays inside */
 .team__grid { max-width: 1346px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; column-gap: 30px; row-gap: 60px; }
 /* rows of equal height, 8 px higher than their cards: 4 px above and below each card (Figma 7 Dec, 14:25 UTC: rows of
    482 px for 474 px of content; desktop and iPad, the phone frame keeps its rows) */
@@ -471,13 +474,15 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 @media (hover: hover) { .member__links a:hover { color: var(--green); } }
 
 /* ------------------------------------------------------------------ team filter (Figma "Filter", "Filter Container", 8 Dec) */
-/* "Filter ▾" (16 px, green; the arrow 10 × 5 px, 1.6 px, 30 px to its right) on the portraits' left edge, its text
-   1 px below the introduction (phone: at the top of the section) and 30 px (phone 20 px) above the portraits. Open
-   (8 Dec, evening, "Filter Container" 1440 × 49): the three choices in one row, 30 px (phone 20 px) below the bar's
-   text and 30 px (phone 20 px) above the portraits, 60 px (phone 40 px) apart; each a 19 px box (0.6 px green line,
-   corners 2 px; ticked: green with a white tick, like the contact form's box) with its 19 px icon 15 px to the right.
+/* "Filter ▾" (16 px, green; the arrow 10 × 5 px, 1.6 px, 30 px to its right) on the portraits' left edge. Since
+   8 Dec, 22:29 UTC it sits in the introduction's space below: its text 137 px below the introduction's text (phone
+   88 px), the bar 30 px (phone 40 px) above the portraits, which stay where they are without it (the filter is pulled
+   up by its own height: 44 px; phone 32 px + the section's 20 px). Open ("Filter Container" 1440 × 49): the three
+   choices in one row, 30 px (phone 20 px) below the bar's text and 30 px (phone 40 px) above the portraits, 30 px
+   apart (phone 25: 53 px wide in the file, 20 px apart); each a 19 px box (0.6 px green line, corners 2 px; ticked:
+   green with a white tick, like the contact form's box) with its 19 px icon 10 px to the right.
    Phone: Figma "Phone" (Variant23 closed, Variant24 open). */
-.team-filter { display: flex; flex-direction: column; align-items: flex-start; max-width: 1346px; margin: 0 auto 30px; } /* no line box around the button */
+.team-filter { display: flex; flex-direction: column; align-items: flex-start; max-width: 1346px; margin: -44px auto 30px; } /* no line box around the button */
 .team-filter[hidden], .team-filter__panel[hidden] { display: none; }
 .team-filter__toggle {
   display: flex; align-items: center; gap: 30px; height: 14px; padding: 0; border: 0; background: none;
@@ -487,8 +492,8 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .team-filter__chevron { display: block; width: 13px; height: 8px; margin-inline: -1.5px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: square; transition: transform 0.2s var(--ease); }
 .team-filter__toggle[aria-expanded='true'] .team-filter__chevron { transform: rotate(180deg); }
 .team-filter__toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
-.team-filter__panel { display: flex; flex-wrap: wrap; align-items: center; gap: 60px; min-inline-size: 0; margin: 0; padding: 30px 0 0; border: 0; }
-.team-filter__choice { display: flex; align-items: center; gap: 15px; cursor: pointer; }
+.team-filter__panel { display: flex; flex-wrap: wrap; align-items: center; gap: 30px; min-inline-size: 0; margin: 0; padding: 30px 0 0; border: 0; }
+.team-filter__choice { display: flex; align-items: center; gap: 10px; cursor: pointer; }
 .team-filter__choice input {
   appearance: none; flex: none; width: 19px; height: 19px; margin: 0; border: 0.6px solid var(--green); border-radius: 2px;
   background: var(--white); cursor: pointer; transition: background-color 0.2s var(--ease);
@@ -505,9 +510,9 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .team-filter__choice:hover .team-filter__glyph { fill: var(--green); }
 }
 @media (max-width: 639px) {
-  .team-filter { margin-bottom: 20px; }
+  .team-filter { margin-top: -52px; margin-bottom: 40px; }
   .team-filter__toggle { height: 12px; }
-  .team-filter__panel { gap: 40px; padding-top: 20px; }
+  .team-filter__panel { gap: 25px; padding-top: 20px; }
 }
 
 /* ------------------------------------------------------------------ offices (Figma "Kontakt") + footer */
@@ -556,21 +561,27 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 @media (hover: hover) { .prose a:hover { color: var(--green); } }
 .prose .note { color: #6b6a65; }
 
-/* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 8 Dec) */
-/* Tiles ("Aktuelles", 480 px at 1440; "Phone Aktuelles"): each with its own 0.6 px frame, so the edges neighbours
-   share are doubled, as in the file; inside it, 30 px from it, the title, picture, date, the beginning of the text
-   (four lines at most) and the button, 30 px apart, top-aligned in a 397 px column; phones 43 px from the sides and
-   24 px from the frame. The news page: across the whole width, three per row (iPads two, phones one), straight above
-   the offices band. Each tile is a subgrid of four rows (title, picture, date, the rest), so the pictures and dates
-   of a row stay on one line when the titles differ in length; the button follows its text, as in the file. */
-.news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 8 Dec, 22:29 UTC) */
+/* Tiles ("Aktuelles", 449 px at 1440; "Phone", 350 px): a grid of 0.6 px frames whose shared edges are one line
+   (centred strokes in the file), 46 px from the sides (phones 20 px; iPads in proportion); inside each, 26 px from
+   its frame (phones 20 px), the title, picture, date, the beginning of the text and the button, 30 px apart. The
+   news page: three per row (iPads two, phones one), straight below the introduction, 60 px (phones 40 px) above the
+   offices band. Each tile is a subgrid of four rows (title, picture, date, the rest), so the pictures and dates of a
+   row stay on one line when the titles differ in length; the button follows its text. The lines: every tile draws
+   its right and bottom edge, the first of a row its left, the first row its top, so a last row that is not full
+   ends cleanly. */
+.news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 var(--news-side) 60px; }
 .news-tile {
-  display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 30px; align-items: start; min-width: 0;
-  padding: 30px max(30px, (100% - 397px) / 2); box-shadow: var(--hair-inset);
+  display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 30px; align-items: start; min-width: 0; padding: 26px;
+  --edge-l: 0px; --edge-t: 0px;
+  box-shadow: inset calc(-1 * var(--line-w)) calc(-1 * var(--line-w)) 0 var(--line-c), inset var(--edge-l) var(--edge-t) 0 var(--line-c);
 }
+.news-grid > .news-tile:nth-child(3n + 1) { --edge-l: var(--line-w); }
+.news-grid > .news-tile:nth-child(-n + 3) { --edge-t: var(--line-w); }
 .news-tile__pic::after { display: none; } /* no shade: the tiles' pictures have no caption */
 .news-tile__end { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; }
-.news-tile__text { align-self: stretch; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+/* the text: whole sentences (cms/site.ts, "excerpt"); six lines at most as a safeguard on narrow tiles */
+.news-tile__text { align-self: stretch; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; }
 .news-empty { grid-column: 2; }
 
 /* a post: the title centred (at most 722 px wide); the date as an introduction's label, the text 22/33 light in
@@ -599,22 +610,33 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .news-video { position: relative; width: min(100%, 610px); aspect-ratio: 16 / 9; background: var(--tile); }
 .news-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-/* the other posts under a post: one row of tiles ("Aktuelles Blog"), three in view (iPads two, phones one); it
-   scrolls sideways (snapping to the tiles; no scroll bar) and the two arrows below ("Left and Right": 15 px apart,
-   30 px below the tiles, 90 px above the offices band; phones 10, 20 and 40 px) move it by one tile */
-.news-more__viewport { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+/* the other posts under a post: one row of tiles ("Aktuelles Blog"), three in view (iPads two, phones one), 46 px
+   from the sides (phones 20 px) as on the news page; it scrolls sideways (snapping to the tiles; no scroll bar) and
+   the two arrows below ("Left and Right": 15 px apart, 30 px below the tiles, 90 px above the offices band; phones
+   10, 20 and 40 px) move it by one tile. The lines: the window draws the frame, every tile its left edge, so the
+   frame stays whole wherever the row has been moved to. */
+.news-more { padding-inline: var(--news-side); }
+.news-more__viewport {
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  box-shadow: inset 0 0 0 var(--line-w) var(--line-c);
+}
 .news-more__viewport::-webkit-scrollbar { display: none; }
 .news-more__track { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / 3); grid-template-rows: repeat(4, auto); }
-.news-more__track > .news-tile { scroll-snap-align: start; }
+.news-more__track > .news-tile { scroll-snap-align: start; box-shadow: inset var(--line-w) 0 0 var(--line-c); }
 .news-more__nav { display: flex; justify-content: center; gap: 15px; padding: 30px 0 90px; }
 @media (max-width: 1099px) {
   .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .news-grid > .news-tile:nth-child(n) { --edge-l: 0px; --edge-t: 0px; }
+  .news-grid > .news-tile:nth-child(2n + 1) { --edge-l: var(--line-w); }
+  .news-grid > .news-tile:nth-child(-n + 2) { --edge-t: var(--line-w); }
   .news-more__track { grid-auto-columns: 50%; }
   .news-prose p, .news-prose li, .news-prose h3 { font-size: 18px; }
 }
 @media (max-width: 639px) {
-  .news-grid { grid-template-columns: minmax(0, 1fr); }
-  .news-tile { padding: 24px max(43px, (100% - 397px) / 2); }
+  .news-grid { grid-template-columns: minmax(0, 1fr); padding-bottom: 40px; }
+  .news-grid > .news-tile:nth-child(n) { --edge-l: var(--line-w); --edge-t: 0px; }
+  .news-grid > .news-tile:first-child { --edge-t: var(--line-w); }
+  .news-tile { padding: 20px; }
   .news-more__track { grid-auto-columns: 100%; }
   .news-more__track > .news-tile { grid-template-rows: none; align-content: start; } /* one in view: no row to line up with */
   .news-more__nav { gap: 10px; padding: 20px 0 40px; }

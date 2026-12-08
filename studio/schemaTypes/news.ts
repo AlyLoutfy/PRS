@@ -114,7 +114,7 @@ export const news = defineType({
       title: 'Text',
       type: 'array',
       description:
-        'Paragraphs, subheadings, lists, bold, italic and links; “+” adds a picture, a picture gallery, a YouTube video or a file to download. Shift + Enter starts a new line inside a paragraph.',
+        'Paragraphs, subheadings, lists, bold, italic and links. The buttons on the right of the toolbar add a picture, a picture gallery, a YouTube video or a file to download (on a narrow screen some are under “…”). Shift + Enter starts a new line inside a paragraph.',
       validation: (r) => r.required(),
       of: [
         defineArrayMember({

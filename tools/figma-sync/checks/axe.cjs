@@ -2,7 +2,9 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const axe = fs.readFileSync(process.argv[3], 'utf8');
 const base = process.argv[2];
-const pages = ['/de/', '/de/expertise/', '/de/about/', '/de/team/', '/de/academy/', '/de/curriculum/', '/de/contact/', '/de/legal/', '/en/', '/es/academy/'];
+const pages = ['/de/', '/de/expertise/', '/de/about/', '/de/team/', '/de/academy/', '/de/curriculum/', '/de/contact/', '/de/legal/', '/en/', '/es/academy/',
+  // the news page and a post with a picture, a gallery and passages in another language (since 8 Dec)
+  '/de/news/', '/en/news/praktikumserfahrung-von-theo/'];
 (async () => {
   const b = await chromium.launch();
   const summary = {};

@@ -579,15 +579,16 @@ shows them.
 **News** (v3, since 8 Dec). `/{lang}/news/` lists the posts, newest first; each post has its own page,
 `/{lang}/news/<web address>/`. Posts are not translated: the same text appears on the German, English and Spanish
 site, marked with the language it is written in. In the Studio:
-- *Add a post:* **News** → the pencil icon (*Create*) at the top of the list. Fill in the title, click *Generate* next
+- *Add a post:* **News** → the *+* (*Create*) at the top of the list. Fill in the title, click *Generate* next
   to *Web address*, check the date, choose the *Language of the post*, add a main picture if there is one, write
-  the text (the *+* in the text adds pictures, a gallery, a YouTube video or a file) and press **Publish**. About
-  two minutes later it is online.
+  the text (the buttons on the right of the text's toolbar, some under its *…*, add pictures, a gallery, a YouTube
+  video or a file) and press **Publish**. About two minutes later it is online.
 - *Edit a post:* open it under **News**, change it, **Publish**. Don't change the web address of a published post:
   links to it would break.
-- *Take a post offline but keep it:* the arrow next to *Publish* → **Unpublish**. It stays in the Studio as a draft
-  and can be published again.
-- *Delete a post:* the same menu → **Delete**.
+- *Take a post offline but keep it:* open it, click the green *Published* chip at the top, then the red
+  **Unpublish** button at the bottom (where *Publish* usually is). It stays in the Studio as a draft and can be
+  published again.
+- *Delete a post:* the *…* next to *Publish* → **Delete** (Studio 6.28: the menu holds *Duplicate* and *Delete*).
 - The news page's own title and introduction (DE / EN / ES) are under **News page**.
 
 The 16 posts of the old website (the 15 of its news page and the ISO 27001 post it links) were copied with their

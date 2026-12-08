@@ -1,6 +1,6 @@
-// v3 behaviour: menu and search panels, hero rotation, testimonial arrows, client-logo marquee, count-up
-// figures, back-to-top button, the service illustrations and the event banner. (The two home photos drift with the
-// scroll in CSS: global.css, "photo".)
+// v3 behaviour: menu and search panels, hero rotation, testimonial arrows, the row of other posts under a news post,
+// client-logo marquee, count-up figures, back-to-top button, the service illustrations and the event banner. (The two
+// home photos drift with the scroll in CSS: global.css, "photo".)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => Array.from(el.querySelectorAll<T>(s));
@@ -329,6 +329,29 @@ $$('[data-quotes]').forEach((root) => {
   prev.addEventListener('click', () => { index--; update(); });
   next.addEventListener('click', () => { index++; update(); });
   new ResizeObserver(update).observe(track.parentElement as HTMLElement);
+  update();
+});
+
+/* ------------------------------------------------------------------ other posts under a post: move by one tile */
+// The row scrolls natively (swipe, trackpad; tiles snap to the edge), so every tile can also be reached with Tab;
+// the arrows scroll by one tile and turn grey at the ends.
+$$('[data-news-more]').forEach((root) => {
+  const viewport = $('[data-news-more-viewport]', root);
+  const prev = $<HTMLButtonElement>('[data-news-more-prev]', root);
+  const next = $<HTMLButtonElement>('[data-news-more-next]', root);
+  if (!viewport || !prev || !next) return;
+  const step = () => $('.news-tile', viewport)?.getBoundingClientRect().width || viewport.clientWidth;
+  const update = () => {
+    const max = viewport.scrollWidth - viewport.clientWidth;
+    prev.disabled = viewport.scrollLeft <= 1;
+    next.disabled = viewport.scrollLeft >= max - 1;
+  };
+  const go = (dir: number) => viewport.scrollBy({ left: dir * step(), behavior: reduced ? 'auto' : 'smooth' });
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
+  let frame = 0;
+  viewport.addEventListener('scroll', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); }, { passive: true });
+  new ResizeObserver(update).observe(viewport);
   update();
 });
 

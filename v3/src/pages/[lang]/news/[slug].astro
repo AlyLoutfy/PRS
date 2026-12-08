@@ -1,16 +1,15 @@
 ---
-// A news post — not designed in Figma: set like a page introduction ("Einleitung"): on the left the small title
-// "Aktuelles" (back to the news page), on the right the post's title, its date, author and categories, and its text
-// in the text column (823 px), with its pictures, galleries, videos and files. Then up to three more posts and
-// "Alle Beiträge". The post is not translated: its title and text carry its own language (lang), the rest of the
-// page the site's.
+// A news post — Figma "Aktuelles Bericht" and its phone frame (8 Dec): the title centred ("Aktuelles Titel", H1,
+// phones H2), the date on the left of the text (as a page introduction's label and text), the pictures and videos one
+// below the other in a centred column of 610 px (phones the full width; Sanity: the pictures, galleries and videos
+// of the text, in their order), then the other posts as tiles in a row that the two arrows move by one tile. The
+// post is not translated: its title and text carry its own language (lang), the rest of the page the site's.
 import Base from '../../../layouts/Base.astro';
-import Intro from '../../../components/Intro.astro';
 import NewsCard from '../../../components/NewsCard.astro';
-import Button from '../../../components/Button.astro';
+import Icon from '../../../components/Icon.astro';
 import { spaceStyle } from '../../../lib/space';
-import { getContent, href, newsHref, formatDate, locales, type Locale } from '../../../i18n';
-import { news, posts, type NewsPost } from '../../../data/news';
+import { getContent, newsHref, formatDate, locales, type Locale } from '../../../i18n';
+import { posts, type NewsPost } from '../../../data/news';
 
 export function getStaticPaths() {
   return locales.flatMap((lang) => posts.map((post) => ({ params: { lang, slug: post.slug }, props: { post } })));
@@ -18,37 +17,36 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 const { post } = Astro.props as { post: NewsPost };
 const c = getContent(lang);
-const page = news.page[lang];
 const alternates = Object.fromEntries(locales.map((l) => [l, newsHref(l, post.slug)])) as Record<Locale, string>;
-const categories = post.categories.filter((k) => k !== 'news').map((k) => c.news.categories[k]);
 // for search engines and shared links: the beginning of the text
 const description = post.text.length > 160 ? `${post.text.slice(0, 157).replace(/\s+\S*$/, '')} …` : post.text;
-const more = posts.filter((p) => p.slug !== post.slug).slice(0, 3);
+const more = posts.filter((p) => p.slug !== post.slug);
 ---
 <Base lang={lang} page="news" title={post.title} description={description} alternates={alternates} image={post.image?.src}>
-  <article class="intro news-post sp gutter" style={spaceStyle({ d: [120, 150], p: [100, 120] })}>
-    <div class="intro__row">
-      <p class="intro__label"><a class="link" href={href(lang, 'news')}>{page.intro.label}</a></p>
-      <div class="intro__body">
-        <h1 class="h2 news-post__title" lang={post.lang}>{post.title}</h1>
-        <p class="card__text news-meta">
-          <time datetime={post.date}>{formatDate(lang, post.date)}</time>{post.author && <> <span>· {post.author}</span></>}{categories.map((k) => <> <span>· {k}</span></>)}
-        </p>
-        <div class="prose news-prose" lang={post.lang} set:html={post.html} />
+  <article class="news-post">
+    <div class="title-block news-post__head sp gutter" style={spaceStyle({ d: [120, 180], p: [100, 120] })}>
+      <h1 class="h1" lang={post.lang}>{post.title}</h1>
+    </div>
+    <div class="intro sp gutter" style={spaceStyle({ d: [0, 150], p: [0, 120] })}>
+      <div class="intro__row">
+        <p class="intro__label"><time datetime={post.date}>{formatDate(lang, post.date)}</time></p>
+        <div class="intro__body news-prose" lang={post.lang} set:html={post.html} />
       </div>
     </div>
+    {post.media && <div class="news-photos sp gutter" style={spaceStyle({ d: [0, 120], p: [0, 120] })} lang={post.lang} set:html={post.media} />}
   </article>
 
   {more.length > 0 && (
-    <>
-      <Intro label={c.news.more} space={{ d: [0, 60], p: [0, 40] }}>
-        <Button href={href(lang, 'news')} label={c.news.all} />
-      </Intro>
-      <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 90], p: [0, 60] })} aria-label={c.news.more}>
-        <div class="cards news-cards">
-          {more.map((p) => <NewsCard post={p} lang={lang} headingTag="h3" />)}
+    <section class="news-more" aria-roledescription="carousel" aria-label={c.news.more} data-news-more>
+      <div class="news-more__viewport" data-news-more-viewport>
+        <div class="news-more__track">
+          {more.map((p) => <NewsCard post={p} lang={lang} />)}
         </div>
-      </section>
-    </>
+      </div>
+      <div class="news-more__nav">
+        <button class="arrow" type="button" data-news-more-prev aria-label={c.ui.prev} disabled><Icon name="chevron-left" /></button>
+        <button class="arrow" type="button" data-news-more-next aria-label={c.ui.next} disabled><Icon name="chevron-right" /></button>
+      </div>
+    </section>
   )}
 </Base>

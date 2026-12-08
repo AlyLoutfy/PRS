@@ -16,7 +16,8 @@ last applied state and the changes are built into v3 and v4, checked, committed 
   `figinspect.py` (one section's layers with positions), `figtexts.py` (the frames' texts for `checks/gaps.cjs`)
   — Python 3, run with `-I`.
 - `checks/` — the browser checks used after each update (behaviour of the intro, hero, captions and team links;
-  v4 extras; accessibility with axe-core; links in `dist/`; screenshots; measurements at 1440, 834 and 390 px;
+  v4 extras; accessibility with axe-core; links in `dist/`; screenshots; measurements at 1440, 834 and 390 px, among
+  them the team filter and the news pages (`filtercheck.cjs`, `newscheck.cjs`);
   `gaps.cjs`: the vertical space between texts on each page against the Figma frames, measured between capitals and
   baselines as the file's vertical trim does).
 

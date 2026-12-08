@@ -64,7 +64,7 @@ library: their few scripts are plain TypeScript (`src/scripts/main.ts`).
 | `/{lang}/about/` | Über uns + Übersicht component |
 | `/{lang}/team/` | Team |
 | `/{lang}/contact/` | Kontakt |
-| `/{lang}/news/` | Aktuelles (frame is empty in Figma) |
+| `/{lang}/news/` | Aktuelles; a post: Aktuelles Bericht (both since 8 Dec, evening) |
 | `/{lang}/legal/` | Impressum / Datenschutz / image credits |
 
 ## What v2 changes
@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 7 Dec 2026, 19:30 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 8 Dec 2026, 19:13 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -237,7 +237,25 @@ from 640 to 1099 px, the phone layout below 640 px.
   19 px icon 15 px to the right, 60 px apart (phones 40 px), 30 px below *Filter* and 30 px above the portraits
   (phones 20 px).
 - Lehrplan: 90 px (was 60 px) below the enquiry introduction at the end of the page, on desktop and iPad.
-- Check: `tools/figma-sync/checks/filtercheck.cjs` (team filter at 1440, 834 and 390 px).
+- News page (*Aktuelles*, *Phone Aktuelles*): the introduction's text is red. The posts are tiles across the whole
+  width, three per row (480 px at 1440; iPads two, phones one), straight above the offices band. Each tile has its
+  own 0.6 px frame (where two tiles meet, the two frames lie side by side, as in the file) and holds the title, the
+  picture, the date (16 px semibold), the beginning of the text (18 px light, at most four lines) and *Mehr lesen*
+  (EN *Read more*, ES *Leer más*), 30 px apart in a 397 px column (phones 43 px from the sides). The categories are
+  no longer shown. The beginning of the text is the post's first 170 characters or so, cut after a word: the file
+  shows a separate short text, which the posts don't have. In a row, the pictures stay on one line when a title has
+  more lines than its neighbours (in the file every title has one line).
+- Post (*Aktuelles Bericht* and its phone frame): the title centred (55 px, at most 722 px wide; iPads and phones
+  26 px), 120 px below the bar (phones 100); 180 px below it (phones 120) the date on the left of the text, as a page
+  introduction's label and text (22 px light; iPads and phones 18 px), without author or categories. The pictures,
+  a gallery's pictures and the videos follow 150 px below the text (phones 120), one below the other in a centred
+  column of 610 px (phones the full width), 30 px apart (phones 20), in their own proportions. The file shows the
+  text first and then the photos, so the pictures that stood between paragraphs now stand below the text, in their
+  order. Then all other posts as tiles in one row (three in view, iPads two, phones one) with the two round arrows
+  30 px below it (phones 20), 15 px apart (phones 10) and 90 px above the offices band (phones 40); the arrows move
+  the row by one tile and turn grey at the ends; the row also scrolls with a swipe.
+- Checks: `tools/figma-sync/checks/filtercheck.cjs` (team filter) and `tools/figma-sync/checks/newscheck.cjs` (news
+  page and a post), both at 1440, 834 and 390 px.
 
 **Revision of 7 Dec, evening (16:42–19:30 UTC; v3)**
 - Home hero, first heading: the designer corrected the typo "angewant" to "angewandt". The German heading now reads
@@ -591,7 +609,9 @@ shows them.
 
 **News** (v3, since 8 Dec). `/{lang}/news/` lists the posts, newest first; each post has its own page,
 `/{lang}/news/<web address>/`. Posts are not translated: the same text appears on the German, English and Spanish
-site, marked with the language it is written in. In the Studio:
+site, marked with the language it is written in. The news page shows each post as a tile with its main picture,
+date and the beginning of its text; a post's page shows its text first, then its pictures, galleries and videos one
+below the other, in their order. In the Studio:
 - *Add a post:* **News** → the *+* (*Create*) at the top of the list. Fill in the title, click *Generate* next
   to *Web address*, check the date, choose the *Language of the post*, add a main picture if there is one, write
   the text (the buttons on the right of the text's toolbar, some under its *…*, add pictures, a gallery, a YouTube
@@ -607,7 +627,7 @@ site, marked with the language it is written in. In the Studio:
 The 16 posts of the old website (the 15 of its news page and the ISO 27001 post it links) were copied with their
 exact wording: `cms/scrape-news.mjs` read them from the old Wix blog into `cms/news.json`, `cms/import-news.mjs`
 wrote them to Sanity (`news-<old web address>`; running it again replaces those posts). `tools/news/check-text.cjs`
-compares every post's text on the site with the old post, `tools/news/check-pages.cjs` checks the news pages at
+compares every post's text (and picture captions) on the site with the old post, `tools/news/check-pages.cjs` checks the news pages at
 1440, 834 and 390 px. To try the pages without Sanity: `PRS_NEWS_SOURCE=json npm run build:v3` (posts from
 `cms/news.json`, pictures straight from the old website).
 

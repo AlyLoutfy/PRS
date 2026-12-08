@@ -402,10 +402,15 @@ export interface NewsPost {
   author?: string;
   lang: Locale;
   categories: NewsCategory[];
-  /** main picture, 397 × 281 (the news page's cards); none: the grey placeholder */
+  /** main picture, 397 × 281 (the tiles of the news page and under a post); none: the grey placeholder */
   image?: Img;
-  /** the text as HTML (pictures, galleries, videos and files included) */
+  /** the text as HTML: paragraphs, lists, subheadings and files (the text column of the post page) */
   html: string;
+  /** the pictures (a gallery's one below the other) and videos as HTML, in their order: below the text (Figma
+   *  "Aktuelles Bericht Fotos", 8 Dec) */
+  media: string;
+  /** the beginning of the text, cut after a word (the tiles) */
+  excerpt: string;
   /** the plain text (search) */
   text: string;
 }
@@ -416,8 +421,8 @@ export interface News {
 }
 
 /**
- * a picture inside a post: as wide as the text column (823 px), in its own proportions (or the editor's crop);
- * portrait pictures no higher than most of the screen (the figure's max-width, newsBlocks)
+ * a picture of a post: as wide as the photo column below the text (610 px, phones 350), in its own proportions (or
+ * the editor's crop); portrait pictures no higher than most of the screen (the figure's max-width, newsMedia)
  */
 function naturalSpec(img: Doc, asset: Asset): Spec {
   const { width: W, height: H } = asset.metadata.dimensions;
@@ -425,42 +430,55 @@ function naturalSpec(img: Doc, asset: Asset): Spec {
   const w = (1 - c.left - c.right) * W;
   const h = (1 - c.top - c.bottom) * H;
   // never larger than the source (small pictures stay small)
-  const widths = [...new Set([823, 1646].map((x) => Math.min(x, Math.round(w))))];
+  const widths = [...new Set([610, 1220].map((x) => Math.min(x, Math.round(w))))];
   return { aspect: w / h, widths, quality: 82 };
 }
 
 const YOUTUBE = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{6,})/;
 
-/** the body's pictures, galleries, videos and files as HTML (see global.css, "news") */
-function newsBlocks(lang: Locale, assets: Map<string, Asset>, files: Map<string, FileAsset>, rendered: Map<Doc, Img>) {
-  const figure = (img: Doc, cls: string, sizes: string) => {
+/** what goes below a post's text: pictures, galleries and videos */
+const MEDIA = new Set(['image', 'gallery', 'video']);
+
+/** a post's pictures (a gallery's one below the other) and videos as HTML, in their order (global.css, "news") */
+function newsMedia(blocks: Doc[], rendered: Map<Doc, Img>): string {
+  const figure = (img: Doc) => {
     const r = rendered.get(img);
     if (!r) return '';
     const alt = esc(img.alt ?? '');
     const caption = img.caption ? `<figcaption class="b6">${esc(img.caption)}</figcaption>` : '';
-    return `<figure class="${cls}"><span class="news-figure__pic" style="--tone:${r.tone};aspect-ratio:${r.width} / ${r.height};max-width:min(${Math.min(r.width, 823)}px, calc(85svh * ${(r.width / r.height).toFixed(4)}))"><img src="${r.src}" srcset="${r.srcset}" sizes="${sizes}" width="${r.width}" height="${r.height}" alt="${alt}" loading="lazy" decoding="async" /></span>${caption}</figure>`;
+    return `<figure class="news-photo"><span class="news-photo__pic" style="--tone:${r.tone};aspect-ratio:${r.width} / ${r.height};max-width:min(${Math.min(r.width, 610)}px, calc(85svh * ${(r.width / r.height).toFixed(4)}))"><img src="${r.src}" srcset="${r.srcset}" sizes="(min-width: 700px) 610px, calc(100vw - 40px)" width="${r.width}" height="${r.height}" alt="${alt}" loading="lazy" decoding="async" /></span>${caption}</figure>`;
   };
+  return blocks
+    .map((b) => {
+      if (b._type === 'image') return figure(b);
+      if (b._type === 'gallery') return ((b.images ?? []) as Doc[]).map(figure).join('');
+      if (b._type === 'video') {
+        const id = String(b.url ?? '').match(YOUTUBE)?.[1];
+        if (!id) return '';
+        const title = esc(b.title || 'YouTube');
+        return `<div class="news-video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${title}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+      }
+      return '';
+    })
+    .join('');
+}
+
+/** the files to download, in the text (global.css, "news") */
+function newsFiles(lang: Locale, files: Map<string, FileAsset>) {
   return (b: Block): string | undefined => {
-    if (b._type === 'image') return figure(b as Doc, 'news-figure', '(min-width: 1100px) 823px, (min-width: 640px) 60vw, 100vw');
-    if (b._type === 'gallery') {
-      const images = ((b as Doc).images ?? []) as Doc[];
-      return `<div class="news-gallery">${images.map((i) => figure(i, 'news-figure news-figure--tile', '(min-width: 1100px) 397px, (min-width: 640px) 30vw, 100vw')).join('')}</div>`;
-    }
-    if (b._type === 'video') {
-      const id = String((b as Doc).url ?? '').match(YOUTUBE)?.[1];
-      if (!id) return '';
-      const title = esc((b as Doc).title || 'YouTube');
-      return `<div class="news-video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${title}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
-    }
-    if (b._type === 'download') {
-      const f = files.get((b as Doc).file?.asset?._ref);
-      if (!f) return '';
-      const label = esc((b as Doc).title || f.originalFilename || 'Download');
-      const size = f.size ? ` (${f.extension?.toUpperCase() ?? ''}${f.extension ? ', ' : ''}${(f.size / 1e6).toLocaleString(lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-CH' : 'es', { maximumFractionDigits: 1 })} MB)` : '';
-      return `<p class="news-file"><a href="${esc(f.url)}" download="${esc(f.originalFilename ?? '')}">${label}</a><span class="news-file__meta">${esc(size)}</span></p>`;
-    }
-    return undefined;
+    if (b._type !== 'download') return undefined;
+    const f = files.get((b as Doc).file?.asset?._ref);
+    if (!f) return '';
+    const label = esc((b as Doc).title || f.originalFilename || 'Download');
+    const size = f.size ? ` (${f.extension?.toUpperCase() ?? ''}${f.extension ? ', ' : ''}${(f.size / 1e6).toLocaleString(lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-CH' : 'es', { maximumFractionDigits: 1 })} MB)` : '';
+    return `<p class="news-file"><a href="${esc(f.url)}" download="${esc(f.originalFilename ?? '')}">${label}</a><span class="news-file__meta">${esc(size)}</span></p>`;
   };
+}
+
+/** the beginning of a text for the tiles: about four lines, cut after a word (the tiles also stop at four lines) */
+function excerpt(text: string, max = 170): string {
+  if (text.length <= max) return text;
+  return `${text.slice(0, max + 1).replace(/\s+\S*$/, '').replace(/[\s,;:(–—-]+$/, '')} …`;
 }
 interface FileAsset { _id: string; url: string; originalFilename?: string; size?: number; extension?: string }
 
@@ -533,10 +551,11 @@ async function buildNews(): Promise<News> {
     for (const b of body) {
       const images = b._type === 'image' ? [b] : b._type === 'gallery' ? ((b.images ?? []) as Doc[]) : [];
       for (const i of images) {
-        const r = await pic(i, b._type === 'gallery' ? () => CARD_WIDE : (a) => naturalSpec(i, a));
+        const r = await pic(i, (a) => naturalSpec(i, a));
         if (r) rendered.set(i, r);
       }
     }
+    const text = portableTextToPlain(body as Block[]);
     const lang = (LOCALES as string[]).includes(d.lang) ? (d.lang as Locale) : 'en';
     posts.push({
       slug: d.slug.current,
@@ -546,8 +565,10 @@ async function buildNews(): Promise<News> {
       lang,
       categories: ((d.categories ?? []) as string[]).filter((c): c is NewsCategory => (NEWS_CATEGORIES as readonly string[]).includes(c)),
       image: await pic(d.mainImage, () => CARD),
-      html: renderPortableText(body as Block[], { custom: newsBlocks(lang, assets, files, rendered) }),
-      text: portableTextToPlain(body as Block[]),
+      html: renderPortableText(body.filter((b) => !MEDIA.has(b._type)) as Block[], { custom: newsFiles(lang, files) }),
+      media: newsMedia(body.filter((b) => MEDIA.has(b._type)), rendered),
+      excerpt: excerpt(text),
+      text,
     });
   }
   posts.sort((a, b) => b.date.localeCompare(a.date));

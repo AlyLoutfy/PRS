@@ -1,7 +1,10 @@
 ---
-// A news post as a card (news page, and "More news" under a post). Not in Figma: the card of the design's "Übersicht"
-// (Über uns) — hairline, title, picture (the grey box of the design while there is none), a line with the date and
-// the categories, button. The title is in the post's language.
+// A news post as a tile (Figma "Aktuelles" and "Phone Aktuelles", 8 Dec): a 0.6 px frame (one per tile, so the
+// shared edges of neighbouring tiles are doubled, as in the file) round the title, the picture (the grey box while
+// there is none), the date, the beginning of the text and "Mehr lesen", 30 px apart. On the news page, and in the
+// row of other posts under a post. The title and text are in the post's language. The tile is a subgrid of its
+// row (global.css, "news"): titles of one to three lines, the pictures and dates of a row stay on one line, as
+// in the file, where every title has one line.
 import CardImage from './CardImage.astro';
 import Button from './Button.astro';
 import { getContent, formatDate, newsHref, type Locale } from '../i18n';
@@ -10,20 +13,17 @@ import type { NewsPost } from '../data/news';
 interface Props {
   post: NewsPost;
   lang: Locale;
-  /** h3 where the cards follow a heading of their own ("More news") */
-  headingTag?: 'h2' | 'h3';
 }
-const { post, lang, headingTag = 'h2' } = Astro.props;
+const { post, lang } = Astro.props;
 const c = getContent(lang);
 const url = newsHref(lang, post.slug);
-const Heading = headingTag;
-// "News" is the old blog's general category (nearly every post has it): not repeated on the news page
-const categories = post.categories.filter((k) => k !== 'news').map((k) => c.news.categories[k]);
 ---
-<article class="card news-card">
-  <span class="line"></span>
-  <Heading class="h4" lang={post.lang}><a class="link" href={url}>{post.title}</a></Heading>
-  <CardImage img={post.image} label={c.ui.placeholder} sizes="(min-width: 1440px) 397px, (min-width: 1100px) 28vw, (min-width: 640px) 44vw, 100vw" />
-  <p class="card__text news-meta"><time datetime={post.date}>{formatDate(lang, post.date)}</time>{categories.map((k) => <> <span>· {k}</span></>)}</p>
-  <Button class="card__cta" href={url} label={c.news.read} aria-label={`${c.news.read}: ${post.title}`} />
+<article class="news-tile">
+  <h2 class="h4" lang={post.lang}><a class="link" href={url}>{post.title}</a></h2>
+  <CardImage img={post.image} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1100px) min(397px, 33vw - 62px), (min-width: 640px) min(397px, 50vw - 62px), min(397px, 100vw - 86px)" />
+  <p class="b4"><time datetime={post.date}>{formatDate(lang, post.date)}</time></p>
+  <div class="news-tile__end">
+    <p class="card__text news-tile__text" lang={post.lang}>{post.excerpt}</p>
+    <Button class="card__cta" href={url} label={c.news.read} aria-label={`${c.news.read}: ${post.title}`} />
+  </div>
 </article>

@@ -126,8 +126,7 @@ const de = {
   // the news page and the posts (the posts themselves are not translated; their language is set in Sanity)
   news: {
     locale: 'de-CH',
-    read: 'Beitrag lesen',
-    all: 'Alle Beiträge',
+    read: 'Mehr lesen',
     more: 'Weitere Beiträge',
     categories: { news: 'Aktuelles', interviews: 'Interviews', publications: 'Publikationen', workshops: 'Workshops' },
     empty: 'Zurzeit gibt es keine Beiträge.',

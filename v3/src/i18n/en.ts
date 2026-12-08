@@ -115,8 +115,7 @@ const en: Interface = {
   },
   news: {
     locale: 'en-GB',
-    read: 'Read the post',
-    all: 'All news',
+    read: 'Read more',
     more: 'More news',
     categories: { news: 'News', interviews: 'Interviews', publications: 'Publications', workshops: 'Workshops' },
     empty: 'There are no posts at the moment.',

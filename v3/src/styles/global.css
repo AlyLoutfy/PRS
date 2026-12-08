@@ -23,6 +23,7 @@
   --sans: 'Suisse Intl', 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
   /* 0.6 px strokes of the design: one pixel at 62 % reads the same on 1× screens */
   --hair: 1px solid rgba(53, 52, 47, 0.62);
+  --hair-inset: inset 0 0 0 1px rgba(53, 52, 47, 0.62); /* a 0.6 px frame drawn inside a box (news tiles) */
   --hair-green: rgba(94, 138, 104, 0.62);
   --side: clamp(40px, 6.597vw, 95px); /* 95 px at 1440 */
   --max: 1250px;
@@ -34,7 +35,7 @@
   --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
 }
 @media (min-resolution: 2dppx) {
-  :root { --hair: 0.5px solid var(--ink); }
+  :root { --hair: 0.5px solid var(--ink); --hair-inset: inset 0 0 0 0.5px var(--ink); }
 }
 
 /* ------------------------------------------------------------------ base */
@@ -555,45 +556,69 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 @media (hover: hover) { .prose a:hover { color: var(--green); } }
 .prose .note { color: #6b6a65; }
 
-/* ------------------------------------------------------------------ news (not in Figma; since 8 Dec) */
-/* the news page's cards are the "Übersicht" cards; a post is set like a page introduction: the small title on the
-   left, title, date line and text in the text column (823 px), 30 px apart */
-.news-meta span { white-space: nowrap; }
-.news-post__title { max-width: 823px; }
-.news-prose { max-width: 823px; overflow-wrap: break-word; }
-.news-prose > * { margin-top: 30px; }
-.news-prose > :first-child { margin-top: 0; }
-.news-prose p, .news-prose li { margin-top: 0; font-size: 18px; line-height: 1.5; font-weight: 300; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4; }
-.news-prose > p, .news-prose > ul, .news-prose > ol { margin-top: 30px; }
-.news-prose > :first-child { margin-top: 0; }
+/* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 8 Dec) */
+/* Tiles ("Aktuelles", 480 px at 1440; "Phone Aktuelles"): each with its own 0.6 px frame, so the edges neighbours
+   share are doubled, as in the file; inside it, 30 px from it, the title, picture, date, the beginning of the text
+   (four lines at most) and the button, 30 px apart, top-aligned in a 397 px column; phones 43 px from the sides and
+   24 px from the frame. The news page: across the whole width, three per row (iPads two, phones one), straight above
+   the offices band. Each tile is a subgrid of four rows (title, picture, date, the rest), so the pictures and dates
+   of a row stay on one line when the titles differ in length; the button follows its text, as in the file. */
+.news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.news-tile {
+  display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 30px; align-items: start; min-width: 0;
+  padding: 30px max(30px, (100% - 397px) / 2); box-shadow: var(--hair-inset);
+}
+.news-tile__pic::after { display: none; } /* no shade: the tiles' pictures have no caption */
+.news-tile__end { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; }
+.news-tile__text { align-self: stretch; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.news-empty { grid-column: 2; }
+
+/* a post: the title centred (at most 722 px wide); the date as an introduction's label, the text 22/33 light in
+   its column (iPads and phones 18/27), its paragraphs 30 px apart; the pictures and videos below, one below the
+   other, 30 px apart in a centred column of 610 px (phones 350, 20 px apart), in their own proportions */
+.news-post__head .h1 { max-width: 722px; margin-inline: auto; }
+.news-prose { overflow-wrap: break-word; }
+.news-prose p, .news-prose li { font-size: 22px; line-height: 1.5; font-weight: 300; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+.news-prose > p { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
+.news-prose > :is(ul, ol) > li:first-child { margin-top: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)); }
+.news-prose > :is(ul, ol) > li:last-child { margin-bottom: calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 .news-prose li + li { margin-top: 10px; }
 .news-prose ul { list-style: disc; padding-left: 27px; }
 .news-prose ol { list-style: decimal; padding-left: 27px; }
 .news-prose strong { font-weight: 600; }
-.news-prose a { overflow-wrap: anywhere; }
-.news-prose h2, .news-prose h3 { margin-top: 60px; margin-bottom: 0; }
-.news-prose h3 { font-size: 18px; line-height: 1.5; font-weight: 600; } /* "smaller subheading" */
-.news-prose h2 + *, .news-prose h3 + * { margin-top: 15px; }
-/* pictures in their own proportions, never wider than the text column nor than they are; captions as the paintings' */
-.news-figure { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.news-figure__pic { display: block; width: 100%; background: var(--tone, var(--tile)); overflow: hidden; }
-.news-figure__pic img { width: 100%; height: 100%; object-fit: cover; }
-.news-figure figcaption { color: #6b6a65; }
-.news-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
-.news-figure--tile .news-figure__pic { max-width: none !important; }
-.news-video { position: relative; aspect-ratio: 16 / 9; background: var(--tile); }
-.news-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.news-prose a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; transition: color 0.2s var(--ease); }
+@media (hover: hover) { .news-prose a:hover { color: var(--green); } }
+.news-prose > :is(h2, h3):not(:first-child) { margin-top: calc(30px + (1cap - 1lh) / 2 + var(--trim-up, 0em)); }
+.news-prose h3 { font-family: var(--sans); font-size: 22px; line-height: 1.5; font-weight: 600; } /* "smaller subheading" */
 .news-file__meta { color: #6b6a65; }
-.news-empty { grid-column: 2; }
-/* cards in a row line up: titles of one to three lines, the pictures, date lines and buttons each on one height */
-@media (min-width: 640px) {
-  .news-cards { grid-auto-rows: auto; }
-  .news-cards .news-card { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 30px; align-items: start; }
-  .news-cards .news-card > .card__cta { justify-self: start; }
+.news-photos { display: flex; flex-direction: column; align-items: center; gap: 30px; }
+.news-photo { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(100%, 610px); }
+.news-photo__pic { display: block; width: 100%; background: var(--tone, var(--tile)); overflow: hidden; }
+.news-photo__pic img { width: 100%; height: 100%; object-fit: cover; }
+.news-photo figcaption { align-self: stretch; color: #6b6a65; }
+.news-video { position: relative; width: min(100%, 610px); aspect-ratio: 16 / 9; background: var(--tile); }
+.news-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* the other posts under a post: one row of tiles ("Aktuelles Blog"), three in view (iPads two, phones one); it
+   scrolls sideways (snapping to the tiles; no scroll bar) and the two arrows below ("Left and Right": 15 px apart,
+   30 px below the tiles, 90 px above the offices band; phones 10, 20 and 40 px) move it by one tile */
+.news-more__viewport { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.news-more__viewport::-webkit-scrollbar { display: none; }
+.news-more__track { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / 3); grid-template-rows: repeat(4, auto); }
+.news-more__track > .news-tile { scroll-snap-align: start; }
+.news-more__nav { display: flex; justify-content: center; gap: 15px; padding: 30px 0 90px; }
+@media (max-width: 1099px) {
+  .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .news-more__track { grid-auto-columns: 50%; }
+  .news-prose p, .news-prose li, .news-prose h3 { font-size: 18px; }
 }
 @media (max-width: 639px) {
-  .news-gallery { gap: 20px; }
-  .news-post .intro__label { text-align: center; }
+  .news-grid { grid-template-columns: minmax(0, 1fr); }
+  .news-tile { padding: 24px max(43px, (100% - 397px) / 2); }
+  .news-more__track { grid-auto-columns: 100%; }
+  .news-more__track > .news-tile { grid-template-rows: none; align-content: start; } /* one in view: no row to line up with */
+  .news-more__nav { gap: 10px; padding: 20px 0 40px; }
+  .news-photos { gap: 20px; }
 }
 
 /* ------------------------------------------------------------------ event banner (Figma "Event Banner", 2 Dec) */

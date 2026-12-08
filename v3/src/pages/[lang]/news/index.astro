@@ -1,7 +1,7 @@
 ---
-// News (Aktuelles) — not designed in Figma (the frame is empty): the page introduction (Sanity: "News page") and the
-// posts (Sanity: "News"), newest first, as the cards of "Über uns" (three per row, two on iPads, one on phones).
-// The posts are the same in every language.
+// News (Aktuelles) — Figma "Aktuelles" and "Phone Aktuelles" (8 Dec): the page introduction (Sanity: "News page";
+// the text red) and the posts (Sanity: "News"), newest first, as framed tiles across the whole width, straight above
+// the offices band: three per row, two on iPads (no frame), one on phones. The posts are the same in every language.
 import Base from '../../../layouts/Base.astro';
 import Intro from '../../../components/Intro.astro';
 import NewsCard from '../../../components/NewsCard.astro';
@@ -18,16 +18,16 @@ const p = news.page[lang];
 ---
 <Base lang={lang} page="news" title={p.title} description={p.intro.text}>
   <Intro label={p.intro.label} labelTag="h1">
-    <p class="intro__text">{p.intro.text}</p>
+    <p class="intro__text is-red">{p.intro.text}</p>
   </Intro>
 
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 90], p: [0, 60] })} aria-label={p.title}>
-    {posts.length ? (
-      <div class="cards news-cards">
-        {posts.map((post) => <NewsCard post={post} lang={lang} />)}
-      </div>
-    ) : (
+  {posts.length ? (
+    <section class="news-grid" aria-label={p.title}>
+      {posts.map((post) => <NewsCard post={post} lang={lang} />)}
+    </section>
+  ) : (
+    <section class="intro sp gutter" style={spaceStyle({ d: [0, 90], p: [0, 60] })}>
       <div class="intro__row"><p class="card__text news-empty">{c.news.empty}</p></div>
-    )}
-  </section>
+    </section>
+  )}
 </Base>

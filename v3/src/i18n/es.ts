@@ -115,8 +115,7 @@ const es: Interface = {
   },
   news: {
     locale: 'es-ES',
-    read: 'Leer la entrada',
-    all: 'Todas las novedades',
+    read: 'Leer más',
     more: 'Más novedades',
     categories: { news: 'Novedades', interviews: 'Entrevistas', publications: 'Publicaciones', workshops: 'Talleres' },
     empty: 'Por el momento no hay entradas.',

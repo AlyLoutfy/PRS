@@ -18,22 +18,22 @@ import {UsersIcon} from '@sanity/icons/Users'
 type Entry = [type: string, title: string, icon: React.ComponentType]
 
 const pages: Entry[] = [
-  ['home', 'Startseite', HomeIcon],
+  ['home', 'Home page', HomeIcon],
   ['expertise', 'Expertise', StarIcon],
   ['academy', 'PRS Academy', BookIcon],
-  ['curriculum', 'Lehrplan', ThListIcon],
-  ['about', 'Über uns', InfoOutlineIcon],
+  ['curriculum', 'Curriculum', ThListIcon],
+  ['about', 'About us', InfoOutlineIcon],
   ['team', 'Team', UsersIcon],
-  ['contact', 'Kontakt', EnvelopeIcon],
-  ['legal', 'Impressum & Datenschutz', DocumentTextIcon],
+  ['contact', 'Contact', EnvelopeIcon],
+  ['legal', 'Imprint & privacy', DocumentTextIcon],
 ]
 const shared: Entry[] = [
-  ['event', 'Kommende Veranstaltung', CalendarIcon],
-  ['testimonials', 'Kundenstimmen', CommentIcon],
-  ['clients', 'Kunden-Logos', ImagesIcon],
-  ['offices', 'Standorte', PinIcon],
+  ['event', 'Upcoming event', CalendarIcon],
+  ['testimonials', 'Testimonials', CommentIcon],
+  ['clients', 'Client logos', ImagesIcon],
+  ['offices', 'Offices', PinIcon],
 ]
-const settings: Entry[] = [['settings', 'Allgemein', CogIcon]]
+const settings: Entry[] = [['settings', 'General settings', CogIcon]]
 
 export const structure: StructureResolver = (S) => {
   const item = ([type, title, icon]: Entry) =>

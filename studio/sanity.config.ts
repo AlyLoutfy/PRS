@@ -2,7 +2,6 @@
 import {defineConfig, isDev} from 'sanity'
 import {structureTool} from 'sanity/structure'
 import {visionTool} from '@sanity/vision'
-import {deDELocale} from '@sanity/locale-de-de'
 import {schemaTypes, SINGLETONS} from './schemaTypes'
 import {structure} from './structure'
 
@@ -17,8 +16,8 @@ export default defineConfig({
   dataset: 'production',
 
   plugins: [
-    structureTool({structure, title: 'Inhalte'}),
-    deDELocale(),
+    // The Studio is in English (Sanity's own language, no locale plugin); the content stays in DE / EN / ES.
+    structureTool({structure, title: 'Content'}),
     // GROQ playground for developers, only in the local Studio (npm run dev)
     ...(isDev ? [visionTool()] : []),
   ],

@@ -274,7 +274,7 @@ from 640 to 1099 px, the phone layout below 640 px.
   Every icon now draws past its box (`Icon.astro`). The file's save of 4 Dec, 15:59 UTC only doubled the two strokes
   of the 24 px *Search* icon of the icon set, which the site does not use.
 - Hero: the text of each slide leads to a page — 1 *PRS Academy*, 2 *Expertise*, 3 *Über uns* — chosen per picture
-  in Sanity (Startseite → Wechselnde Bilder → «Text führt zu»), so a link stays with its picture when the order
+  in Sanity (Home page → Rotating pictures → *Text links to*), so a link stays with its picture when the order
   changes. Title and subtitle form one link (evening: cleaner than the title alone); on hover both turn the pale
   green of the circles (the site's green sinks into the photographs).
 - Menu: *PRS Academy* leads to the Academy section of the Expertise page (`/expertise/#academy`), *PRS Academy
@@ -318,7 +318,7 @@ from 640 to 1099 px, the phone layout below 640 px.
 - Expertise: *Unsere Kunden* has the button *Kundenrezensionen ansehen*, which leads to the client quotes on the
   home page; desktop only, as the quotes and the phone frame.
 - Academy (desktop and iPad): *Lehrplan ansehen* moved from the page introduction to *Unser Lehrplan*, which got a
-  text of its own (still a red placeholder in the file: the introduction again; Sanity, *Lehrplan* → *Text*); the 19
+  text of its own (still a red placeholder in the file: the introduction again; Sanity, *PRS Academy → Curriculum (list of topics) → Text*); the 19
   topics follow in the text column, numbered. Phones keep their frame: the button in the introduction, the topics
   with bullets.
 - Team: names 18 px; an envelope (16 × 13 px) instead of the word *E-Mail*.
@@ -405,7 +405,7 @@ from 640 to 1099 px, the phone layout below 640 px.
   LinkedIn page, as the Über uns card).
 - Heroes: the text 90 px above the indicators (desktop, iPad); a second shade darkens the lowest fifth; the desktop
   framing of pictures A, 2 and D and the iPad framing of A as in the file (Sanity).
-- Home: three figures under the introduction (Sanity: *Startseite → Zahlen*; they do not count up — one is a year);
+- Home: three figures under the introduction (Sanity: *Home page → Figures*; they do not count up — one is a year);
   figures on iPads and phones one below the other, labels 16 px semibold everywhere (also PRS Academy).
 - Client strip: the design's 22 logos (11 new, AMF left out) at 30 px height.
 - Phone section titles 100 px below the section above; the event card 5 px further from its neighbours.
@@ -470,14 +470,14 @@ from 640 to 1099 px, the phone layout below 640 px.
   every load (Carla Bellido Balbuena removed).
   *E-Mail* writes to solutions@prs-zug.com with the person's name in the subject (a personal address can be added
   per person in the Studio); LinkedIn's logo below it opens the PRS LinkedIn page until personal profile URLs are
-  added (Studio: *Team → LinkedIn*).
+  added (Studio: *Team → person → LinkedIn profile*).
 - No news page or section: "Aktuelles" in the menu and the Über uns card *Aktuelles* (review of 2 Dec:
   all six cards of the design) leads with "Aktuelles lesen" to the PRS LinkedIn page; its painting is Holbein's
   *Erasmus von Rotterdam* (1523, Kunstmuseum Basel), framed as in the file.
 - Event banner (Figma *Event Banner*, 2 Dec): the upcoming event in a white card at the bottom left of every page,
   with "Mehr erfahren" leading to the event on the Academy page (`#veranstaltung`). It stays folded until the
   visitor starts scrolling down, then unfolds from left to right (review of 2 Dec, afternoon); it shows while the
-  event is switched on in Sanity (*Kommende Veranstaltung → Anzeigen*); once closed it folds back and stays closed
+  event is switched on in Sanity (*Upcoming event → Show on the website*); once closed it folds back and stays closed
   for that event (a new event shows again). The event card stays on the Academy and Lehrplan pages.
 - "Experts for Experts. In Zug since 2011." is removed from the footer ("Experts for Experts" stays as the label of
   the homepage introduction, as in the design).
@@ -530,7 +530,7 @@ Everything in v3 (as of that state), plus:
 4. **Enquiry form** on the contact page (`/de/contact/#anfrage`): every "anfragen" button (Academy formats, topics,
    event) opens it with the subject filled in, instead of an empty e-mail. See *Enquiry form (v4)*.
 5. **Testimonials on phones** too, one at a time, with swipe and arrows.
-6. The **upcoming-event card** removes itself once the event is over (Sanity: *Kommende Veranstaltung → Ende*).
+6. The **upcoming-event card** removes itself once the event is over (Sanity: *Upcoming event → End of the event*).
 
 ## Enquiry form (v4)
 
@@ -546,7 +546,7 @@ for v2.
 ## Content (Sanity) — v3 and v4
 
 The content of v3 and v4 lives in the Sanity project **`d4iofbqd`** (dataset `production`) and is edited in the
-**Studio**, the editing screens in German: **https://prs-website.sanity.studio** (code in `studio/`). Everything a
+**Studio**, the editing screens (in English since 8 Dec): **https://prs-website.sanity.studio** (code in `studio/`). Everything a
 page shows can be changed there: page texts in German, English and Spanish side by side, pictures with their crop
 and focus point, the team (photo, title, country, e-mail, LinkedIn), the curriculum, the upcoming event, the
 testimonials, the client logos, the offices, the Impressum and Datenschutz texts, button labels and the search
@@ -615,7 +615,7 @@ replaces every document, so it is only for setting up a new project.
 
 For v3 and v4 also:
 
-13. **LinkedIn profiles:** in the Studio, *Team* → person → *LinkedIn-Profil*; until then the LinkedIn logo opens the
+13. **LinkedIn profiles:** in the Studio, *Team* → person → *LinkedIn profile*; until then the LinkedIn logo opens the
     PRS company page.
 14. **Pictures still missing in Figma:** the grey placeholders (Arbeitsweise, Academy formats, event card) and
     Rebeca Juárez's portrait (she shows her initials). Each can be added in the Studio.

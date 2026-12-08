@@ -1,12 +1,15 @@
 // The PRS website content: one document per page, plus the shared parts (event, testimonials, client logos,
 // offices, settings). Every text is in German, English and Spanish. The layout itself stays in the website
-// code, so nothing here can break the design.
+// code, so nothing here can break the design. The Studio's labels and hints are in English.
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {labelText, lb, ls, lt, picture, titleText} from './fields'
 
 const collapsible = {collapsible: true, collapsed: false}
 
-/** text with a photograph next to it ("Text + Bild" in the design) */
+/** shown in a field's hint when the website does not display that field at the moment */
+const NOT_SHOWN = 'Not shown on the website at the moment.'
+
+/** text with a photograph next to it ("text + picture" in the design) */
 const textPhoto = (name: string, title: string, group?: string) =>
   defineField({
     name,
@@ -15,81 +18,86 @@ const textPhoto = (name: string, title: string, group?: string) =>
     group,
     options: collapsible,
     fields: [
-      lt('title', 'Titel (gross)'),
+      lt('title', 'Title (large)'),
       lt('text', 'Text'),
-      picture('image', 'Foto', {
+      picture('image', 'Photo', {
         required: true,
-        description: 'Gezeigt im Querformat 580 × 440 (Handy: über dem Text).',
+        description: 'Shown in landscape format, 580 × 440 (on phones above the text).',
       }),
-      picture('imagePortrait', 'Foto für iPad (optional)', {
+      picture('imagePortrait', 'Photo for iPad (optional)', {
         description:
-          'Eigener Ausschnitt im Hochformat (298 × 420) für iPads. Leer: der Fokuspunkt des Fotos bestimmt den Ausschnitt.',
+          'Its own portrait crop (298 × 420) for iPads. Empty: the focus point of the photo above decides the crop.',
       }),
-      ls('alt', 'Bildbeschreibung', {description: 'Für Screenreader und Suchmaschinen: was ist auf dem Foto zu sehen?'}),
+      ls('alt', 'Image description', {
+        description: 'For screen readers and search engines: what does the photo show?',
+      }),
     ],
   })
 
 const page = (name: string, title: string, group?: string) =>
-  ls(name, title, {description: 'Im Browser-Tab und in Suchergebnissen.', group})
+  ls(name, title, {description: 'Shown in the browser tab and in search results.', group})
 
 export const settings = defineType({
   name: 'settings',
-  title: 'Allgemein',
+  title: 'General settings',
   type: 'document',
   fields: [
-    lt('metaDescription', 'Beschreibung für Suchmaschinen', {
-      description: 'Erscheint in Suchergebnissen und beim Teilen von Links, wenn eine Seite keine eigene Beschreibung hat.',
+    lt('metaDescription', 'Description for search engines', {
+      description: 'Shown in search results and when a link is shared, for pages without a description of their own.',
     }),
     defineField({
       name: 'email',
-      title: 'E-Mail-Adresse für Anfragen',
+      title: 'E-mail address for enquiries',
       type: 'string',
-      description: 'Erscheint bei den Standorten; Anfragen gehen an diese Adresse.',
+      description:
+        'Shown with the offices; enquiries go to this address, and so do the e-mails to team members without an address of their own.',
       validation: (r) => r.required().email(),
     }),
-    defineField({name: 'linkedin', title: 'LinkedIn-Seite von PRS', type: 'url', validation: (r) => r.required()}),
+    defineField({name: 'linkedin', title: 'PRS LinkedIn page', type: 'url', validation: (r) => r.required()}),
     defineField({
       name: 'photoCredit',
-      title: 'Fotografie (Bildnachweis)',
+      title: 'Photography (image credits)',
       type: 'string',
-      description: 'Wer die Fotos der Startseite gemacht hat; erscheint im Bildnachweis.',
+      description: 'Who took the photos of the home page; shown in the image credits.',
     }),
     defineField({
       name: 'buttons',
-      title: 'Beschriftung der Buttons',
+      title: 'Button labels',
       type: 'object',
       options: {collapsible: true, collapsed: true},
       fields: [
-        ls('more', '«Mehr erfahren»', {description: 'Startseite (Unsere Leistungen) und kommende Veranstaltung'}),
-        ls('academy', '«Academy kennenlernen»', {description: 'Startseite, Karte «Shared Expertise»'}),
-        ls('academyPrs', '«PRS Academy kennenlernen»', {description: 'Über uns, Karte «Unsere Geschichte»'}),
-        ls('team', '«Uns kennenlernen»', {description: 'Über uns, Karte «Unser Team»'}),
-        ls('overview', '«Expertise ansehen»', {description: 'Über uns, Karte «Expertise»'}),
-        ls('news', '«Aktuelles lesen»', {description: 'Über uns, Karte «Aktuelles» (führt zur LinkedIn-Seite von PRS)'}),
-        ls('academyFull', '«Die PRS Academy kennenlernen»', {description: 'Expertise, Karte «PRS Academy»'}),
-        ls('reviews', '«Kundenrezensionen ansehen»', {
-          description: 'Expertise, Einleitung «Unsere Kunden» (nur am Computer); führt zu den Kundenstimmen auf der Startseite',
+        ls('more', '“Learn more”', {
+          description: 'Home page (Our services; on iPads also under the introduction and the cards) and the upcoming event',
         }),
-        ls('curriculum', '«Lehrplan ansehen»', {description: 'PRS Academy, «Unser Lehrplan»'}),
-        ls('workshop', '«Workshop anfragen»', {description: 'PRS Academy, Unser Angebot'}),
-        ls('seminar', '«Seminar anfragen»', {description: 'PRS Academy, Unser Angebot'}),
-        ls('enquiry', '«Anfrage stellen»', {description: 'Am Ende der Seiten PRS Academy und Lehrplan'}),
-        ls('course', '«Anfragen»', {description: 'Lehrplan, auf jeder Themen-Karte'}),
+        ls('academy', '“Discover the Academy”', {description: 'Home page, card “Shared Expertise”'}),
+        ls('academyPrs', '“Discover the PRS Academy”', {description: 'About us, card “Our story”'}),
+        ls('team', '“Get to know us”', {description: 'About us, card “Our team”'}),
+        ls('overview', '“View our expertise”', {description: 'About us, card “Expertise”'}),
+        ls('news', '“Read the news”', {description: 'About us, card “News” (opens the PRS LinkedIn page)'}),
+        ls('academyFull', '“Discover the PRS Academy” (Expertise)', {description: 'Expertise, card “PRS Academy”'}),
+        ls('reviews', '“Read client reviews”', {
+          description: 'Expertise, introduction “Our clients” (computers only); leads to the testimonials on the home page',
+        }),
+        ls('curriculum', '“View the curriculum”', {description: 'PRS Academy, “Our curriculum”'}),
+        ls('workshop', '“Request a workshop”', {description: 'PRS Academy, card “Workshop”'}),
+        ls('seminar', '“Request a seminar”', {description: 'PRS Academy, card “Seminar”'}),
+        ls('enquiry', '“Send an enquiry”', {description: 'At the end of the PRS Academy and Curriculum pages'}),
+        ls('course', '“Enquire”', {description: 'Curriculum, on every topic'}),
       ],
     }),
   ],
-  preview: {prepare: () => ({title: 'Allgemein'})},
+  preview: {prepare: () => ({title: 'General settings'})},
 })
 
 /** a figure with its label (Figma "Zahlen"): the home page and the PRS Academy */
 const stat = defineArrayMember({
   type: 'object',
   name: 'stat',
-  title: 'Zahl',
+  title: 'Figure',
   fields: [
-    defineField({name: 'value', title: 'Zahl', type: 'number', validation: (r) => r.required().min(0)}),
-    defineField({name: 'suffix', title: 'Zusatz', type: 'string', description: 'z. B. «+»'}),
-    ls('label', 'Beschriftung'),
+    defineField({name: 'value', title: 'Number', type: 'number', validation: (r) => r.required().min(0)}),
+    defineField({name: 'suffix', title: 'Suffix', type: 'string', description: 'e.g. “+”'}),
+    ls('label', 'Label'),
   ],
   preview: {
     select: {value: 'value', suffix: 'suffix', label: 'label.de'},
@@ -99,55 +107,55 @@ const stat = defineArrayMember({
 
 export const home = defineType({
   name: 'home',
-  title: 'Startseite',
+  title: 'Home page',
   type: 'document',
   groups: [
-    {name: 'hero', title: 'Bilder oben', default: true},
-    {name: 'sections', title: 'Abschnitte'},
+    {name: 'hero', title: 'Pictures at the top', default: true},
+    {name: 'sections', title: 'Sections'},
   ],
   fields: [
-    page('title', 'Seitentitel', 'sections'),
+    page('title', 'Page title', 'sections'),
     defineField({
       name: 'slides',
-      title: 'Wechselnde Bilder',
+      title: 'Rotating pictures',
       type: 'array',
       group: 'hero',
-      description: 'Die Bilder wechseln automatisch. Reihenfolge durch Ziehen ändern.',
+      description: 'The pictures change automatically (1 to 5 pictures). Drag to change the order.',
       validation: (r) => r.required().min(1).max(5),
       of: [
         defineArrayMember({
           type: 'object',
           name: 'slide',
-          title: 'Bild',
+          title: 'Picture',
           fields: [
-            lt('title', 'Titel'),
-            lt('sub', 'Untertitel'),
-            picture('image', 'Foto (Desktop)', {
+            lt('title', 'Title'),
+            lt('sub', 'Subtitle'),
+            picture('image', 'Photo (desktop)', {
               required: true,
-              description: 'Gezeigt im Querformat 1440 × 700. Mit dem Zuschneide-Werkzeug den Ausschnitt festlegen.',
+              description: 'Shown in landscape format, 1440 × 700. Choose the visible part with the crop tool.',
             }),
-            picture('imageTablet', 'Foto für iPad (optional)', {
+            picture('imageTablet', 'Photo for iPad (optional)', {
               description:
-                'Eigener Ausschnitt für iPads (834 × 700). Leer: der Fokuspunkt des Desktop-Fotos bestimmt den Ausschnitt.',
+                'Its own crop for iPads (834 × 700). Empty: the focus point of the desktop photo decides the crop.',
             }),
-            picture('imagePhone', 'Foto für Handy (optional)', {
+            picture('imagePhone', 'Photo for phones (optional)', {
               description:
-                'Eigener Ausschnitt für Handys (Hochformat 390 × 600). Leer: der Fokuspunkt des Desktop-Fotos bestimmt den Ausschnitt.',
+                'Its own crop for phones (portrait, 390 × 600). Empty: the focus point of the desktop photo decides the crop.',
             }),
             defineField({
               name: 'link',
-              title: 'Text führt zu',
+              title: 'Text links to',
               type: 'string',
-              description: 'Die Seite, die sich öffnet, wenn man auf den Text des Bildes (Titel oder Untertitel) klickt.',
+              description: 'The page that opens when someone clicks the text of the picture (title or subtitle).',
               options: {
                 list: [
-                  {title: 'Kein Link', value: 'none'},
+                  {title: 'No link', value: 'none'},
                   {title: 'PRS Academy', value: 'academy'},
                   {title: 'Expertise', value: 'expertise'},
-                  {title: 'Über uns', value: 'about'},
-                  {title: 'Unser Team', value: 'team'},
-                  {title: 'Lehrplan', value: 'curriculum'},
-                  {title: 'Kontakt', value: 'contact'},
+                  {title: 'About us', value: 'about'},
+                  {title: 'Our team', value: 'team'},
+                  {title: 'Curriculum', value: 'curriculum'},
+                  {title: 'Contact', value: 'contact'},
                 ],
                 layout: 'radio',
               },
@@ -158,72 +166,72 @@ export const home = defineType({
         }),
       ],
     }),
-    labelText('intro', 'Einleitung', {group: 'sections'}),
+    labelText('intro', 'Introduction', {group: 'sections'}),
     defineField({
       name: 'stats',
-      title: 'Zahlen',
+      title: 'Figures',
       type: 'array',
       group: 'sections',
-      description: 'Unter der Einleitung: drei Zahlen nebeneinander (iPad und Handy untereinander).',
+      description: 'Below the introduction: three figures side by side (one below the other on iPads and phones).',
       of: [stat],
     }),
     defineField({
       name: 'services',
-      title: 'Unsere Leistungen',
+      title: 'Our services',
       type: 'object',
       group: 'sections',
       options: collapsible,
-      fields: [ls('title', 'Titel'), ls('label', 'Kleiner Titel'), lt('text', 'Text')],
+      fields: [ls('title', 'Title'), ls('label', 'Small title'), lt('text', 'Text')],
     }),
-    textPhoto('method', 'Text und Foto («Genau in der Methode»)', 'sections'),
+    textPhoto('method', 'Text and photo (“Precise in method …”)', 'sections'),
     defineField({
       name: 'trio',
-      title: 'Die drei Felder',
+      title: 'The three fields',
       type: 'object',
       group: 'sections',
-      description: 'Die bewegten Illustrationen gehören fest zu den drei Feldern; hier stehen ihre Texte.',
+      description: 'The animated illustrations belong to the three fields; their texts are here.',
       options: collapsible,
       fields: [
-        titleText('models', 'Modelle'),
-        titleText('products', 'Produkte & Prozesse'),
-        titleText('standards', 'Standards & Regulierung'),
+        titleText('models', 'Models'),
+        titleText('products', 'Products & processes'),
+        titleText('standards', 'Standards & regulation'),
       ],
     }),
     defineField({
       name: 'approach',
-      title: 'Unsere Arbeitsweise',
+      title: 'How we work',
       type: 'object',
       group: 'sections',
       options: collapsible,
       fields: [
-        ls('title', 'Titel'),
-        titleText('practice', 'Karte links', {}, [
-          picture('image', 'Bild (optional)', {description: 'Querformat 610 × 433. Leer: graue Fläche.'}),
+        ls('title', 'Title'),
+        titleText('practice', 'Left card', {}, [
+          picture('image', 'Picture (optional)', {description: 'Landscape format, 610 × 433. Empty: a grey area.'}),
         ]),
-        titleText('shared', 'Karte rechts', {}, [
-          picture('image', 'Bild (optional)', {description: 'Querformat 610 × 433. Leer: graue Fläche.'}),
+        titleText('shared', 'Right card', {}, [
+          picture('image', 'Picture (optional)', {description: 'Landscape format, 610 × 433. Empty: a grey area.'}),
         ]),
       ],
     }),
-    textPhoto('audience', 'Text und Foto («Für alle, die Risiken tragen»)', 'sections'),
+    textPhoto('audience', 'Text and photo (“For everyone who carries …”)', 'sections'),
     defineField({
       name: 'clients',
-      title: 'Unsere Kunden',
+      title: 'Our clients',
       type: 'object',
       group: 'sections',
-      description: 'Kundenstimmen und Logos werden unter «Kundenstimmen» und «Kunden-Logos» gepflegt.',
+      description: 'The quotes and logos are edited under “Testimonials” and “Client logos”.',
       options: collapsible,
-      fields: [ls('title', 'Titel')],
+      fields: [ls('title', 'Title')],
     }),
   ],
-  preview: {prepare: () => ({title: 'Startseite'})},
+  preview: {prepare: () => ({title: 'Home page'})},
 })
 
 const service = (name: string, title: string) =>
   titleText(name, title, {}, [
     defineField({
       name: 'bullets',
-      title: 'Aufzählung',
+      title: 'Bullet points',
       type: 'array',
       of: [defineArrayMember({type: 'localeString'})],
     }),
@@ -234,31 +242,31 @@ export const expertise = defineType({
   title: 'Expertise',
   type: 'document',
   fields: [
-    page('title', 'Seitentitel'),
-    labelText('intro', 'Einleitung'),
+    page('title', 'Page title'),
+    labelText('intro', 'Introduction'),
     defineField({
       name: 'services',
-      title: 'Die drei Felder',
+      title: 'The three fields',
       type: 'object',
-      description: 'Die bewegten Illustrationen gehören fest zu den drei Feldern.',
+      description: 'The animated illustrations belong to the three fields.',
       options: collapsible,
       fields: [
-        service('models', 'Modelle'),
-        service('products', 'Produkte & Prozesse'),
-        service('standards', 'Standards & Regulierung'),
+        service('models', 'Models'),
+        service('products', 'Products & processes'),
+        service('standards', 'Standards & regulation'),
       ],
     }),
     defineField({
       name: 'approach',
-      title: 'Unsere Arbeitsweise',
+      title: 'How we work',
       type: 'object',
       options: collapsible,
       fields: [
-        ls('title', 'Titel', {description: 'Links in der Einleitung des Abschnitts.'}),
-        ls('label', 'Kleiner Titel (rot)', {description: 'Seit 2. Dez. 2026 nicht angezeigt (der Titel steht links in der Einleitung).'}),
+        ls('title', 'Title', {description: 'On the left of the section’s introduction.'}),
+        ls('label', 'Small title (red)', {description: NOT_SHOWN}),
         lt('text', 'Text'),
-        titleText('practice', 'Karte links', {}, [defineField({name: 'painting', title: 'Gemälde', type: 'painting'})]),
-        titleText('shared', 'Karte rechts', {}, [defineField({name: 'painting', title: 'Gemälde', type: 'painting'})]),
+        titleText('practice', 'Left card', {}, [defineField({name: 'painting', title: 'Painting', type: 'painting'})]),
+        titleText('shared', 'Right card', {}, [defineField({name: 'painting', title: 'Painting', type: 'painting'})]),
       ],
     }),
     defineField({
@@ -267,20 +275,20 @@ export const expertise = defineType({
       type: 'object',
       options: collapsible,
       fields: [
-        ls('title', 'Titel', {description: 'Links in der Einleitung des Abschnitts.'}),
-        ls('label', 'Kleiner Titel (rot)', {description: 'Seit 2. Dez. 2026 nicht angezeigt (der Titel steht links in der Einleitung).'}),
+        ls('title', 'Title', {description: 'On the left of the section’s introduction.'}),
+        ls('label', 'Small title (red)', {description: NOT_SHOWN}),
         lt('text', 'Text'),
-        titleText('card', 'Karte', {}, [defineField({name: 'painting', title: 'Gemälde', type: 'painting'})]),
+        titleText('card', 'Card', {}, [defineField({name: 'painting', title: 'Painting', type: 'painting'})]),
       ],
     }),
     defineField({
       name: 'clients',
-      title: 'Unsere Kunden',
+      title: 'Our clients',
       type: 'object',
       options: collapsible,
       fields: [
-        ls('title', 'Titel', {description: 'Links in der Einleitung des Abschnitts.'}),
-        ls('label', 'Kleiner Titel (rot)', {description: 'Seit 2. Dez. 2026 nicht angezeigt (der Titel steht links in der Einleitung).'}),
+        ls('title', 'Title', {description: 'On the left of the section’s introduction.'}),
+        ls('label', 'Small title (red)', {description: NOT_SHOWN}),
         lt('text', 'Text'),
       ],
     }),
@@ -290,36 +298,36 @@ export const expertise = defineType({
 
 export const about = defineType({
   name: 'about',
-  title: 'Über uns',
+  title: 'About us',
   type: 'document',
   fields: [
-    page('title', 'Seitentitel'),
-    labelText('intro', 'Einleitung'),
+    page('title', 'Page title'),
+    labelText('intro', 'Introduction'),
     defineField({
       name: 'cards',
-      title: 'Karten',
+      title: 'Cards',
       type: 'array',
-      description: 'Reihenfolge durch Ziehen ändern.',
+      description: 'Drag to change the order.',
       of: [
         defineArrayMember({
           type: 'object',
           name: 'card',
-          title: 'Karte',
+          title: 'Card',
           fields: [
-            ls('title', 'Titel'),
+            ls('title', 'Title'),
             lt('text', 'Text'),
-            defineField({name: 'painting', title: 'Gemälde', type: 'painting', validation: (r) => r.required()}),
+            defineField({name: 'painting', title: 'Painting', type: 'painting', validation: (r) => r.required()}),
             defineField({
               name: 'cta',
               title: 'Button',
               type: 'string',
               options: {
                 list: [
-                  {title: 'Kein Button', value: 'none'},
-                  {title: '«PRS Academy kennenlernen» → PRS Academy', value: 'academy'},
-                  {title: '«Uns kennenlernen» → Team', value: 'team'},
-                  {title: '«Expertise ansehen» → Expertise', value: 'overview'},
-                  {title: '«Aktuelles lesen» → LinkedIn', value: 'news'},
+                  {title: 'No button', value: 'none'},
+                  {title: '“Discover the PRS Academy” → PRS Academy', value: 'academy'},
+                  {title: '“Get to know us” → Team', value: 'team'},
+                  {title: '“View our expertise” → Expertise', value: 'overview'},
+                  {title: '“Read the news” → LinkedIn', value: 'news'},
                 ],
                 layout: 'radio',
               },
@@ -331,13 +339,13 @@ export const about = defineType({
       ],
     }),
   ],
-  preview: {prepare: () => ({title: 'Über uns'})},
+  preview: {prepare: () => ({title: 'About us'})},
 })
 
 export const COUNTRIES = [
-  {title: 'Schweiz', value: 'ch'},
-  {title: 'Slowenien', value: 'si'},
-  {title: 'Mexiko', value: 'mx'},
+  {title: 'Switzerland', value: 'ch'},
+  {title: 'Slovenia', value: 'si'},
+  {title: 'Mexico', value: 'mx'},
   {title: 'Peru', value: 'pe'},
   {title: 'Ecuador', value: 'ec'},
 ]
@@ -347,16 +355,16 @@ export const team = defineType({
   title: 'Team',
   type: 'document',
   groups: [
-    {name: 'people', title: 'Personen', default: true},
-    {name: 'texts', title: 'Texte'},
+    {name: 'people', title: 'People', default: true},
+    {name: 'texts', title: 'Texts'},
   ],
   fields: [
     defineField({
       name: 'members',
-      title: 'Personen',
+      title: 'People',
       type: 'array',
       group: 'people',
-      description: 'Die Website zeigt das Team bei jedem Besuch in zufälliger Reihenfolge.',
+      description: 'The website shows the team in a new random order on every visit.',
       of: [
         defineArrayMember({
           type: 'object',
@@ -367,48 +375,49 @@ export const team = defineType({
               name: 'name',
               title: 'Name',
               type: 'string',
-              description: 'Mit akademischem Titel, z. B. «Dr. Frank Cuypers».',
+              description: 'With academic title, e.g. “Dr. Frank Cuypers”.',
               validation: (r) => r.required(),
             }),
-            ls('title', 'Funktion', {description: 'z. B. «Aktuarin SAV».'}),
+            ls('title', 'Role', {description: 'e.g. “Actuary SAV”.'}),
             defineField({
               name: 'country',
-              title: 'Land',
+              title: 'Country',
               type: 'string',
               options: {list: COUNTRIES},
               validation: (r) => r.required(),
             }),
-            picture('photo', 'Foto', {description: 'Quadratisch gezeigt. Ohne Foto erscheinen die Initialen.'}),
+            picture('photo', 'Photo', {description: 'Shown square. Without a photo, a plain grey square is shown.'}),
             defineField({
               name: 'email',
-              title: 'E-Mail',
+              title: 'E-mail',
               type: 'string',
-              description: 'Leer: «E-Mail» schreibt an die allgemeine Adresse (Allgemein → E-Mail-Adresse für Anfragen).',
+              description:
+                'Empty: the envelope icon writes to the general address (General settings → E-mail address for enquiries).',
               validation: (r) => r.email(),
             }),
             defineField({
               name: 'linkedin',
-              title: 'LinkedIn-Profil',
+              title: 'LinkedIn profile',
               type: 'url',
-              description: 'Ohne Angabe führt «Lebenslauf» zur LinkedIn-Seite von PRS.',
+              description: 'Empty: the LinkedIn icon opens the PRS LinkedIn page.',
             }),
           ],
           preview: {select: {title: 'name', subtitle: 'title.de', media: 'photo'}},
         }),
       ],
     }),
-    page('title', 'Seitentitel', 'texts'),
-    ls('label', 'Kleiner Titel', {group: 'texts'}),
-    lt('text', 'Einleitung', {group: 'texts'}),
-    ls('cv', 'Beschriftung «Lebenslauf»', {group: 'texts'}),
-    ls('email', 'Beschriftung «E-Mail»', {group: 'texts'}),
+    page('title', 'Page title', 'texts'),
+    ls('label', 'Small title', {group: 'texts'}),
+    lt('text', 'Introduction', {group: 'texts'}),
+    ls('cv', 'Label “CV”', {group: 'texts', description: `${NOT_SHOWN} (The links are icons.)`}),
+    ls('email', 'Label “E-mail”', {group: 'texts', description: `${NOT_SHOWN} (The links are icons.)`}),
   ],
   preview: {prepare: () => ({title: 'Team'})},
 })
 
 const format = (name: string, title: string) =>
   titleText(name, title, {}, [
-    picture('image', 'Bild (optional)', {description: 'Querformat 610 × 433. Leer: graue Fläche.'}),
+    picture('image', 'Picture (optional)', {description: 'Landscape format, 610 × 433. Empty: a grey area.'}),
   ])
 
 export const academy = defineType({
@@ -416,67 +425,70 @@ export const academy = defineType({
   title: 'PRS Academy',
   type: 'document',
   fields: [
-    page('title', 'Seitentitel'),
-    labelText('intro', 'Einleitung'),
+    page('title', 'Page title'),
+    labelText('intro', 'Introduction'),
     defineField({
       name: 'stats',
-      title: 'Zahlen',
+      title: 'Figures',
       type: 'array',
-      description: 'Die Zahlen zählen beim Scrollen hoch.',
+      description: 'The figures count up when they come into view.',
       of: [
         stat,
       ],
     }),
-    ls('offer', 'Titel «Unser Angebot»', {description: 'Seit 2. Dez. 2026 nicht sichtbar; nur noch für Screenreader (Workshop und Seminar).'}),
+    ls('offer', 'Title “Our offer”', {
+      description: 'Not visible on the website; only read out by screen readers (before Workshop and Seminar).',
+    }),
     defineField({
       name: 'formats',
-      title: 'Workshop und Seminar',
+      title: 'Workshop and seminar',
       type: 'object',
       options: collapsible,
       fields: [format('workshop', 'Workshop'), format('seminar', 'Seminar')],
     }),
     defineField({
       name: 'curriculum',
-      title: 'Lehrplan (Liste der Themen)',
+      title: 'Curriculum (list of topics)',
       type: 'object',
-      description: 'Die Themen selbst werden unter «Lehrplan» gepflegt.',
+      description: 'The topics themselves are edited under “Curriculum”.',
       options: collapsible,
       fields: [
-        ls('title', 'Titel', {description: 'Links in der Einleitung über der Liste.'}),
+        ls('title', 'Title', {description: 'On the left of the introduction above the list.'}),
         lt('text', 'Text', {
-          description: 'Rechts in der Einleitung, über dem Button «Lehrplan ansehen» (im Entwurf noch ein Platzhalter, daher rot).',
+          description:
+            'On the right of the introduction, above the button “View the curriculum” (shown in red: still a placeholder in the design).',
         }),
-        ls('label', 'Kleiner Titel', {description: 'Seit 2. Dez. 2026 nicht angezeigt.'}),
+        ls('label', 'Small title', {description: NOT_SHOWN}),
       ],
     }),
-    labelText('enquiry', 'Anfrage (Ende der Seite)'),
+    labelText('enquiry', 'Enquiry (end of the page)'),
   ],
   preview: {prepare: () => ({title: 'PRS Academy'})},
 })
 
 export const curriculum = defineType({
   name: 'curriculum',
-  title: 'Lehrplan',
+  title: 'Curriculum',
   type: 'document',
   groups: [
-    {name: 'courses', title: 'Themen', default: true},
-    {name: 'texts', title: 'Texte'},
+    {name: 'courses', title: 'Topics', default: true},
+    {name: 'texts', title: 'Texts'},
   ],
   fields: [
     defineField({
       name: 'courses',
-      title: 'Themen',
+      title: 'Topics',
       type: 'array',
       group: 'courses',
-      description: 'Reihenfolge durch Ziehen ändern.',
+      description: 'Drag to change the order.',
       of: [
         defineArrayMember({
           type: 'object',
           name: 'course',
-          title: 'Thema',
+          title: 'Topic',
           fields: [
-            ls('title', 'Titel'),
-            lt('text', 'Beschreibung'),
+            ls('title', 'Title'),
+            lt('text', 'Description'),
             defineField({
               name: 'format',
               title: 'Format',
@@ -491,12 +503,13 @@ export const curriculum = defineType({
               },
               validation: (r) => r.required(),
             }),
-            defineField({name: 'hours', title: 'Stunden', type: 'number', validation: (r) => r.required().min(1)}),
+            defineField({name: 'hours', title: 'Hours', type: 'number', validation: (r) => r.required().min(1)}),
             defineField({
               name: 'anchor',
-              title: 'Anker',
+              title: 'Anchor',
               type: 'slug',
-              description: 'Kurzname in der Adresse (…/curriculum/#anker). Nach dem Veröffentlichen nicht mehr ändern.',
+              description:
+                'Short name in the web address (…/curriculum/#anchor). “Generate” makes it from the German title. Don’t change it once published: links to the topic would break.',
               options: {source: (_doc, ctx) => (ctx.parent as {title?: {de?: string}})?.title?.de ?? ''},
               validation: (r) => r.required(),
             }),
@@ -505,116 +518,118 @@ export const curriculum = defineType({
             select: {title: 'title.de', format: 'format', hours: 'hours'},
             prepare: ({title, format: f, hours}) => ({
               title,
-              subtitle: `${f === 'seminar' ? 'Seminar' : 'Workshop'} · ${hours ?? '?'} Stunden`,
+              subtitle: `${f === 'seminar' ? 'Seminar' : 'Workshop'} · ${hours ?? '?'} hours`,
             }),
           },
         }),
       ],
     }),
-    page('title', 'Seitentitel', 'texts'),
-    ls('label', 'Kleiner Titel', {group: 'texts'}),
-    lt('text', 'Einleitung', {group: 'texts'}),
-    labelText('enquiry', 'Anfrage (Ende der Seite)', {group: 'texts'}),
+    page('title', 'Page title', 'texts'),
+    ls('label', 'Small title', {group: 'texts'}),
+    lt('text', 'Introduction', {group: 'texts'}),
+    labelText('enquiry', 'Enquiry (end of the page)', {group: 'texts'}),
   ],
-  preview: {prepare: () => ({title: 'Lehrplan'})},
+  preview: {prepare: () => ({title: 'Curriculum'})},
 })
 
 export const contact = defineType({
   name: 'contact',
-  title: 'Kontakt',
+  title: 'Contact',
   type: 'document',
   fields: [
-    page('title', 'Seitentitel'),
-    ls('formLabel', 'Titel der Kontaktseite', {description: 'Links in der Einleitung, z. B. «Kontakt».'}),
-    lt('formIntro', 'Einleitung der Kontaktseite', {description: 'Text über dem Anfrageformular (rot, wie im Design).'}),
+    page('title', 'Page title'),
+    ls('formLabel', 'Title of the contact page', {description: 'On the left of the introduction, e.g. “Contact”.'}),
+    lt('formIntro', 'Introduction of the contact page', {description: 'Text above the enquiry form (red, as in the design).'}),
   ],
-  preview: {prepare: () => ({title: 'Kontakt'})},
+  preview: {prepare: () => ({title: 'Contact'})},
 })
 
 export const legal = defineType({
   name: 'legal',
-  title: 'Impressum & Datenschutz',
+  title: 'Imprint & privacy',
   type: 'document',
   fields: [
-    page('title', 'Seitentitel'),
-    lb('imprint', 'Impressum', {
-      description: 'Unter Firmenname, Adresse, Telefon und E-Mail. Leer: Hinweis, dass der Text folgt.',
+    page('title', 'Page title'),
+    lb('imprint', 'Imprint', {
+      description: 'Below the company name, address, phone and e-mail. Empty: a note says that the text will follow.',
     }),
-    lb('privacy', 'Datenschutzerklärung', {description: 'Leer: Hinweis, dass der Text folgt.'}),
+    lb('privacy', 'Privacy policy', {description: 'Empty: a note says that the text will follow.'}),
   ],
-  preview: {prepare: () => ({title: 'Impressum & Datenschutz'})},
+  preview: {prepare: () => ({title: 'Imprint & privacy'})},
 })
 
 export const event = defineType({
   name: 'event',
-  title: 'Kommende Veranstaltung',
+  title: 'Upcoming event',
   type: 'document',
   fields: [
     defineField({
       name: 'show',
-      title: 'Auf der Website zeigen',
+      title: 'Show on the website',
       type: 'boolean',
-      description: 'Erscheint auf den Seiten PRS Academy und Lehrplan.',
+      description:
+        'On: the event appears on the home page, the PRS Academy and Curriculum pages, and as a small banner at the bottom of every page.',
       initialValue: true,
     }),
     defineField({
       name: 'end',
-      title: 'Ende der Veranstaltung',
+      title: 'End of the event',
       type: 'datetime',
-      description: 'Danach verschwindet die Karte von selbst.',
+      description:
+        'The website does not hide the event by itself: switch off “Show on the website” once the event is over.',
       options: {dateFormat: 'DD.MM.YYYY', timeFormat: 'HH:mm'},
       validation: (r) => r.required(),
     }),
-    ls('label', 'Kleiner Titel', {description: 'z. B. «Kommende Veranstaltung».'}),
-    ls('date', 'Datum (wie angezeigt)', {description: 'z. B. «27. November – 7. Dezember 2026».'}),
-    ls('title', 'Titel'),
+    ls('label', 'Small title', {description: 'e.g. “Upcoming event”.'}),
+    ls('date', 'Date (as shown)', {description: 'e.g. “27 November – 7 December 2026”.'}),
+    ls('title', 'Title'),
     lt('text', 'Text'),
     defineField({
       name: 'meta',
-      title: 'Eckdaten',
+      title: 'Key facts',
       type: 'array',
-      description: 'z. B. «15 Stunden», «5 Termine», «Auf Spanisch».',
+      description: 'e.g. “15 hours”, “5 sessions”, “In Spanish”.',
       of: [defineArrayMember({type: 'localeString'})],
     }),
-    picture('image', 'Bild (optional)', {description: 'Leer: graue Fläche.'}),
+    picture('image', 'Picture (optional)', {description: 'Empty: a grey area.'}),
   ],
   preview: {select: {title: 'title.de', subtitle: 'date.de'}},
 })
 
 export const testimonials = defineType({
   name: 'testimonials',
-  title: 'Kundenstimmen',
+  title: 'Testimonials',
   type: 'document',
   fields: [
     defineField({
       name: 'items',
-      title: 'Kundenstimmen',
+      title: 'Testimonials',
       type: 'array',
-      description: 'Erscheinen auf der Startseite und auf der Seite PRS Academy. Reihenfolge durch Ziehen ändern.',
+      description: 'Shown on the home page and on the PRS Academy page. Drag to change the order.',
       of: [
         defineArrayMember({
           type: 'object',
           name: 'testimonial',
-          title: 'Kundenstimme',
-          fields: [lt('quote', 'Zitat'), ls('by', 'Person, Funktion, Unternehmen')],
+          title: 'Testimonial',
+          fields: [lt('quote', 'Quote'), ls('by', 'Person, role, company')],
           preview: {select: {title: 'by.de', subtitle: 'quote.de'}},
         }),
       ],
     }),
   ],
-  preview: {prepare: () => ({title: 'Kundenstimmen'})},
+  preview: {prepare: () => ({title: 'Testimonials'})},
 })
 
 export const clients = defineType({
   name: 'clients',
-  title: 'Kunden-Logos',
+  title: 'Client logos',
   type: 'document',
   fields: [
     defineField({
       name: 'items',
       title: 'Logos',
       type: 'array',
-      description: 'Laufen langsam durch, in dieser Reihenfolge. Reihenfolge durch Ziehen ändern.',
+      description: 'They scroll slowly across the page in this order. Drag to change the order.',
       of: [
         defineArrayMember({
           type: 'object',
@@ -626,14 +641,14 @@ export const clients = defineType({
               name: 'logo',
               title: 'Logo',
               type: 'image',
-              description: 'PNG oder SVG mit transparentem Hintergrund, in Schwarz/Grau. Wird 30 px hoch gezeigt.',
+              description: 'PNG or SVG with a transparent background, in black or grey. Shown 30 px high.',
               validation: (r) => r.required().assetRequired(),
             }),
             defineField({
               name: 'scale',
-              title: 'Grössenkorrektur',
+              title: 'Size correction',
               type: 'number',
-              description: '1 = normal. Kleiner als 1 verkleinert ein Logo, das zu gross wirkt (z. B. 0.95).',
+              description: '1 = normal. Below 1 makes a logo that looks too big smaller (e.g. 0.95).',
               initialValue: 1,
               validation: (r) => r.min(0.5).max(1.5),
             }),
@@ -643,42 +658,43 @@ export const clients = defineType({
       ],
     }),
   ],
-  preview: {prepare: () => ({title: 'Kunden-Logos'})},
+  preview: {prepare: () => ({title: 'Client logos'})},
 })
 
 export const offices = defineType({
   name: 'offices',
-  title: 'Standorte',
+  title: 'Offices',
   type: 'document',
   fields: [
     defineField({
       name: 'items',
-      title: 'Standorte',
+      title: 'Offices',
       type: 'array',
-      description: 'Erscheinen über der Fusszeile jeder Seite und auf der Seite Kontakt. Der erste Standort ist der Hauptsitz (Impressum).',
+      description:
+        'Shown in the grey band above the footer of every page. The first office is the head office (used in the imprint).',
       of: [
         defineArrayMember({
           type: 'object',
           name: 'office',
-          title: 'Standort',
+          title: 'Office',
           fields: [
-            ls('name', 'Name', {description: 'z. B. «Schweiz» oder «Lateinamerika».'}),
+            ls('name', 'Name', {description: 'e.g. “Switzerland” or “Latin America”.'}),
             defineField({
               name: 'address',
-              title: 'Adresse (Zeilen)',
+              title: 'Address (lines)',
               type: 'array',
               of: [defineArrayMember({type: 'string'})],
-              description: 'Eine Zeile pro Eintrag, z. B. «PRS», «Raingässli 1», «6300 Zug». Leer lassen, wenn nur Telefon.',
+              description: 'One line per entry, e.g. “PRS”, “Raingässli 1”, “6300 Zug”. Leave empty if there is only a phone number.',
             }),
-            ls('country', 'Land (unter der Adresse)', {required: false}),
-            defineField({name: 'phone', title: 'Telefon', type: 'string', validation: (r) => r.required()}),
+            ls('country', 'Country (below the address)', {required: false}),
+            defineField({name: 'phone', title: 'Phone', type: 'string', validation: (r) => r.required()}),
           ],
           preview: {select: {title: 'name.de', subtitle: 'phone'}},
         }),
       ],
     }),
   ],
-  preview: {prepare: () => ({title: 'Standorte'})},
+  preview: {prepare: () => ({title: 'Offices'})},
 })
 
 export const documentTypes = [

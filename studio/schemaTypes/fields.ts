@@ -1,11 +1,11 @@
 // Building blocks for the PRS content model: texts in German, English and Spanish side by side, pictures with
-// a crop and focus point, and paintings with their museum label.
+// a crop and focus point, and paintings with their museum label. The Studio itself is in English.
 import {defineArrayMember, defineField, defineType, type Rule} from 'sanity'
 
 export const LANGUAGES = [
-  {id: 'de', title: 'Deutsch'},
+  {id: 'de', title: 'German'},
   {id: 'en', title: 'English'},
-  {id: 'es', title: 'Español'},
+  {id: 'es', title: 'Spanish'},
 ] as const
 
 type Localized = Partial<Record<(typeof LANGUAGES)[number]['id'], unknown>> | undefined
@@ -15,13 +15,13 @@ const filled = (v: unknown) =>
 /** German is required (where the design needs the text); English and Spanish only warn: the site shows German until they are filled. */
 const localizedRules = (required: boolean) => (rule: Rule) => [
   rule.custom((v: Localized) =>
-    !required || filled(v?.de) ? true : 'Bitte den deutschen Text eingeben.',
+    !required || filled(v?.de) ? true : 'Please enter the German text.',
   ),
   rule
     .custom((v: Localized) =>
       !filled(v?.de) || (filled(v?.en) && filled(v?.es))
         ? true
-        : 'Englisch oder Spanisch fehlt – dort erscheint vorerst der deutsche Text.',
+        : 'English or Spanish is missing – the German text is shown there for now.',
     )
     .warning(),
 ]
@@ -43,17 +43,17 @@ export const localeBlock = localized('localeBlock', 'Text', {
     defineArrayMember({
       type: 'block',
       styles: [
-        {title: 'Absatz', value: 'normal'},
-        {title: 'Zwischentitel', value: 'h3'},
+        {title: 'Paragraph', value: 'normal'},
+        {title: 'Subheading', value: 'h3'},
       ],
       lists: [
-        {title: 'Aufzählung', value: 'bullet'},
-        {title: 'Nummeriert', value: 'number'},
+        {title: 'Bullet list', value: 'bullet'},
+        {title: 'Numbered list', value: 'number'},
       ],
       marks: {
         decorators: [
-          {title: 'Fett', value: 'strong'},
-          {title: 'Kursiv', value: 'em'},
+          {title: 'Bold', value: 'strong'},
+          {title: 'Italic', value: 'em'},
         ],
         annotations: [
           {
@@ -63,8 +63,9 @@ export const localeBlock = localized('localeBlock', 'Text', {
             fields: [
               defineField({
                 name: 'href',
-                title: 'Adresse',
+                title: 'Address',
                 type: 'url',
+                description: 'A web address (https://…), an e-mail address (mailto:…) or a phone number (tel:…).',
                 validation: (r) => r.uri({scheme: ['http', 'https', 'mailto', 'tel']}),
               }),
             ],
@@ -118,7 +119,7 @@ export const lb = (name: string, title: string, o: FieldOptions = {}) =>
     validation: localizedRules(o.required ?? false),
   })
 
-/** picture with crop and focus point ("Hotspot") */
+/** picture with crop and focus point ("hotspot") */
 export const picture = (name: string, title: string, o: FieldOptions = {}) =>
   defineField({
     name,
@@ -131,7 +132,7 @@ export const picture = (name: string, title: string, o: FieldOptions = {}) =>
     validation: o.required ? (r) => r.required().assetRequired() : undefined,
   })
 
-/** a section heading with its text: the "Einleitung" pattern of the design (small label, large text) */
+/** a section heading with its text: the "introduction" pattern of the design (small title, large text) */
 export const labelText = (name: string, title: string, o: FieldOptions & {labelTitle?: string} = {}) =>
   defineField({
     name,
@@ -140,7 +141,7 @@ export const labelText = (name: string, title: string, o: FieldOptions & {labelT
     description: o.description,
     group: o.group,
     options: {collapsible: true, collapsed: false},
-    fields: [ls('label', o.labelTitle ?? 'Kleiner Titel'), lt('text', 'Text')],
+    fields: [ls('label', o.labelTitle ?? 'Small title'), lt('text', 'Text')],
   })
 
 /** title + text (the cards of the design) */
@@ -152,35 +153,34 @@ export const titleText = (name: string, title: string, o: FieldOptions = {}, ext
     description: o.description,
     group: o.group,
     options: {collapsible: true, collapsed: false},
-    fields: [ls('title', 'Titel'), lt('text', 'Text'), ...extra],
+    fields: [ls('title', 'Title'), lt('text', 'Text'), ...extra],
   })
 
-/** A painting with its museum label. The caption "Titel, Künstler, Jahr" is shown bottom left on the picture. */
+/** A painting with its museum label. The caption "Title, Artist, Year" is shown bottom left on the picture. */
 export const painting = defineType({
   name: 'painting',
-  title: 'Gemälde',
+  title: 'Painting',
   type: 'object',
   options: {collapsible: true, collapsed: false},
   fields: [
-    picture('image', 'Bild', {
+    picture('image', 'Picture', {
       required: true,
-      description:
-        'Wird im Format 397 × 281 (Querformat) gezeigt. Mit dem Zuschneide-Werkzeug (Stift-Symbol) den sichtbaren Ausschnitt festlegen.',
+      description: 'Shown in landscape format, 397 × 281. Choose the visible part with the crop tool.',
     }),
-    ls('title', 'Titel des Werks'),
-    ls('artist', 'Künstler'),
-    ls('year', 'Jahr', {description: 'z. B. «1566» oder «um 1668–1670».'}),
+    ls('title', 'Title of the work'),
+    ls('artist', 'Artist'),
+    ls('year', 'Year', {description: 'e.g. “1566” or “c. 1668–1670”.'}),
     defineField({
       name: 'collection',
-      title: 'Sammlung / Museum',
+      title: 'Collection / museum',
       type: 'string',
-      description: 'Erscheint im Bildnachweis (Impressum-Seite).',
+      description: 'Shown in the image credits (on the imprint page).',
     }),
   ],
   preview: {
     select: {title: 'title.de', artist: 'artist.de', year: 'year.de', media: 'image'},
     prepare: ({title, artist, year, media}) => ({
-      title: title || 'Gemälde',
+      title: title || 'Painting',
       subtitle: [artist, year].filter(Boolean).join(', '),
       media,
     }),

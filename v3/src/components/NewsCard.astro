@@ -2,7 +2,8 @@
 // A news post as a tile (Figma "Aktuelles" and "Phone", 8 Dec, 22:29 UTC): in a grid of 0.6 px frames (edges shared
 // with the neighbours are one line), the title, the picture (the grey box while there is none), the date, the
 // beginning of the text (whole sentences) and "Mehr lesen", 30 px apart, 26 px from the frame (phones 20 px). On the
-// news page, and in the row of other posts under a post. The title and text are in the post's language. The tile is
+// news page, and in the row of other posts under a post. Only the button opens the post: the title is not a link,
+// like the titles of the site's other tiles (requested on 8 Dec). The title and text are in the post's language. The tile is
 // a subgrid of its row (global.css, "news"): titles of one to three lines, the pictures and dates of a row stay on
 // one line, as in the file, where every title has one line.
 import CardImage from './CardImage.astro';
@@ -19,7 +20,7 @@ const c = getContent(lang);
 const url = newsHref(lang, post.slug);
 ---
 <article class="news-tile">
-  <h2 class="h4" lang={post.lang}><a class="link" href={url}>{post.title}</a></h2>
+  <h2 class="h4" lang={post.lang}>{post.title}</h2>
   <CardImage img={post.image} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 397px, (min-width: 1100px) calc(31.2vw - 52px), (min-width: 640px) calc(46.8vw - 52px), calc(100vw - 80px)" />
   <p class="b4"><time datetime={post.date}>{formatDate(lang, post.date)}</time></p>
   <div class="news-tile__end">

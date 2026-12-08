@@ -243,6 +243,8 @@ from 640 to 1099 px, the phone layout below 640 px.
   65*). Only when the first sentence alone is longer is it cut after a word, with "…". At most six lines.
 - Post: the row of other posts uses the same tiles, 46 px from the sides (phones 20 px). Its frame stays whole while
   the row moves.
+- The tiles' titles are no longer links (requested on 8 Dec, to match the titles of the site's other tiles): only
+  *Mehr lesen* opens a post.
 
 **Revision of 8 Dec, evening (to 19:13 UTC; v3)**
 - Header, search bar, menu and event banner: the magnifier, the menu lines and the crosses are drawn with 1 px lines

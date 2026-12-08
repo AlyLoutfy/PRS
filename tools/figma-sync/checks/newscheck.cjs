@@ -43,7 +43,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
       const cap = (el) => { const x = r(el), cs = getComputedStyle(el); return { ...x, t: x.t - parseFloat(cs.marginTop), b: x.b + parseFloat(cs.marginBottom) }; };
       const tiles = [...document.querySelectorAll('.news-tile')].map((t) => ({
         box: r(t), title: cap(t.querySelector('h2')), pic: r(t.querySelector('.card__media')), date: cap(t.querySelector('.b4')),
-        text: cap(t.querySelector('.news-tile__text')), words: t.querySelector('.news-tile__text').textContent.trim(), btn: r(t.querySelector('.btn')), label: t.querySelector('.btn').textContent.trim(),
+        text: cap(t.querySelector('.news-tile__text')), words: t.querySelector('.news-tile__text').textContent.trim(), btn: r(t.querySelector('.btn')), label: t.querySelector('.btn').textContent.trim(), links: t.querySelectorAll('a[href]').length, btnLink: t.querySelector('.btn').matches('a[href]'),
       }));
       const q = (s) => document.querySelector(s);
       return {
@@ -73,7 +73,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     const rows = []; for (let i = 0; i < g.tiles.length; i += per) rows.push(g.tiles.slice(i, i + per));
     check(rows.every((row) => row.every((t) => near(t.pic.t, row[0].pic.t) && near(t.box.h, row[0].box.h))), `${w}: in each row the pictures on one line, the frames equally high`);
     check(rows.every((row) => row.some((t) => near(t.pic.t - t.title.b, 30))), `${w}: 30 px below the longest title of a row`);
-    check(g.tiles.every((t) => t.label === 'Mehr lesen'), `${w}: "Mehr lesen" on every tile`);
+    check(g.tiles.every((t) => t.label === 'Mehr lesen' && t.btnLink && t.links === 1), `${w}: "Mehr lesen" on every tile, its only link (the title is not one)`);
     check(t0.words === FRANK && g.tiles.every((t) => /[.!?…]["'”’»)]?$/.test(t.words) && t.words.length <= 172), `${w}: texts in whole sentences (Frank's as in the file)`, t0.words.slice(0, 40));
     const last = g.tiles[g.tiles.length - 1];
     check(near(g.offices.t - last.box.b, phone ? 40 : 60), `${w}: offices band ${phone ? 40 : 60} px below the last row`, (g.offices.t - last.box.b).toFixed(1));

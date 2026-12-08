@@ -2,7 +2,7 @@
 // cms/news.json, which cms/import-news.mjs then writes to Sanity.
 //
 //   node cms/scrape-news.mjs          the 16 posts below (SLUGS)
-//   node cms/scrape-news.mjs --all    every published post of the old blog (107 on 8 Dec 2026), newest first;
+//   node cms/scrape-news.mjs --all    every published post of the old blog, newest first;
 //                                     check LANGUAGE below first: the old blog marks every post as English, but
 //                                     some older ones are in Spanish or German
 //

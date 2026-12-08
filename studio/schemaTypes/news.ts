@@ -1,0 +1,279 @@
+// News: the posts of the news page (Website → News). Unlike the pages, these are many documents: editors create,
+// publish, unpublish and delete them. A post is not translated: its one text is shown unchanged on the German,
+// English and Spanish site; "Language of the post" tells browsers and screen readers which language it is in.
+// The texts of the news page itself (title, introduction) are in German, English and Spanish: the singleton
+// "newsPage" (in documents.ts' list, so it has a fixed id and cannot be deleted).
+import {defineArrayMember, defineField, defineType} from 'sanity'
+import {DocumentTextIcon} from '@sanity/icons/DocumentText'
+import {labelText, ls} from './fields'
+
+/** the old blog's categories; the website shows their names in the visitor's language */
+export const NEWS_CATEGORIES = [
+  {title: 'News', value: 'news'},
+  {title: 'Interviews', value: 'interviews'},
+  {title: 'Publications', value: 'publications'},
+  {title: 'Workshops', value: 'workshops'},
+]
+
+export const POST_LANGUAGES = [
+  {title: 'English', value: 'en'},
+  {title: 'German', value: 'de'},
+  {title: 'Spanish', value: 'es'},
+]
+
+const imageDescription = defineField({
+  name: 'alt',
+  title: 'Image description',
+  type: 'string',
+  description:
+    'For screen readers and search engines: what does the picture show? Leave empty if the picture only decorates.',
+})
+
+/** a picture inside the text, with an optional caption below it */
+const bodyImage = defineArrayMember({
+  type: 'image',
+  name: 'image',
+  title: 'Picture',
+  options: {hotspot: true},
+  fields: [
+    defineField({
+      name: 'caption',
+      title: 'Caption (optional)',
+      type: 'string',
+      description: 'Shown below the picture.',
+    }),
+    imageDescription,
+  ],
+})
+
+export const news = defineType({
+  name: 'news',
+  title: 'News post',
+  type: 'document',
+  icon: DocumentTextIcon,
+  fields: [
+    defineField({
+      name: 'title',
+      title: 'Title',
+      type: 'string',
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'slug',
+      title: 'Web address',
+      type: 'slug',
+      description:
+        'The end of the post’s web address (…/news/web-address/). Click “Generate” to make it from the title. Don’t change it once the post is published: links to it would stop working.',
+      options: {source: 'title', maxLength: 96},
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'date',
+      title: 'Date',
+      type: 'datetime',
+      description: 'Shown with the post. The news page lists the newest post first.',
+      options: {dateFormat: 'DD.MM.YYYY', timeFormat: 'HH:mm'},
+      initialValue: () => new Date().toISOString(),
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'author',
+      title: 'Author (optional)',
+      type: 'string',
+      description: 'Shown next to the date, e.g. “Stéphane Gartenmann”.',
+    }),
+    defineField({
+      name: 'lang',
+      title: 'Language of the post',
+      type: 'string',
+      description:
+        'The language the post is written in. Posts are not translated: the same text appears on the German, English and Spanish website.',
+      options: {list: POST_LANGUAGES, layout: 'radio', direction: 'horizontal'},
+      initialValue: 'en',
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'categories',
+      title: 'Categories (optional)',
+      type: 'array',
+      description: 'Shown with the date. The website shows them in the visitor’s language.',
+      of: [defineArrayMember({type: 'string'})],
+      options: {list: NEWS_CATEGORIES, layout: 'grid'},
+    }),
+    defineField({
+      name: 'mainImage',
+      title: 'Main picture (optional)',
+      type: 'image',
+      description:
+        'Shown on the news page, in landscape format (397 × 281); choose the visible part with the crop tool. Empty: a grey area. To show a picture in the post itself, add it to the text below.',
+      options: {hotspot: true},
+      fields: [imageDescription],
+    }),
+    defineField({
+      name: 'body',
+      title: 'Text',
+      type: 'array',
+      description:
+        'Paragraphs, subheadings, lists, bold, italic and links; “+” adds a picture, a picture gallery, a YouTube video or a file to download. Shift + Enter starts a new line inside a paragraph.',
+      validation: (r) => r.required(),
+      of: [
+        defineArrayMember({
+          type: 'block',
+          styles: [
+            {title: 'Paragraph', value: 'normal'},
+            {title: 'Subheading', value: 'h2'},
+            {title: 'Smaller subheading', value: 'h3'},
+          ],
+          lists: [
+            {title: 'Bullet list', value: 'bullet'},
+            {title: 'Numbered list', value: 'number'},
+          ],
+          marks: {
+            decorators: [
+              {title: 'Bold', value: 'strong'},
+              {title: 'Italic', value: 'em'},
+            ],
+            annotations: [
+              {
+                name: 'link',
+                title: 'Link',
+                type: 'object',
+                fields: [
+                  defineField({
+                    name: 'href',
+                    title: 'Address',
+                    type: 'url',
+                    description: 'A web address (https://…), an e-mail address (mailto:…) or a phone number (tel:…).',
+                    validation: (r) => r.uri({scheme: ['http', 'https', 'mailto', 'tel']}),
+                  }),
+                ],
+              },
+              {
+                name: 'language',
+                title: 'Other language',
+                type: 'object',
+                description: 'Marks a passage written in another language than the post.',
+                fields: [
+                  defineField({
+                    name: 'lang',
+                    title: 'Language of this passage',
+                    type: 'string',
+                    options: {list: POST_LANGUAGES, layout: 'radio', direction: 'horizontal'},
+                    validation: (r) => r.required(),
+                  }),
+                ],
+              },
+            ],
+          },
+        }),
+        bodyImage,
+        defineArrayMember({
+          type: 'object',
+          name: 'gallery',
+          title: 'Picture gallery',
+          fields: [
+            defineField({
+              name: 'images',
+              title: 'Pictures',
+              type: 'array',
+              description:
+                'Shown side by side in landscape format (one below the other on phones). Drag to change the order.',
+              of: [bodyImage],
+              options: {layout: 'grid'},
+              validation: (r) => r.required().min(1),
+            }),
+          ],
+          preview: {
+            select: {images: 'images', media: 'images.0'},
+            prepare: ({images, media}) => ({
+              title: 'Picture gallery',
+              subtitle: `${Object.keys(images ?? {}).length} pictures`,
+              media,
+            }),
+          },
+        }),
+        defineArrayMember({
+          type: 'object',
+          name: 'video',
+          title: 'YouTube video',
+          fields: [
+            defineField({
+              name: 'url',
+              title: 'YouTube address',
+              type: 'url',
+              description: 'e.g. https://youtu.be/… or https://www.youtube.com/watch?v=…',
+              validation: (r) =>
+                r
+                  .required()
+                  .custom((v?: string) =>
+                    !v || /(youtu\.be\/|youtube\.com\/(watch\?v=|embed\/|shorts\/))[\w-]{6,}/.test(v)
+                      ? true
+                      : 'Please enter the address of a YouTube video.',
+                  ),
+            }),
+            defineField({
+              name: 'title',
+              title: 'Title of the video',
+              type: 'string',
+              description: 'Read out by screen readers.',
+            }),
+          ],
+          preview: {
+            select: {title: 'title', subtitle: 'url'},
+            prepare: ({title, subtitle}) => ({title: title || 'YouTube video', subtitle}),
+          },
+        }),
+        defineArrayMember({
+          type: 'object',
+          name: 'download',
+          title: 'File to download',
+          fields: [
+            defineField({
+              name: 'file',
+              title: 'File',
+              type: 'file',
+              description: 'e.g. a PDF.',
+              validation: (r) => r.required().assetRequired(),
+            }),
+            defineField({
+              name: 'title',
+              title: 'Link text',
+              type: 'string',
+              description: 'e.g. the name of the document. Empty: the file name.',
+            }),
+          ],
+          preview: {
+            select: {title: 'title', subtitle: 'file.asset.originalFilename'},
+            prepare: ({title, subtitle}) => ({title: title || subtitle || 'File', subtitle: 'File to download'}),
+          },
+        }),
+      ],
+    }),
+  ],
+  orderings: [{title: 'Date, newest first', name: 'dateDesc', by: [{field: 'date', direction: 'desc'}]}],
+  preview: {
+    select: {title: 'title', date: 'date', media: 'mainImage'},
+    prepare: ({title, date, media}) => ({
+      title,
+      subtitle: date
+        ? new Date(date).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'})
+        : 'No date',
+      media,
+    }),
+  },
+})
+
+/** the news page's own texts (DE / EN / ES); the posts are separate documents */
+export const newsPage = defineType({
+  name: 'newsPage',
+  title: 'News page',
+  type: 'document',
+  fields: [
+    ls('title', 'Page title', {description: 'Shown in the browser tab and in search results.'}),
+    labelText('intro', 'Introduction', {
+      description:
+        'At the top of the news page: a small title on the left, the text on the right. The posts follow below.',
+    }),
+  ],
+  preview: {prepare: () => ({title: 'News page'})},
+})

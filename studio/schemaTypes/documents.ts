@@ -3,6 +3,7 @@
 // code, so nothing here can break the design. The Studio's labels and hints are in English.
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {labelText, lb, ls, lt, picture, titleText} from './fields'
+import {newsPage} from './news'
 
 const collapsible = {collapsible: true, collapsed: false}
 
@@ -73,7 +74,7 @@ export const settings = defineType({
         ls('academyPrs', '“Discover the PRS Academy”', {description: 'About us, card “Our story”'}),
         ls('team', '“Get to know us”', {description: 'About us, card “Our team”'}),
         ls('overview', '“View our expertise”', {description: 'About us, card “Expertise”'}),
-        ls('news', '“Read the news”', {description: 'About us, card “News” (opens the PRS LinkedIn page)'}),
+        ls('news', '“Read the news”', {description: 'About us, card “News” (opens the news page)'}),
         ls('academyFull', '“Discover the PRS Academy” (Expertise)', {description: 'Expertise, card “PRS Academy”'}),
         ls('reviews', '“Read client reviews”', {
           description: 'Expertise, introduction “Our clients” (computers only); leads to the testimonials on the home page',
@@ -327,7 +328,7 @@ export const about = defineType({
                   {title: '“Discover the PRS Academy” → PRS Academy', value: 'academy'},
                   {title: '“Get to know us” → Team', value: 'team'},
                   {title: '“View our expertise” → Expertise', value: 'overview'},
-                  {title: '“Read the news” → LinkedIn', value: 'news'},
+                  {title: '“Read the news” → News page', value: 'news'},
                 ],
                 layout: 'radio',
               },
@@ -705,6 +706,7 @@ export const documentTypes = [
   about,
   team,
   contact,
+  newsPage,
   legal,
   event,
   testimonials,

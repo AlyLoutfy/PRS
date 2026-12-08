@@ -1,5 +1,6 @@
-// The Studio's left-hand menu: the pages in the order of the website's navigation, then the parts that appear
-// on several pages, then the settings. Each entry opens its one document.
+// The Studio's left-hand menu: the pages in the order of the website's navigation, then the news posts, then the
+// parts that appear on several pages, then the settings. Each page entry opens its one document; "News" opens the
+// list of posts (newest first), where posts are created and deleted.
 import type {StructureResolver} from 'sanity/structure'
 import {BookIcon} from '@sanity/icons/Book'
 import {CalendarIcon} from '@sanity/icons/Calendar'
@@ -9,6 +10,7 @@ import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {EnvelopeIcon} from '@sanity/icons/Envelope'
 import {HomeIcon} from '@sanity/icons/Home'
 import {ImagesIcon} from '@sanity/icons/Images'
+import {ComposeIcon} from '@sanity/icons/Compose'
 import {InfoOutlineIcon} from '@sanity/icons/InfoOutline'
 import {PinIcon} from '@sanity/icons/Pin'
 import {StarIcon} from '@sanity/icons/Star'
@@ -24,6 +26,7 @@ const pages: Entry[] = [
   ['curriculum', 'Curriculum', ThListIcon],
   ['about', 'About us', InfoOutlineIcon],
   ['team', 'Team', UsersIcon],
+  ['newsPage', 'News page', DocumentTextIcon],
   ['contact', 'Contact', EnvelopeIcon],
   ['legal', 'Imprint & privacy', DocumentTextIcon],
 ]
@@ -46,6 +49,17 @@ export const structure: StructureResolver = (S) => {
     .title('Website')
     .items([
       ...pages.map(item),
+      S.divider(),
+      S.listItem()
+        .id('news')
+        .title('News')
+        .icon(ComposeIcon)
+        .schemaType('news')
+        .child(
+          S.documentTypeList('news')
+            .title('News posts')
+            .defaultOrdering([{field: 'date', direction: 'desc'}]),
+        ),
       S.divider(),
       ...shared.map(item),
       S.divider(),

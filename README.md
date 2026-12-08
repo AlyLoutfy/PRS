@@ -230,6 +230,15 @@ more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
 
+**Revision of 8 Dec, evening (to 19:13 UTC; v3)**
+- Header, search bar, menu and event banner: the magnifier, the menu lines and the crosses are drawn with 1 px lines
+  (were 1.75 px).
+- Team: the envelope's lines are 1 px (were 0.6 px). The filter opens to one row: three 19 px boxes, each with its
+  19 px icon 15 px to the right, 60 px apart (phones 40 px), 30 px below *Filter* and 30 px above the portraits
+  (phones 20 px).
+- Lehrplan: 90 px (was 60 px) below the enquiry introduction at the end of the page, on desktop and iPad.
+- Check: `tools/figma-sync/checks/filtercheck.cjs` (team filter at 1440, 834 and 390 px).
+
 **Revision of 7 Dec, evening (16:42–19:30 UTC; v3)**
 - Home hero, first heading: the designer corrected the typo "angewant" to "angewandt". The German heading now reads
   "Wissen wird stärker, wenn es angewandt, hinterfragt und geteilt wird." (in Sanity, which had "angewendet" from the
@@ -468,7 +477,7 @@ from 640 to 1099 px, the phone layout below 640 px.
   Hoover*) with title, painter and year in white on it (touch screens: while a finger is on it or after a tap, 3 Dec).
 - Team: 12 people with the photos of the Figma file (3 Dec; grey square without one), in a new random order on
   every load (Carla Bellido Balbuena removed). Above them *Filter* (Figma *Filter*, *Filter Container* and the phone
-  variants, 8 Dec) opens three choices shown as icons: random order (the default; ticking it again shuffles again),
+  variants, 8 Dec) opens a row of three choices shown as icons: random order (the default; ticking it again shuffles again),
   A–Z by surname, and by country (Switzerland, Peru, Mexico, Slovenia, Ecuador as in the Figma frame, A–Z within
   each). The open list pushes the portraits down; the ticked box looks like the contact form's. Without JavaScript
   there is no filter and the people keep the Studio's order.

@@ -465,16 +465,17 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .member .h4 { font-size: 18px; line-height: 1.5; } /* names 18/27 (3 Dec, all sizes) */
 .member__lines > .member__in, .member__lines > .member__mail { display: flex; margin-block: 0; } /* icons, not text lines */
 .member__in img { display: block; width: 14px; height: 13px; object-fit: cover; } /* the LinkedIn logo, 14 × 13 px */
-.member__mail svg { display: block; width: 16px; height: 13px; fill: none; stroke: currentColor; stroke-width: 0.6; } /* envelope */
+.member__mail svg { display: block; width: 16px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1; } /* envelope (1 px since 8 Dec) */
 @media (hover: hover) { .member__in a:hover { opacity: 0.7; } }
 @media (hover: hover) { .member__links a:hover { color: var(--green); } }
 
 /* ------------------------------------------------------------------ team filter (Figma "Filter", "Filter Container", 8 Dec) */
 /* "Filter ▾" (16 px, green; the arrow 10 × 5 px, 1.6 px, 30 px to its right) on the portraits' left edge, its text
-   1 px below the introduction (phone: at the top of the section) and 30 px (phone 20 px) above the portraits. Open: the
-   three choices below it, 30 px apart, 60 px (phone 40 px) below the bar's text and 60 px (phone 40 px) above the
-   portraits; each a 24 px box (0.6 px green line, corners 2 px; ticked: green with a white tick, like the contact
-   form's box) with its 24 px icon 15 px to the right. Phone: Figma "Phone" (Variant23 closed, Variant24 open). */
+   1 px below the introduction (phone: at the top of the section) and 30 px (phone 20 px) above the portraits. Open
+   (8 Dec, evening, "Filter Container" 1440 × 49): the three choices in one row, 30 px (phone 20 px) below the bar's
+   text and 30 px (phone 20 px) above the portraits, 60 px (phone 40 px) apart; each a 19 px box (0.6 px green line,
+   corners 2 px; ticked: green with a white tick, like the contact form's box) with its 19 px icon 15 px to the right.
+   Phone: Figma "Phone" (Variant23 closed, Variant24 open). */
 .team-filter { display: flex; flex-direction: column; align-items: flex-start; max-width: 1346px; margin: 0 auto 30px; } /* no line box around the button */
 .team-filter[hidden], .team-filter__panel[hidden] { display: none; }
 .team-filter__toggle {
@@ -485,19 +486,18 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .team-filter__chevron { display: block; width: 13px; height: 8px; margin-inline: -1.5px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: square; transition: transform 0.2s var(--ease); }
 .team-filter__toggle[aria-expanded='true'] .team-filter__chevron { transform: rotate(180deg); }
 .team-filter__toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
-.team-filter__panel { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; min-inline-size: 0; margin: 0; padding: 60px 0 30px; border: 0; }
+.team-filter__panel { display: flex; flex-wrap: wrap; align-items: center; gap: 60px; min-inline-size: 0; margin: 0; padding: 30px 0 0; border: 0; }
 .team-filter__choice { display: flex; align-items: center; gap: 15px; cursor: pointer; }
 .team-filter__choice input {
-  appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 0.6px solid var(--green); border-radius: 2px;
+  appearance: none; flex: none; width: 19px; height: 19px; margin: 0; border: 0.6px solid var(--green); border-radius: 2px;
   background: var(--white); cursor: pointer; transition: background-color 0.2s var(--ease);
 }
 .team-filter__choice input:checked {
-  background: var(--green) no-repeat center / 16px 16px
+  background: var(--green) no-repeat center / 13px 13px
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.3l3.2 3.2L12 3.6' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E");
 }
 .team-filter__choice input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-.team-filter__icon { display: block; flex: none; width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 1; transition: stroke 0.2s var(--ease), fill 0.2s var(--ease); }
-.team-filter__icon circle { fill: none; }
+.team-filter__icon { display: block; flex: none; width: 19px; height: 19px; fill: none; stroke: var(--ink); stroke-width: 1; transition: stroke 0.2s var(--ease), fill 0.2s var(--ease); }
 .team-filter__glyph { fill: var(--ink); stroke: none; }
 @media (hover: hover) {
   .team-filter__choice:hover .team-filter__icon { stroke: var(--green); }
@@ -506,7 +506,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 @media (max-width: 639px) {
   .team-filter { margin-bottom: 20px; }
   .team-filter__toggle { height: 12px; }
-  .team-filter__panel { padding: 40px 0 20px; }
+  .team-filter__panel { gap: 40px; padding-top: 20px; }
 }
 
 /* ------------------------------------------------------------------ offices (Figma "Kontakt") + footer */

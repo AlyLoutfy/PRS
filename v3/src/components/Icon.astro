@@ -1,6 +1,7 @@
 ---
 // Icons of the Figma "Icons" component set and the arrow components, drawn with the design's geometry
-// (stroke widths as in the instances: 1.75 in the navigation, 1.5 in the arrows). As in Figma, whose icon components
+// (stroke widths as in the instances: 1 in the navigation, the search bar and the banner's cross since 8 Dec, 1.75
+// before; 1.5 in the arrows). As in Figma, whose icon components
 // do not clip, the strokes may reach a little past the icon's box (the magnifier's circle by 0.9 px): every icon draws
 // outside its viewBox (overflow visible), so it is never cut off, wherever it sits (4 Dec: the search bar's magnifier
 // was clipped there).
@@ -12,23 +13,23 @@ const { name, class: cls } = Astro.props;
 ---
 {name === 'search' && (
   <svg class={cls} overflow="visible" viewBox="0 0 13 13" width="13" height="13" fill="none" aria-hidden="true">
-    <circle cx="5.665" cy="5.665" r="5.665" stroke="currentColor" stroke-width="1.75" />
-    <path d="M9.68 9.68 12.75 12.75" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" />
+    <circle cx="5.665" cy="5.665" r="5.665" stroke="currentColor" stroke-width="1" />
+    <path d="M9.68 9.68 12.75 12.75" stroke="currentColor" stroke-width="1" stroke-linecap="square" />
   </svg>
 )}
 {name === 'menu' && (
   <svg class={cls} overflow="visible" viewBox="0 0 22 13" width="22" height="13" fill="none" aria-hidden="true">
-    <g class="lines" stroke="currentColor" stroke-width="1.75">
+    <g class="lines" stroke="currentColor" stroke-width="1">
       <path d="M0 1h22M0 6.5h22M0 12h22" />
     </g>
-    <g class="x" stroke="currentColor" stroke-width="1.75">
+    <g class="x" stroke="currentColor" stroke-width="1">
       <path d="M9 0l13 13M22 0 9 13" />
     </g>
   </svg>
 )}
 {name === 'cross' && (
   <svg class={cls} overflow="visible" viewBox="0 0 13 13" width="13" height="13" fill="none" aria-hidden="true">
-    <path d="M0 0l13 13M13 0 0 13" stroke="currentColor" stroke-width="1.75" />
+    <path d="M0 0l13 13M13 0 0 13" stroke="currentColor" stroke-width="1" />
   </svg>
 )}
 {name === 'close' && (

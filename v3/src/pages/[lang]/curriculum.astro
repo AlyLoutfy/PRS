@@ -39,7 +39,8 @@ const k = c.curriculum;
 
   <EventCard lang={lang} space={{ d: [125, 5], p: [100, 5] }} />
 
-  <Intro label={k.enquiry.label} largeLabel space={{ d: [150, 60], p: [120, 40] }}>
+  {/* 90 px below on desktop and iPad since 8 Dec, evening (60 before) */}
+  <Intro label={k.enquiry.label} largeLabel space={{ d: [150, 90], p: [120, 40] }}>
     <p class="intro__text">{k.enquiry.text}</p>
     <Button href={enquiry(lang, c.curriculum.title)} label={c.buttons.enquiry} />
   </Intro>

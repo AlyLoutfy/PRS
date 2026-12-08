@@ -1,0 +1,79 @@
+// Team filter: positions against Figma (bar 44/32 px; open: one row of 19 px boxes, 113/93 px apart, icon 34 px right
+// of the box, 30/20 px below the bar's text and above the portraits),
+// the three orders, re-shuffle, keyboard. usage: node filtercheck.cjs <base> <outdir>
+const { chromium } = require('playwright');
+const base = process.argv[2], out = process.argv[3];
+let bad = 0;
+const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${info ? ` (${info})` : ''}`); };
+const AZ = ['Lucas Arceo Adaui', 'José Borrego', 'Moja Buholzer', 'Oscar Cerdán', 'Dr. Frank Cuypers', 'Prof. Dr. Michel Dacorogna', 'Simone Dalessi', 'Stéphane Gartenmann', 'Bor Harej', 'Rebeca Juárez', 'Guido Monteverde', 'Dr. Olivier Steiger'];
+(async () => {
+  const b = await chromium.launch();
+  for (const [w, h] of [[1440, 900], [834, 1112], [390, 844]]) {
+    const phone = w < 640;
+    const p = await b.newPage({ viewport: { width: w, height: h } });
+    await p.addInitScript(() => { try { sessionStorage.setItem('prs-intro', '1'); } catch {} });
+    await p.goto(base + '/de/team/', { waitUntil: 'networkidle' });
+    await p.waitForTimeout(800);
+    const m = () => p.evaluate(() => {
+      const r = (el) => el && el.getBoundingClientRect();
+      const sec = r(document.querySelector('.team')), tg = r(document.querySelector('.team-filter__toggle')), grid = r(document.querySelector('.team__grid'));
+      const inputs = [...document.querySelectorAll('.team-filter__choice input')].map(r), icons = [...document.querySelectorAll('.team-filter__icon')].map(r);
+      const names = [...document.querySelectorAll('.member .h4')].map((e) => e.textContent.trim());
+      const countries = [...document.querySelectorAll('.member')].map((e) => e.dataset.country).join('');
+      const filter = document.querySelector('[data-team-filter]');
+      const label = document.querySelector('.team-filter__label');
+      const cs = getComputedStyle(label);
+      return { sec: sec.top, secPad: parseFloat(getComputedStyle(document.querySelector('.team')).paddingTop), tgTop: tg.top, tgH: tg.height, tgLeft: tg.left, gridTop: grid.top, gridLeft: grid.left,
+        inputs: inputs.map((x) => [Math.round(x.left), Math.round(x.top * 10) / 10, x.width, x.height]), icons: icons.map((x) => [Math.round(x.left), Math.round(x.top * 10) / 10]),
+        names, countries, hidden: filter.hidden, color: cs.color, font: cs.fontSize + ' ' + cs.fontWeight, expanded: document.querySelector('.team-filter__toggle').getAttribute('aria-expanded'),
+        chevron: getComputedStyle(document.querySelector('.team-filter__chevron')).transform };
+    });
+    let a = await m();
+    const top = a.sec + a.secPad;
+    check(!a.hidden && a.color === 'rgb(94, 138, 104)' && a.font === '16px 400', `${w}: filter shown, "Filter" 16 px regular, green`, `${a.color} ${a.font}`);
+    check(Math.abs(a.tgTop - top) < 0.6 && Math.abs(a.tgH - (phone ? 12 : 14)) < 0.6, `${w}: bar at the top of the section, ${phone ? 12 : 14} px high`, `top ${(a.tgTop - top).toFixed(1)}, h ${a.tgH}`);
+    check(Math.abs(a.gridTop - a.tgTop - (phone ? 32 : 44)) < 0.6, `${w}: portraits ${phone ? 32 : 44} px below the bar's top (Figma)`, (a.gridTop - a.tgTop).toFixed(1));
+    check(Math.abs(a.tgLeft - a.gridLeft) < 0.6, `${w}: "Filter" on the portraits' left edge`, `${a.tgLeft} / ${a.gridLeft}`);
+    await p.click('.team-filter__toggle');
+    await p.waitForTimeout(400);
+    a = await m();
+    const pitch = a.inputs[1][0] - a.inputs[0][0];
+    check(a.expanded === 'true' && a.chevron !== 'none', `${w}: opens; arrow turned`, a.chevron.slice(0, 30));
+    check(Math.abs(a.inputs[0][1] - (a.tgTop + a.tgH) - (phone ? 20 : 30)) < 0.6, `${w}: the row ${phone ? 20 : 30} px below the bar's text`, (a.inputs[0][1] - (a.tgTop + a.tgH)).toFixed(1));
+    check(Math.abs(pitch - (phone ? 93 : 113)) < 0.6 && a.inputs.every((x) => x[2] === 19 && x[3] === 19 && Math.abs(x[1] - a.inputs[0][1]) < 0.1) && a.inputs[0][0] === Math.round(a.tgLeft), `${w}: boxes 19 px in one row, ${phone ? 40 : 60} px between the choices`, `pitch ${pitch}`);
+    check(a.icons.every((ic, i) => ic[0] - a.inputs[i][0] === 34 && Math.abs(ic[1] - a.inputs[i][1]) < 0.6), `${w}: icons 15 px right of the boxes`, JSON.stringify(a.icons[0]));
+    check(Math.abs(a.gridTop - a.tgTop - (phone ? 71 : 93)) < 1, `${w}: portraits pushed down by the row (${phone ? 20 : 30} px below it)`, (a.gridTop - a.tgTop).toFixed(1));
+    if (w === 1440) await p.screenshot({ path: `${out}/open-1440.png`, clip: { x: 0, y: Math.max(0, a.tgTop - 80), width: 1440, height: 300 } });
+    if (w === 390) await p.screenshot({ path: `${out}/open-390.png`, clip: { x: 0, y: Math.max(0, a.tgTop - 60), width: 390, height: 260 } });
+    // orders
+    await p.click('.team-filter__choice:nth-of-type(2)');
+    a = await m();
+    check(JSON.stringify(a.names) === JSON.stringify(AZ), `${w}: A–Z by surname`, a.names.slice(0, 4).join(', '));
+    await p.click('.team-filter__choice:nth-of-type(3)');
+    a = await m();
+    check(a.countries === '000000112234', `${w}: by country (CH, PE, MX, SI, EC), then A–Z`, a.countries + ' ' + a.names.slice(0, 3).join(', '));
+    const before = a.names.join('|');
+    await p.click('.team-filter__choice:nth-of-type(1)');
+    const r1 = (await m()).names.join('|');
+    await p.click('.team-filter__choice:nth-of-type(1)');
+    const r2 = (await m()).names.join('|');
+    check(r1 !== before && r2 !== r1, `${w}: random, and random again shuffles anew`);
+    // keyboard: arrow keys in the group
+    await p.focus('.team-filter__choice input[value="random"]');
+    await p.keyboard.press('ArrowDown');
+    a = await m();
+    check(JSON.stringify(a.names) === JSON.stringify(AZ), `${w}: arrow key to A–Z sorts`);
+    await p.click('.team-filter__toggle');
+    a = await m();
+    check(a.expanded === 'false' && Math.abs(a.gridTop - a.tgTop - (phone ? 32 : 44)) < 0.6, `${w}: closes again`);
+    await p.close();
+  }
+  // without JavaScript: no filter, people listed
+  const ctx = await b.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+  const q = await ctx.newPage();
+  await q.goto(base + '/de/team/');
+  const nojs = await q.evaluate(() => ({ filterVisible: !!document.querySelector('.team-filter')?.offsetParent, n: document.querySelectorAll('.member').length }));
+  check(!nojs.filterVisible && nojs.n === 12, 'without JavaScript: no filter, all 12 people', JSON.stringify(nojs));
+  await b.close();
+  console.log(bad ? `${bad} failed` : 'all passed');
+})();

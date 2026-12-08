@@ -18,7 +18,7 @@ const es: Interface = {
     searchClose: 'Cerrar búsqueda',
     searchPlaceholder: 'Buscar en el sitio web …',
     searchEmpty: 'Sin resultados para',
-    groups: { pages: 'Páginas', courses: 'Plan de estudios', people: 'Equipo' },
+    groups: { pages: 'Páginas', news: 'Novedades', courses: 'Plan de estudios', people: 'Equipo' },
     prev: 'Anterior',
     next: 'Siguiente',
     slide: 'Imagen',
@@ -60,7 +60,7 @@ const es: Interface = {
         links: [
           { label: 'Sobre nosotros', page: 'about' },
           { label: 'Nuestro equipo', page: 'team' },
-          { label: 'Novedades', news: true },
+          { label: 'Novedades', page: 'news' },
           { label: 'Evento', page: '', hash: 'aktuelles', sub: true, event: true },
         ],
       },
@@ -112,6 +112,14 @@ const es: Interface = {
     photos: 'Fotografía (página de inicio)',
     paintings: 'Pinturas',
     paintingsNote: 'Todas las pinturas son de dominio público.',
+  },
+  news: {
+    locale: 'es-ES',
+    read: 'Leer la entrada',
+    all: 'Todas las novedades',
+    more: 'Más novedades',
+    categories: { news: 'Novedades', interviews: 'Entrevistas', publications: 'Publicaciones', workshops: 'Talleres' },
+    empty: 'Por el momento no hay entradas.',
   },
   notFound: { title: 'Página no encontrada', text: 'Esta página no existe (o ya no existe).', cta: 'Ir a la página de inicio' },
 };

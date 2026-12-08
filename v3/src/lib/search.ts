@@ -1,15 +1,16 @@
 // The search index (review of 3 Dec: "basic" words found nothing): every page and section with its whole text, the
-// About cards, the Academy formats, the upcoming event, the offices, the legal pages, the 19 curriculum topics and
-// the people — per language. Served as /<lang>/search.json (pages/[lang]/search.json.ts) and loaded by the search
+// About cards, the Academy formats, the upcoming event, the offices, the news page and every news post (8 Dec), the
+// legal pages, the 19 curriculum topics and the people — per language. Served as /<lang>/search.json (pages/[lang]/search.json.ts) and loaded by the search
 // (main.ts) the first time it opens, so the pages stay light. `t` is the result's title, `m` the small line under
 // it, `d` the text that is searched but not shown.
-import { getContent, href, type Locale } from '../i18n';
+import { getContent, href, formatDate, newsHref, type Locale } from '../i18n';
 import { courses } from '../data/courses';
 import { team, personTitle } from '../data/team';
 import { offices, EMAIL } from '../data/offices';
 import { clients } from '../data/clients';
+import { news, posts } from '../data/news';
 
-export type SearchItem = { g: 'pages' | 'courses' | 'people'; t: string; d: string; u: string; m?: string };
+export type SearchItem = { g: 'pages' | 'news' | 'courses' | 'people'; t: string; d: string; u: string; m?: string };
 
 const strip = (html: string) =>
   html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -41,6 +42,11 @@ export function searchIndex(lang: Locale): SearchItem[] {
     page(k.title, join(k.label, k.text, k.enquiry.label, k.enquiry.text), href(lang, 'curriculum')),
     page(c.contact.title, join(f.label, f.intro, EMAIL, f.firstName, f.lastName, f.email, f.company, f.message, f.submit), href(lang, 'contact', 'anfrage')),
     ...offices.map((o) => page(o.name[lang], join(...(o.address ?? []), o.country?.[lang], o.phone, EMAIL), href(lang, 'contact'), c.contact.title)),
+    page(news.page[lang].title, join(news.page[lang].intro.label, news.page[lang].intro.text), href(lang, 'news')),
+    ...posts.map((p) => ({
+      g: 'news' as const, t: p.title, u: newsHref(lang, p.slug), m: formatDate(lang, p.date),
+      d: join(p.text, p.author, ...p.categories.map((k) => c.news.categories[k])),
+    })),
     page(c.footer.imprint, strip(c.legal.imprintHtml), href(lang, 'legal', 'impressum'), c.legal.title),
     page(c.footer.privacy, strip(c.legal.privacyHtml), href(lang, 'legal', 'datenschutz'), c.legal.title),
     page(c.footer.credits, join(...c.legal.artworks.flatMap((p) => [p.title, p.artist, p.year, p.collection])), href(lang, 'legal', 'bildnachweis'), c.legal.title),

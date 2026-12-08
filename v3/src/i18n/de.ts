@@ -20,7 +20,7 @@ const de = {
     searchClose: 'Suche schliessen',
     searchPlaceholder: 'Website durchsuchen …', // Figma "Search" (3 Dec, evening)
     searchEmpty: 'Keine Treffer für',
-    groups: { pages: 'Seiten', courses: 'Lehrplan', people: 'Team' },
+    groups: { pages: 'Seiten', news: 'Aktuelles', courses: 'Lehrplan', people: 'Team' },
     prev: 'Zurück',
     next: 'Weiter',
     slide: 'Bild',
@@ -43,8 +43,8 @@ const de = {
     expertise: 'Expertise',
     about: 'Über uns',
     contact: 'Kontakt',
-    // Figma "Drop-down Expertise", "Drop-down Über uns" and "Phone Drop-down" (3 Dec); "Aktuelles" leads to the PRS
-    // LinkedIn page (no news page on the site). `sub`: indented, smaller (16 px) under the link before it;
+    // Figma "Drop-down Expertise", "Drop-down Über uns" and "Phone Drop-down" (3 Dec); "Aktuelles" leads to the news
+    // page (since 8 Dec; until then the PRS LinkedIn page). `sub`: indented, smaller (16 px) under the link before it;
     // "Veranstaltung" leads to the event at the end of the home page (only while the event is shown). Since 4 Dec
     // "PRS Academy" leads to the Academy section of the Expertise page, "PRS Academy kennenlernen" to the Academy page.
     groups: [
@@ -66,7 +66,7 @@ const de = {
         links: [
           { label: 'Über uns', page: 'about' },
           { label: 'Unser Team', page: 'team' },
-          { label: 'Aktuelles', news: true },
+          { label: 'Aktuelles', page: 'news' },
           { label: 'Veranstaltung', page: '', hash: 'aktuelles', sub: true, event: true },
         ],
       },
@@ -121,6 +121,15 @@ const de = {
     photos: 'Fotografie (Startseite)',
     paintings: 'Gemälde',
     paintingsNote: 'Alle Gemälde sind gemeinfrei.',
+  },
+  // the news page and the posts (the posts themselves are not translated; their language is set in Sanity)
+  news: {
+    locale: 'de-CH',
+    read: 'Beitrag lesen',
+    all: 'Alle Beiträge',
+    more: 'Weitere Beiträge',
+    categories: { news: 'Aktuelles', interviews: 'Interviews', publications: 'Publikationen', workshops: 'Workshops' },
+    empty: 'Zurzeit gibt es keine Beiträge.',
   },
   notFound: { title: 'Seite nicht gefunden', text: 'Diese Seite gibt es nicht (mehr).', cta: 'Zur Startseite' },
 };

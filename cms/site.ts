@@ -7,7 +7,9 @@
 // Only published content is read, without a token (the dataset is public). A failed request stops the build, so
 // a deployment never goes out with missing content; the previous one stays online.
 import { getImage } from 'astro:assets';
-import { renderPortableText, type Block } from './portable-text';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { renderPortableText, portableTextToPlain, esc, type Block } from './portable-text';
 
 export const PROJECT_ID = 'd4iofbqd';
 export const DATASET = 'production';
@@ -384,3 +386,175 @@ async function build(): Promise<Site> {
 let site: Promise<Site> | undefined;
 /** the whole site's content, fetched once per build */
 export const loadSite = (): Promise<Site> => (site ??= build());
+
+/* ------------------------------------------------------------------------------------------------- news */
+// The news posts (Studio: "News") and the news page's texts ("News page"). Loaded separately from the rest
+// (loadNews), so only the site that shows them (v3) fetches them and their pictures. A post is not translated:
+// its text and pictures are the same on every language's page; `lang` is the language it is written in.
+
+export const NEWS_CATEGORIES = ['news', 'interviews', 'publications', 'workshops'] as const;
+export type NewsCategory = (typeof NEWS_CATEGORIES)[number];
+export interface NewsPost {
+  slug: string;
+  title: string;
+  /** ISO date and time */
+  date: string;
+  author?: string;
+  lang: Locale;
+  categories: NewsCategory[];
+  /** main picture, 397 × 281 (the news page's cards); none: the grey placeholder */
+  image?: Img;
+  /** the text as HTML (pictures, galleries, videos and files included) */
+  html: string;
+  /** the plain text (search) */
+  text: string;
+}
+export interface News {
+  page: Localized<{ title: string; intro: { label: string; text: string } }>;
+  /** newest first */
+  posts: NewsPost[];
+}
+
+/**
+ * a picture inside a post: as wide as the text column (823 px), in its own proportions (or the editor's crop);
+ * portrait pictures no higher than most of the screen (the figure's max-width, newsBlocks)
+ */
+function naturalSpec(img: Doc, asset: Asset): Spec {
+  const { width: W, height: H } = asset.metadata.dimensions;
+  const c = { top: 0, bottom: 0, left: 0, right: 0, ...img.crop };
+  const w = (1 - c.left - c.right) * W;
+  const h = (1 - c.top - c.bottom) * H;
+  // never larger than the source (small pictures stay small)
+  const widths = [...new Set([823, 1646].map((x) => Math.min(x, Math.round(w))))];
+  return { aspect: w / h, widths, quality: 82 };
+}
+
+const YOUTUBE = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{6,})/;
+
+/** the body's pictures, galleries, videos and files as HTML (see global.css, "news") */
+function newsBlocks(lang: Locale, assets: Map<string, Asset>, files: Map<string, FileAsset>, rendered: Map<Doc, Img>) {
+  const figure = (img: Doc, cls: string, sizes: string) => {
+    const r = rendered.get(img);
+    if (!r) return '';
+    const alt = esc(img.alt ?? '');
+    const caption = img.caption ? `<figcaption class="b6">${esc(img.caption)}</figcaption>` : '';
+    return `<figure class="${cls}"><span class="news-figure__pic" style="--tone:${r.tone};aspect-ratio:${r.width} / ${r.height};max-width:min(${Math.min(r.width, 823)}px, calc(85svh * ${(r.width / r.height).toFixed(4)}))"><img src="${r.src}" srcset="${r.srcset}" sizes="${sizes}" width="${r.width}" height="${r.height}" alt="${alt}" loading="lazy" decoding="async" /></span>${caption}</figure>`;
+  };
+  return (b: Block): string | undefined => {
+    if (b._type === 'image') return figure(b as Doc, 'news-figure', '(min-width: 1100px) 823px, (min-width: 640px) 60vw, 100vw');
+    if (b._type === 'gallery') {
+      const images = ((b as Doc).images ?? []) as Doc[];
+      return `<div class="news-gallery">${images.map((i) => figure(i, 'news-figure news-figure--tile', '(min-width: 1100px) 397px, (min-width: 640px) 30vw, 100vw')).join('')}</div>`;
+    }
+    if (b._type === 'video') {
+      const id = String((b as Doc).url ?? '').match(YOUTUBE)?.[1];
+      if (!id) return '';
+      const title = esc((b as Doc).title || 'YouTube');
+      return `<div class="news-video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${title}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+    }
+    if (b._type === 'download') {
+      const f = files.get((b as Doc).file?.asset?._ref);
+      if (!f) return '';
+      const label = esc((b as Doc).title || f.originalFilename || 'Download');
+      const size = f.size ? ` (${f.extension?.toUpperCase() ?? ''}${f.extension ? ', ' : ''}${(f.size / 1e6).toLocaleString(lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-CH' : 'es', { maximumFractionDigits: 1 })} MB)` : '';
+      return `<p class="news-file"><a href="${esc(f.url)}" download="${esc(f.originalFilename ?? '')}">${label}</a><span class="news-file__meta">${esc(size)}</span></p>`;
+    }
+    return undefined;
+  };
+}
+interface FileAsset { _id: string; url: string; originalFilename?: string; size?: number; extension?: string }
+
+/** where the news come from while they are not in Sanity yet: PRS_NEWS_SOURCE=json reads cms/news.json (preview) */
+const newsFromJson = () => process.env.PRS_NEWS_SOURCE === 'json';
+
+async function buildNews(): Promise<News> {
+  let docs: Doc[];
+  let pageDoc: Doc | null;
+  let assets: Map<string, Asset>;
+  let files: Map<string, FileAsset>;
+  if (newsFromJson()) {
+    // preview without Sanity: the old website's files, unprocessed
+    // the repository root: where the build runs (npm run build:v3), or one level up (inside v3/)
+    const dir = [process.cwd(), join(process.cwd(), '..')].map((d) => join(d, 'cms')).find((d) => existsSync(join(d, 'news.json')));
+    if (!dir) throw new Error('PRS_NEWS_SOURCE=json: cms/news.json not found');
+    const raw = JSON.parse(readFileSync(join(dir, 'news.json'), 'utf8')) as Doc[];
+    pageDoc = JSON.parse(readFileSync(join(dir, 'news-page.json'), 'utf8'));
+    assets = new Map();
+    files = new Map();
+    const fake = (src: string, w = 1600, h = 1000) => {
+      const id = `preview-${assets.size}`;
+      assets.set(id, { _id: id, url: src, extension: 'jpg', metadata: { dimensions: { width: w, height: h } } });
+      return { _type: 'image', asset: { _ref: id } };
+    };
+    const conv = (b: Doc): Doc => {
+      if (b._type === 'image') return { ...fake(b._source, b._width, b._height), alt: b.alt, caption: b.caption };
+      if (b._type === 'gallery') return { ...b, images: b.images.map(conv) };
+      if (b._type === 'download') {
+        files.set(b._source, { _id: b._source, url: b._source, originalFilename: b._filename, extension: 'pdf' });
+        return { ...b, file: { asset: { _ref: b._source } } };
+      }
+      return b;
+    };
+    docs = raw.map((p) => ({ ...p, slug: { current: p.slug }, mainImage: p.mainImage && fake(p.mainImage._source), body: p.body.map(conv) }));
+  } else {
+    [docs, pageDoc] = await Promise.all([
+      query<Doc[]>('*[_type == "news" && defined(slug.current) && defined(date)] | order(date desc)'),
+      query<Doc | null>('*[_id == "newsPage"][0]'),
+    ]);
+    if (!pageDoc) throw new Error('Not published in Sanity yet: newsPage (Studio: "News page")');
+    const refs = [...assetRefs(docs)];
+    assets = new Map(
+      (await query<Asset[]>('*[_id in $refs]{_id, url, extension, metadata{dimensions{width, height}, palette{dominant{background}}}}', { refs })).map((a) => [a._id, a]),
+    );
+    const fileRefs = docs.flatMap((d) => ((d.body ?? []) as Doc[]).filter((b) => b._type === 'download').map((b) => b.file?.asset?._ref).filter(Boolean));
+    files = new Map(
+      (await query<FileAsset[]>('*[_id in $refs]{_id, url, originalFilename, size, extension}', { refs: fileRefs })).map((f) => [f._id, f]),
+    );
+  }
+
+  /** the picture as is (preview) or through the site's image pipeline */
+  const pic = async (img: Doc | undefined, spec: (a: Asset) => Spec): Promise<Img | undefined> => {
+    const asset = img?.asset?._ref && assets.get(img.asset._ref);
+    if (!asset) return undefined;
+    if (newsFromJson()) {
+      const { width, height } = asset.metadata.dimensions;
+      const s = spec(asset);
+      const w = s.widths[s.widths.length - 1];
+      const h = Math.round(w / (s.aspect ?? width / height));
+      return { src: asset.url, srcset: `${asset.url} ${w}w`, width: w, height: h, tone: '#ebebea' };
+    }
+    return render(img, assets, spec(asset));
+  };
+
+  const posts: NewsPost[] = [];
+  for (const d of docs) {
+    const body = (d.body ?? []) as Doc[];
+    const rendered = new Map<Doc, Img>();
+    for (const b of body) {
+      const images = b._type === 'image' ? [b] : b._type === 'gallery' ? ((b.images ?? []) as Doc[]) : [];
+      for (const i of images) {
+        const r = await pic(i, b._type === 'gallery' ? () => CARD_WIDE : (a) => naturalSpec(i, a));
+        if (r) rendered.set(i, r);
+      }
+    }
+    const lang = (LOCALES as string[]).includes(d.lang) ? (d.lang as Locale) : 'en';
+    posts.push({
+      slug: d.slug.current,
+      title: d.title ?? '',
+      date: d.date,
+      author: d.author || undefined,
+      lang,
+      categories: ((d.categories ?? []) as string[]).filter((c): c is NewsCategory => (NEWS_CATEGORIES as readonly string[]).includes(c)),
+      image: await pic(d.mainImage, () => CARD),
+      html: renderPortableText(body as Block[], { custom: newsBlocks(lang, assets, files, rendered) }),
+      text: portableTextToPlain(body as Block[]),
+    });
+  }
+  posts.sort((a, b) => b.date.localeCompare(a.date));
+  const page = each({ title: pageDoc!.title, intro: pageDoc!.intro }) as News['page'];
+  return { page, posts };
+}
+
+let news: Promise<News> | undefined;
+/** the news posts and the news page's texts, fetched once per build (v3 only) */
+export const loadNews = (): Promise<News> => (news ??= buildNews());

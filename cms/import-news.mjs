@@ -136,21 +136,8 @@ for (const p of posts) {
 }
 if (new Set(docs.map((d) => d._id)).size !== docs.length) throw new Error('two posts would get the same id');
 
-const newsPage = {
-  _id: 'newsPage',
-  _type: 'newsPage',
-  title: { _type: 'localeString', de: 'Aktuelles', en: 'News', es: 'Novedades' },
-  intro: {
-    label: { _type: 'localeString', de: 'Aktuelles', en: 'News', es: 'Novedades' },
-    text: {
-      _type: 'localeText',
-      // English: the sentence of the old news page; German and Spanish translated from it
-      de: 'Bleiben Sie mit Prime Re Solutions auf dem Laufenden: Hier finden Sie unsere neuesten Publikationen, Interviews und Neuigkeiten zu Marktentwicklungen und kommenden Workshops.',
-      en: 'Stay up to date with Prime Re Solutions: here you can find our latest publications, interviews and news on market developments and upcoming workshops.',
-      es: 'Manténgase al día con Prime Re Solutions: aquí encontrará nuestras últimas publicaciones, entrevistas y noticias sobre la evolución del mercado y los próximos talleres.',
-    },
-  },
-};
+// English: the sentence of the old news page; German and Spanish translated from it
+const newsPage = JSON.parse(readFileSync(join(root, 'cms', 'news-page.json'), 'utf8'));
 
 const mutations = [{ createIfNotExists: newsPage }, ...docs.map((d) => ({ createOrReplace: d }))];
 if (dryRun) {

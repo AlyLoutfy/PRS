@@ -515,6 +515,47 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 @media (hover: hover) { .prose a:hover { color: var(--green); } }
 .prose .note { color: #6b6a65; }
 
+/* ------------------------------------------------------------------ news (not in Figma; since 8 Dec) */
+/* the news page's cards are the "Übersicht" cards; a post is set like a page introduction: the small title on the
+   left, title, date line and text in the text column (823 px), 30 px apart */
+.news-meta span { white-space: nowrap; }
+.news-post__title { max-width: 823px; }
+.news-prose { max-width: 823px; overflow-wrap: break-word; }
+.news-prose > * { margin-top: 30px; }
+.news-prose > :first-child { margin-top: 0; }
+.news-prose p, .news-prose li { margin-top: 0; font-size: 18px; line-height: 1.5; font-weight: 300; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+.news-prose > p, .news-prose > ul, .news-prose > ol { margin-top: 30px; }
+.news-prose > :first-child { margin-top: 0; }
+.news-prose li + li { margin-top: 10px; }
+.news-prose ul { list-style: disc; padding-left: 27px; }
+.news-prose ol { list-style: decimal; padding-left: 27px; }
+.news-prose strong { font-weight: 600; }
+.news-prose a { overflow-wrap: anywhere; }
+.news-prose h2, .news-prose h3 { margin-top: 60px; margin-bottom: 0; }
+.news-prose h3 { font-size: 18px; line-height: 1.5; font-weight: 600; } /* "smaller subheading" */
+.news-prose h2 + *, .news-prose h3 + * { margin-top: 15px; }
+/* pictures in their own proportions, never wider than the text column nor than they are; captions as the paintings' */
+.news-figure { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.news-figure__pic { display: block; width: 100%; background: var(--tone, var(--tile)); overflow: hidden; }
+.news-figure__pic img { width: 100%; height: 100%; object-fit: cover; }
+.news-figure figcaption { color: #6b6a65; }
+.news-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
+.news-figure--tile .news-figure__pic { max-width: none !important; }
+.news-video { position: relative; aspect-ratio: 16 / 9; background: var(--tile); }
+.news-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.news-file__meta { color: #6b6a65; }
+.news-empty { grid-column: 2; }
+/* cards in a row line up: titles of one to three lines, the pictures, date lines and buttons each on one height */
+@media (min-width: 640px) {
+  .news-cards { grid-auto-rows: auto; }
+  .news-cards .news-card { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 30px; align-items: start; }
+  .news-cards .news-card > .card__cta { justify-self: start; }
+}
+@media (max-width: 639px) {
+  .news-gallery { gap: 20px; }
+  .news-post .intro__label { text-align: center; }
+}
+
 /* ------------------------------------------------------------------ event banner (Figma "Event Banner", 2 Dec) */
 /* A white card 15 px from the left and bottom edges (the file's template): the label and a small close cross 20 px
    above a hairline, then date, title and "Mehr erfahren", 30 px apart and 15 px from the sides. It stays folded until

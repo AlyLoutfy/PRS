@@ -1,13 +1,12 @@
 ---
 // Über uns — Figma 03_Web Design / "Über uns" and "Phone Über uns": six cards. "PRS Academy kennenlernen" (since
-// 3 Dec) leads to the Academy, "Expertise ansehen" to the Expertise page, "Aktuelles lesen" to the PRS LinkedIn page
-// (the site has no news page).
+// 3 Dec) leads to the Academy, "Expertise ansehen" to the Expertise page, "Aktuelles lesen" to the news page (since
+// 8 Dec; before, the PRS LinkedIn page).
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Painting from '../../components/Painting.astro';
 import Button from '../../components/Button.astro';
 import { spaceStyle } from '../../lib/space';
-import { COMPANY_LINKEDIN } from '../../data/team';
 import { getContent, href, staticLangPaths, type Locale } from '../../i18n';
 
 export function getStaticPaths() {
@@ -20,7 +19,7 @@ const ctas: Record<'academy' | 'team' | 'overview' | 'news', { href: string; lab
   academy: { href: href(lang, 'academy'), label: c.buttons.academyPrs },
   team: { href: href(lang, 'team'), label: c.buttons.team },
   overview: { href: href(lang, 'expertise'), label: c.buttons.overview },
-  news: { href: COMPANY_LINKEDIN, label: c.buttons.news, attrs: { target: '_blank', rel: 'noopener' } },
+  news: { href: href(lang, 'news'), label: c.buttons.news },
 };
 ---
 <Base lang={lang} page="about" title={a.title} description={a.intro.text}>

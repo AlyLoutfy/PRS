@@ -118,7 +118,7 @@ $$<HTMLAnchorElement>('.menu a').forEach((a) => a.addEventListener('click', () =
    loaded when the search first opens. Each word may be the start or part of a word on the site; umlauts may be
    written as ae/oe/ue, endings (plural, cases) are ignored, a small typo in a longer word is forgiven. Results that
    contain every word come first; if none does, those with most of the words are shown. */
-type Item = { g: 'pages' | 'courses' | 'people'; t: string; d: string; u: string; m?: string };
+type Item = { g: 'pages' | 'news' | 'courses' | 'people'; t: string; d: string; u: string; m?: string };
 type Prepared = { it: Item; t: string; d: string; words: string[] };
 const searchIndex = $('[data-search-index]');
 const results = $('[data-search-results]');
@@ -190,7 +190,7 @@ async function runSearch(q: string) {
     .slice(0, 12)
     .map((x) => x.it);
   if (!hits.length) { results.innerHTML = `<p class="search__empty">${esc(meta.empty)} «${esc(q)}»</p>`; return; }
-  const order: Item['g'][] = ['pages', 'courses', 'people'];
+  const order: Item['g'][] = ['pages', 'news', 'courses', 'people'];
   results.innerHTML = order
     .filter((g) => hits.some((h) => h.g === g))
     .map((g) => `<div class="search__group"><p>${esc(meta.groups[g])}</p><ul>${hits

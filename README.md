@@ -53,7 +53,7 @@ self-hosted variable fonts via Fontsource (stand-ins, see *Fonts*) · WebGL2 (he
 v2, v3 and v4 have their own `astro.config.mjs` and share the root `node_modules`. v3 and v4 use no animation
 library: their few scripts are plain TypeScript (`src/scripts/main.ts`).
 
-## Pages (v1 and v2; v3 and v4 have the same routes except `/news/`)
+## Pages (v1 and v2; v3 and v4 have the same routes except `/news/`, which v3 has again since 8 Dec)
 
 | Route | Figma frame |
 | --- | --- |
@@ -454,8 +454,8 @@ from 640 to 1099 px, the phone layout below 640 px.
 - The menu and the desktop drop-downs unroll downwards out of the bar (Swiss Re style); the texts stay in place and
   fade in (they slid down 8 px until 7 Dec).
 - Navigation (Figma, 2 Dec): Expertise → Unsere Leistung, Unsere Arbeitsweise, PRS Academy, Lehrplan, Unsere Kunden;
-  Über uns → Über uns, Unser Team, Aktuelles (the PRS LinkedIn page). On phones Expertise comes first (v4 also lists
-  Kontakt under Über uns).
+  Über uns → Über uns, Unser Team, Aktuelles (the news page since 8 Dec; before, the PRS LinkedIn page). On phones
+  Expertise comes first (v4 also lists Kontakt under Über uns).
 - Client logos scroll slowly and continuously.
 - Kept from v2: the count-up figures (Academy) and the moving illustrations for Modelle, Produkte & Prozesse and
   Standards.
@@ -471,9 +471,10 @@ from 640 to 1099 px, the phone layout below 640 px.
   *E-Mail* writes to solutions@prs-zug.com with the person's name in the subject (a personal address can be added
   per person in the Studio); LinkedIn's logo below it opens the PRS LinkedIn page until personal profile URLs are
   added (Studio: *Team → person → LinkedIn profile*).
-- No news page or section: "Aktuelles" in the menu and the Über uns card *Aktuelles* (review of 2 Dec:
-  all six cards of the design) leads with "Aktuelles lesen" to the PRS LinkedIn page; its painting is Holbein's
-  *Erasmus von Rotterdam* (1523, Kunstmuseum Basel), framed as in the file.
+- News: "Aktuelles" in the menu and the Über uns card *Aktuelles* (review of 2 Dec: all six cards of the design)
+  with "Aktuelles lesen" lead to the news page (since 8 Dec, see *Content (Sanity)*; until then to the PRS LinkedIn
+  page, which the footer still links); the card's painting is Holbein's *Erasmus von Rotterdam* (1523, Kunstmuseum
+  Basel), framed as in the file.
 - Event banner (Figma *Event Banner*, 2 Dec): the upcoming event in a white card at the bottom left of every page,
   with "Mehr erfahren" leading to the event on the Academy page (`#veranstaltung`). It stays folded until the
   visitor starts scrolling down, then unfolds from left to right (review of 2 Dec, afternoon); it shows while the
@@ -574,6 +575,27 @@ shows them.
    saved in GitHub as the repository secret `SANITY_AUTH_TOKEN` (Settings → Secrets and variables → Actions).
 3. **Editors** — sanity.io/manage → Members → *Invite*. On the free plan a person is either *Administrator* (can edit
    and publish, and change project settings) or *Viewer*; the paid plan adds *Editor* (content only).
+
+**News** (v3, since 8 Dec). `/{lang}/news/` lists the posts, newest first; each post has its own page,
+`/{lang}/news/<web address>/`. Posts are not translated: the same text appears on the German, English and Spanish
+site, marked with the language it is written in. In the Studio:
+- *Add a post:* **News** → the pencil icon (*Create*) at the top of the list. Fill in the title, click *Generate* next
+  to *Web address*, check the date, choose the *Language of the post*, add a main picture if there is one, write
+  the text (the *+* in the text adds pictures, a gallery, a YouTube video or a file) and press **Publish**. About
+  two minutes later it is online.
+- *Edit a post:* open it under **News**, change it, **Publish**. Don't change the web address of a published post:
+  links to it would break.
+- *Take a post offline but keep it:* the arrow next to *Publish* → **Unpublish**. It stays in the Studio as a draft
+  and can be published again.
+- *Delete a post:* the same menu → **Delete**.
+- The news page's own title and introduction (DE / EN / ES) are under **News page**.
+
+The 16 posts of the old website (the 15 of its news page and the ISO 27001 post it links) were copied with their
+exact wording: `cms/scrape-news.mjs` read them from the old Wix blog into `cms/news.json`, `cms/import-news.mjs`
+wrote them to Sanity (`news-<old web address>`; running it again replaces those posts). `tools/news/check-text.cjs`
+compares every post's text on the site with the old post, `tools/news/check-pages.cjs` checks the news pages at
+1440, 834 and 390 px. To try the pages without Sanity: `PRS_NEWS_SOURCE=json npm run build:v3` (posts from
+`cms/news.json`, pictures straight from the old website).
 
 **Initial content.** `cms/seed.json` is the content the site started with (the texts of the Figma file, translated);
 `cms/import.mjs` wrote it to Sanity together with the original Figma pictures and their crops. Running it again

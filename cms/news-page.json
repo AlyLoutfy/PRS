@@ -1,0 +1,24 @@
+{
+  "_id": "newsPage",
+  "_type": "newsPage",
+  "title": {
+    "_type": "localeString",
+    "de": "Aktuelles",
+    "en": "News",
+    "es": "Novedades"
+  },
+  "intro": {
+    "label": {
+      "_type": "localeString",
+      "de": "Aktuelles",
+      "en": "News",
+      "es": "Novedades"
+    },
+    "text": {
+      "_type": "localeText",
+      "de": "Bleiben Sie mit Prime Re Solutions auf dem Laufenden: Hier finden Sie unsere neuesten Publikationen, Interviews und Neuigkeiten zu Marktentwicklungen und kommenden Workshops.",
+      "en": "Stay up to date with Prime Re Solutions: here you can find our latest publications, interviews and news on market developments and upcoming workshops.",
+      "es": "Manténgase al día con Prime Re Solutions: aquí encontrará nuestras últimas publicaciones, entrevistas y noticias sobre la evolución del mercado y los próximos talleres."
+    }
+  }
+}

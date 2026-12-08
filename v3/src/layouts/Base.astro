@@ -38,8 +38,13 @@ interface Props {
   offices?: boolean;
   /** the page's largest picture, fetched first (home: the first hero slide) */
   preload?: { srcset: string; sizes: string; media?: string }[];
+  /** the page's address in each language, when it is not just the page (a news post: /<lang>/news/<post>/) */
+  alternates?: Record<Locale, string>;
+  /** the picture shown when a link to the page is shared (default: public/og.jpg) */
+  image?: string;
 }
-const { lang, page, title, description, offices = true, preload = [] } = Astro.props;
+const { lang, page, title, description, offices = true, preload = [], alternates, image } = Astro.props;
+const pageHref = (l: Locale) => alternates?.[l] ?? href(l, page);
 const c = getContent(lang);
 const fullTitle = page === '' ? `${c.meta.siteName} — ${title}` : `${title} — ${c.meta.siteName}`;
 const desc = description ?? c.meta.description;
@@ -76,12 +81,12 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined);
     <meta property="og:site_name" content={c.meta.siteName} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
-    {site && <meta property="og:url" content={abs(href(lang, page))} />}
-    {site && <meta property="og:image" content={abs(withBase('/og.jpg'))} />}
+    {site && <meta property="og:url" content={abs(pageHref(lang))} />}
+    {site && <meta property="og:image" content={abs(image ?? withBase('/og.jpg'))} />}
     <meta name="twitter:card" content="summary_large_image" />
-    {site && <link rel="canonical" href={abs(href(lang, page))} />}
-    {site && locales.map((l) => <link rel="alternate" hreflang={l} href={abs(href(l, page))} />)}
-    {site && <link rel="alternate" hreflang="x-default" href={abs(href('de', page))} />}
+    {site && <link rel="canonical" href={abs(pageHref(lang))} />}
+    {site && locales.map((l) => <link rel="alternate" hreflang={l} href={abs(pageHref(l))} />)}
+    {site && <link rel="alternate" hreflang="x-default" href={abs(pageHref('de'))} />}
   </head>
   <body data-page={page || 'home'} id="top">
     <div class="intro-screen" data-intro aria-hidden="true" style={`--logo:url(${withBase('/brand/prs-logo-intro.png')})`}>
@@ -102,7 +107,7 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined);
       })();
     </script>
     <a class="skip-link" href="#main">{c.ui.skip}</a>
-    <Header lang={lang} page={page} />
+    <Header lang={lang} page={page} alternates={alternates} />
     <main id="main" tabindex="-1">
       <slot />
     </main>

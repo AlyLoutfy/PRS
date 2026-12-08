@@ -1,7 +1,10 @@
 // One-time copy of the news posts of the old website (www.prime-re-solutions.expert, a Wix blog) into
 // cms/news.json, which cms/import-news.mjs then writes to Sanity.
 //
-//   node cms/scrape-news.mjs
+//   node cms/scrape-news.mjs          the 16 posts below (SLUGS)
+//   node cms/scrape-news.mjs --all    every published post of the old blog (107 on 8 Dec 2026), newest first;
+//                                     check LANGUAGE below first: the old blog marks every post as English, but
+//                                     some older ones are in Spanish or German
 //
 // The posts are read from the blog's own data (the structured rich text the old post pages are rendered from),
 // so every word, line break, link, bold and italic passage, picture, gallery, video and PDF stays as it was.
@@ -202,7 +205,10 @@ function markLanguage(blocks, lang, key) {
 }
 
 /* ---------------------------------------------------------------------------------------------- posts */
-const posts = SLUGS.map((slug) => {
+const slugs = process.argv.includes('--all')
+  ? all.filter((x) => x.status === 'published').sort((a, b) => b.firstPublishedDate.localeCompare(a.firstPublishedDate)).map((x) => x.slug)
+  : SLUGS;
+const posts = slugs.map((slug) => {
   const p = all.find((x) => x.slugs.includes(slug) || x.slug === slug);
   if (!p) throw new Error(`post not found: ${slug}`);
   if (p.status !== 'published') throw new Error(`not published: ${slug}`);

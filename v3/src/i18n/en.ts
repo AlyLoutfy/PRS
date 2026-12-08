@@ -18,7 +18,7 @@ const en: Interface = {
     searchClose: 'Close search',
     searchPlaceholder: 'Search the website …',
     searchEmpty: 'No results for',
-    groups: { pages: 'Pages', courses: 'Curriculum', people: 'Team' },
+    groups: { pages: 'Pages', news: 'News', courses: 'Curriculum', people: 'Team' },
     prev: 'Previous',
     next: 'Next',
     slide: 'Slide',
@@ -60,7 +60,7 @@ const en: Interface = {
         links: [
           { label: 'About us', page: 'about' },
           { label: 'Our team', page: 'team' },
-          { label: 'News', news: true },
+          { label: 'News', page: 'news' },
           { label: 'Event', page: '', hash: 'aktuelles', sub: true, event: true },
         ],
       },
@@ -112,6 +112,14 @@ const en: Interface = {
     photos: 'Photography (home page)',
     paintings: 'Paintings',
     paintingsNote: 'All paintings are in the public domain.',
+  },
+  news: {
+    locale: 'en-GB',
+    read: 'Read the post',
+    all: 'All news',
+    more: 'More news',
+    categories: { news: 'News', interviews: 'Interviews', publications: 'Publications', workshops: 'Workshops' },
+    empty: 'There are no posts at the moment.',
   },
   notFound: { title: 'Page not found', text: 'This page does not exist (any more).', cta: 'Go to the home page' },
 };

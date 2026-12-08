@@ -467,7 +467,11 @@ from 640 to 1099 px, the phone layout below 640 px.
 - Paintings: when the pointer is on the picture, the designed dark shade rises from its bottom edge (Figma *Photo
   Hoover*) with title, painter and year in white on it (touch screens: while a finger is on it or after a tap, 3 Dec).
 - Team: 12 people with the photos of the Figma file (3 Dec; grey square without one), in a new random order on
-  every load (Carla Bellido Balbuena removed).
+  every load (Carla Bellido Balbuena removed). Above them *Filter* (Figma *Filter*, *Filter Container* and the phone
+  variants, 8 Dec) opens three choices shown as icons: random order (the default; ticking it again shuffles again),
+  A–Z by surname, and by country (Switzerland, Peru, Mexico, Slovenia, Ecuador as in the Figma frame, A–Z within
+  each). The open list pushes the portraits down; the ticked box looks like the contact form's. Without JavaScript
+  there is no filter and the people keep the Studio's order.
   *E-Mail* writes to solutions@prs-zug.com with the person's name in the subject (a personal address can be added
   per person in the Studio); LinkedIn's logo below it opens the PRS LinkedIn page until personal profile URLs are
   added (Studio: *Team → person → LinkedIn profile*).
@@ -644,7 +648,8 @@ For v3 and v4 also:
     Rebeca Juárez's portrait (she shows her initials). Each can be added in the Studio.
 15. **Track record:** decide whether "Leistungsüberblick ansehen" gets its own page; it opens the Expertise page now.
 16. **Green and contrast:** the style-guide green `#5E8A68` reaches 3.95 : 1 against white, below the 4.5 : 1 that
-    WCAG AA asks for small text (white button labels on green, green text on white). A slightly darker green
+    WCAG AA asks for small text (white button labels on green, green text on white such as the button labels and
+    the team page's *Filter*; the accessibility check lists the latter as known). A slightly darker green
     (for example `#557D5E`, 4.7 : 1) would pass; v3 and v4 keep the style-guide colour until that is decided.
 
 ## Where things live

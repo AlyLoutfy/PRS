@@ -82,7 +82,8 @@ const de = {
   // subject line of the e-mail the enquiry buttons open
   mail: { subject: 'Anfrage', event: 'Veranstaltung', general: 'Allgemeine Anfrage' },
   // labels for screen readers on the team page: "Lebenslauf von <name>", "E-Mail an <name>"
-  team: { cvOf: 'Lebenslauf von', emailTo: 'E-Mail an' },
+  // the filter above the portraits (Figma "Filter", 8 Dec): its three choices are icons, named here for screen readers and tooltips
+  team: { cvOf: 'Lebenslauf von', emailTo: 'E-Mail an', filter: 'Filter', order: 'Reihenfolge', random: 'Zufällige Reihenfolge', az: 'Alphabetisch (A–Z)', byCountry: 'Nach Land' },
   // enquiry form on the contact page (as in v4)
   form: {
     topicDefault: 'Allgemeine Anfrage',

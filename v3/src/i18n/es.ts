@@ -75,7 +75,7 @@ const es: Interface = {
   },
   mail: { subject: 'Consulta', event: 'Evento', general: 'Consulta general' },
   // labels for screen readers on the team page: "Currículum de <name>", "Correo a <name>"
-  team: { cvOf: 'Currículum de', emailTo: 'Correo a' },
+  team: { cvOf: 'Currículum de', emailTo: 'Correo a', filter: 'Filtro', order: 'Orden', random: 'Orden aleatorio', az: 'Alfabético (A–Z)', byCountry: 'Por país' },
   form: {
     topicDefault: 'Consulta general',
     about: 'Me interesa «{topic}».',

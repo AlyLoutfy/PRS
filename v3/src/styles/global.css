@@ -63,7 +63,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (min-width: 640px) { .only-phone { display: none !important; } }
 @media (max-width: 639px) { .not-phone { display: none !important; } }
 .skip-link { position: absolute; left: 16px; top: -60px; z-index: 100; background: var(--white); padding: 10px 16px; border: var(--hair); transition: top 0.2s; }
-.skip-link:focus { top: 12px; }
+.skip-link:focus-visible { top: 12px; }
+/* for keyboard users on computers only: on phones and iPads Safari can move the focus to it by itself, which showed
+   it with its green ring (9 Dec, user) */
+@media (hover: none), (pointer: coarse) { .skip-link { display: none; } }
 main { display: block; }
 main:focus { outline: none; }
 

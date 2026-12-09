@@ -230,6 +230,11 @@ more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
 
+**Requested on 9 Dec, afternoon (v3)**
+- *Skip to content* (the link for keyboard users) appears only on computers, when Tab is pressed (`:focus-visible`);
+  on phones and iPads it is hidden: Safari there could move the focus to it by itself, which showed it at the top
+  with its green ring.
+
 **Revision of 9 Dec, early afternoon (12:49–13:23 UTC; v3): news tiles**
 - News tiles (*Aktuelles*, *Phone Aktuelles*): like the site's other cards, without a frame (until now a grid of
   0.6 px frames, 46 px from the sides): the line, the date 30 px below it (14/21 semibold), the title 20 px below the

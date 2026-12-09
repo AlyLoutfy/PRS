@@ -1,0 +1,144 @@
+// Revision of 9 Dec, 00:17 UTC (v3):
+// - the upcoming event ("Kommende Veranstaltung") is a white card, 457 px wide (content 397 px, 30 px from the edges;
+//   phones 23), its 0.6 px line inside, shadow 0 5 px 30 px at 10 % black; it sits 60 / 90 px from its neighbours on
+//   the home page (iPad 60 / 120, phone 40 / 40), 60 / 60 on PRS Academy (phone 40 / 40) and 150 / 60 on Lehrplan
+//   (phone 100 / 40), whose last introduction now starts 90 px lower than the card's section (150 before);
+// - the desktop footer row is 30 px from each hairline (80 px high);
+// - the back-to-top button is 50 px, 30 px from the right and bottom edges (iPad too; phones 20), shadow 0 0 5 px
+//   at 10 %, its chevron 11.9 × 6 px with a 1.6 px line;
+// - the testimonials' arrows are 50 px (15 px apart, 30 px below the quotes); the news post's stay 42 px.
+// usage: node dec9check.cjs <base url> [screenshot dir]
+const { chromium, devices } = require('playwright');
+const base = process.argv[2];
+const out = process.argv[3];
+let bad = 0;
+const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${info ? ` (${info})` : ''}`); };
+const near = (x, y, t = 1) => Math.abs(x - y) <= t;
+const sizes = [
+  ['desktop', { viewport: { width: 1440, height: 900 } }],
+  ['iPad', { viewport: { width: 834, height: 1194 } }],
+  ['phone', { ...devices['iPhone 13'] }],
+];
+
+(async () => {
+  const b = await chromium.launch();
+  const open = async (o, path) => {
+    const ctx = await b.newContext(o);
+    await ctx.addInitScript(() => sessionStorage.setItem('prs-intro', '1')); // no logo intro
+    const p = await ctx.newPage();
+    await p.goto(base + path, { waitUntil: 'networkidle' });
+    await p.addStyleTag({ content: '.event-banner { display: none !important; }' });
+    return { ctx, p };
+  };
+
+  // event card and its section, per page and size
+  const spaces = {
+    '/de/': { desktop: [60, 90], iPad: [60, 120], phone: [40, 40] },
+    '/de/academy/': { desktop: [60, 60], iPad: [60, 60], phone: [40, 40] },
+    '/de/curriculum/': { desktop: [150, 60], iPad: [150, 60], phone: [100, 40] },
+  };
+  for (const [path, want] of Object.entries(spaces)) {
+    for (const [name, o] of sizes) {
+      const { ctx, p } = await open(o, path);
+      const r = await p.evaluate(() => {
+        const s = document.querySelector('.event-section'), e = s?.querySelector('.event');
+        if (!e) return null;
+        const sr = s.getBoundingClientRect(), er = e.getBoundingClientRect(), lr = e.querySelector('.event__label').getBoundingClientRect();
+        const cs = getComputedStyle(e);
+        const next = s.nextElementSibling;
+        const r1 = (x) => Math.round(x * 10) / 10;
+        return {
+          top: r1(er.top - sr.top), bottom: r1(sr.bottom - er.bottom), width: r1(er.width), inset: r1(lr.left - er.left),
+          content: r1(e.querySelector('.event__media').getBoundingClientRect().width),
+          bg: cs.backgroundColor, shadow: cs.boxShadow, border: cs.borderTopWidth,
+          nextPad: next ? getComputedStyle(next).paddingTop : null, nextClass: next?.className.split(' ')[0],
+        };
+      });
+      if (!r) { check(false, `event card on ${path} (${name})`, 'missing'); await ctx.close(); continue; }
+      const [t, bt] = want[name];
+      const vw = o.viewport?.width ?? 390;
+      const w = name === 'phone' ? vw - 40 : 457, pad = name === 'phone' ? 23 : 30;
+      check(near(r.top, t) && near(r.bottom, bt), `event ${path} (${name}): card ${t} px below its section's top, ${bt} px above its end`, JSON.stringify({ top: r.top, bottom: r.bottom }));
+      check(near(r.width, w) && near(r.inset, pad, 0.6) && near(r.content, w - 2 * pad, 0.6), `event ${path} (${name}): card ${w} px wide, content ${pad} px inside (${w - 2 * pad} px)`, JSON.stringify({ width: r.width, inset: r.inset, content: r.content }));
+      check(r.bg === 'rgb(255, 255, 255)' && /rgba\(0, 0, 0, 0\.1\) 0px 5px 30px/.test(r.shadow) && /inset/.test(r.shadow) && r.border === '0px',
+        `event ${path} (${name}): white, shadow 0 5 30 at 10 %, its line inside`, `${r.bg} | ${r.shadow}`);
+      if (path === '/de/curriculum/') {
+        const np = name === 'phone' ? '120px' : '90px';
+        check(r.nextPad === np, `curriculum (${name}): the last introduction ${np} below the card's section`, `${r.nextClass} ${r.nextPad}`);
+      }
+      if (out && name !== 'iPad' && path === '/de/') {
+        await p.evaluate(() => document.querySelector('.event-section').scrollIntoView({ behavior: 'instant', block: 'center' }));
+        await p.waitForTimeout(300);
+        await (await p.$('.event-section')).screenshot({ path: `${out}/event-home-${name}.png` });
+      }
+      await ctx.close();
+    }
+  }
+
+  // desktop footer: the row 30 px from each hairline
+  {
+    const { ctx, p } = await open(sizes[0][1], '/de/');
+    const f = await p.evaluate(() => {
+      const row = document.querySelector('.footer__row'), li = row.querySelector('.footer__linkedin img');
+      const rr = row.getBoundingClientRect(), lr = li.getBoundingClientRect();
+      const bt = parseFloat(getComputedStyle(row).borderTopWidth), bb = parseFloat(getComputedStyle(row).borderBottomWidth);
+      return { h: rr.height, above: lr.top - rr.top - bt, below: rr.bottom - bb - lr.bottom, logo: lr.height };
+    });
+    check(near(f.h, 80, 0.6) && near(f.above, 29.5, 0.8) && near(f.below, 29.5, 0.8), 'desktop footer: 80 px, the row (LinkedIn logo) 30 px from each hairline', JSON.stringify(f));
+    await ctx.close();
+  }
+
+  // back-to-top: 50 px, 30 px from the right and bottom (iPad too; phones 20), chevron 11.9 × 6, line 1.6 px
+  for (const [name, o] of sizes) {
+    const { ctx, p } = await open(o, '/de/');
+    await p.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }));
+    await p.waitForTimeout(500);
+    const t = await p.evaluate(() => {
+      const el = document.querySelector('.to-top'), r = el.getBoundingClientRect(), path = el.querySelector('path'), pr = path.getBoundingClientRect();
+      const r1 = (x) => Math.round(x * 100) / 100;
+      return {
+        on: el.classList.contains('is-on'), w: r1(r.width), h: r1(r.height),
+        right: r1(document.documentElement.clientWidth - r.right), bottom: r1(window.innerHeight - r.bottom),
+        shadow: getComputedStyle(el, '::before').boxShadow,
+        chev: [r1(pr.left - r.left), r1(pr.top - r.top), r1(pr.width), r1(pr.height)],
+        stroke: getComputedStyle(path).strokeWidth, ve: getComputedStyle(path).vectorEffect,
+      };
+    });
+    const e = name === 'phone' ? 20 : 30;
+    check(t.on && t.w === 50 && t.h === 50 && near(t.right, e, 0.5) && near(t.bottom, e, 0.5), `back-to-top (${name}): 50 px, ${e} px from the right and bottom edges`, JSON.stringify({ w: t.w, h: t.h, right: t.right, bottom: t.bottom }));
+    check(/rgba\(0, 0, 0, 0\.1\) 0px 0px 5px/.test(t.shadow), `back-to-top (${name}): shadow 0 0 5 px at 10 %`, t.shadow);
+    check(near(t.chev[0], 19.05, 0.1) && near(t.chev[1], 21.43, 0.1) && near(t.chev[2], 11.9, 0.1) && near(t.chev[3], 5.95, 0.1) && t.stroke === '1.6px' && t.ve === 'non-scaling-stroke',
+      `back-to-top (${name}): chevron as in the file (19.0 / 21.4, 11.9 × 6.0, 1.6 px)`, JSON.stringify({ chev: t.chev, stroke: t.stroke }));
+    if (out && name !== 'iPad') await p.screenshot({ path: `${out}/totop-${name}.png`, clip: name === 'phone' ? { x: 230, y: 640, width: 160, height: 204 } : { x: 1240, y: 740, width: 200, height: 160 } });
+    await ctx.close();
+  }
+
+  // arrows: testimonials 50 px, 15 apart, 30 below the quotes; the news post's 42 px
+  {
+    const { ctx, p } = await open(sizes[0][1], '/de/');
+    const q = await p.evaluate(() => {
+      const nav = document.querySelector('.quotes__nav'), a = [...nav.querySelectorAll('.arrow')].map((x) => x.getBoundingClientRect());
+      const vp = document.querySelector('.quotes__viewport').getBoundingClientRect();
+      const path = nav.querySelector('path').getBoundingClientRect();
+      return { w: a.map((r) => r.width), gap: a[1].left - a[0].right, below: a[0].top - vp.bottom, chev: [path.left - a[0].left, path.top - a[0].top, path.width, path.height].map((x) => Math.round(x * 100) / 100) };
+    });
+    check(q.w.every((w) => w === 50) && near(q.gap, 15, 0.1) && near(q.below, 30, 0.6), 'testimonials: arrows 50 px, 15 px apart, 30 px below the quotes', JSON.stringify(q));
+    check(near(q.chev[0], 21.43, 0.1) && near(q.chev[1], 19.05, 0.1) && near(q.chev[2], 5.95, 0.1) && near(q.chev[3], 11.9, 0.1), 'testimonials: left chevron as in the file (21.4 / 19.0, 6.0 × 11.9)', JSON.stringify(q.chev));
+    if (out) {
+      await p.evaluate(() => document.querySelector('.quotes__nav').scrollIntoView({ behavior: 'instant', block: 'center' }));
+      await p.waitForTimeout(300);
+      const r = await p.evaluate(() => { const x = document.querySelector('.quotes__nav').getBoundingClientRect(); return { x: x.left + x.width / 2 - 120, y: x.top - 60, width: 240, height: 140 }; });
+      await p.screenshot({ path: `${out}/quotes-arrows.png`, clip: r });
+    }
+    await p.goto(base + '/de/news/', { waitUntil: 'networkidle' });
+    const href = await p.evaluate(() => document.querySelector('.news-tile a')?.getAttribute('href'));
+    await p.goto(new URL(href, p.url()).href, { waitUntil: 'networkidle' });
+    const n = await p.evaluate(() => [...document.querySelectorAll('.news-more .arrow')].map((x) => x.getBoundingClientRect().width));
+    check(n.length === 2 && n.every((w) => w === 42), 'news post: the arrows stay 42 px (as in the file)', JSON.stringify(n));
+    await ctx.close();
+  }
+
+  await b.close();
+  console.log(bad ? `${bad} FAILED` : 'all passed');
+  process.exit(bad ? 1 : 0);
+})();

@@ -96,7 +96,8 @@ const first = h.slides[0].image;
   {c.event.show && (
     <>
       <TitleBlock title={c.ui.news} id="aktuelles" />
-      <EventCard lang={lang} space={{ d: [65, 95], t: [60, 90], p: [40, 40] }} />
+      {/* the white card 60 px below the title and 90 px above the offices (iPad 60 / 120, phone 40 / 40; 9 Dec) */}
+      <EventCard lang={lang} space={{ d: [60, 90], t: [60, 120], p: [40, 40] }} />
     </>
   )}
 </Base>

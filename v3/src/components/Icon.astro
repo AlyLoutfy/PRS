@@ -1,7 +1,8 @@
 ---
 // Icons of the Figma "Icons" component set and the arrow components, drawn with the design's geometry
 // (stroke widths as in the instances: 1 in the navigation, the search bar and the banner's cross since 8 Dec, 1.75
-// before; 1.5 in the arrows). As in Figma, whose icon components
+// before; 1.6 in the arrows, 1.5 until 9 Dec). The chevrons are drawn in the 42 px arrow's box; the 50 px arrows
+// (9 Dec) scale them, their line staying 1.6 px (non-scaling stroke), as in the file. As in Figma, whose icon components
 // do not clip, the strokes may reach a little past the icon's box (the magnifier's circle by 0.9 px): every icon draws
 // outside its viewBox (overflow visible), so it is never cut off, wherever it sits (4 Dec: the search bar's magnifier
 // was clipped there).
@@ -44,16 +45,16 @@ const { name, class: cls } = Astro.props;
 )}
 {name === 'chevron-left' && (
   <svg class={cls} overflow="visible" viewBox="0 0 42 42" fill="none" aria-hidden="true">
-    <path d="M23 26 18 21l5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M23 26 18 21l5-5" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" />
   </svg>
 )}
 {name === 'chevron-right' && (
   <svg class={cls} overflow="visible" viewBox="0 0 42 42" fill="none" aria-hidden="true">
-    <path d="m19 16 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="m19 16 5 5-5 5" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" />
   </svg>
 )}
 {name === 'chevron-up' && (
   <svg class={cls} overflow="visible" viewBox="0 0 42 42" fill="none" aria-hidden="true">
-    <path d="m16 23.5 5-5 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="m16 23 5-5 5 5" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" />
   </svg>
 )}

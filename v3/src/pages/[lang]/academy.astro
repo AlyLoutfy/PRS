@@ -65,7 +65,8 @@ const columns = [courses.slice(0, half), courses.slice(half)];
     </div>
   </section>
 
-  <EventCard lang={lang} space={{ d: [5, 5] }} />
+  {/* 60 px above and below the card (phone 40; 5 before 9 Dec) */}
+  <EventCard lang={lang} space={{ d: [60, 60], p: [40, 40] }} />
   <Quotes lang={lang} label={c.ui.voices} red space={{ d: [90, 0] }} />
 
   <Intro label={a.enquiry.label} largeLabel space={{ d: [150, 90], p: [120, 40] }}>

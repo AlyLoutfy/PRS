@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 8 Dec 2026, 22:29 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 9 Dec 2026, 00:17 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,22 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 9 Dec, night (22:29–00:17 UTC; v3)**
+- Upcoming event (*Kommende Veranstaltung*): the card is white, 457 px wide, with a softer shadow (0 5 px 30 px at
+  10 % black; was 0 0 4 px at 30 %). Its 0.6 px line lies inside the card, so the content keeps 397 px, 30 px from
+  the edges (phones 23 px). New spacing around the card: home page 60 px above and 90 px below (iPads 60 / 120,
+  phones 40 / 40 as before); PRS Academy 60 / 60 (phones 40 / 40; were 5 / 5); Lehrplan 150 / 60 (phones 100 / 40;
+  were 125 / 5). On Lehrplan, the enquiry introduction below the card now has 90 px above it (was 150 px). The
+  file's event texts are now placeholders ("Titel", "XX Stunden"); the site keeps the event from Sanity.
+- Footer (desktop): the row is 30 px from each hairline (was 15 px), so the footer is 80 px high.
+- Arrows: the *Arrows* components are 50 px (were 42 px), the chevron scaled with them (6 × 12 px) and its line still
+  1.6 px. This applies to the testimonials' arrows (still 15 px apart, 30 px below the quotes) and the back-to-top
+  button; in the file the news post's arrows stay 42 px. All chevron lines are now 1.6 px, as in the file (were 1.5).
+- Back-to-top (*Moving Up*): 50 px, 30 px from the right and bottom edges (were 47 and 14 px), with a softer shadow
+  (0 0 5 px at 10 %). iPads use the same; phones 20 px from both edges (the file has no phone or iPad version).
+- Check: `tools/figma-sync/checks/dec9check.cjs` (event card on the three pages, footer, back-to-top and arrows at
+  1440, 834 and 390 px).
 
 **Revision of 8 Dec, late evening (19:13–22:29 UTC; v3)**
 - Team: *Filter* moved up into the space below the introduction. Its text is now 137 px below the introduction's text

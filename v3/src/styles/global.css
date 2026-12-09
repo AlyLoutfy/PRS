@@ -127,7 +127,9 @@ main:focus { outline: none; }
 .btn:focus-visible { outline: none; }
 .btn:focus-visible::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 0 2px var(--white), 0 0 0 4px var(--green); }
 
-/* round arrow buttons (Figma "Arrows"): 42 px, green outline; hover = "Arrow … Green"; disabled = grey */
+/* round arrow buttons (Figma "Arrows"): 42 px, green outline; hover = "Arrow … Green"; disabled = grey. Since 9 Dec,
+   00:17 UTC the components are 50 px (the 42 px ones scaled, the chevron 6 × 12 px, its line still 1.6 px): the
+   testimonials' arrows and the back-to-top button (.arrow--lg); the news post's arrows keep 42 px in the file */
 .arrow {
   position: relative; isolation: isolate; width: 42px; height: 42px; display: inline-grid; place-items: center;
   color: var(--green); transition: color 0.2s var(--ease); -webkit-tap-highlight-color: transparent;
@@ -138,6 +140,7 @@ main:focus { outline: none; }
   transition: background-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
 }
 .arrow svg { width: 42px; height: 42px; }
+.arrow--lg, .arrow--lg svg { width: 50px; height: 50px; }
 @media (hover: hover) {
   .arrow:not(:disabled):hover { color: var(--white); }
   .arrow:not(:disabled):hover::before { background: var(--green); box-shadow: inset 0 0 0 1px var(--green); transform: scale(1.07); }
@@ -446,9 +449,13 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .course:target .h4 { color: var(--green); }
 
 /* ------------------------------------------------------------------ upcoming event (Figma "Kommende Veranstaltung") */
+/* Since 9 Dec, 00:17 UTC a white card, 457 px wide, with a softer shadow (0 5 px 30 px, 10 % black; 0 0 4 px, 30 %
+   before); its 0.6 px line lies inside the card (the hairline, opaque on white), so the content keeps 397 px, 30 px
+   from the edges (phones: 23 px) */
 .event {
-  width: 459px; max-width: 100%; margin: 0 auto; padding: 30px; border: var(--hair);
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; gap: 30px; align-items: flex-start;
+  width: 457px; max-width: 100%; margin: 0 auto; padding: 30px; background: var(--white);
+  box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 5px 30px rgba(0, 0, 0, 0.1);
+  display: flex; flex-direction: column; gap: 30px; align-items: flex-start;
 }
 .event > * { align-self: stretch; }
 .event > .btn { align-self: flex-start; }
@@ -529,9 +536,10 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 /* one row between two full-width hairlines (desktop); links above the copyright line on iPads and phones */
 .footer__row {
   display: flex; justify-content: space-between; align-items: center; gap: 30px; font-size: 16px; line-height: 1.5;
-  /* 16 px text (3 Dec, afternoon), 18 px from the top hairline to the capitals (including the 1 px line) and 19 px from
-     the baseline to the bottom one: the text centred on the 19 px LinkedIn logo */
-  padding: calc(17px - (1lh - 1cap) / 2 + var(--trim-up, 0em)) var(--gutter) calc(19px - (1lh - 1cap) / 2 - var(--trim-up, 0em));
+  /* 16 px text (3 Dec, afternoon), centred on the 19 px LinkedIn logo; since 9 Dec, 00:17 UTC the row is 30 px from
+     each hairline (15 before; the footer 80 px high): 33 px from the top hairline to the capitals (including the 1 px
+     line) and 34 px from the baseline to the bottom one */
+  padding: calc(32px - (1lh - 1cap) / 2 + var(--trim-up, 0em)) var(--gutter) calc(34px - (1lh - 1cap) / 2 - var(--trim-up, 0em));
   border-top: var(--hair); border-bottom: var(--hair);
 }
 .footer__copy { font-size: 16px; line-height: 1.5; font-weight: 300; }
@@ -543,13 +551,15 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 @media (hover: hover) { .footer__linkedin:hover img { opacity: 0.7; } }
 
 /* ------------------------------------------------------------------ back to top (Figma "Moving Up") */
+/* Since 9 Dec, 00:17 UTC: 50 px, 30 px from the right and bottom edges (47 and 14 before; iPad the same, phones 20),
+   a softer shadow (0 0 5 px, 10 % black) */
 .to-top {
-  position: fixed; z-index: 40; right: 47px; bottom: 14px; opacity: 0; visibility: hidden;
+  position: fixed; z-index: 40; right: 30px; bottom: 30px; opacity: 0; visibility: hidden;
   transform: translateY(8px); transition: opacity 0.25s linear, transform 0.25s var(--ease-out), visibility 0s linear 0.25s;
 }
-.to-top::before { box-shadow: inset 0 0 0 1px var(--hair-green), 0 0 4px rgba(0, 0, 0, 0.3); }
+.to-top::before { box-shadow: inset 0 0 0 1px var(--hair-green), 0 0 5px rgba(0, 0, 0, 0.1); }
 .to-top.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s linear, transform 0.25s var(--ease-out); }
-@media (hover: hover) { .to-top:hover::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 4px rgba(0, 0, 0, 0.3); } }
+@media (hover: hover) { .to-top:hover::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 5px rgba(0, 0, 0, 0.1); } }
 
 /* ------------------------------------------------------------------ legal page (not in Figma) */
 .prose { max-width: 823px; }
@@ -720,7 +730,6 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .clients__strip { padding: 30px 0 0; margin-inline: 0; }
   .clients__track { padding-left: 30px; }
   .stats__grid { grid-template-columns: 1fr; gap: 60px; max-width: 350px; margin-inline: auto; } /* one below the other */
-  .to-top { right: 30px; }
   .team__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .event__label { font-size: 26px; line-height: 1.4; } /* "Kommende Veranstaltung" at H2 on the iPad */
 
@@ -774,7 +783,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 
   .clients__rule { padding-inline: 20px; }
   .clients__track { padding-left: 20px; }
-  .to-top { right: 20px; }
+  .to-top { right: 20px; bottom: 20px; } /* the phone's 20 px edges */
 
   .course { gap: 30px; }
   .course__body { gap: 19px; } /* a 21 px row, then 10 px */

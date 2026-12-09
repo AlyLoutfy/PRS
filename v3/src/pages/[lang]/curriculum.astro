@@ -37,10 +37,11 @@ const k = c.curriculum;
     </div>
   </section>
 
-  <EventCard lang={lang} space={{ d: [125, 5], p: [100, 5] }} />
+  {/* the card 150 px below the topics and 60 px above the next section (phone 100 / 40; 125 / 5 before 9 Dec) */}
+  <EventCard lang={lang} space={{ d: [150, 60], p: [100, 40] }} />
 
-  {/* 90 px below on desktop and iPad since 8 Dec, evening (60 before) */}
-  <Intro label={k.enquiry.label} largeLabel space={{ d: [150, 90], p: [120, 40] }}>
+  {/* 90 px above (150 before 9 Dec) and below on desktop and iPad (below: 60 before 8 Dec, evening) */}
+  <Intro label={k.enquiry.label} largeLabel space={{ d: [90, 90], p: [120, 40] }}>
     <p class="intro__text">{k.enquiry.text}</p>
     <Button href={enquiry(lang, c.curriculum.title)} label={c.buttons.enquiry} />
   </Intro>

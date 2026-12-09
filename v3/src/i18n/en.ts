@@ -67,7 +67,7 @@ const en: Interface = {
     ],
   },
   footer: {
-    imprint: 'Imprint',
+    imprint: 'Legal notice',
     privacy: 'Privacy',
     credits: 'Image credits',
     linkedin: 'PRS on LinkedIn',
@@ -105,7 +105,7 @@ const en: Interface = {
     mailFields: { name: 'Name', company: 'Company', email: 'Email' },
   },
   legal: {
-    imprint: 'Imprint',
+    imprint: 'Legal notice',
     privacy: 'Privacy',
     credits: 'Image credits',
     placeholder: 'Placeholder: PRS will provide the legally binding text.',
@@ -120,7 +120,7 @@ const en: Interface = {
     categories: { news: 'News', interviews: 'Interviews', publications: 'Publications', workshops: 'Workshops' },
     empty: 'There are no posts at the moment.',
   },
-  notFound: { title: 'Page not found', text: 'This page does not exist (any more).', cta: 'Go to the home page' },
+  notFound: { title: 'Page not found', text: 'This page does not exist or is no longer available.', cta: 'Go to the home page' },
 };
 
 export default en;

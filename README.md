@@ -234,6 +234,15 @@ from 640 to 1099 px, the phone layout below 640 px.
 - *Skip to content* (the link for keyboard users) appears only on computers, when Tab is pressed (`:focus-visible`);
   on phones and iPads it is hidden: Safari there could move the focus to it by itself, which showed it at the top
   with its green ring.
+- English and Spanish reworked from the German across the site, following PRS's corporate language guide (tone,
+  terms, button verbs): 58 texts in Sanity (English 42, Spanish 45; German unchanged; the Studio's history keeps the
+  previous versions) and the interface texts in `src/i18n`. English (British): "engagement" instead of "mandate",
+  "company" instead of "firm", *Legal notice* instead of *Imprint*, the Responsible Actuary and the Actuarial Function
+  as named roles. Spanish: *usted* throughout, terms that read naturally in Latin America as well (*tasas de interés*,
+  *proyecto* instead of *mandato*), *Quiénes somos*, *Exalumnos*; buttons with the guide's verbs (*Leer*, *Ver*,
+  *Conocer*, *Solicitar*). The concept names (*Experts for Experts*, *Tailored Thinking*, *Practical Expertise*,
+  *Shared Expertise*) stay in English in all three languages, as in the German. News posts are not translated (one
+  language per post).
 
 **Revision of 9 Dec, early afternoon (12:49–13:23 UTC; v3): news tiles**
 - News tiles (*Aktuelles*, *Phone Aktuelles*): like the site's other cards, without a frame (until now a grid of

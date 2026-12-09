@@ -39,7 +39,7 @@ const es: Interface = {
   },
   nav: {
     expertise: 'Expertise',
-    about: 'Sobre nosotros',
+    about: 'Quiénes somos',
     contact: 'Contacto',
     groups: [
       {
@@ -55,10 +55,10 @@ const es: Interface = {
         ],
       },
       {
-        title: 'Sobre nosotros',
+        title: 'Quiénes somos',
         page: 'about',
         links: [
-          { label: 'Sobre nosotros', page: 'about' },
+          { label: 'Quiénes somos', page: 'about' },
           { label: 'Nuestro equipo', page: 'team' },
           { label: 'Novedades', page: 'news' },
           { label: 'Evento', page: '', hash: 'aktuelles', sub: true, event: true },
@@ -69,7 +69,7 @@ const es: Interface = {
   footer: {
     imprint: 'Aviso legal',
     privacy: 'Privacidad',
-    credits: 'Créditos de imagen',
+    credits: 'Créditos de las imágenes',
     linkedin: 'PRS en LinkedIn',
     copyright: '© 2026 PRS Prime Re Solutions AG',
   },
@@ -101,13 +101,13 @@ const es: Interface = {
       copy: 'Copiar mensaje',
       copied: 'Copiado',
     },
-    failure: 'Algo no ha funcionado. Inténtelo de nuevo o escriba directamente a',
+    failure: 'Lamentablemente, algo no ha funcionado. Inténtelo de nuevo o escriba directamente a',
     mailFields: { name: 'Nombre', company: 'Empresa', email: 'Correo' },
   },
   legal: {
     imprint: 'Aviso legal',
     privacy: 'Privacidad',
-    credits: 'Créditos de imagen',
+    credits: 'Créditos de las imágenes',
     placeholder: 'Texto provisional: PRS proporcionará el texto jurídicamente vinculante.',
     photos: 'Fotografía (página de inicio)',
     paintings: 'Pinturas',
@@ -120,7 +120,7 @@ const es: Interface = {
     categories: { news: 'Novedades', interviews: 'Entrevistas', publications: 'Publicaciones', workshops: 'Talleres' },
     empty: 'Por el momento no hay entradas.',
   },
-  notFound: { title: 'Página no encontrada', text: 'Esta página no existe (o ya no existe).', cta: 'Ir a la página de inicio' },
+  notFound: { title: 'Página no encontrada', text: 'Esta página no existe o ya no está disponible.', cta: 'Ir a la página de inicio' },
 };
 
 export default es;

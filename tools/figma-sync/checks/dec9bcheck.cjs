@@ -6,9 +6,7 @@
 //   inside the frame's line, the hairline 1 px short of it), the date 30 px below the hairline, the title 30 px below
 //   the date, the button 40 px below the title and 30 px above the bottom edge (the frame's line: 0.6 px in the file,
 //   the site's hairline on the page);
-// - news tiles: 30 px from the top and bottom of their frames, 26 px from the sides (phones 20), the picture 40 px
-//   below the title (phones 30), the date 30, the text 30, the button 40 px below the text; the news page's grid 90 px
-//   above the offices band (phones 80); a post's arrows 40 px below the tiles and 90 px above the band (phones 40 / 80);
+// - (news tiles and a post's arrows: newscheck.cjs, since the tiles of 9 Dec, 13:23 UTC);
 // - team: the name 20 px above the lines (the cards 9 px inside their rows until 12:49 UTC, now flush: dec9ccheck);
 // - curriculum: the title 30 px below the line, its format row (24 px, phones 21) 15 px below it, the text 40 px
 //   below the row (30 until 12:49 UTC), the button 40 px below the text;
@@ -115,34 +113,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
     await ctx.close();
   }
 
-  // news tiles, the news page's end, a post's arrows and pictures
-  for (const [name, o] of [sizes[0], sizes[2]]) {
-    const ph = name === 'phone';
-    const { ctx, p } = await open(o, '/de/news/');
-    const r = await p.evaluate(() => {
-      const B = window.__box, R = window.__r, t = document.querySelector('.news-grid .news-tile'), cs = getComputedStyle(t);
-      const tr = t.getBoundingClientRect(), title = B(t.querySelector('.h4')), pic = B(t.querySelector('.news-tile__pic'));
-      const date = B(t.querySelector('.b4')), text = B(t.querySelector('.news-tile__text')), btn = t.querySelector('.btn').getBoundingClientRect();
-      const grid = document.querySelector('.news-grid').getBoundingClientRect(), band = document.querySelector('.offices').getBoundingClientRect();
-      const last = [...document.querySelectorAll('.news-grid .news-tile')].pop().getBoundingClientRect();
-      return { pad: [cs.paddingTop, cs.paddingLeft, cs.paddingBottom], titleTop: R(title.top - scrollY - tr.top), titlePic: R(pic.top - title.bottom),
-        picDate: R(date.top - pic.bottom), dateText: R(text.top - date.bottom), textBtn: R(btn.top + scrollY - text.bottom), end: R(band.top - last.bottom), gridEnd: R(band.top - grid.bottom) };
-    });
-    check(r.pad.join() === (ph ? '30px,20px,30px' : '30px,26px,30px') && near(r.titleTop, 30) && near(r.titlePic, ph ? 30 : 40) && near(r.picDate, 30) && near(r.dateText, 30) && near(r.textBtn, 40),
-      `news tiles (${name}): 30 px from the top and bottom, ${ph ? 20 : 26} px from the sides; picture ${ph ? 30 : 40} px below the title, date 30, text 30, button 40`, JSON.stringify(r));
-    check(near(r.end, ph ? 80 : 90, 0.6), `news page (${name}): the last tile ${ph ? 80 : 90} px above the offices band`, JSON.stringify({ end: r.end, gridEnd: r.gridEnd }));
-    await p.goto(base + news, { waitUntil: 'networkidle' });
-    await p.evaluate(BOX);
-    const q = await p.evaluate(() => {
-      const R = window.__r, vp = document.querySelector('.news-more__viewport').getBoundingClientRect(), a = document.querySelector('.news-more .arrow').getBoundingClientRect();
-      const band = document.querySelector('.offices').getBoundingClientRect();
-      const ph = [...document.querySelectorAll('.news-photos > *')].map((x) => x.getBoundingClientRect());
-      return { below: R(a.top - vp.bottom), above: R(band.top - a.bottom), photos: ph.slice(1).map((x, i) => R(x.top - ph[i].bottom)) };
-    });
-    check(near(q.below, 40, 0.6) && near(q.above, ph ? 80 : 90, 0.6) && q.photos.every((g) => near(g, 40, 0.6)),
-      `news post (${name}): arrows 40 px below the tiles, ${ph ? 80 : 90} px above the band; pictures 40 px apart`, JSON.stringify(q));
-    await ctx.close();
-  }
+  // news tiles, the news page's end, a post's arrows and pictures: newscheck.cjs (tiles of 9 Dec, 13:23 UTC)
 
   // team: rows and names
   for (const [name, o] of sizes) {

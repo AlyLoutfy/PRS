@@ -23,7 +23,7 @@
   --sans: 'Suisse Intl', 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
   /* 0.6 px strokes of the design: one pixel at 62 % reads the same on 1× screens */
   --hair: 1px solid rgba(53, 52, 47, 0.62);
-  /* the same line, opaque (as it shows on white), for lines that may meet one another (the news tiles' frames) */
+  /* the same line, opaque (as it shows on white), drawn as a shadow (the event card's frame) */
   --line-w: 1px;
   --line-c: #82817e;
   --hair-green: rgba(94, 138, 104, 0.62);
@@ -31,7 +31,6 @@
   --max: 1250px;
   --gutter: max(var(--side), calc((100% - var(--max)) / 2));
   --wide: max(clamp(24px, 3.264vw, 47px), calc((100% - 1346px) / 2)); /* 47 px at 1440 */
-  --news-side: max(clamp(20px, 3.194vw, 46px), calc((100% - 1348px) / 2)); /* the news tiles: 46 px at 1440, 20 on phones */
   --bar-h: 50px;
   /* Swiss Re's motion: buttons and links ease-out-sine 0.2 s, panels ease-out-quart */
   --ease: cubic-bezier(0.39, 0.575, 0.565, 1);
@@ -594,25 +593,18 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 @media (hover: hover) { .prose a:hover { color: var(--green); } }
 .prose .note { color: #6b6a65; }
 
-/* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 8 Dec, 22:29 UTC) */
-/* Tiles ("Aktuelles", 449 px at 1440; "Phone", 350 px): a grid of 0.6 px frames whose shared edges are one line
-   (centred strokes in the file), 46 px from the sides (phones 20 px; iPads in proportion); inside each, 30 px from
-   the top and bottom of its frame and 26 px from the sides (phones 20 px), the title, picture, date, the beginning of
-   the text and the button: 40, 30, 30 and 40 px apart (phones 30 px from the title to the picture; 9 Dec, 11:01 UTC:
-   30 px all round and 26 px from every edge before). The news page: three per row (iPads two, phones one), straight
-   below the introduction, 90 px (phones 80 px) above the offices band. Each tile is a subgrid of four rows (title,
-   picture, date, the rest), so the pictures and dates of a row stay on one line when the titles differ in length;
-   the button follows its text. The lines: every tile draws its right and bottom edge, the first of a row its left,
-   the first row its top, so a last row that is not full ends cleanly. */
-.news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 var(--news-side) 90px; }
-.news-tile {
-  display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 30px; align-items: start; min-width: 0; padding: 30px 26px;
-  --edge-l: 0px; --edge-t: 0px;
-  box-shadow: inset calc(-1 * var(--line-w)) calc(-1 * var(--line-w)) 0 var(--line-c), inset var(--edge-l) var(--edge-t) 0 var(--line-c);
-}
-.news-tile__pic { margin-top: 10px; } /* 40 px below the title */
-.news-grid > .news-tile:nth-child(3n + 1) { --edge-l: var(--line-w); }
-.news-grid > .news-tile:nth-child(-n + 3) { --edge-t: var(--line-w); }
+/* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 9 Dec, 13:23 UTC) */
+/* Tiles ("Aktuelles", 397 px at 1440; "Phone Aktuelles", 350 px) like the site's other cards, without a frame since
+   9 Dec, 13:23 UTC (a grid of 0.6 px frames 46 px from the sides before): the line, 30 px, the date, 20 px, the
+   title; then 40 px between this head, the picture, the beginning of the text and the button. The news page: three
+   per row in the content column (95 px from the sides at 1440; iPads two, phones one), 30 px apart, the rows 60 px
+   apart (phones 40 px), straight below the introduction, 90 px (phones 80 px) above the offices band. Each tile is a
+   subgrid of three rows (head, picture, the rest), so the pictures of a row stay on one line when the titles differ
+   in length; the button follows its text. Rows: 40 px apart in the grid, plus 20 px below each tile. */
+.news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 30px; row-gap: 40px; padding-bottom: 70px; }
+.news-tile { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 40px; align-items: start; min-width: 0; padding-bottom: 20px; }
+.news-tile__head { display: flex; flex-direction: column; gap: 20px; }
+.news-tile__head > .line { margin-bottom: 10px; } /* 30 px above the date */
 .news-tile__pic::after { display: none; } /* no shade: the tiles' pictures have no caption */
 .news-tile__end { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; }
 /* the text: whole sentences (cms/site.ts, "excerpt"); six lines at most as a safeguard on narrow tiles */
@@ -646,37 +638,32 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .news-video { position: relative; width: min(100%, 610px); aspect-ratio: 16 / 9; background: var(--tile); }
 .news-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-/* the other posts under a post: one row of tiles ("Aktuelles Blog"), three in view (iPads two, phones one), 46 px
-   from the sides (phones 20 px) as on the news page; it scrolls sideways (snapping to the tiles; no scroll bar) and
-   the two arrows below ("Left and Right": 15 px apart, 40 px below the tiles, 90 px above the offices band; phones
-   10, 40 and 80 px; 9 Dec, 11:01 UTC: 30 and 20 px below the tiles before, phones 40 px above the band) move it by
-   one tile. The lines: the window draws the frame, every tile its left edge, so the frame stays whole wherever the
-   row has been moved to. */
-.news-more { padding-inline: var(--news-side); }
-.news-more__viewport {
+/* the other posts under a post: one row of tiles ("Aktuelles Blog"), three in view (iPads two, phones one), in the
+   content column as on the news page, 30 px apart; it scrolls sideways (snapping to the tiles; no scroll bar) and the
+   two arrows below ("Left and Right": 15 px apart, 40 px below the tiles, 90 px above the offices band; phones 10,
+   40 and 80 px) move it by one tile. Each tile keeps its own spacing, as in the file: the tiles in view change as the
+   row moves, so there is no row of pictures to line up (lined up across the whole row, one long title would push
+   every picture down). The row is as high as its tallest tile, so the arrows stay put while it moves. It reaches
+   6 px beyond the column on every side, so the scrolling window does not cut off the buttons' focus ring; the tiles
+   still snap to the column's edge. */
+.news-more { padding-inline: var(--gutter); }
+.news-more__track {
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 60px) / 3); column-gap: 30px;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
-  box-shadow: inset 0 0 0 var(--line-w) var(--line-c);
+  padding: 6px; margin: -6px; scroll-padding-inline: 6px;
 }
-.news-more__viewport::-webkit-scrollbar { display: none; }
-.news-more__track { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / 3); grid-template-rows: repeat(4, auto); }
-.news-more__track > .news-tile { scroll-snap-align: start; box-shadow: inset var(--line-w) 0 0 var(--line-c); }
+.news-more__track::-webkit-scrollbar { display: none; }
+.news-more__track > .news-tile { grid-row: auto; grid-template-rows: none; align-content: start; padding-bottom: 0; scroll-snap-align: start; }
 .news-more__nav { display: flex; justify-content: center; gap: 15px; padding: 40px 0 90px; }
 @media (max-width: 1099px) {
   .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .news-grid > .news-tile:nth-child(n) { --edge-l: 0px; --edge-t: 0px; }
-  .news-grid > .news-tile:nth-child(2n + 1) { --edge-l: var(--line-w); }
-  .news-grid > .news-tile:nth-child(-n + 2) { --edge-t: var(--line-w); }
-  .news-more__track { grid-auto-columns: 50%; }
+  .news-more__track { grid-auto-columns: calc((100% - 30px) / 2); }
   .news-prose p, .news-prose li, .news-prose h3 { font-size: 18px; }
 }
 @media (max-width: 639px) {
   .news-grid { grid-template-columns: minmax(0, 1fr); padding-bottom: 80px; }
-  .news-grid > .news-tile:nth-child(n) { --edge-l: var(--line-w); --edge-t: 0px; }
-  .news-grid > .news-tile:first-child { --edge-t: var(--line-w); }
-  .news-tile { padding: 30px 20px; }
-  .news-tile__pic { margin-top: 0; } /* 30 px below the title */
+  .news-tile { padding-bottom: 0; } /* 40 px apart */
   .news-more__track { grid-auto-columns: 100%; }
-  .news-more__track > .news-tile { grid-template-rows: none; align-content: start; } /* one in view: no row to line up with */
   .news-more__nav { gap: 10px; padding: 40px 0 80px; }
 }
 

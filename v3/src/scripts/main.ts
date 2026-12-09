@@ -334,13 +334,17 @@ $$('[data-quotes]').forEach((root) => {
 
 /* ------------------------------------------------------------------ other posts under a post: move by one tile */
 // The row scrolls natively (swipe, trackpad; tiles snap to the edge), so every tile can also be reached with Tab;
-// the arrows scroll by one tile and turn grey at the ends.
+// the arrows scroll by one tile and the space after it, and turn grey at the ends.
 $$('[data-news-more]').forEach((root) => {
   const viewport = $('[data-news-more-viewport]', root);
   const prev = $<HTMLButtonElement>('[data-news-more-prev]', root);
   const next = $<HTMLButtonElement>('[data-news-more-next]', root);
   if (!viewport || !prev || !next) return;
-  const step = () => $('.news-tile', viewport)?.getBoundingClientRect().width || viewport.clientWidth;
+  const step = () => {
+    const tile = $('.news-tile', viewport);
+    if (!tile) return viewport.clientWidth;
+    return tile.getBoundingClientRect().width + (parseFloat(getComputedStyle(viewport).columnGap) || 0);
+  };
   const update = () => {
     const max = viewport.scrollWidth - viewport.clientWidth;
     prev.disabled = viewport.scrollLeft <= 1;

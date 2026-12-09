@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 9 Dec 2026, 12:49 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 9 Dec 2026, 13:23 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,27 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 9 Dec, early afternoon (12:49–13:23 UTC; v3): news tiles**
+- News tiles (*Aktuelles*, *Phone Aktuelles*): like the site's other cards, without a frame (until now a grid of
+  0.6 px frames, 46 px from the sides): the line, the date 30 px below it (14/21 semibold), the title 20 px below the
+  date (20/28 serif), then the picture, the beginning of the text (18/27 light) and *Mehr lesen*, 40 px apart. The
+  date is now above the title (was below the picture).
+- News page: three tiles per row in the content column (397 px, 30 px apart, 95 px from the sides at 1440; iPads two;
+  phones one, 20 px from the sides), the rows 60 px apart (phones 40), 180 px below the introduction (phones 140) and
+  90 px above the offices band (phones 80).
+- Under a post (*Aktuelles Blog*): the other posts in the content column too, three in view (iPads two, phones one),
+  30 px apart, each tile with its own spacing (the tiles in view change as the row moves, so there is no row of
+  pictures to line up); the arrows move the row by one tile and the space after it, 40 px below the row (its tallest
+  tile, so they stay put while it moves) and 90 px above the band (phones 80), as before. The row reaches 6 px beyond
+  the column on every side, so the scrolling window does not cut off the buttons' focus ring.
+- Kept: the posts' own titles, texts and *Mehr lesen* where the file shows placeholders (*Titel*; on the phone tiles
+  *Expertise Shared* with the text of the home page's card of that name and *Mehr erfahren*). On the news page the
+  pictures of a row stay on one line when the titles wrap differently (the file's titles are all one line). The
+  arrows stay 50 px (the frame still shows 42 px).
+- Checks: `tools/figma-sync/checks/newscheck.cjs` rewritten for the new tiles (at 1440, 834 and 390 px: where the tiles
+  sit and how wide they are, the spacing inside them, the rows, one line above each tile and no frames on screen, the
+  row under a post with its arrows and scrolling, the focus ring); `dec9bcheck.cjs` leaves the news tiles to it.
 
 **Revision of 9 Dec, midday (11:01–12:49 UTC; v3)**
 The designer settled the differences between components that the morning revision left open:

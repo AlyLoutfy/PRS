@@ -38,10 +38,8 @@ const more = posts.filter((p) => p.slug !== post.slug);
 
   {more.length > 0 && (
     <section class="news-more" aria-roledescription="carousel" aria-label={c.news.more} data-news-more>
-      <div class="news-more__viewport" data-news-more-viewport>
-        <div class="news-more__track">
-          {more.map((p) => <NewsCard post={p} lang={lang} />)}
-        </div>
+      <div class="news-more__track" data-news-more-viewport>
+        {more.map((p) => <NewsCard post={p} lang={lang} />)}
       </div>
       <div class="news-more__nav">
         <button class="arrow" type="button" data-news-more-prev aria-label={c.ui.prev} disabled><Icon name="chevron-left" /></button>

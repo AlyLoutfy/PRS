@@ -37,22 +37,24 @@ const first = h.slides[0].image;
 >
   <Hero lang={lang} />
 
-  <Intro label={h.intro.label} space={{ d: [120, 90], t: [120, 120], p: [100, 80] }}>
+  {/* iPad: 120 / 80 px (9 Dec, 19:08 UTC; 120 / 120 before) */}
+  <Intro label={h.intro.label} space={{ d: [120, 90], t: [120, 80], p: [100, 80] }}>
     <p class="intro__text">{h.intro.text}</p>
     <Button class="only-tablet" href={href(lang, 'about')} label={c.buttons.more} />
   </Intro>
 
-  <Stats items={h.stats} label={c.ui.facts} space={{ d: [120, 30], t: [120, 90], p: [80, 80] }} />
+  <Stats items={h.stats} label={c.ui.facts} space={{ d: [120, 30], t: [80, 80], p: [80, 80] }} /> {/* iPad 80 / 80 (120 / 90 before) */}
 
   <TitleBlock title={h.services.title} id="leistungen" />
-  <Intro label={h.services.label} space={{ d: [60, 60], p: [40, 40] }} tailored>
+  {/* iPad: the sections below the titles 40 px apart (9 Dec, 19:08 UTC; 60 before), as on phones */}
+  <Intro label={h.services.label} space={{ d: [60, 60], t: [40, 40], p: [40, 40] }} tailored>
     <p class="intro__text">{h.services.text}</p>
     <Button href={href(lang, 'expertise')} label={c.buttons.more} />
   </Intro>
 
-  <TextImage title={h.method.title} text={h.method.text} image={h.method.image} alt={h.method.alt} />
+  <TextImage title={h.method.title} text={h.method.text} image={h.method.image} alt={h.method.alt} space={{ d: [60, 60], t: [40, 40], p: [40, 40] }} />
 
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 100], t: [60, 90], p: [40, 80] })} aria-label={h.services.title}>
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 100], t: [40, 80], p: [40, 80] })} aria-label={h.services.title}>
     <div class="cards trio">
       {h.trio.map((s, i) => (
         <article class="card">
@@ -66,7 +68,7 @@ const first = h.slides[0].image;
   </section>
 
   <TitleBlock title={h.approach.title} id="arbeitsweise" />
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 60], p: [40, 40] })} aria-label={h.approach.title}>
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 60], t: [40, 40], p: [40, 40] })} aria-label={h.approach.title}>
     <div class="cards cards--duo">
       <article class="card">
         <span class="line"></span>
@@ -84,18 +86,18 @@ const first = h.slides[0].image;
     </div>
   </section>
 
-  <TextImage title={h.audience.title} text={h.audience.text} image={h.audience.image} alt={h.audience.alt} space={{ d: [60, 90], p: [40, 80] }} />
+  <TextImage title={h.audience.title} text={h.audience.text} image={h.audience.image} alt={h.audience.alt} space={{ d: [60, 90], t: [40, 80], p: [40, 80] }} />
 
   <TitleBlock title={h.clients.title} id="kunden" />
   <Quotes lang={lang} label={c.ui.voices} />
-  <Clients label={h.clients.title} />
+  <Clients label={h.clients.title} space={{ d: [60, 90], t: [40, 90], p: [40, 80] }} /> {/* iPad 40 px below the title (60 before) */}
 
   {/* the upcoming event at the end, as in the file (all sizes; review of 3 Dec) */}
   {c.event.show && (
     <>
       <TitleBlock title={c.ui.news} id="aktuelles" />
-      {/* the white card 60 px below the title and 90 px above the offices (iPad 60 / 90, phone 40 / 80; 9 Dec, 11:01 UTC) */}
-      <EventCard lang={lang} space={{ d: [60, 90], t: [60, 90], p: [40, 80] }} />
+      {/* the white card 60 px below the title and 90 px above the offices (iPad 40 / 90 since 9 Dec, 19:08 UTC; phone 40 / 80) */}
+      <EventCard lang={lang} space={{ d: [60, 90], t: [40, 90], p: [40, 80] }} />
     </>
   )}
 </Base>

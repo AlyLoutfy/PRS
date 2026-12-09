@@ -1,13 +1,11 @@
 ---
-// A news post as a tile (Figma "Aktuelles" and "Phone Aktuelles", 9 Dec, 13:23 UTC): like the site's other cards, without
-// a frame: the line, the date 30 px below it and the title 20 px below the date; then the picture (the grey box while
-// there is none), the beginning of the text (whole sentences) and "Mehr lesen", 40 px apart. On the news page, and in
-// the row of other posts under a post. Only the button opens the post: the title is not a link, like the titles of
-// the site's other tiles (requested on 8 Dec). The title and text are in the post's language. On the news page the
-// tile is a subgrid of its row (global.css, "news"): titles of one to three lines, the pictures of a row stay on one
-// line, as in the file, where every title has one line; under a post each tile keeps its own spacing.
+// A news post as a card (Figma "Aktuelles" and "Phone Aktuelles", 9 Dec, 19:08 UTC): a white card with a 0.6 px
+// line and a soft shadow, like the event card, holding the date, the picture (the grey box while there is none) and
+// the title, 40 px apart, 40 px from the top and bottom edges and 20 px from the sides (phones 30 and 20 px). No line,
+// text or button any more: the whole card opens the post, as the cards of the file's reference (Swiss Re's news, each
+// card a link); its link is named after the post's title. On the news page, and in the row of other posts under a
+// post. The title is in the post's language.
 import CardImage from './CardImage.astro';
-import Button from './Button.astro';
 import { getContent, formatDate, newsHref, type Locale } from '../i18n';
 import type { NewsPost } from '../data/news';
 
@@ -19,15 +17,9 @@ const { post, lang } = Astro.props;
 const c = getContent(lang);
 const url = newsHref(lang, post.slug);
 ---
-<article class="news-tile">
-  <div class="news-tile__head">
-    <span class="line"></span>
-    <p class="b4"><time datetime={post.date}>{formatDate(lang, post.date)}</time></p>
-    <h2 class="h4" lang={post.lang}>{post.title}</h2>
-  </div>
-  <CardImage img={post.image} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 397px, (min-width: 1100px) calc(28.94vw - 20px), (min-width: 640px) calc(50vw - 75px), calc(100vw - 40px)" />
-  <div class="news-tile__end">
-    <p class="card__text news-tile__text" lang={post.lang}>{post.excerpt}</p>
-    <Button class="card__cta" href={url} label={c.news.read} aria-label={`${c.news.read}: ${post.title}`} />
-  </div>
+<article class="news-tile card-link">
+  <p class="b4"><time datetime={post.date}>{formatDate(lang, post.date)}</time></p>
+  <CardImage img={post.image} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 358px, (min-width: 1100px) calc(28.94vw - 59px), (min-width: 640px) calc(50vw - 114px), calc(100vw - 82px)" />
+  <h2 class="h4" lang={post.lang}>{post.title}</h2>
+  <a class="card-link__a" href={url} aria-label={post.title} lang={post.lang}></a>
 </article>

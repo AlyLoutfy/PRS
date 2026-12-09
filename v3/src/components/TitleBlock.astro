@@ -1,10 +1,10 @@
 ---
 // Figma "Titel" / "Unsere Leistungen": centred section title, 47 px (iPad and phone 26 px), in a 218 px band on desktop
-// (the trimmed title 128 px below its top and 48 px above its end; iPad 120 / 40, phone 100 / 40; 9 Dec, 11:01 UTC:
-// 133 / 43, 120 / 30 and 100 / 20 before).
+// (the trimmed title 128 px below its top and 48 px above its end; iPad 60 / 20 and phone 40 / 20 since 9 Dec,
+// 19:08 UTC: 120 / 40 and 100 / 40 before; 133 / 43, 120 / 30 and 100 / 20 before 9 Dec, 11:01 UTC).
 import { spaceStyle, type Space } from '../lib/space';
 interface Props { title: string; id?: string; red?: boolean; space?: Space }
-const { title, id, red = false, space = { d: [128, 48], t: [120, 40], p: [100, 40] } } = Astro.props;
+const { title, id, red = false, space = { d: [128, 48], t: [60, 20], p: [40, 20] } } = Astro.props;
 ---
 <div class="title-block sp gutter" style={spaceStyle(space)} id={id}>
   <h2 class:list={['h1', { 'is-red': red }]}>{title}</h2>

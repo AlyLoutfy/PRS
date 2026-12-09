@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 9 Dec 2026, 13:23 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 9 Dec 2026, 19:08 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,38 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 9 Dec, afternoon and evening (13:37–19:08 UTC; v3): cards without buttons**
+- The news cards, the event card and the curriculum cards have no buttons any more in the file. The whole card is
+  now the link (named after the old button and the title for screen readers); with a mouse its shadow deepens under
+  the pointer.
+- News overview: white cards with a hairline and a soft shadow, 40 px inside (phones 30 × 20 px), the date,
+  picture, title and text 40 px apart; three per row (iPad two, phones one), 30 px apart with 60 px between rows;
+  the first row 180 px below the introduction (phones 160), the last 90 px above the offices band (phones 100).
+- News post: the row of other posts uses the same cards. The row's window leaves 40 px of room (phones 20 px at the
+  sides), so the shadows and the focus ring are not cut off; the arrows sit 40 px below (phones 60) and 90 px above
+  the offices band (phones 80). On phones the title starts 40 px below the bar.
+- Curriculum: the courses as white cards with a hairline (30 × 20 px inside); format and hours 14 px semibold, 20 px
+  below the title (phones 15), the text 40 px below them. The cards of a row are equally tall (in the file each card
+  takes its text's height). Phones keep the meta line of the phone card, which the file has not updated.
+- Event card: the label 20/28 on every size; date, place and time 10 px apart with semibold separators; 30.6 px to
+  the bottom edge.
+- Shadows in 10 % of the ink colour instead of black: cards 0 5 30 (phones 0 5 20; the phones' news cards stay
+  black), the event pop-up 5 5 30.
+- Team: the LinkedIn logo (15 × 14 px) and an envelope (17 × 14 px) beside the name, 10 px apart and flush right;
+  title and country 20 px below the name, 12 px apart.
+- Spacing: the home page sections on iPad and phone; the four section titles 60/20 px on iPad and 40/20 px on
+  phones.
+- Phones: labels and the post date left-aligned (centred before); the language switch shows DE EN ES, the current
+  language included (it was hidden).
+- About: the two new pictures are in Sanity with their captions (Vermeer, *The Geographer*; workshop of Robert
+  Campin, *Merode Altarpiece*, detail).
+- Not applied: the button labels' weight 450 (Book). PRS's font licence covers Suisse Intl 300, 400 and 600 only, so
+  the labels stay Regular (400).
+- Checks: `tools/figma-sync/checks/dec9dcheck.cjs` (new: the cards, links and shadows on the news, post,
+  curriculum, event and team blocks, the home spacing on iPad and phone, the phone labels and language switch);
+  `newscheck.cjs`, `dec9check.cjs`, `dec9bcheck.cjs` and `dec9ccheck.cjs` updated. The file's comments could not be
+  read (403).
 
 **Requested on 9 Dec, afternoon (v3)**
 - *Skip to content* (the link for keyboard users) appears only on computers, when Tab is pressed (`:focus-visible`);

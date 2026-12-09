@@ -36,7 +36,7 @@ const sizes = [
 
   // event card and its section, per page and size
   const spaces = {
-    '/de/': { desktop: [60, 90], iPad: [60, 90], phone: [40, 80] },
+    '/de/': { desktop: [60, 90], iPad: [40, 90], phone: [40, 80] }, // iPad 40 above since 9 Dec, 19:08 UTC
     '/de/academy/': { desktop: [60, 60], iPad: [60, 60], phone: [40, 40] },
     '/de/curriculum/': { desktop: [150, 60], iPad: [150, 60], phone: [100, 40] },
   };
@@ -63,8 +63,10 @@ const sizes = [
       const w = name === 'phone' ? vw - 40 : name === 'iPad' ? 454.2 : 462.2, pad = name === 'phone' ? 23.6 : name === 'iPad' ? 28.6 : 32.6;
       check(near(r.top, t) && near(r.bottom, bt), `event ${path} (${name}): card ${t} px below its section's top, ${bt} px above its end`, JSON.stringify({ top: r.top, bottom: r.bottom }));
       check(near(r.width, w) && near(r.inset, pad, 0.6) && near(r.content, w - 2 * pad, 0.6), `event ${path} (${name}): card ${w} px wide, content ${pad} px inside (${w - 2 * pad} px)`, JSON.stringify({ width: r.width, inset: r.inset, content: r.content }));
-      check(r.bg === 'rgb(255, 255, 255)' && /rgba\(0, 0, 0, 0\.1\) 0px 5px 30px/.test(r.shadow) && /inset/.test(r.shadow) && r.border === '0px',
-        `event ${path} (${name}): white, shadow 0 5 30 at 10 %, its line inside`, `${r.bg} | ${r.shadow}`);
+      // since 9 Dec, 19:08 UTC 10 % of the ink colour, and 20 px on phones
+      const blur = name === 'phone' ? 20 : 30;
+      check(r.bg === 'rgb(255, 255, 255)' && new RegExp(`rgba\\(53, 52, 47, 0\\.1\\) 0px 5px ${blur}px`).test(r.shadow) && /inset/.test(r.shadow) && r.border === '0px',
+        `event ${path} (${name}): white, shadow 0 5 ${blur} at 10 % ink, its line inside`, `${r.bg} | ${r.shadow}`);
       if (path === '/de/curriculum/') {
         const np = name === 'phone' ? '120px' : '90px';
         check(r.nextPad === np, `curriculum (${name}): the last introduction ${np} below the card's section`, `${r.nextClass} ${r.nextPad}`);

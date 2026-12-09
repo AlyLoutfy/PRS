@@ -2,7 +2,7 @@
 // A news post — Figma "Aktuelles Bericht" and its phone frame (8 Dec): the title centred ("Aktuelles Titel", H1,
 // phones H2), the date on the left of the text (as a page introduction's label and text), the pictures and videos one
 // below the other in a centred column of 610 px (phones the full width; Sanity: the pictures, galleries and videos
-// of the text, in their order), then the other posts as tiles in a row that the two arrows move by one tile. The
+// of the text, in their order), then the other posts as cards in a row that the two arrows move by one card. The
 // post is not translated: its title and text carry its own language (lang), the rest of the page the site's.
 import Base from '../../../layouts/Base.astro';
 import NewsCard from '../../../components/NewsCard.astro';
@@ -24,7 +24,8 @@ const more = posts.filter((p) => p.slug !== post.slug);
 ---
 <Base lang={lang} page="news" title={post.title} description={description} alternates={alternates} image={post.image?.src}>
   <article class="news-post">
-    <div class="title-block news-post__head sp gutter" style={spaceStyle({ d: [120, 180], p: [100, 120] })}>
+    {/* phones: 40 px below the bar (9 Dec, 19:08 UTC; 100 before) */}
+    <div class="title-block news-post__head sp gutter" style={spaceStyle({ d: [120, 180], p: [40, 120] })}>
       <h1 class="h1" lang={post.lang}>{post.title}</h1>
     </div>
     <div class="intro sp gutter" style={spaceStyle({ d: [0, 150], p: [0, 120] })}>

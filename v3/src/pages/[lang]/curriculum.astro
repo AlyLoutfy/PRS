@@ -1,6 +1,6 @@
 ---
-// Lehrplan — Figma 03_Web Design / "Lehrplan" and "Phone Lehrplan": the 19 topics as cards in three columns,
-// each with "Anfrage" (opens an e-mail about the topic).
+// Lehrplan — Figma 03_Web Design / "Lehrplan" and "Phone Lehrplan": the 19 topics as cards in three columns. Each
+// card opens the enquiry about its topic (its "Anfrage" button until 9 Dec, 19:08 UTC; the link is named after it).
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Button from '../../components/Button.astro';
@@ -24,14 +24,13 @@ const k = c.curriculum;
   <section class="courses courses--list sp gutter" style={spaceStyle({ d: [0, 0] })} aria-label={k.label}>
     <div class="cards">
       {courses.map((course) => (
-        <article class="course" id={course.id}>
-          <span class="line"></span>
+        <article class="course card-link" id={course.id}>
           <div class="course__head">
             <h2 class="h4">{course.title[lang]}</h2>
             <p class="course__meta"><span>{c.ui.format[course.format]}</span><i aria-hidden="true">|</i><span>{course.hours} {c.ui.format.hours}</span></p>
           </div>
           <p class="card__text">{course.text[lang]}</p>
-          <Button href={enquiry(lang, course.title[lang])} label={c.buttons.course} />
+          <a class="card-link__a" href={enquiry(lang, course.title[lang])} aria-label={`${c.buttons.course}: ${course.title[lang]}`}></a>
         </article>
       ))}
     </div>

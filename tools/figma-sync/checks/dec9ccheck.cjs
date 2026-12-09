@@ -6,8 +6,8 @@
 //   vertically, which puts the shorter left card 13.5 px lower: kept aligned);
 // - Expertise: a text 20 px above its list;
 // - phone team page: "Filter" 140 px below the introduction's text, the portraits 40 px below it;
-// - phone Lehrplan: the first topic's line 140 px below the introduction's text, the event card 100 px below the last
-//   topic's button.
+// - phone Lehrplan: the first topic's card 140 px below the introduction's text, the event card 100 px below the last
+//   topic's card (its line and button until 9 Dec, 19:08 UTC).
 // usage: node dec9ccheck.cjs <base url>
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -101,8 +101,9 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
     const r = await p.evaluate(() => {
       const B = window.__box, W = window.__raw, R = window.__r;
       const text = B(document.querySelector('.intro .intro__text')), courses = [...document.querySelectorAll('.course')];
-      const first = W(courses[0].querySelector('.line')), btn = W(courses.at(-1).querySelector('.btn')), ev = W(document.querySelector('.event'));
-      return { first: R(first.top - text.bottom), event: R(ev.top - btn.bottom) };
+      // the cards' own edges since 9 Dec, 19:08 UTC (the line above the title and the button below the text before)
+      const first = W(courses[0]), last = W(courses.at(-1)), ev = W(document.querySelector('.event'));
+      return { first: R(first.top - text.bottom), event: R(ev.top - last.bottom) };
     });
     check(near(r.first, 140) && near(r.event, 100), 'phone Lehrplan: the first topic 140 px below the introduction, the event card 100 px below the last topic', JSON.stringify(r));
     await ctx.close();

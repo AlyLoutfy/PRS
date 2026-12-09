@@ -1,15 +1,13 @@
 // Revision of 9 Dec, 11:01 UTC (v3): what the text gaps (gaps.cjs) do not cover.
 // - every button 50 px high with 30 px each side of its label, every round arrow 50 × 50 px (all pages, all sizes);
-// - the upcoming event: label, picture and heading 30 px apart (date 20 px above the title), then the text, the facts
-//   (a 24 px row, phones 21) and the button, 40 px apart;
-// - the event pop-up: 351 px wide (phones too), shadow 5 5 30 px at 10 %, the tab 1 px further in (the label 16 px
+// - (the upcoming event's card: dec9dcheck.cjs, since the cards without buttons of 9 Dec, 19:08 UTC);
+// - the event pop-up: 351 px wide (phones too), shadow 5 5 30 px at 10 % ink (black until 9 Dec, 19:08 UTC), the tab 1 px further in (the label 16 px
 //   inside the frame's line, the hairline 1 px short of it), the date 30 px below the hairline, the title 30 px below
 //   the date, the button 40 px below the title and 30 px above the bottom edge (the frame's line: 0.6 px in the file,
 //   the site's hairline on the page);
 // - (news tiles and a post's arrows: newscheck.cjs, since the tiles of 9 Dec, 13:23 UTC);
 // - team: the name 20 px above the lines (the cards 9 px inside their rows until 12:49 UTC, now flush: dec9ccheck);
-// - curriculum: the title 30 px below the line, its format row (24 px, phones 21) 15 px below it, the text 40 px
-//   below the row (30 until 12:49 UTC), the button 40 px below the text;
+// - (curriculum cards: dec9dcheck.cjs, since 9 Dec, 19:08 UTC);
 // - phone menu: the sections 80 px apart, the hairline 20 px below a section's title, the links 40 px below it;
 // - contact form: the boxes 40 px apart, the consent box 40 px below the last, the button 40 px below that.
 // usage: node dec9bcheck.cjs <base url>
@@ -73,22 +71,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
     check(!wrong.length && n > 10, `buttons (${name}): all ${n} buttons 50 px high, 30 px each side; all ${a} round arrows 50 × 50`, wrong.slice(0, 6).join('; '));
   }
 
-  // the upcoming event (PRS Academy)
-  for (const [name, o] of sizes) {
-    const { ctx, p } = await open(o, '/de/academy/');
-    const r = await p.evaluate(() => {
-      const e = document.querySelector('.event'), B = window.__box, R = window.__r;
-      const label = B(e.querySelector('.event__label')), pic = B(e.querySelector('.event__media')), head = e.querySelector('.event__head');
-      const date = B(head.querySelector('.b4')), title = B(head.querySelector('.h4')), text = B(e.querySelector(':scope > .card__text'));
-      const meta = B(e.querySelector('.event__meta')), btn = B(e.querySelector(':scope > .btn'));
-      return { labelPic: R(pic.top - label.bottom), picDate: R(date.top - pic.bottom), dateTitle: R(title.top - date.bottom),
-        titleText: R(text.top - title.bottom), textMeta: R(meta.top - text.bottom), metaBtn: R(btn.top - meta.bottom), metaH: R(meta.h) };
-    });
-    const mh = name === 'phone' ? 21 : 24;
-    check(near(r.labelPic, 30) && near(r.picDate, 30) && near(r.dateTitle, 20) && near(r.titleText, 40) && near(r.textMeta, 40) && near(r.metaBtn, 40) && near(r.metaH, mh, 0.5),
-      `event card (${name}): 30 / 30 / 20 px in the heading, then 40 px to the text, the facts (${mh} px) and the button`, JSON.stringify(r));
-    await ctx.close();
-  }
+  // the upcoming event's card: dec9dcheck.cjs (cards without buttons, 9 Dec, 19:08 UTC)
 
   // the event pop-up (desktop and phone)
   for (const [name, o] of [sizes[0], sizes[2]]) {
@@ -105,7 +88,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
         dateTitle: R(title.top - date.bottom), titleBtn: R(btn.top + scrollY - title.bottom), btnH: btn.height, bottom: R(cr.bottom - bw - btn.bottom) };
     });
     const w = 351;
-    check(near(r.w, w, 0.1) && /rgba\(0, 0, 0, 0\.1\) 5px 5px 30px/.test(r.shadow), `event pop-up (${name}): ${w} px wide, shadow 5 5 30 px at 10 %`, `${r.w} | ${r.shadow}`);
+    check(near(r.w, w, 0.1) && /rgba\(53, 52, 47, 0\.1\) 5px 5px 30px/.test(r.shadow), `event pop-up (${name}): ${w} px wide, shadow 5 5 30 px at 10 % ink`, `${r.w} | ${r.shadow}`);
     check(near(r.labelX, 16, 0.3) && near(r.lineL, 1, 0.1) && near(r.lineR, 1, 0.1) && near(r.labelTop, 20, 0.8) && near(r.lineBelow, 20, 0.8),
       `event pop-up (${name}): the tab 1 px further in (label 16 px inside the frame's line, the hairline 1 px short of it)`, JSON.stringify(r));
     check(near(r.dateTop, 30, 0.8) && near(r.dateTitle, 30) && near(r.titleBtn, 40) && r.btnH === 50 && near(r.bottom, 30, 0.3),
@@ -128,20 +111,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
     await ctx.close();
   }
 
-  // curriculum cards
-  for (const [name, o] of sizes) {
-    const { ctx, p } = await open(o, '/de/curriculum/');
-    const r = await p.evaluate(() => {
-      const B = window.__box, R = window.__r, c = document.querySelector('.course');
-      const line = c.querySelector('.line').getBoundingClientRect(), title = B(c.querySelector('.h4')), meta = B(c.querySelector('.course__meta'));
-      const text = B(c.querySelector('.card__text')), btn = c.querySelector('.btn').getBoundingClientRect();
-      return { lineTitle: R(title.top - scrollY - line.bottom), titleMeta: R(meta.top - title.bottom), metaH: R(meta.h), metaText: R(text.top - meta.bottom), textBtn: R(btn.top + scrollY - text.bottom) };
-    });
-    const mh = name === 'phone' ? 21 : 24;
-    check(near(r.lineTitle, 30, 1) && near(r.titleMeta, 15) && near(r.metaH, mh, 0.1) && near(r.metaText, 40) && near(r.textBtn, 40),
-      `curriculum (${name}): title 30 px below the line, the ${mh} px row 15 px below it, text 40, button 40`, JSON.stringify(r));
-    await ctx.close();
-  }
+  // curriculum cards: dec9dcheck.cjs (9 Dec, 19:08 UTC)
 
   // phone menu
   {

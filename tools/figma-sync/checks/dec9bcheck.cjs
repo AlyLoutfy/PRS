@@ -9,9 +9,9 @@
 // - news tiles: 30 px from the top and bottom of their frames, 26 px from the sides (phones 20), the picture 40 px
 //   below the title (phones 30), the date 30, the text 30, the button 40 px below the text; the news page's grid 90 px
 //   above the offices band (phones 80); a post's arrows 40 px below the tiles and 90 px above the band (phones 40 / 80);
-// - team: the cards 9 px inside their rows (desktop and iPad), the name 20 px above the lines;
-// - curriculum: the title 30 px below the line, its format row (24 px, phones 21) 15 px below it, the text 30 px
-//   below the row, the button 40 px below the text;
+// - team: the name 20 px above the lines (the cards 9 px inside their rows until 12:49 UTC, now flush: dec9ccheck);
+// - curriculum: the title 30 px below the line, its format row (24 px, phones 21) 15 px below it, the text 40 px
+//   below the row (30 until 12:49 UTC), the button 40 px below the text;
 // - phone menu: the sections 80 px apart, the hairline 20 px below a section's title, the links 40 px below it;
 // - contact form: the boxes 40 px apart, the consent box 40 px below the last, the button 40 px below that.
 // usage: node dec9bcheck.cjs <base url>
@@ -152,7 +152,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       const photo = m.querySelector('.member__photo').getBoundingClientRect(), name = B(m.querySelector('.h4')), line = B(m.querySelector('.member__lines > p'));
       return { inset: R(photo.top - mr.top), nameLines: R(line.top - name.bottom), pad: getComputedStyle(m).paddingTop };
     });
-    const inset = name === 'phone' ? 0 : 9;
+    const inset = 0; // 9 px on desktop and iPad until 9 Dec, 12:49 UTC
     check(near(r.inset, inset, 0.1) && near(r.nameLines, 20), `team (${name}): the card ${inset} px inside its row, the name 20 px above the lines`, JSON.stringify(r));
     await ctx.close();
   }
@@ -167,8 +167,8 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       return { lineTitle: R(title.top - scrollY - line.bottom), titleMeta: R(meta.top - title.bottom), metaH: R(meta.h), metaText: R(text.top - meta.bottom), textBtn: R(btn.top + scrollY - text.bottom) };
     });
     const mh = name === 'phone' ? 21 : 24;
-    check(near(r.lineTitle, 30, 1) && near(r.titleMeta, 15) && near(r.metaH, mh, 0.1) && near(r.metaText, 30) && near(r.textBtn, 40),
-      `curriculum (${name}): title 30 px below the line, the ${mh} px row 15 px below it, text 30, button 40`, JSON.stringify(r));
+    check(near(r.lineTitle, 30, 1) && near(r.titleMeta, 15) && near(r.metaH, mh, 0.1) && near(r.metaText, 40) && near(r.textBtn, 40),
+      `curriculum (${name}): title 30 px below the line, the ${mh} px row 15 px below it, text 40, button 40`, JSON.stringify(r));
     await ctx.close();
   }
 

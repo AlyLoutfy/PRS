@@ -1,5 +1,6 @@
-// Team filter: positions against Figma (8 Dec, 22:29 UTC: "Filter" 137/88 px below the introduction's text, the bar
-// 44/52 px above the portraits, which are where they are without it; open: one row of 19 px boxes, 78/73 px apart,
+// Team filter: positions against Figma (8 Dec, 22:29 UTC: "Filter" 137/88 px below the introduction's text, phones
+// 140 px since 9 Dec, 12:49 UTC; the bar 44/52 px above the portraits, which are where they are without it; open: one
+// row of 19 px boxes, 78/73 px apart,
 // the icon 10 px right of the box, the row 30/20 px below the bar's text and 30/40 px above the portraits),
 // the three orders, re-shuffle, keyboard. usage: node filtercheck.cjs <base> <outdir>
 const { chromium } = require('playwright');
@@ -35,7 +36,7 @@ const AZ = ['Lucas Arceo Adaui', 'José Borrego', 'Moja Buholzer', 'Oscar Cerdá
     let a = await m();
     const top = a.sec + a.secPad;
     check(!a.hidden && a.color === 'rgb(94, 138, 104)' && a.font === '16px 400', `${w}: filter shown, "Filter" 16 px regular, green`, `${a.color} ${a.font}`);
-    check(Math.abs(a.below - (phone ? 88 : 137)) < 1 && Math.abs(a.tgH - (phone ? 12 : 14)) < 0.6, `${w}: "Filter" ${phone ? 88 : 137} px below the introduction's text, the bar ${phone ? 12 : 14} px high`, `${a.below.toFixed(1)}, h ${a.tgH}`);
+    check(Math.abs(a.below - (phone ? 140 : 137)) < 1 && Math.abs(a.tgH - (phone ? 12 : 14)) < 0.6, `${w}: "Filter" ${phone ? 140 : 137} px below the introduction's text, the bar ${phone ? 12 : 14} px high`, `${a.below.toFixed(1)}, h ${a.tgH}`);
     check(Math.abs(a.gridTop - a.tgTop - (phone ? 52 : 44)) < 0.6 && Math.abs(a.gridTop - top) < 0.6, `${w}: portraits ${phone ? 52 : 44} px below the bar's top, at the top of the section (Figma)`, `${(a.gridTop - a.tgTop).toFixed(1)} / ${(a.gridTop - top).toFixed(1)}`);
     const closedGrid = a.gridTop + (await p.evaluate(() => scrollY));
     check(Math.abs(a.tgLeft - a.gridLeft) < 0.6, `${w}: "Filter" on the portraits' left edge`, `${a.tgLeft} / ${a.gridLeft}`);

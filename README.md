@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 9 Dec 2026, 11:01 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 9 Dec 2026, 12:49 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,32 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 9 Dec, midday (11:01–12:49 UTC; v3)**
+The designer settled the differences between components that the morning revision left open:
+- Cards, on every page and at every size: the line 30 px above the title (was 40 px, except on the home page's three
+  services, the About page's first row and the iPad home cards), then 40 px between the title, picture, text and
+  button, phones included (were 30 px). A text and its list 20 px apart (Expertise; was 30).
+- Phones: cards 40 px apart (were 60), the Lehrplan topics too. iPads and phones: the hairline below each of the home
+  page's three services 40 px below the text and 40 px above the next title (was 30 above).
+- Lehrplan (*Workshop* / *Seminar*): the text 40 px below the format row (was 30). The file now lays the desktop topics
+  out as a grid, three columns 30 px apart and rows 60 px apart, as the site already did.
+- Team: rows as high as their cards, so the cards are 60 px apart (were 78 px: 9 px above and below each card; desktop
+  and iPad). On phones the *Filter* is 140 px below the introduction (was 88), the portraits 40 px below it as before.
+- Between sections on phones: 140 px below the page introductions (was 120; the home page, and Kontakt, where the
+  form follows, unchanged); on Lehrplan the first topic 140 px below the introduction (was 160) and the event card
+  100 px below the last topic's button (was 120); the home page's two cards 40 px above the *Unsere Kunden* band (was
+  60); Expertise's two cards 120 px above *PRS Academy* (was 140). About: 94 px below the cards (was 90; phones 80,
+  was 100).
+- Not followed on purpose: the About page's second row shows placeholder pictures (a grey checkerboard), so the site
+  keeps the photos; in the Expertise services and the PRS Academy *Workshop* / *Seminar* rows the file centres the
+  cards, so the left one sits 13.5 px lower, while the site keeps them top-aligned.
+- Known difference: on Lehrplan the tallest card of the first two rows wraps one line fewer on the site (hyphenation),
+  so the next rows start 26 px higher than in the file.
+- Checks: `tools/figma-sync/checks/dec9ccheck.cjs` (new: the line 30 px above every card's title on the home, About,
+  Expertise and PRS Academy pages at 1440, 834 and 390 px; the iPad and phone service hairlines; phone cards 40 px
+  apart; rows top-aligned; Expertise text and list 20 px apart; the phone team filter and Lehrplan spacing);
+  `dec7check.cjs`, `dec9bcheck.cjs` and `filtercheck.cjs` updated. The file's comments could not be read (403).
 
 **Revision of 9 Dec, morning (00:17–11:01 UTC; v3)**
 - Buttons: every button is 50 px high (was 44 px), 30 px to the sides, the label 16/24 as before; the event pop-up's

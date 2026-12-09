@@ -388,17 +388,16 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 30px; row-gap: 60px; }
 .cards--duo { grid-template-columns: repeat(2, minmax(0, 397px)); justify-content: center; }
 .cards--solo { grid-template-columns: minmax(0, 397px); justify-content: center; }
-/* Since 9 Dec 40 px between a card's line, title, picture, text and button (30 before); a text and its list stay 30 px
-   apart. The file keeps 30 px from the line to the title on the home page's three services and in the first row of
-   the About page (desktop) and on the home page's two cards on iPads; the phone frames keep 30 px throughout, except
-   on the Expertise page's three services (phone block). */
+/* Since 9 Dec, 12:49 UTC on every card and at every size: the line 30 px above the title, then 40 px between the
+   title, picture, text and button (40 px from the line before, except on the home page's three services, the About
+   page's first row and the iPad home cards; phones 30 px inside before); a text and its list 20 px apart (Expertise;
+   30 before). Where the iPad and phone stack the home page's services, the line is a separator below each (below). */
 .card { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
-.card__body { display: flex; flex-direction: column; gap: 30px; } /* a text and its list, 30 px apart (Expertise) */
+.card > .line { margin-bottom: -10px; }
+.card__body { display: flex; flex-direction: column; gap: 20px; }
 @media (min-width: 1100px) {
-  .trio .card > .line, .cards--six > .card:nth-child(-n + 3) > .line { margin-bottom: -10px; }
-  .cards--six { row-gap: 64px; } /* the frames of the first row are 4 px taller than its cards */
+  .cards--six { row-gap: 64px; } /* the frames are 4 px taller than the cards with a button */
 }
-@media (min-width: 640px) and (max-width: 1099px) { .cards--approach > .card > .line { margin-bottom: -10px; } }
 .card--center { text-align: center; }
 .card__media { aspect-ratio: 397 / 281; }
 .card__text { font-size: 18px; line-height: 1.5; font-weight: 300; } /* light since 3 Dec */
@@ -456,15 +455,15 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .stat__num { font-variant-numeric: tabular-nums lining-nums; }
 
 /* ------------------------------------------------------------------ curriculum cards (Figma "Workshop" / "Seminar") */
-/* Since 9 Dec, 11:01 UTC: the line, 30 px, the title with its format row 15 px below it, 30 px, the text, 40 px, the
-   button. The row (format | hours, 5 px apart) is 24 px high and not trimmed: the two words 14/21 semibold, centred on
-   a 16/24 regular bar (phones: a 21 px row, the bar 14/21) */
-.course { display: flex; flex-direction: column; gap: 30px; align-items: flex-start; scroll-margin-top: 24px; }
-.course .line { align-self: stretch; }
+/* The line, 30 px, the title with its format row 15 px below it, 40 px (9 Dec, 12:49 UTC; 30 before), the text, 40 px,
+   the button. The row (format | hours, 5 px apart) is 24 px high and not trimmed: the two words 14/21 semibold, centred
+   on a 16/24 regular bar (phones: a 21 px row, the bar 14/21). Desktop: a grid of three columns, rows 60 px apart
+   below the tallest card ("Lehrplan", 9 Dec); phones: 40 px apart (60 before). */
+.course { display: flex; flex-direction: column; gap: 40px; align-items: flex-start; scroll-margin-top: 24px; }
+.course .line { align-self: stretch; margin-bottom: -10px; }
 .course__head { display: flex; flex-direction: column; gap: 15px; }
 .course__meta { display: flex; align-items: center; gap: 5px; height: 24px; font-size: 14px; line-height: 21px; font-weight: 600; }
 .course__meta i { font-style: normal; font-size: 16px; line-height: 24px; font-weight: 400; }
-.course > .btn { margin-top: 10px; }
 .course:target .h4 { color: var(--green); }
 
 /* ------------------------------------------------------------------ upcoming event (Figma "Kommende Veranstaltung") */
@@ -489,9 +488,8 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 /* ------------------------------------------------------------------ team (Figma "Team" / "Team Member") */
 .team { display: flow-root; padding-inline: clamp(24px, 3.264vw, 47px); } /* flow-root: the filter's pull-up stays inside */
 .team__grid { max-width: 1346px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; column-gap: 30px; row-gap: 60px; }
-/* rows of equal height, 18 px higher than their cards: 9 px above and below each card (Figma 9 Dec, 11:01 UTC: rows of
-   482 px for 464 px of content; 4 px before; desktop and iPad, the phone frame keeps its rows) */
-.member { padding-block: 9px; }
+/* rows of equal height, 60 px apart (Figma 9 Dec, 12:49 UTC: rows of 464 px for 464 px of content; 9 px above and below
+   each card before; desktop and iPad) */
 .member__photo { position: relative; aspect-ratio: 1; background: var(--grey); overflow: hidden; } /* #f2f2f2 as in the file */
 .member__photo img { width: 100%; height: 100%; object-fit: cover; }
 .member__info { margin-top: 30px; display: flex; flex-direction: column; gap: 20px; } /* name 20 px above the lines (9 Dec; 30 before) */
@@ -507,8 +505,9 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 /* ------------------------------------------------------------------ team filter (Figma "Filter", "Filter Container", 8 Dec) */
 /* "Filter ▾" (16 px, green; the arrow 10 × 5 px, 1.6 px, 30 px to its right) on the portraits' left edge. Since
    8 Dec, 22:29 UTC it sits in the introduction's space below: its text 137 px below the introduction's text (phone
-   88 px), the bar 30 px (phone 40 px) above the portraits, which stay where they are without it (the filter is pulled
-   up by its own height: 44 px; phone 32 px + the section's 20 px). Open ("Filter Container" 1440 × 49): the three
+   140 px since 9 Dec, 12:49 UTC; 88 before), the bar 30 px (phone 40 px) above the portraits, which stay where they
+   are without it (the filter is pulled up by its own height: 44 px; phone 52 px, which the section adds above the
+   portraits). Open ("Filter Container" 1440 × 49): the three
    choices in one row, 30 px (phone 20 px) below the bar's text and 30 px (phone 40 px) above the portraits, 30 px
    apart (phone 25: 53 px wide in the file, 20 px apart); each a 19 px box (0.6 px green line, corners 2 px; ticked:
    green with a white tick, like the contact form's box) with its 19 px icon 10 px to the right.
@@ -747,11 +746,12 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .tb .h1 { font-size: 26px; line-height: 1.4; }
   .photo { aspect-ratio: 298 / 420; margin-right: 0; }
 
-  /* the three services as text, each with a hairline below (30 px from the edges), no pictures (iPad frame, 2 Dec) */
-  .trio { display: flex; flex-direction: column; gap: 30px; }
+  /* the three services as text, each with a hairline below (30 px from the edges), no pictures (iPad frame, 2 Dec);
+     the hairline 40 px below the text and 40 px above the next title (9 Dec, 12:49 UTC; 30 px above before) */
+  .trio { display: flex; flex-direction: column; gap: 40px; }
   .trio .card { text-align: center; }
   .trio .card > :not(.line) { width: min(100%, 415px); margin-inline: auto; }
-  .trio .card .line { order: 1; width: auto; margin-inline: calc(30px - var(--gutter)); }
+  .trio .card .line { order: 1; width: auto; margin-inline: calc(30px - var(--gutter)); margin-bottom: 0; }
   .trio .card .illo { display: none; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards--duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -807,12 +807,8 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .tb__text { gap: 40px; padding-left: 0; }
   .photo { aspect-ratio: 350 / 249; }
 
-  .cards, .cards--duo, .cards--solo { display: flex; flex-direction: column; gap: 60px; } /* 20 px under a card + 40 */
-  .card { gap: 30px; }
-  /* 40 px in the services of the home page and of Expertise (9 Dec, 11:01 UTC), the line 30 px above the title */
-  .trio .card, .cards--services .card { gap: 40px; }
-  .cards--services .card > .line { margin-bottom: -10px; }
-  .trio { gap: 30px; }
+  /* one below the other, 40 px apart (9 Dec, 12:49 UTC; 60 before, the courses too) */
+  .cards, .cards--duo, .cards--solo { display: flex; flex-direction: column; gap: 40px; }
   .trio .card > :not(.line) { width: 100%; }
   .trio .card .line { margin-inline: calc(-1 * var(--gutter)); } /* hairlines across the screen */
 
@@ -830,7 +826,6 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 
   .team { padding-inline: 20px; }
   .team__grid { grid-template-columns: 1fr; grid-auto-rows: auto; padding: 0; row-gap: 40px; }
-  .member { padding-block: 0; }
   .member__lines { gap: 15px; }
 
   /* offices and footer in the sizes of desktop and iPad (4 Dec, 20:25 UTC: names 18/27, lines, links and copyright 16/24) */

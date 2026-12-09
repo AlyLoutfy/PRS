@@ -68,7 +68,7 @@ export const settings = defineType({
       options: {collapsible: true, collapsed: true},
       fields: [
         ls('more', '“Learn more”', {
-          description: 'Home page (Our services; on iPads also under the introduction and the cards) and the upcoming event',
+          description: 'Home page (Our services; on iPads also under the introduction) and the upcoming event',
         }),
         ls('academy', '“Discover the Academy”', {description: 'Home page, card “Shared Expertise”'}),
         ls('academyPrs', '“Discover the PRS Academy”', {description: 'About us, card “Our story”'}),
@@ -83,7 +83,7 @@ export const settings = defineType({
         ls('workshop', '“Request a workshop”', {description: 'PRS Academy, card “Workshop”'}),
         ls('seminar', '“Request a seminar”', {description: 'PRS Academy, card “Seminar”'}),
         ls('enquiry', '“Send an enquiry”', {description: 'At the end of the PRS Academy and Curriculum pages'}),
-        ls('course', '“Enquire”', {description: 'Curriculum, on every topic'}),
+        ls('course', '“Enquiry”', {description: 'Curriculum, on every topic'}),
       ],
     }),
   ],

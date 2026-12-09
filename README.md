@@ -221,7 +221,7 @@ Stand-ins, used when the licensed files are missing:
 
 Built from *03_Web Design* (desktop 1440, iPad 834 and phone 390 frames): font sizes, line heights, spacing,
 colours, hairlines and picture crops come from the file's layers, and every page was compared side by side with
-the Figma renders at the three sizes. Up to date with the file as of 9 Dec 2026, 00:17 UTC (revisions of 1 Dec:
+the Figma renders at the three sizes. Up to date with the file as of 9 Dec 2026, 11:01 UTC (revisions of 1 Dec:
 lighter serif headings, the 22 px text light, a 50 px bar with a hairline and a smaller logo, the menu as two
 centred columns with 18 px links, a 700 px hero with round indicators (the iPad like desktop, the phone below the
 bar), 16 px text semibold, team details 18 px, buttons 30 px to the sides, the client strip 47 px from the edges,
@@ -229,6 +229,62 @@ the offices band and footer with full-width hairlines, the first section after e
 more space inside blocks on phones; revision of 2 Dec, below). Each
 section's spacing per layout is set where the page uses it (`space` / `spaceStyle()`, `src/lib/space.ts`). Layouts: desktop from 1100 px wide (content up to 1250 px), the iPad layout
 from 640 to 1099 px, the phone layout below 640 px.
+
+**Revision of 9 Dec, morning (00:17–11:01 UTC; v3)**
+- Buttons: every button is 50 px high (was 44 px), 30 px to the sides, the label 16/24 as before; the event pop-up's
+  too (was 25 px to the sides). All round arrows are 50 px, the news post's included: the designer asked for one size
+  everywhere, although that frame still shows 42 px.
+- Spacing inside the components, which the designer corrected: 40 px (was 30 px) between a card's line, title,
+  picture, text and button; from a hero's title to its text; from an introduction's text to its button; inside
+  *Text + Bild*; from a figure to its label; from a testimonial to its name (now 14/21 semibold, was 16/24) and from
+  the names to the arrows. A text and its list stay 30 px apart (Expertise). The file keeps 30 px from the line to the
+  title on the home page's three services, the About page's first row (desktop) and the home page's two cards on
+  iPads, and the site follows it there. Phones keep 30 px inside cards, except the three services of the home page and
+  of Expertise (40 px; on Expertise the line stays 30 px above the title).
+- Dates are 14/21 semibold (were 16/24): event card, pop-up and news tiles.
+- Title bands (*Titel*): the title 128 px below the band's top and 48 px above its end (were 133 / 43); iPads 120 / 40,
+  phones 100 / 40 (were 120 / 30 and 100 / 20).
+- Event card (*Kommende Veranstaltung* and its iPad and phone versions): 462 px wide (iPads 454 px, phones the column),
+  the content 397 px wide, 30.6 px from the top and bottom and 32.6 px from the sides (iPads 28.6, phones 23.6). Four
+  parts 40 px apart: the label, picture, date and title (30 px apart, the date 20 px above the title); the text; the
+  facts; the button. The facts: 14/21 semibold, the bars 16/24 regular (phones 14/21), not trimmed. Home page: 90 px
+  below the card on iPads (was 120), 80 px on phones (was 40).
+- Event pop-up (*Event Banner*): 351 px wide (was 341), a softer shadow (5 5 30 px at 10 %; was 1 1 4 px at 30 %), the
+  hairline under the label 1 px short of the frame; the title 30 px below the date, the button 40 px below the title
+  (was 30).
+- Back-to-top (*Moving Up*): no change since the 00:17 revision (50 px, 30 px from the right and bottom edges).
+- Lehrplan (*Workshop* / *Seminar*): the line, 30 px, the title with the format row 15 px below it, 30 px, the text,
+  40 px, the button. The format row (14/21 semibold, a 16/24 bar, 5 px apart) is 24 px high and not trimmed (phones
+  21 px). The button reads *Anfrage* (EN *Enquiry*, ES *Consulta*; were *Anfragen*, *Enquire*, *Consultar*), in Sanity
+  and `cms/seed.json`.
+- Team: rows of 482 px for 464 px of content, so 9 px above and below each card (was 4 px); the name 20 px above the
+  lines (was 30 px).
+- News tiles: 30 px from the top and bottom of the frame, 26 px from the sides (phones 20 px); the picture 40 px below
+  the title (phones 30 px) and the button 40 px below the text (was 30). The news page ends 90 px above the offices
+  band (phones 80; were 60 and 40). Post: the pictures 40 px apart (were 30, phones 20); the arrows 40 px below the
+  tiles (were 30, phones 20) and on phones 80 px above the band (was 40).
+- Contact form: the fields 40 px apart (were 60), the consent box and the button 40 px below them (were 30).
+- Menu: the line 20 px below a section's title and 40 px above its links (were 15 and 30); on phones the two sections
+  80 px apart (was 90). iPads follow the phone menu (the file has no iPad menu).
+- iPads and phones: the figures and the offices 80 px apart (were 60). Client logos 30 px below their line (was 42).
+- Between sections: on desktop the home page's three services 100 px above the next title band (was 90; iPads 90 as
+  before); on iPads the home introduction 120 px above the next section (was 90); on phones 80 px (was 40) below the
+  enquiry introductions of PRS Academy and Lehrplan, the client logos and the home page's event, and 100 px (was 60)
+  below the About cards and the team.
+- Home page on iPads: the two cards (*Arbeitsweise*) show one button, *Academy kennenlernen* under the right card, as in
+  *iPad Home* (until now *Mehr erfahren* under each card).
+- Expertise: the button under *Unsere Kunden* reads *Kundenrezensionen lesen* (was *ansehen*; ES *Leer opiniones de
+  clientes*), in Sanity.
+- Left out on purpose: the file shows a button under the introductions of Lehrplan (*Mehr erfahren*), Aktuelles
+  (*Mehr erfahren*) and Kontakt (*Kontakt aufnehmen*) on desktop, without saying where they lead; they wait for the
+  designer's answer.
+- In the file but not followed: the curriculum rows 1–3 overflow their frames by 16 px, so they look 44 px apart (the
+  site keeps 60 px); on phones the Expertise services are 60 and 40 px apart (60 kept); the phone event card is 351.9
+  px wide in a 350 px column (the column kept).
+- Checks: `tools/figma-sync/checks/dec9bcheck.cjs` (new: buttons and arrows on every page, event card, pop-up, news
+  tiles, team, Lehrplan cards, phone menu and contact form at 1440, 834 and 390 px; the text gaps through `gaps.cjs`);
+  `dec9check.cjs`, `dec7check.cjs` and `newscheck.cjs` updated. The file's comments could not be read (the comments
+  API answers 403).
 
 **Revision of 9 Dec, night (22:29–00:17 UTC; v3)**
 - Upcoming event (*Kommende Veranstaltung*): the card is white, 457 px wide, with a softer shadow (0 5 px 30 px at

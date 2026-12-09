@@ -1,7 +1,8 @@
 ---
 // Figma "Kommende Veranstaltung" (on the PRS Academy and Lehrplan pages), from Sanity ("Kommende Veranstaltung":
 // can be switched off there; the picture is a grey box until one is set). "Mehr erfahren" opens the enquiry form
-// about the event.
+// about the event. Since 9 Dec, 11:01 UTC in four parts 40 px apart: the label, picture, date and title; the text;
+// the facts; the button.
 import Button from './Button.astro';
 import CardImage from './CardImage.astro';
 import { spaceStyle, type Space } from '../lib/space';
@@ -14,10 +15,14 @@ const e = c.event;
 {e.show && (
 <section class="event-section sp gutter" id="veranstaltung" style={spaceStyle(space)} aria-label={e.label}>
   <article class="event">
-    <h2 class="h4 event__label">{e.label}</h2>
-    <CardImage img={e.image} label={c.ui.placeholder} class="event__media" sizes="(min-width: 1100px) 397px, 100vw" />
-    <p class="b4">{e.date}</p>
-    <h3 class="h4">{e.title}</h3>
+    <div class="event__top">
+      <h2 class="h4 event__label">{e.label}</h2>
+      <CardImage img={e.image} label={c.ui.placeholder} class="event__media" sizes="(min-width: 1100px) 397px, 100vw" />
+      <div class="event__head">
+        <p class="b4">{e.date}</p>
+        <h3 class="h4">{e.title}</h3>
+      </div>
+    </div>
     <p class="card__text">{e.text}</p>
     <p class="event__meta">
       {e.meta.map((m, i) => (

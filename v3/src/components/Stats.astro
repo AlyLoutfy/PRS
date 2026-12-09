@@ -1,7 +1,7 @@
 ---
-// Figma "Zahlen": figures with a label, three side by side on desktop, one below the other (60 px apart) on iPads
-// and phones. Numbers H1 (55 px), labels 16 px semibold. On the PRS Academy page they count up when scrolled to
-// (data-count, main.ts); on the home page they stand (a year would count up oddly).
+// Figma "Zahlen": figures with a label 40 px below them, three side by side on desktop, one below the other (80 px
+// apart since 9 Dec, 11:01 UTC) on iPads and phones. Numbers H1 (55 px), labels 18/27. On the PRS Academy page they
+// count up when scrolled to (data-count, main.ts); on the home page they stand (a year would count up oddly).
 import { spaceStyle, type Space } from '../lib/space';
 interface Props { items: { value: number; suffix: string; label: string }[]; label: string; space?: Space; count?: boolean }
 const { items, label, space = { d: [0, 0] }, count = false } = Astro.props;

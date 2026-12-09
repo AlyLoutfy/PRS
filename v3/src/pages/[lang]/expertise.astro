@@ -24,16 +24,18 @@ const x = c.expertise;
   </Intro>
 
   <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 0] })} id="leistungen" aria-label={x.intro.label}>
-    <div class="cards">
+    <div class="cards cards--services">
       {x.services.map((s, i) => (
         <article class="card">
           <span class="line"></span>
           <h2 class="h4">{s.title}</h2>
           <Illustration kind={s.key} index={i + 1} lang={lang} label={s.text} />
-          <p class="card__text">{s.text}</p>
-          <ul class="card__list">
-            {s.bullets.map((b) => <li>{b}</li>)}
-          </ul>
+          <div class="card__body">
+            <p class="card__text">{s.text}</p>
+            <ul class="card__list">
+              {s.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+          </div>
         </article>
       ))}
     </div>
@@ -79,5 +81,5 @@ const x = c.expertise;
     {/* to the client quotes on the home page, which only the desktop layout has (3 Dec; not in the phone frame) */}
     <Button class="only-desktop" href={href(lang, '', 'kunden')} label={c.buttons.reviews} />
   </Intro>
-  <Clients label={x.clients.title} space={{ d: [60, 90], p: [0, 40] }} />
+  <Clients label={x.clients.title} space={{ d: [60, 90], p: [0, 80] }} />
 </Base>

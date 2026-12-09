@@ -20,8 +20,10 @@ const e = c.event;
       <button class="event-banner__close" type="button" data-event-close aria-label={c.ui.close}><Icon name="cross" /></button>
     </div>
     <div class="event-banner__body">
-      <p class="b4">{e.date}</p>
-      <p class="h4">{e.title}</p>
+      <div class="event-banner__head">
+        <p class="b4">{e.date}</p>
+        <p class="h4">{e.title}</p>
+      </div>
       <Button href={href(lang, 'academy', 'veranstaltung')} label={c.buttons.more} />
     </div>
   </aside>

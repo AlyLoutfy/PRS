@@ -1,6 +1,6 @@
 ---
 // Lehrplan — Figma 03_Web Design / "Lehrplan" and "Phone Lehrplan": the 19 topics as cards in three columns,
-// each with "Anfragen" (opens an e-mail about the topic).
+// each with "Anfrage" (opens an e-mail about the topic).
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Button from '../../components/Button.astro';
@@ -26,11 +26,11 @@ const k = c.curriculum;
       {courses.map((course) => (
         <article class="course" id={course.id}>
           <span class="line"></span>
-          <h2 class="h4">{course.title[lang]}</h2>
-          <div class="course__body">
+          <div class="course__head">
+            <h2 class="h4">{course.title[lang]}</h2>
             <p class="course__meta"><span>{c.ui.format[course.format]}</span><i aria-hidden="true">|</i><span>{course.hours} {c.ui.format.hours}</span></p>
-            <p class="card__text">{course.text[lang]}</p>
           </div>
+          <p class="card__text">{course.text[lang]}</p>
           <Button href={enquiry(lang, course.title[lang])} label={c.buttons.course} />
         </article>
       ))}
@@ -41,7 +41,7 @@ const k = c.curriculum;
   <EventCard lang={lang} space={{ d: [150, 60], p: [100, 40] }} />
 
   {/* 90 px above (150 before 9 Dec) and below on desktop and iPad (below: 60 before 8 Dec, evening) */}
-  <Intro label={k.enquiry.label} largeLabel space={{ d: [90, 90], p: [120, 40] }}>
+  <Intro label={k.enquiry.label} largeLabel space={{ d: [90, 90], p: [120, 80] }}>
     <p class="intro__text">{k.enquiry.text}</p>
     <Button href={enquiry(lang, c.curriculum.title)} label={c.buttons.enquiry} />
   </Intro>

@@ -74,9 +74,9 @@
       },
       "course": {
         "_type": "localeString",
-        "de": "Anfragen",
-        "en": "Enquire",
-        "es": "Consultar"
+        "de": "Anfrage",
+        "en": "Enquiry",
+        "es": "Consulta"
       }
     }
   },

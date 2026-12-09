@@ -37,7 +37,7 @@ const first = h.slides[0].image;
 >
   <Hero lang={lang} />
 
-  <Intro label={h.intro.label} space={{ d: [120, 90], p: [100, 80] }}>
+  <Intro label={h.intro.label} space={{ d: [120, 90], t: [120, 120], p: [100, 80] }}>
     <p class="intro__text">{h.intro.text}</p>
     <Button class="only-tablet" href={href(lang, 'about')} label={c.buttons.more} />
   </Intro>
@@ -52,7 +52,7 @@ const first = h.slides[0].image;
 
   <TextImage title={h.method.title} text={h.method.text} image={h.method.image} alt={h.method.alt} />
 
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 90], p: [40, 80] })} aria-label={h.services.title}>
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 100], t: [60, 90], p: [40, 80] })} aria-label={h.services.title}>
     <div class="cards trio">
       {h.trio.map((s, i) => (
         <article class="card">
@@ -67,21 +67,19 @@ const first = h.slides[0].image;
 
   <TitleBlock title={h.approach.title} id="arbeitsweise" />
   <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 60], p: [40, 60] })} aria-label={h.approach.title}>
-    <div class="cards cards--duo">
+    <div class="cards cards--duo cards--approach">
       <article class="card">
         <span class="line"></span>
         <h3 class="h4">{h.approach.practice.title}</h3>
         <CardImage img={h.approach.practice.image} label={c.ui.placeholder} />
         <p class="card__text">{h.approach.practice.text}</p>
-        <Button class="card__cta only-tablet" href={href(lang, 'expertise', 'arbeitsweise')} label={c.buttons.more} />
       </article>
       <article class="card">
         <span class="line"></span>
         <h3 class="h4">{h.approach.shared.title}</h3>
         <CardImage img={h.approach.shared.image} label={c.ui.placeholder} />
         <p class="card__text">{h.approach.shared.text}</p>
-        <Button class="card__cta not-tablet" href={href(lang, 'academy')} label={c.buttons.academy} />
-        <Button class="card__cta only-tablet" href={href(lang, 'academy')} label={c.buttons.more} />
+        <Button class="card__cta" href={href(lang, 'academy')} label={c.buttons.academy} />
       </article>
     </div>
   </section>
@@ -96,8 +94,8 @@ const first = h.slides[0].image;
   {c.event.show && (
     <>
       <TitleBlock title={c.ui.news} id="aktuelles" />
-      {/* the white card 60 px below the title and 90 px above the offices (iPad 60 / 120, phone 40 / 40; 9 Dec) */}
-      <EventCard lang={lang} space={{ d: [60, 90], t: [60, 120], p: [40, 40] }} />
+      {/* the white card 60 px below the title and 90 px above the offices (iPad 60 / 90, phone 40 / 80; 9 Dec, 11:01 UTC) */}
+      <EventCard lang={lang} space={{ d: [60, 90], t: [60, 90], p: [40, 80] }} />
     </>
   )}
 </Base>

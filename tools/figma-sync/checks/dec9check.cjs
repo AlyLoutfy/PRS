@@ -7,6 +7,9 @@
 // - the back-to-top button is 50 px, 30 px from the right and bottom edges (iPad too; phones 20), shadow 0 0 5 px
 //   at 10 %, its chevron 11.9 × 6 px with a 1.6 px line;
 // - the testimonials' arrows are 50 px (15 px apart, 30 px below the quotes); the news post's stay 42 px.
+// Updated to the revision of 9 Dec, 11:01 UTC (see dec9bcheck.cjs): the card 462 px wide (iPad 454; content 397 px,
+// 32.6 px from the sides, iPad 28.6, phones 23.6), the home page's 60 / 90 px on iPads and 40 / 80 px on phones, the
+// testimonials' arrows 40 px below the quotes and the news post's arrows 50 px too.
 // usage: node dec9check.cjs <base url> [screenshot dir]
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -33,7 +36,7 @@ const sizes = [
 
   // event card and its section, per page and size
   const spaces = {
-    '/de/': { desktop: [60, 90], iPad: [60, 120], phone: [40, 40] },
+    '/de/': { desktop: [60, 90], iPad: [60, 90], phone: [40, 80] },
     '/de/academy/': { desktop: [60, 60], iPad: [60, 60], phone: [40, 40] },
     '/de/curriculum/': { desktop: [150, 60], iPad: [150, 60], phone: [100, 40] },
   };
@@ -57,7 +60,7 @@ const sizes = [
       if (!r) { check(false, `event card on ${path} (${name})`, 'missing'); await ctx.close(); continue; }
       const [t, bt] = want[name];
       const vw = o.viewport?.width ?? 390;
-      const w = name === 'phone' ? vw - 40 : 457, pad = name === 'phone' ? 23 : 30;
+      const w = name === 'phone' ? vw - 40 : name === 'iPad' ? 454.2 : 462.2, pad = name === 'phone' ? 23.6 : name === 'iPad' ? 28.6 : 32.6;
       check(near(r.top, t) && near(r.bottom, bt), `event ${path} (${name}): card ${t} px below its section's top, ${bt} px above its end`, JSON.stringify({ top: r.top, bottom: r.bottom }));
       check(near(r.width, w) && near(r.inset, pad, 0.6) && near(r.content, w - 2 * pad, 0.6), `event ${path} (${name}): card ${w} px wide, content ${pad} px inside (${w - 2 * pad} px)`, JSON.stringify({ width: r.width, inset: r.inset, content: r.content }));
       check(r.bg === 'rgb(255, 255, 255)' && /rgba\(0, 0, 0, 0\.1\) 0px 5px 30px/.test(r.shadow) && /inset/.test(r.shadow) && r.border === '0px',
@@ -122,7 +125,7 @@ const sizes = [
       const path = nav.querySelector('path').getBoundingClientRect();
       return { w: a.map((r) => r.width), gap: a[1].left - a[0].right, below: a[0].top - vp.bottom, chev: [path.left - a[0].left, path.top - a[0].top, path.width, path.height].map((x) => Math.round(x * 100) / 100) };
     });
-    check(q.w.every((w) => w === 50) && near(q.gap, 15, 0.1) && near(q.below, 30, 0.6), 'testimonials: arrows 50 px, 15 px apart, 30 px below the quotes', JSON.stringify(q));
+    check(q.w.every((w) => w === 50) && near(q.gap, 15, 0.1) && near(q.below, 40, 0.6), 'testimonials: arrows 50 px, 15 px apart, 40 px below the quotes', JSON.stringify(q));
     check(near(q.chev[0], 21.43, 0.1) && near(q.chev[1], 19.05, 0.1) && near(q.chev[2], 5.95, 0.1) && near(q.chev[3], 11.9, 0.1), 'testimonials: left chevron as in the file (21.4 / 19.0, 6.0 × 11.9)', JSON.stringify(q.chev));
     if (out) {
       await p.evaluate(() => document.querySelector('.quotes__nav').scrollIntoView({ behavior: 'instant', block: 'center' }));
@@ -134,7 +137,7 @@ const sizes = [
     const href = await p.evaluate(() => document.querySelector('.news-tile a')?.getAttribute('href'));
     await p.goto(new URL(href, p.url()).href, { waitUntil: 'networkidle' });
     const n = await p.evaluate(() => [...document.querySelectorAll('.news-more .arrow')].map((x) => x.getBoundingClientRect().width));
-    check(n.length === 2 && n.every((w) => w === 42), 'news post: the arrows stay 42 px (as in the file)', JSON.stringify(n));
+    check(n.length === 2 && n.every((w) => w === 50), 'news post: the arrows 50 px (the designer, 9 Dec; 42 in the file)', JSON.stringify(n));
     await ctx.close();
   }
 

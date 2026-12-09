@@ -1,5 +1,6 @@
-// Revision of 7 Dec (v3): the desktop team grid of Figma "Team" (824:8369) has rows of equal height, 8 px higher than
-// their cards (482 px for 474 px of content, the content 4 px below the row top); the iPad follows the desktop grid,
+// Revision of 7 Dec (v3): the desktop team grid of Figma "Team" (824:8369) has rows of equal height, higher than their
+// cards (482 px; since 9 Dec, 11:01 UTC for 464 px of content, the content 9 px below the row top; 474 and 4 px
+// before); the iPad follows the desktop grid,
 // the phone frame ("Phone Team") keeps rows as high as their cards, 40 px apart.
 // Review of 7 Dec: the two "Text + Bild" photos of the home page show exactly the crops of their Figma frames (the
 // picture fills its frame, no zoom; each size served at its frame's proportions); on desktop and iPad the whole frame
@@ -35,17 +36,17 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     return r;
   };
 
-  // desktop: Figma (from the grid top) photos at 4, 546, 1088, the offices band at 1656; the site's trimmed texts are
+  // desktop: Figma (from the grid top) photos at 9, 551, 1093, the offices band at 1656; the site's trimmed texts are
   // up to 1.1 px lower per card than Figma's rounded text boxes, so the rows come out up to 1.1 px shorter each
   const d = await measure({ viewport: { width: 1440, height: 900 } });
   const near = (x, y, t = 2.5) => Math.abs(x - y) <= t;
-  check(d.rows.length === 1 && d.pad === '4px' && d.photos.length === 3 && [4, 546, 1088].every((y, i) => near(d.photos[i], y)) && near(d.offices, 1656, 4),
-    'desktop team grid: rows of equal height, 4 px above and below each card, as Figma "Team"', JSON.stringify(d));
+  check(d.rows.length === 1 && d.pad === '9px' && d.photos.length === 3 && [9, 551, 1093].every((y, i) => near(d.photos[i], y)) && near(d.offices, 1656, 4),
+    'desktop team grid: rows of equal height, 9 px above and below each card, as Figma "Team"', JSON.stringify(d));
 
   // iPad: the desktop grid in two columns
   const t = await measure({ viewport: { width: 834, height: 1194 } });
   const pitch = t.photos.length > 1 ? Math.round((t.photos[1] - t.photos[0]) * 10) / 10 : 0;
-  check(t.rows.length === 1 && t.pad === '4px' && t.photos[0] === 4 && near(pitch, t.card + 8 + 60, 0.5), 'iPad team grid: as desktop (rows 8 px higher than the cards, 60 px apart)', JSON.stringify({ ...t, pitch }));
+  check(t.rows.length === 1 && t.pad === '9px' && t.photos[0] === 9 && near(pitch, t.card + 18 + 60, 0.5), 'iPad team grid: as desktop (rows 18 px higher than the cards, 60 px apart)', JSON.stringify({ ...t, pitch }));
 
   // phone: rows as high as the cards, 40 px apart, no extra space
   const ph = await measure({ ...devices['iPhone 13'] });

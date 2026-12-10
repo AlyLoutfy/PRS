@@ -21,7 +21,7 @@ def resolve(path):
     if os.path.isdir(fp):
         fp = os.path.join(fp, 'index.html')
     return fp if os.path.exists(fp) else None
-bad = []; n = 0; cross = {}
+bad = []; n = 0
 for p, s in pages.items():
     urls = re.findall(r'\s(?:href|src)="([^"]+)"', s)
     for ss in re.findall(r'\ssrcset="([^"]+)"', s):
@@ -41,16 +41,12 @@ for p, s in pages.items():
         fp = resolve(sp.path)
         if not fp:
             bad.append((p, u, 'missing file')); continue
-        # the main site (v3) at the root; v1, v2, v4 and the old v3 addresses (forwarding pages) in sub-folders
-        src_v = p[len(root):].split('/')[1] if p[len(root):].split('/')[1] in ('v1', 'v2', 'v3', 'v4') else 'main'
-        rel = sp.path[len(base):]
-        dst_v = rel.split('/')[1] if rel.split('/')[1] in ('v1', 'v2', 'v3', 'v4') else 'main'
-        if src_v != dst_v:
-            cross[(src_v, dst_v)] = cross.get((src_v, dst_v), 0) + 1
+        # the forwarding pages of the old addresses (dist/v3/, tools/v3-redirects.mjs) lead to the site, never back
+        if sp.path[len(base):].startswith('/v3/') and not os.path.relpath(p, root).startswith('v3' + os.sep):
+            bad.append((p, u, 'link to an old address'))
         if sp.fragment and fp.endswith('.html') and sp.fragment not in ids(fp):
             bad.append((p, u, 'missing id on target'))
 print(f'{len(pages)} pages, {n} internal URLs checked')
-print('cross-version links:', dict(sorted(cross.items())))
 for b in bad[:40]:
     print('BAD', *b)
 print('bad:', len(bad))

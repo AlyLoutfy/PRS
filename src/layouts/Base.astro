@@ -1,61 +1,119 @@
 ---
 import '@fontsource-variable/inter';
-import '@fontsource-variable/crimson-pro';
+import '@fontsource-variable/source-serif-4';
 import '../styles/global.css';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import serifLatin from '@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import SearchOverlay from '../components/SearchOverlay.astro';
-import Intro from '../components/Intro.astro';
+import EventBanner from '../components/EventBanner.astro';
+import Icon from '../components/Icon.astro';
 import { getContent, href, locales, type Locale, type PageSlug } from '../i18n';
 import { withBase } from '../lib/url';
+
+// Fonts: the design's Suisse Intl (300, 400, 600) and SangBleu Republic Book (450), self-hosted from public/fonts
+// when the build has them (licensed to PRS; tools/fonts/fonts.mjs). Otherwise the free stand-ins Inter and
+// Source Serif 4, which the font stacks in global.css name after them.
+declare const __LICENSED_FONTS__: boolean;
+const licensedFonts = __LICENSED_FONTS__;
+const FONTS = [
+  ['Suisse Intl', 300, 'SuisseIntl-Light'],
+  ['Suisse Intl', 400, 'SuisseIntl-Regular'],
+  ['Suisse Intl', 600, 'SuisseIntl-Semibold'],
+  ['SangBleu Republic', 450, 'SangBleuRepublic-Book'],
+] as const;
+const fontCss = licensedFonts
+  ? FONTS.map(([family, weight, file]) => `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(${withBase(`/fonts/${file}.woff2`)}) format('woff2')}`).join('') +
+    // the stacks without the stand-ins, so the browser never fetches them as well; --trim-up: global.css, vertical trim
+    "html:root{--sans:'Suisse Intl','Helvetica Neue',Arial,sans-serif;--serif:'SangBleu Republic',Georgia,'Times New Roman',serif;--trim-up:0.0535em}" +
+    '.h1,.h2,.h4{--trim-up:0.0245em}'
+  : '';
 
 interface Props {
   lang: Locale;
   page: PageSlug;
   title: string;
   description?: string;
-  heroDark?: boolean;
-  intro?: boolean;
+  /** the grey offices band above the footer (every page since 2 Dec, 16:16 UTC) */
+  offices?: boolean;
+  /** the page's largest picture, fetched first (home: the first hero slide) */
+  preload?: { srcset: string; sizes: string; media?: string }[];
+  /** the page's address in each language, when it is not just the page (a news post: /<lang>/news/<post>/) */
+  alternates?: Record<Locale, string>;
+  /** the picture shown when a link to the page is shared (default: public/og.jpg) */
+  image?: string;
 }
-const { lang, page, title, description, heroDark = false, intro = false } = Astro.props;
+const { lang, page, title, description, offices = true, preload = [], alternates, image } = Astro.props;
+const pageHref = (l: Locale) => alternates?.[l] ?? href(l, page);
 const c = getContent(lang);
 const fullTitle = page === '' ? `${c.meta.siteName} — ${title}` : `${title} — ${c.meta.siteName}`;
 const desc = description ?? c.meta.description;
 const site = Astro.site;
+const abs = (path: string) => (site ? new URL(path, site).href : undefined);
 ---
 <!doctype html>
 <html lang={c.htmlLang}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
-    <meta name="theme-color" content={heroDark ? '#141412' : '#ffffff'} />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="format-detection" content="telephone=no" />
     {import.meta.env.PUBLIC_NOINDEX === 'true' && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/png" sizes="64x64" href={withBase('/favicon-64.png')} />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    {preload.map((p) => <link rel="preload" as="image" imagesrcset={p.srcset} imagesizes={p.sizes} media={p.media} fetchpriority="high" />)}
+    {licensedFonts ? (
+      <>
+        <link rel="preload" as="font" type="font/woff2" href={withBase('/fonts/SuisseIntl-Regular.woff2')} crossorigin />
+        <link rel="preload" as="font" type="font/woff2" href={withBase('/fonts/SangBleuRepublic-Book.woff2')} crossorigin />
+        <style is:inline set:html={fontCss} />
+      </>
+    ) : (
+      <>
+        <link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin />
+        <link rel="preload" as="font" type="font/woff2" href={serifLatin} crossorigin />
+      </>
+    )}
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={c.meta.siteName} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
-    <meta property="og:locale" content={c.htmlLang.replace('-', '_')} />
-    {site && locales.map((l) => <link rel="alternate" hreflang={l} href={new URL(href(l, page), site).href} />)}
-    <link rel="preconnect" href="https://thumb.wikimedia.org" crossorigin />
-    <script is:inline>
-      document.documentElement.classList.add('js');
-      setTimeout(function () {
-        if (!document.documentElement.classList.contains('motion-ready')) document.documentElement.classList.add('reveal-all');
-      }, 4500);
-    </script>
+    {site && <meta property="og:url" content={abs(pageHref(lang))} />}
+    {site && <meta property="og:image" content={abs(image ?? withBase('/og.jpg'))} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {site && <link rel="canonical" href={abs(pageHref(lang))} />}
+    {site && locales.map((l) => <link rel="alternate" hreflang={l} href={abs(pageHref(l))} />)}
+    {site && <link rel="alternate" hreflang="x-default" href={abs(pageHref('de'))} />}
   </head>
-  <body data-page={page || 'home'}>
+  <body data-page={page || 'home'} id="top">
+    <div class="intro-screen" data-intro aria-hidden="true" style={`--logo:url(${withBase('/brand/prs-logo-intro.png')})`}>
+      <span class="intro-screen__logo"><span class="intro-screen__a"></span><span class="intro-screen__b"></span><span class="intro-screen__word"></span></span>
+    </div>
+    <script is:inline>
+      // First visit only: skipped on later pages of the visit, with reduced motion and at anchors.
+      (function () {
+        var el = document.currentScript.previousElementSibling, seen = false;
+        try { seen = sessionStorage.getItem('prs-intro') === '1'; } catch (e) {}
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (seen || reduced || location.hash.length > 1) { el.remove(); return; }
+        try { sessionStorage.setItem('prs-intro', '1'); } catch (e) {}
+        document.documentElement.classList.add('is-intro');
+        el.addEventListener('animationend', function (e) {
+          if (e.target === el) { el.remove(); document.documentElement.classList.remove('is-intro'); }
+        });
+      })();
+    </script>
     <a class="skip-link" href="#main">{c.ui.skip}</a>
-    {intro && <Intro lang={lang} />}
-    <Header lang={lang} page={page} onDark={heroDark} />
+    <Header lang={lang} page={page} alternates={alternates} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer lang={lang} />
-    <SearchOverlay lang={lang} />
+    <Footer lang={lang} offices={offices} />
+    <EventBanner lang={lang} />
+    <button class="arrow to-top" type="button" data-to-top aria-label={c.ui.toTop}><Icon name="chevron-up" /></button>
     <script>
       import '../scripts/main';
     </script>

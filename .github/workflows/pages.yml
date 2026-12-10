@@ -1,6 +1,6 @@
 # Preview deployment: every push to main builds the site and publishes it to GitHub Pages
 # (https://<owner>.github.io/<repo>/). The preview carries a noindex tag (PUBLIC_NOINDEX).
-# v3 and v4 take their content from Sanity at build time (cms/site.ts): publishing in the Studio sends a
+# The content comes from Sanity at build time (src/cms/site.ts): publishing in the Studio sends a
 # "sanity-publish" event (a Sanity webhook, see README "Content (Sanity)"), which runs this workflow again.
 name: Deploy preview to GitHub Pages
 
@@ -36,9 +36,7 @@ jobs:
       # pictures from Sanity, already resized and converted: kept between runs so only new ones are fetched
       - uses: actions/cache@v4
         with:
-          path: |
-            v3/node_modules/.astro
-            v4/node_modules/.astro
+          path: node_modules/.astro
           key: astro-images-${{ github.run_id }}
           restore-keys: astro-images-
       - run: npm run build
@@ -46,11 +44,11 @@ jobs:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
           PUBLIC_NOINDEX: 'true'
-          # where the v2/v4 enquiry forms send to (e.g. https://formspree.io/f/…): the repository variable
+          # where the enquiry form sends to (e.g. https://formspree.io/f/…): the repository variable
           # PUBLIC_LEAD_ENDPOINT (Settings → Secrets and variables → Actions → Variables). Empty: the visitor's
           # e-mail app opens with the enquiry instead.
           PUBLIC_LEAD_ENDPOINT: ${{ vars.PUBLIC_LEAD_ENDPOINT }}
-          # opens the licensed fonts (tools/fonts/licensed-fonts.enc) for v3 and v4: the repository secret
+          # opens the licensed fonts (tools/fonts/licensed-fonts.enc): the repository secret
           # PRS_FONT_KEY (Settings → Secrets and variables → Actions → Secrets). Not set: the stand-in fonts.
           PRS_FONT_KEY: ${{ secrets.PRS_FONT_KEY }}
       - uses: actions/upload-pages-artifact@v5

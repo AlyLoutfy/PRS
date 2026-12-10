@@ -1,4 +1,4 @@
-// Revision of 7 Dec (v3): the desktop team grid of Figma "Team" (824:8369) has rows of equal height, 60 px apart
+// Revision of 7 Dec: the desktop team grid of Figma "Team" (824:8369) has rows of equal height, 60 px apart
 // (since 9 Dec, 12:49 UTC as high as their 464 px cards; 482 px with the cards 9 px inside since 11:01 UTC, 474 px with
 // 4 px before); the iPad follows the desktop grid,
 // the phone frame ("Phone Team") keeps rows as high as their cards, 40 px apart.

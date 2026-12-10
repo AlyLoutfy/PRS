@@ -1,4 +1,4 @@
-// Figma state of 3 Dec, 17:08 (v3): menu sub-links, smaller bar texts, the Academy's curriculum section, the new
+// Figma state of 3 Dec, 17:08: menu sub-links, smaller bar texts, the Academy's curriculum section, the new
 // buttons (About card, Expertise clients), team envelope and names, card titles, home photos, curriculum label.
 // 19:24: the search bar ("Search", "iPhone Search") and the topics under hairlines ("Lehrplan", "Phone Lehrplan").
 // usage: node dec3check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)

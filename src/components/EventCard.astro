@@ -1,31 +1,35 @@
 ---
-// "Kommende Veranstaltung" (Figma: PRS Academy / Lehrplan) with a live countdown.
-import Media from './Media.astro';
-import Pill from './Pill.astro';
-import { getContent, type Locale } from '../i18n';
-import { EMAIL } from '../data/offices';
-interface Props { lang: Locale }
-const { lang } = Astro.props;
+// Figma "Kommende Veranstaltung" (on the home, PRS Academy and Lehrplan pages), from Sanity ("Kommende Veranstaltung":
+// can be switched off there; the picture is a grey box until one is set). Since 9 Dec, 19:08 UTC without a button:
+// the whole card opens the enquiry form about the event (what "Mehr erfahren" did; its link keeps that name), and its
+// five parts are 40 px apart: the label, the picture, the date with the title, the text and the facts.
+import CardImage from './CardImage.astro';
+import { spaceStyle, type Space } from '../lib/space';
+import { getContent, enquiry, type Locale } from '../i18n';
+interface Props { lang: Locale; space?: Space }
+const { lang, space = { d: [60, 60], p: [40, 60] } } = Astro.props;
 const c = getContent(lang);
 const e = c.event;
-const mail = `mailto:${EMAIL}?subject=${encodeURIComponent(`${c.ui.requestSubject}: ${e.title}`)}`;
 ---
-<div class="event">
-  <div class="event__media"><Media art="geographer" lang={lang} ratio={1.18} /></div>
-  <div class="event__body">
-    <span class="rule" data-rule></span>
-    <h3 class="h-card" style="margin-top:24px" data-reveal="lines">{e.label}</h3>
-    <p class="event__date" data-reveal="fade"><time datetime={e.start.slice(0, 10)}>{e.date}</time></p>
-    <p class="event__title serif" data-reveal="fade">{e.title}</p>
-    <p class="body" style="margin-top:16px" data-reveal="fade">{e.text}</p>
-    <p class="event__meta" data-reveal="fade">{e.meta.join('  |  ')}</p>
-    <p class="meta" style="margin-top:28px" data-cd-label>{c.ui.countdown.label}</p>
-    <div class="countdown" style="margin-top:12px" data-countdown data-start={e.start} data-end={e.end} aria-live="off" data-reveal="fade">
-      <div><b data-cd="d">–</b><span>{c.ui.countdown.days}</span></div>
-      <div><b data-cd="h">–</b><span>{c.ui.countdown.hours}</span></div>
-      <div><b data-cd="m">–</b><span>{c.ui.countdown.minutes}</span></div>
+{e.show && (
+<section class="event-section sp gutter" id="veranstaltung" style={spaceStyle(space)} aria-label={e.label}>
+  <article class="event card-link">
+    <h2 class="h4 event__label">{e.label}</h2>
+    <CardImage img={e.image} label={c.ui.placeholder} class="event__media" sizes="(min-width: 1100px) 397px, 100vw" />
+    <div class="event__head">
+      <p class="b4">{e.date}</p>
+      <h3 class="h4">{e.title}</h3>
     </div>
-    <p class="body" data-cd-running hidden>{c.ui.countdown.running}</p>
-    <div style="margin-top:30px" data-reveal="fade"><Pill href={mail} label={c.ui.learnMore} small /></div>
-  </div>
-</div>
+    <p class="card__text">{e.text}</p>
+    <p class="event__meta">
+      {e.meta.map((m, i) => (
+        <>
+          {i > 0 && <i aria-hidden="true">|</i>}
+          <span>{m}</span>
+        </>
+      ))}
+    </p>
+    <a class="card-link__a" href={enquiry(lang, `${c.mail.event}: ${e.title}`)} aria-label={`${c.buttons.more}: ${e.title}`}></a>
+  </article>
+</section>
+)}

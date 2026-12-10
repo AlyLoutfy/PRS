@@ -1,4 +1,4 @@
-// Revision of 9 Dec, 00:17 UTC (v3):
+// Revision of 9 Dec, 00:17 UTC:
 // - the upcoming event ("Kommende Veranstaltung") is a white card, 457 px wide (content 397 px, 30 px from the edges;
 //   phones 23), its 0.6 px line inside, shadow 0 5 px 30 px at 10 % black; it sits 60 / 90 px from its neighbours on
 //   the home page (iPad 60 / 120, phone 40 / 40), 60 / 60 on PRS Academy (phone 40 / 40) and 150 / 60 on Lehrplan

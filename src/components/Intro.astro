@@ -1,20 +1,25 @@
 ---
-// First-visit intro: the two bars of the PRS mark slide together, then the wordmark wipes in.
-import Logo from './Logo.astro';
-import { getContent, type Locale } from '../i18n';
-interface Props { lang: Locale }
-const c = getContent(Astro.props.lang);
+// Figma "Einleitung": a small label on the left, text (and optionally a button) on the right.
+// space: the section's vertical space per layout (src/lib/space.ts), from the Figma frames.
+import { spaceStyle, type Space } from '../lib/space';
+interface Props {
+  label: string;
+  /** the label is the page's heading when the intro opens a page */
+  labelTag?: 'h1' | 'h2' | 'p';
+  space?: Space;
+  /** label at 20 px (H3) instead of 18 px, as on "Anfrage" */
+  largeLabel?: boolean;
+  red?: boolean;
+  id?: string;
+  /** "Tailored Thinking": label 20 px on iPad and phone */
+  tailored?: boolean;
+}
+const { label, labelTag = 'h2', space = { d: [120, 180], p: [100, 140] }, largeLabel = false, red = false, id, tailored = false } = Astro.props;
+const Tag = labelTag;
 ---
-<div class="intro" data-intro aria-hidden="true">
-  <div class="intro__logo"><Logo layered /></div>
-  <div class="intro__meta meta"><span>{c.ui.introPlace}</span><span>{c.ui.introSince}</span></div>
-</div>
-<script is:inline>
-  (function () {
-    var el = document.currentScript && document.currentScript.previousElementSibling;
-    var seen = false;
-    try { seen = sessionStorage.getItem('prs-intro') === '1'; } catch (e) {}
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (el && (seen || reduced)) el.classList.add('is-done');
-  })();
-</script>
+<section class:list={['intro sp gutter', { 'intro--tailored': tailored }]} style={spaceStyle(space)} id={id}>
+  <div class="intro__row">
+    <Tag class:list={['intro__label', { 'intro__label--20': largeLabel, 'is-red': red }]}>{label}</Tag>
+    <div class="intro__body"><slot /></div>
+  </div>
+</section>

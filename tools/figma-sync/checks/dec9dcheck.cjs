@@ -1,4 +1,4 @@
-// Revision of 9 Dec, 13:37–19:08 UTC (v3): the cards without buttons, the team cards, the iPad and phone spacing.
+// Revision of 9 Dec, 13:37–19:08 UTC: the cards without buttons, the team cards, the iPad and phone spacing.
 // - news page: white cards (0.6 px line, 0 5 30 shadow), the date, picture and title 40 px apart, 40 px from the top
 //   and bottom (phones 30) and 20 px from the sides; three / two / one per row, 30 px apart, the rows 60 px apart;
 //   phones: the first card 160 px below the introduction's text, 100 px above the offices band (90 on desktop / iPad);

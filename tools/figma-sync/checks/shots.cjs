@@ -1,5 +1,5 @@
 // Screenshot pages of a version at the three design widths and pair them with the Figma renders.
-// usage: node shots.cjs <base url, e.g. http://127.0.0.1:4400 (v3, the site) or …/v4> <out dir> [pages...]
+// usage: node shots.cjs <base url, e.g. http://127.0.0.1:4400> <out dir> [pages...]
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

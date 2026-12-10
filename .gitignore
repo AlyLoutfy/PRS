@@ -7,5 +7,4 @@ dist/
 .env.*
 npm-debug.log*
 # licensed web fonts, unpacked from tools/fonts/licensed-fonts.enc (never commit them: the repository is public)
-v3/public/fonts/
-v4/public/fonts/
+public/fonts/

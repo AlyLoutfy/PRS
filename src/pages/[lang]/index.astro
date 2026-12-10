@@ -1,14 +1,21 @@
 ---
-// Home — structure and copy from Figma 03_Web Design / Homepage.
+// Home — Figma 03_Web Design / "PRS Homepage" (desktop), "iPad Homepage", "iPhone 13 & 14 - 2".
+// Left out for now: the "Aktuelles" section (no news on the site yet). Buttons marked only-tablet / not-tablet follow
+// the iPad frame, which (1 Dec) differs from the desktop and phone frames there.
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
-import IntroRow from '../../components/IntroRow.astro';
-import Pill from '../../components/Pill.astro';
-import Photo from '../../components/Photo.astro';
+import Intro from '../../components/Intro.astro';
+import TitleBlock from '../../components/TitleBlock.astro';
+import TextImage from '../../components/TextImage.astro';
 import Illustration from '../../components/Illustration.astro';
-import Testimonials from '../../components/Testimonials.astro';
-import Cylinders from '../../components/Cylinders.astro';
-import { getContent, href, staticLangPaths, swissNumber, type Locale } from '../../i18n';
+import Button from '../../components/Button.astro';
+import Quotes from '../../components/Quotes.astro';
+import Clients from '../../components/Clients.astro';
+import EventCard from '../../components/EventCard.astro';
+import Stats from '../../components/Stats.astro';
+import CardImage from '../../components/CardImage.astro';
+import { spaceStyle } from '../../lib/space';
+import { getContent, href, staticLangPaths, type Locale } from '../../i18n';
 
 export function getStaticPaths() {
   return staticLangPaths();
@@ -16,107 +23,81 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 const h = c.home;
+const first = h.slides[0].image;
 ---
-<Base lang={lang} page="" title={h.title} heroDark intro>
+<Base
+  lang={lang}
+  page=""
+  title={h.title}
+  preload={[
+    { srcset: first.phone.srcset, sizes: '100vw', media: '(max-width: 639px)' },
+    { srcset: first.ipad.srcset, sizes: '100vw', media: '(min-width: 640px) and (max-width: 1099px)' },
+    { srcset: first.desktop.srcset, sizes: '100vw', media: '(min-width: 1100px)' },
+  ]}
+>
   <Hero lang={lang} />
 
-  <section class="section" aria-label={h.intro.label}>
-    <div class="container">
-      <IntroRow label={h.intro.label}>
-        <p class="lead" data-reveal="lines">{h.intro.text}</p>
-      </IntroRow>
-      <div class="grid facts">
-        {h.facts.map((f) => (
-          <div class="fact" data-reveal="fade">
-            <div class="fact__num" data-count={f.value} data-suffix={f.suffix} data-plain={f.plain ? '' : undefined}>
-              {f.plain ? f.value : swissNumber(f.value)}{f.suffix}
-            </div>
-            <p class="fact__label">{f.label}</p>
-          </div>
-        ))}
-      </div>
+  {/* iPad: 120 / 80 px (9 Dec, 19:08 UTC; 120 / 120 before) */}
+  <Intro label={h.intro.label} space={{ d: [120, 90], t: [120, 80], p: [100, 80] }}>
+    <p class="intro__text">{h.intro.text}</p>
+    <Button class="only-tablet" href={href(lang, 'about')} label={c.buttons.more} />
+  </Intro>
+
+  <Stats items={h.stats} label={c.ui.facts} space={{ d: [120, 30], t: [80, 80], p: [80, 80] }} /> {/* iPad 80 / 80 (120 / 90 before) */}
+
+  <TitleBlock title={h.services.title} id="leistungen" />
+  {/* iPad: the sections below the titles 40 px apart (9 Dec, 19:08 UTC; 60 before), as on phones */}
+  <Intro label={h.services.label} space={{ d: [60, 60], t: [40, 40], p: [40, 40] }} tailored>
+    <p class="intro__text">{h.services.text}</p>
+    <Button href={href(lang, 'expertise')} label={c.buttons.more} />
+  </Intro>
+
+  <TextImage title={h.method.title} text={h.method.text} image={h.method.image} alt={h.method.alt} space={{ d: [60, 60], t: [40, 40], p: [40, 40] }} />
+
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 100], t: [40, 80], p: [40, 80] })} aria-label={h.services.title}>
+    <div class="cards trio">
+      {h.trio.map((s, i) => (
+        <article class="card">
+          <span class="line"></span>
+          <h3 class="h4">{s.title}</h3>
+          <Illustration kind={s.key} index={i + 1} lang={lang} label={s.text} />
+          <p class="card__text">{s.text}</p>
+        </article>
+      ))}
     </div>
   </section>
 
-  <section class="section section--flush-top" id="services">
-    <div class="container">
-      <h2 class="h-section section-title" data-reveal="lines">{h.services.title}</h2>
-      <IntroRow label={h.services.label} as="h3">
-        <p class="lead" data-reveal="lines">{h.services.text}</p>
-        <div data-reveal="fade"><Pill href={href(lang, 'expertise')} label={h.services.cta} /></div>
-      </IntroRow>
-      <div class="grid trio" style="margin-top:clamp(72px,8vw,128px)">
-        {h.services.items.map((s, i) => (
-          <article class="card">
-            <span class="rule" data-rule></span>
-            <h3 class="h-card card__title" data-reveal="lines">{s.title}</h3>
-            <div class="card__media">
-              <Illustration kind={s.key as 'models' | 'products' | 'standards'} index={i + 1} lang={lang} label={s.text} />
-            </div>
-            <p class="card__text" data-reveal="fade">{s.text}</p>
-          </article>
-        ))}
-      </div>
+  <TitleBlock title={h.approach.title} id="arbeitsweise" />
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 60], t: [40, 40], p: [40, 40] })} aria-label={h.approach.title}>
+    <div class="cards cards--duo">
+      <article class="card">
+        <span class="line"></span>
+        <h3 class="h4">{h.approach.practice.title}</h3>
+        <CardImage img={h.approach.practice.image} label={c.ui.placeholder} />
+        <p class="card__text">{h.approach.practice.text}</p>
+      </article>
+      <article class="card">
+        <span class="line"></span>
+        <h3 class="h4">{h.approach.shared.title}</h3>
+        <CardImage img={h.approach.shared.image} label={c.ui.placeholder} />
+        <p class="card__text">{h.approach.shared.text}</p>
+        <Button class="card__cta" href={href(lang, 'academy')} label={c.buttons.academy} />
+      </article>
     </div>
   </section>
 
-  <section class="section section--flush-top">
-    <div class="container grid feature">
-      <div class="feature__text">
-        <h2 class="h-statement" data-reveal="lines">{h.method.title}</h2>
-        <p class="body" data-reveal="fade">{h.method.text}</p>
-      </div>
-      <div class="feature__media">
-        <Photo photo="lake" lang={lang} />
-      </div>
-    </div>
-  </section>
+  <TextImage title={h.audience.title} text={h.audience.text} image={h.audience.image} alt={h.audience.alt} space={{ d: [60, 90], t: [40, 80], p: [40, 80] }} />
 
-  <section class="section section--flush-top" id="approach">
-    <div class="container">
-      <h2 class="h-section section-title" data-reveal="lines">{h.approach.title}</h2>
-      <div class="grid duo">
-        {h.approach.items.map((it, i) => (
-          <article class="card">
-            <span class="rule" data-rule></span>
-            <h3 class="h-card card__title" data-reveal="lines">{it.title}</h3>
-            <Cylinders count={i === 0 ? 1 : 2} />
-            <p class="card__text" data-reveal="fade">{it.text}</p>
-            {'cta' in it && it.cta && (
-              <div class="card__cta" data-reveal="fade"><Pill href={href(lang, 'academy')} label={it.cta} small /></div>
-            )}
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
+  <TitleBlock title={h.clients.title} id="kunden" />
+  <Quotes lang={lang} label={c.ui.voices} />
+  <Clients label={h.clients.title} space={{ d: [60, 90], t: [40, 90], p: [40, 80] }} /> {/* iPad 40 px below the title (60 before) */}
 
-  <section class="section section--flush-top" id="about">
-    <div class="container">
-      <h2 class="h-section section-title" data-reveal="lines">{h.about.title}</h2>
-      <IntroRow label={h.about.label} as="h3">
-        <p class="lead" data-reveal="lines">{h.about.text}</p>
-        <div data-reveal="fade"><Pill href={href(lang, 'about')} label={h.about.cta} /></div>
-      </IntroRow>
-    </div>
-  </section>
-
-  <section class="section section--flush-top">
-    <div class="container grid feature">
-      <div class="feature__text">
-        <h2 class="h-statement" data-reveal="lines">{h.audience.title}</h2>
-        <p class="body" data-reveal="fade">{h.audience.text}</p>
-      </div>
-      <div class="feature__media">
-        <Photo photo="glacier" lang={lang} />
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--flush-top" id="clients">
-    <div class="container">
-      <h2 class="h-section section-title" data-reveal="lines">{h.clients.title}</h2>
-      <Testimonials lang={lang} />
-    </div>
-  </section>
+  {/* the upcoming event at the end, as in the file (all sizes; review of 3 Dec) */}
+  {c.event.show && (
+    <>
+      <TitleBlock title={c.ui.news} id="aktuelles" />
+      {/* the white card 60 px below the title and 90 px above the offices (iPad 40 / 90 since 9 Dec, 19:08 UTC; phone 40 / 80) */}
+      <EventCard lang={lang} space={{ d: [60, 90], t: [40, 90], p: [40, 80] }} />
+    </>
+  )}
 </Base>

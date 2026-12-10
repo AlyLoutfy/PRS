@@ -1,4 +1,4 @@
-// Revision of 9 Dec, 11:01 UTC (v3): what the text gaps (gaps.cjs) do not cover.
+// Revision of 9 Dec, 11:01 UTC: what the text gaps (gaps.cjs) do not cover.
 // - every button 50 px high with 30 px each side of its label, every round arrow 50 × 50 px (all pages, all sizes);
 // - (the upcoming event's card: dec9dcheck.cjs, since the cards without buttons of 9 Dec, 19:08 UTC);
 // - the event pop-up: 351 px wide (phones too), shadow 5 5 30 px at 10 % ink (black until 9 Dec, 19:08 UTC), the tab 1 px further in (the label 16 px

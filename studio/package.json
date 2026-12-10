@@ -2,7 +2,7 @@
   "name": "prs-studio",
   "private": true,
   "version": "1.0.0",
-  "description": "PRS website — Sanity Studio (the editing screens for the content of v3 and v4).",
+  "description": "PRS website — Sanity Studio (the editing screens for the site's content).",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {

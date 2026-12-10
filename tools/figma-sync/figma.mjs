@@ -1,4 +1,4 @@
-// Figma ↔ v3/v4 sync helper (see README.md). The Figma token is not in here: the session's network proxy adds it to
+// Figma ↔ site sync helper (see README.md). The Figma token is not in here: the session's network proxy adds it to
 // requests to api.figma.com. Run with NODE_USE_ENV_PROXY=1 where Node's fetch must go through a proxy.
 //
 //   node tools/figma-sync/figma.mjs status          what changed since the last applied state (cheap calls only)

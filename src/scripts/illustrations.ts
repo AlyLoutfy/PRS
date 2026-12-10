@@ -1,9 +1,12 @@
-// Generative illustrations for the three service fields. Thin-line, brand-palette, canvas 2D.
+// Generative illustrations for the three service fields. Thin-line, brand palette, canvas 2D.
 const INK = '53, 52, 47';
 const BLUE = '0, 111, 181';
 const RUST = '191, 71, 44';
 const SAGE = '94, 138, 104';
-const FONT = '500 10px "Inter Variable", Inter, "Helvetica Neue", Arial, sans-serif';
+// the site's text font (--sans: Suisse Intl, or the stand-in Inter when the licensed fonts are missing), so the
+// labels don't fetch a font of their own; read when this module loads (in the browser, after the styles)
+const SANS = getComputedStyle(document.documentElement).getPropertyValue('--sans').trim() || '"Helvetica Neue", Arial, sans-serif';
+const FONT = `500 10px ${SANS}`;
 const rgba = (c: string, a: number) => `rgba(${c}, ${a})`;
 
 interface Scene {
@@ -319,7 +322,7 @@ function band(labels: string[]): Scene {
       // grid
       ctx.strokeStyle = rgba(INK, 0.07);
       ctx.lineWidth = 1;
-      for (let gx = x0; gx <= x1 + 0.5; gx += (x1 - x0) / 8) { ctx.beginPath(); ctx.moveTo(Math.round(gx) + 0.5, h * 0.16); ctx.lineTo(Math.round(gx) + 0.5, h * 0.84); ctx.stroke(); }
+      for (let gx = x0; gx <= x1 + 0.5; gx += Math.max(1, (x1 - x0) / 8)) { ctx.beginPath(); ctx.moveTo(Math.round(gx) + 0.5, h * 0.16); ctx.lineTo(Math.round(gx) + 0.5, h * 0.84); ctx.stroke(); }
       // band
       ctx.fillStyle = rgba(SAGE, 0.07);
       ctx.beginPath();
@@ -374,24 +377,35 @@ function band(labels: string[]): Scene {
         ctx.beginPath(); ctx.arc(X(end - 1), y, 7, 0, Math.PI * 2); ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      // legend
-      ctx.font = FONT;
+      // legend — one row where it fits; on narrow frames a smaller size, then two rows
       ctx.textAlign = 'left';
-      const ly = h * 0.92;
-      let lx = x0;
-      const item = (color: string, text: string, dashed = false) => {
-        ctx.strokeStyle = color;
-        ctx.setLineDash(dashed ? [3, 3] : []);
-        ctx.beginPath(); ctx.moveTo(lx, ly - 3.5); ctx.lineTo(lx + 14, ly - 3.5); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = rgba(INK, 0.6);
-        ctx.fillText(text.toUpperCase(), lx + 20, ly);
-        lx += 28 + ctx.measureText(text.toUpperCase()).width + 16;
-      };
       if (labels.length === 3) {
-        item(rgba(INK, 0.5), labels[0], true);
-        item(rgba(RUST, 0.95), labels[1]);
-        item(rgba(SAGE, 0.95), labels[2]);
+        const upper = labels.map((l) => l.toUpperCase());
+        const colors = [rgba(INK, 0.5), rgba(RUST, 0.95), rgba(SAGE, 0.95)];
+        const avail = x1 - x0;
+        const measure = (px: number, sample: number) => {
+          ctx.font = FONT.replace('10px', `${px}px`);
+          return upper.map((text) => sample + 6 + ctx.measureText(text).width);
+        };
+        const sum = (list: number[]) => list.reduce((total, v) => total + v, 0);
+        let sample = 14;
+        let widths = measure(10, sample);
+        if (sum(widths) + 20 > avail) { sample = 10; widths = measure(9, sample); }
+        const twoRows = sum(widths) + 16 > avail;
+        const gap = twoRows ? 14 : Math.min(24, (avail - sum(widths)) / 2);
+        let lx = x0;
+        let ly = twoRows ? h * 0.895 : h * 0.92;
+        upper.forEach((text, i) => {
+          if (twoRows && i === 1) { lx = x0; ly = h * 0.965; }
+          ctx.strokeStyle = colors[i];
+          ctx.setLineDash(i === 0 ? [3, 3] : []);
+          ctx.beginPath(); ctx.moveTo(lx, ly - 3.5); ctx.lineTo(lx + sample, ly - 3.5); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = rgba(INK, 0.6);
+          ctx.fillText(text, lx + sample + 6, ly);
+          lx += widths[i] + gap;
+        });
+        ctx.font = FONT;
       }
     },
   };
@@ -413,6 +427,7 @@ export function initIllustrations(canvases: HTMLCanvasElement[], opts: { reduced
     let t = 0;
     const size = () => {
       const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return; // hidden (the iPad and phone home pages show no pictures in the service cards)
       canvas.width = Math.max(1, Math.round(r.width * dpr));
       canvas.height = Math.max(1, Math.round(r.height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

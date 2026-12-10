@@ -1,4 +1,4 @@
-// Review of 4 Dec (v3): the search bar's magnifier is not clipped, the hero texts (title and subtitle, one link) lead
+// Review of 4 Dec: the search bar's magnifier is not clipped, the hero texts (title and subtitle, one link) lead
 // to their pages (Sanity «Text führt zu»), the menu's "PRS Academy" leads to the Academy section of Expertise, the phone
 // offices band and footer match "Phone Kontakt" and "Phone Footer" (since 20:25 UTC in the sizes of desktop and iPad), and
 // the event card folds away while the offices band or the footer is on screen.

@@ -1,4 +1,4 @@
-// Revision of 9 Dec, 12:49 UTC (v3): what the text gaps (gaps.cjs) do not cover.
+// Revision of 9 Dec, 12:49 UTC: what the text gaps (gaps.cjs) do not cover.
 // - every card at every size: the title 30 px below the card's line; on phones the cards 40 px apart (60 before);
 // - where the iPad and phone stack the home page's services, the hairline 40 px below a text and 40 px above the next
 //   title;

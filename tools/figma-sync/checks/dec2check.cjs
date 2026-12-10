@@ -1,6 +1,6 @@
 // Checks for the review comments of 1 Dec: logo intro (once per visit, not with reduced motion or at an anchor),
 // hero text after the picture, painting captions on hover, team e-mail and LinkedIn links.
-// usage: node dec2check.cjs <base url of v3 (the site) or v4, e.g. http://127.0.0.1:4400 or http://127.0.0.1:4400/v4>
+// usage: node dec2check.cjs <base url of the site, e.g. http://127.0.0.1:4400>
 const { chromium } = require('playwright');
 const base = process.argv[2];
 const results = [];

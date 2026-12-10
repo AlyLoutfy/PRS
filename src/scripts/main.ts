@@ -1,541 +1,470 @@
-// Site-wide behaviour: smooth scroll, reveals, header, mega menu, search, loupe, counters, filters.
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
-import Lenis from 'lenis';
-
-gsap.registerPlugin(ScrollTrigger, SplitText);
-
-const root = document.documentElement;
+// The site's behaviour: menu and search panels, hero rotation, testimonial arrows, the row of other posts under a news post,
+// client-logo marquee, count-up figures, back-to-top button, the service illustrations and the event banner. (The two
+// home photos drift with the scroll in CSS: global.css, "photo".)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => Array.from(el.querySelectorAll<T>(s));
 
-/* ------------------------------------------------------------------ smooth scroll */
-let lenis: Lenis | null = null;
-if (!reduced) {
-  lenis = new Lenis({ lerp: 0.095, smoothWheel: true, anchors: { offset: -96 } });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((time) => lenis?.raf(time * 1000));
-  gsap.ticker.lagSmoothing(0);
-}
-const scrollY = () => (lenis ? lenis.scroll : window.scrollY);
-
-/* ------------------------------------------------------------------ header */
+/* ------------------------------------------------------------------ menu + search */
 const header = $('[data-header]');
-const heroEl = $('[data-hero]');
-let lastY = 0;
-let menuOpen = false;
-function onScroll(y: number) {
-  if (!header) return;
-  const threshold = heroEl ? heroEl.offsetHeight - 96 : 24;
-  header.classList.toggle('is-solid', y > threshold);
-  if (y > 260 && y > lastY + 3 && !menuOpen) header.classList.add('is-hidden');
-  else if (y < lastY - 3 || y < 260) header.classList.remove('is-hidden');
-  lastY = y;
-}
-if (lenis) lenis.on('scroll', ({ scroll }: { scroll: number }) => onScroll(scroll));
-else addEventListener('scroll', () => onScroll(window.scrollY), { passive: true });
-onScroll(window.scrollY);
-
-/* ------------------------------------------------------------------ mega menu */
-const mega = $('[data-mega]');
-const menuBtn = $<HTMLButtonElement>('[data-menu-open]');
-let menuTl: gsap.core.Timeline | null = null;
-function openMenu() {
-  if (!mega || menuOpen) return;
-  menuOpen = true;
-  mega.inert = false;
-  mega.classList.add('is-open');
-  menuBtn?.setAttribute('aria-expanded', 'true');
-  lenis?.stop();
-  const panel = $('.mega__panel', mega)!;
-  const scrim = $('.mega__scrim', mega)!;
-  const rules = $$('[data-mega-rule]', mega);
-  const items = $$('.mega__col-title, .mega__links li, .mega__footer', mega);
-  menuTl?.kill();
-  menuTl = gsap
-    .timeline({ defaults: { ease: 'expo.out' } })
-    .to(scrim, { opacity: 1, duration: reduced ? 0 : 0.5 }, 0)
-    .fromTo(panel, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: reduced ? 0 : 0.85 }, 0)
-    .fromTo(rules, { scaleX: 0 }, { scaleX: 1, duration: reduced ? 0 : 1.1, stagger: 0.08 }, 0.12)
-    .fromTo(items, { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: reduced ? 0 : 0.8, stagger: 0.035 }, 0.18);
-  setTimeout(() => $<HTMLAnchorElement>('.mega__col-title a', mega)?.focus({ preventScroll: true }), 60);
-}
-function closeMenu() {
-  if (!mega || !menuOpen) return;
-  menuOpen = false;
-  menuBtn?.setAttribute('aria-expanded', 'false');
-  const panel = $('.mega__panel', mega)!;
-  const scrim = $('.mega__scrim', mega)!;
-  menuTl?.kill();
-  menuTl = gsap
-    .timeline({
-      defaults: { ease: 'expo.inOut' },
-      onComplete: () => {
-        mega.classList.remove('is-open');
-        mega.inert = true;
-        lenis?.start();
-      },
-    })
-    .to(panel, { clipPath: 'inset(0 0 100% 0)', duration: reduced ? 0 : 0.6 }, 0)
-    .to(scrim, { opacity: 0, duration: reduced ? 0 : 0.45 }, 0.1);
-  menuBtn?.focus({ preventScroll: true });
-}
-menuBtn?.addEventListener('click', () => (menuOpen ? closeMenu() : openMenu()));
-$$('[data-menu-close]').forEach((b) => b.addEventListener('click', closeMenu));
-mega?.addEventListener('click', (e) => {
-  const a = (e.target as Element).closest('a');
-  if (a && a.getAttribute('href')?.includes('#') && a.pathname === location.pathname) closeMenu();
-});
-
-/* ------------------------------------------------------------------ search (⌘K) */
-type Item = { g: 'pages' | 'courses' | 'people'; t: string; d: string; u: string; m?: string; n?: string };
-const searchEl = $('[data-search]');
+const scrim = $('[data-scrim]');
+const menuBtn = $<HTMLButtonElement>('[data-menu-toggle]');
+const searchBtn = $<HTMLButtonElement>('[data-search-toggle]');
 const searchInput = $<HTMLInputElement>('[data-search-input]');
-const results = $('[data-search-results]');
-let searchData: { groups: Record<string, string>; empty: string; items: Item[] } | null = null;
-let active = 0;
-let current: Item[] = [];
-const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
-function highlight(text: string, q: string) {
-  if (!q) return esc(text);
-  const i = norm(text).indexOf(norm(q));
-  if (i < 0) return esc(text);
-  return `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}`;
-}
-function runSearch(q: string) {
-  if (!searchData || !results) return;
-  const tokens = norm(q).split(/\s+/).filter(Boolean);
-  let items: Item[];
-  if (!tokens.length) {
-    items = [...searchData.items.filter((i) => i.g === 'pages').slice(0, 6), ...searchData.items.filter((i) => i.g === 'courses').slice(0, 3)];
-  } else {
-    items = searchData.items
-      .map((i) => {
-        if (!tokens.every((t) => i.n!.includes(t))) return null;
-        const title = norm(i.t);
-        const score = tokens.reduce((s, t) => s + (title.startsWith(t) ? 6 : title.includes(t) ? 3 : 1), 0);
-        return { i, score };
-      })
-      .filter((x): x is { i: Item; score: number } => !!x)
-      .sort((a, b) => b.score - a.score)
-      .map((x) => x.i);
+let panel: 'menu' | 'search' | null = null;
+// desktop (2 Dec): Expertise and Über uns in the bar each open their own links; the open one is green. With a mouse
+// they open on hover and a click goes to the page, as on enSoie (2 Dec, evening); keyboard and touch screens open
+// them with a press.
+const desk = matchMedia('(min-width: 1100px)');
+const sectionLinks = $$<HTMLAnchorElement>('[data-section-toggle]');
+const menuPanel = $('[data-menu]');
+let lastPointer = '';
+document.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; }, true);
+let byHover = false;
+let openTimer = 0;
+let closeTimer = 0;
+
+function setPanel(next: 'menu' | 'search' | null) {
+  if (!header) return;
+  if (next !== 'menu') byHover = false;
+  panel = next;
+  header.classList.toggle('is-open', next === 'menu');
+  header.classList.toggle('is-search', next === 'search');
+  scrim?.classList.toggle('is-on', next !== null);
+  for (const [btn, key] of [[menuBtn, 'menu'], [searchBtn, 'search']] as const) {
+    if (!btn) continue;
+    const open = next === key;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', (open ? btn.dataset.labelClose : btn.dataset.labelOpen) ?? '');
   }
-  const groups: Item['g'][] = ['pages', 'courses', 'people'];
-  current = groups.flatMap((g) => items.filter((i) => i.g === g).slice(0, 7));
-  active = 0;
-  if (!current.length) {
-    results.innerHTML = `<p class="search__empty">${esc(searchData.empty)} “${esc(q)}”</p>`;
-    return;
-  }
-  const firstTok = q.trim().split(/\s+/)[0] ?? '';
-  let html = '';
-  let idx = 0;
-  for (const g of groups) {
-    const list = current.filter((i) => i.g === g);
-    if (!list.length) continue;
-    html += `<div class="search__group meta">${esc(searchData.groups[g])}</div>`;
-    for (const i of list) {
-      html += `<a class="search__item" role="option" id="sr-${idx}" href="${esc(i.u)}" aria-selected="${idx === 0}">
-        <b>${highlight(i.t, firstTok)}</b>${i.m ? `<em>${esc(i.m)}</em>` : ''}<small>${highlight(i.d.length > 150 ? `${i.d.slice(0, 150)}…` : i.d, firstTok)}</small></a>`;
-      idx++;
+  // iPads and phones (Figma "iPhone Search", 3 Dec): while the search is open, the menu button is a cross that closes it
+  if (menuBtn) {
+    menuBtn.setAttribute('aria-controls', next === 'search' ? 'search' : 'menu');
+    if (next === 'search') {
+      menuBtn.setAttribute('aria-expanded', 'true');
+      menuBtn.setAttribute('aria-label', searchBtn?.dataset.labelClose ?? '');
     }
   }
-  results.innerHTML = html;
-  searchInput?.setAttribute('aria-activedescendant', 'sr-0');
+  for (const a of sectionLinks) a.setAttribute('aria-expanded', String(next === 'menu' && desk.matches && header.dataset.section === a.dataset.sectionToggle));
+  document.documentElement.style.overflow = next && matchMedia('(max-width: 639px)').matches ? 'hidden' : '';
+  if (next === 'search') setTimeout(() => searchInput?.focus(), 60);
 }
-function moveActive(delta: number) {
-  if (!results || !current.length) return;
-  const opts = $$('.search__item', results);
-  opts[active]?.setAttribute('aria-selected', 'false');
-  active = (active + delta + opts.length) % opts.length;
-  opts[active]?.setAttribute('aria-selected', 'true');
-  opts[active]?.scrollIntoView({ block: 'nearest' });
-  searchInput?.setAttribute('aria-activedescendant', `sr-${active}`);
+menuBtn?.addEventListener('click', () => {
+  byHover = false;
+  const was = panel;
+  setPanel(panel ? null : 'menu'); // an open search is closed by it (the button shows the cross then)
+  if (was === 'search') searchBtn?.focus();
+});
+sectionLinks.forEach((a) => {
+  a.setAttribute('role', 'button');
+  a.setAttribute('aria-controls', 'menu');
+  a.setAttribute('aria-expanded', 'false');
+  a.addEventListener('click', (e) => {
+    if (!header || !desk.matches) return;
+    if (e.detail > 0 && lastPointer === 'mouse') return; // a mouse click: the page (the links opened on hover)
+    e.preventDefault();
+    const s = a.dataset.sectionToggle!;
+    const same = panel === 'menu' && header.dataset.section === s;
+    header.dataset.section = s;
+    byHover = false;
+    setPanel(same ? null : 'menu');
+  });
+  // hover: open after a short rest on the name (passing over the bar does not flash it open); switch at once
+  a.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse' || !header || !desk.matches || panel === 'search') return;
+    clearTimeout(closeTimer);
+    clearTimeout(openTimer);
+    const open = () => {
+      header.dataset.section = a.dataset.sectionToggle!;
+      if (panel !== 'menu') byHover = true;
+      setPanel('menu');
+    };
+    if (panel === 'menu') open();
+    else openTimer = window.setTimeout(open, 120);
+  });
+  a.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') leave(); });
+});
+/** the pointer left the name or the links: close a hover-opened panel unless it comes back within a moment */
+function leave() {
+  clearTimeout(openTimer);
+  clearTimeout(closeTimer);
+  if (!byHover || panel !== 'menu') return;
+  closeTimer = window.setTimeout(() => {
+    if (panel === 'menu' && byHover && !menuPanel?.contains(document.activeElement)) setPanel(null);
+  }, 300);
 }
-function openSearch() {
-  if (!searchEl || searchEl.classList.contains('is-open')) return;
-  if (!searchData) {
-    const raw = $('[data-search-index]', searchEl)?.textContent ?? '{}';
-    searchData = JSON.parse(raw);
-    searchData!.items.forEach((i) => (i.n = norm(`${i.t} ${i.d} ${i.m ?? ''}`)));
+menuPanel?.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') clearTimeout(closeTimer); });
+menuPanel?.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && desk.matches) leave(); });
+const sectionLink = () => $<HTMLElement>(`[data-section-toggle="${header?.dataset.section}"]`);
+searchBtn?.addEventListener('click', () => setPanel(panel === 'search' ? null : 'search'));
+// the cross at the end of the search bar
+$('[data-search-close]')?.addEventListener('click', () => { setPanel(null); searchBtn?.focus(); });
+scrim?.addEventListener('click', () => setPanel(null));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && panel) {
+    const was = panel;
+    setPanel(null);
+    (was === 'menu' ? (desk.matches ? sectionLink() : null) ?? menuBtn : searchBtn)?.focus();
   }
-  if (menuOpen) closeMenu();
-  searchEl.classList.add('is-open');
-  lenis?.stop();
-  runSearch(searchInput?.value ?? '');
-  gsap.fromTo($('.search__panel', searchEl), { y: -16, opacity: 0, scale: 0.985 }, { y: 0, opacity: 1, scale: 1, duration: reduced ? 0 : 0.5, ease: 'expo.out' });
-  gsap.fromTo($('.search__scrim', searchEl), { opacity: 0 }, { opacity: 1, duration: reduced ? 0 : 0.35 });
-  requestAnimationFrame(() => searchInput?.focus());
+  if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !/input|textarea/i.test((e.target as HTMLElement).tagName))) {
+    e.preventDefault();
+    setPanel('search');
+  }
+});
+// links to a section of the current page close the menu
+$$<HTMLAnchorElement>('.menu a').forEach((a) => a.addEventListener('click', () => setPanel(null)));
+
+/* search (rebuilt 3 Dec, review): the whole site — pages and their sections, topics, people — from /<lang>/search.json,
+   loaded when the search first opens. Each word may be the start or part of a word on the site; umlauts may be
+   written as ae/oe/ue, endings (plural, cases) are ignored, a small typo in a longer word is forgiven. Results that
+   contain every word come first; if none does, those with most of the words are shown. */
+type Item = { g: 'pages' | 'news' | 'courses' | 'people'; t: string; d: string; u: string; m?: string };
+type Prepared = { it: Item; t: string; d: string; words: string[] };
+const searchIndex = $('[data-search-index]');
+const results = $('[data-search-results]');
+const meta: { groups: Record<string, string>; empty: string; src: string } | null = searchIndex ? JSON.parse(searchIndex.textContent || 'null') : null;
+const norm = (s: string) =>
+  s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
+const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
+let index: Prepared[] | null = null;
+let loading: Promise<void> | null = null;
+const loadIndex = () =>
+  (loading ??= fetch(meta!.src)
+    .then((r) => r.json())
+    .then((items: Item[]) => {
+      index = items.map((it) => {
+        const t = norm(it.t);
+        const d = norm(`${it.d} ${it.m ?? ''}`);
+        return { it, t, d, words: [...new Set(`${t} ${d}`.split(/[^a-z0-9+]+/).filter((w) => w.length > 2))] };
+      });
+    })
+    .catch(() => { index = []; }));
+/** at most `max` edits apart (insert, delete, replace), comparing `w` with the start of `v` when that is longer */
+function near(w: string, v: string, max: number) {
+  const b = v.length > w.length + max ? v.slice(0, w.length + max) : v;
+  if (Math.abs(w.length - b.length) > max) return false;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= w.length; i++) {
+    const cur = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (w[i - 1] === b[j - 1] ? 0 : 1));
+      best = Math.min(best, cur[j]);
+    }
+    if (best > max) return false;
+    prev = cur;
+  }
+  // a prefix of v may match too (the visitor is still typing)
+  return Math.min(...prev.slice(Math.max(0, w.length - max))) <= max;
 }
-function closeSearch() {
-  if (!searchEl?.classList.contains('is-open')) return;
-  searchEl.classList.remove('is-open');
-  lenis?.start();
+const stem = (w: string) => (w.length >= 6 ? w.replace(/(ern|en|er|es|em|n|e|s)$/, '') : w);
+function wordScore(w: string, p: Prepared): number {
+  if (p.t.startsWith(w)) return 8;
+  if (p.t.split(/[^a-z0-9+]+/).some((x) => x.startsWith(w))) return 6;
+  if (p.t.includes(w)) return 4;
+  if (p.words.some((x) => x.startsWith(w))) return 2;
+  if (p.d.includes(w)) return 1;
+  const s = stem(w);
+  if (s !== w && (p.t.includes(s) || p.d.includes(s))) return 1;
+  if (w.length >= 5 && p.words.some((x) => near(w, x, w.length >= 9 ? 2 : 1))) return 0.5;
+  return 0;
 }
-if (!/Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent)) $$('.kbd').forEach((k) => { if (k.textContent === '⌘K') k.textContent = 'Ctrl K'; });
-$$('[data-search-open]').forEach((b) => b.addEventListener('click', openSearch));
-$$('[data-search-close]').forEach((b) => b.addEventListener('click', closeSearch));
+let hits: Item[] = [];
+let active = -1;
+async function runSearch(q: string) {
+  if (!results || !meta) return;
+  const words = norm(q).split(/[^a-z0-9+]+/).filter((w) => w.length > 1);
+  active = -1;
+  if (!words.length) { results.innerHTML = ''; hits = []; return; }
+  if (!index) { await loadIndex(); if (norm(searchInput?.value ?? '') !== norm(q)) return; }
+  const scored = index!
+    .map((p) => {
+      const scores = words.map((w) => wordScore(w, p));
+      return { it: p.it, found: scores.filter((s) => s > 0).length, score: scores.reduce((a, b) => a + b, 0) };
+    })
+    .filter((x) => x.found > 0);
+  const all = scored.filter((x) => x.found === words.length);
+  const best = Math.max(0, ...scored.map((x) => x.found));
+  hits = (all.length ? all : scored.filter((x) => x.found === best))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 12)
+    .map((x) => x.it);
+  if (!hits.length) { results.innerHTML = `<p class="search__empty">${esc(meta.empty)} «${esc(q)}»</p>`; return; }
+  const order: Item['g'][] = ['pages', 'news', 'courses', 'people'];
+  results.innerHTML = order
+    .filter((g) => hits.some((h) => h.g === g))
+    .map((g) => `<div class="search__group"><p>${esc(meta.groups[g])}</p><ul>${hits
+      .filter((h) => h.g === g)
+      .map((h) => `<li class="search__item"><a href="${h.u}">${esc(h.t)}${h.m ? `<small>${esc(h.m)}</small>` : ''}</a></li>`)
+      .join('')}</ul></div>`)
+    .join('');
+}
+searchInput?.addEventListener('focus', () => { if (meta) loadIndex(); });
 searchInput?.addEventListener('input', () => runSearch(searchInput.value));
 searchInput?.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowDown') { e.preventDefault(); moveActive(1); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); moveActive(-1); }
-  else if (e.key === 'Enter') {
-    const a = results ? $$<HTMLAnchorElement>('.search__item', results)[active] : null;
-    if (a) { e.preventDefault(); closeSearch(); location.href = a.href; }
+  const links = $$<HTMLAnchorElement>('a', results ?? document.body);
+  if (!links.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    active = (active + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+    links.forEach((l, i) => l.classList.toggle('is-active', i === active));
+    links[active].scrollIntoView({ block: 'nearest' });
   }
-});
-addEventListener('keydown', (e) => {
-  const typing = /input|textarea|select/i.test((e.target as Element)?.tagName ?? '');
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+  if (e.key === 'Enter') {
     e.preventDefault();
-    searchEl?.classList.contains('is-open') ? closeSearch() : openSearch();
-  } else if (e.key === '/' && !typing) {
-    e.preventDefault();
-    openSearch();
-  } else if (e.key === 'Escape') {
-    if (searchEl?.classList.contains('is-open')) closeSearch();
-    else if (menuOpen) closeMenu();
+    links[Math.max(active, 0)].click();
   }
 });
 
-/* ------------------------------------------------------------------ intro */
-function playIntro(): Promise<void> {
-  const el = $('[data-intro]');
-  if (!el || el.classList.contains('is-done')) return Promise.resolve();
-  try { sessionStorage.setItem('prs-intro', '1'); } catch { /* private mode */ }
-  lenis?.stop();
-  return new Promise((resolve) => {
-    // The real logo artwork split into its two bars (see Logo.astro): they slide together along the
-    // diagonal, then the wordmark wipes in.
-    const a = $('.logo-art__a', el);
-    const b = $('.logo-art__b', el);
-    const word = $('.logo-art__word', el);
-    const meta = $$('.intro__meta span', el);
-    const logo = $('.intro__logo', el);
-    const d = ($('.logo-art', el)?.offsetHeight ?? 100) * 0.42;
-    gsap.set([a, b], { opacity: 0 });
-    gsap.set(a, { x: d, y: -d });
-    gsap.set(b, { x: -d, y: d });
-    gsap.set(word, { clipPath: 'inset(0% 100% 0% 40%)' });
-    gsap
-      .timeline({ delay: 0.15 })
-      .to([a, b], { x: 0, y: 0, opacity: 1, duration: 1.05, ease: 'expo.out', stagger: 0.06 })
-      .to(word, { clipPath: 'inset(0% 0% 0% 40%)', duration: 0.75, ease: 'power3.inOut' }, 0.62)
-      .fromTo(meta, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', stagger: 0.06 }, 0.7)
-      .to(logo, { y: -18, opacity: 0, duration: 0.6, ease: 'power2.in' }, 1.75)
-      .to(meta, { opacity: 0, duration: 0.3 }, 1.75)
-      .add(() => resolve(), 1.95)
-      .fromTo(el, { clipPath: 'inset(0 0 0% 0)' }, { clipPath: 'inset(0 0 100% 0)', duration: 0.95, ease: 'expo.inOut' }, 1.9)
-      .add(() => { el.classList.add('is-done'); lenis?.start(); });
-  });
-}
-
-/* ------------------------------------------------------------------ reveals */
-function splitLines(el: HTMLElement, vars: gsap.TweenVars, trigger: boolean) {
-  SplitText.create(el, {
-    type: 'lines',
-    mask: 'lines',
-    linesClass: 'line',
-    autoSplit: true,
-    onSplit(self) {
-      gsap.set(el, { opacity: 1 });
-      return gsap.from(self.lines, {
-        yPercent: 112,
-        duration: 1.15,
-        ease: 'expo.out',
-        stagger: 0.085,
-        ...vars,
-        ...(trigger ? { scrollTrigger: { trigger: el, start: 'top 89%', once: true } } : {}),
-      });
-    },
-  });
-}
-
-function setupReveals() {
-  if (reduced) return;
-  $$('[data-reveal="lines"]').forEach((el) => splitLines(el, {}, true));
-
-  // Fades and hairlines: IntersectionObserver fires immediately for elements already in view,
-  // and entries arriving in the same frame are staggered together.
-  const batchReveal = (selector: string, rootMargin: string, play: (els: Element[]) => void) => {
-    let queue: Element[] = [];
-    let scheduled = false;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (!en.isIntersecting) return;
-          io.unobserve(en.target);
-          queue.push(en.target);
-        });
-        if (queue.length && !scheduled) {
-          scheduled = true;
-          requestAnimationFrame(() => {
-            play(queue);
-            queue = [];
-            scheduled = false;
-          });
-        }
-      },
-      { rootMargin },
-    );
-    $$(selector).forEach((el) => io.observe(el));
+/* ------------------------------------------------------------------ hero: 3 slides, auto-rotating */
+// Each picture comes first, then its text slides in (Swiss Re): on load — after the logo intro on a first visit —
+// and on every change of slide. The circles at the bottom show the current slide and switch on click. Since 3 Dec
+// (review): a calmer change (every 8 s, a 1.8 s cross-fade); the rotation stops while the pointer is over the hero,
+// as the logo strip does (and while the keyboard is in it); on touch screens a swipe to the left or right changes
+// the slide. Changes the visitor makes (circle, swipe) are quicker than the automatic ones.
+const hero = $('[data-hero]');
+if (hero) {
+  const slides = $$('[data-slide]', hero);
+  const dots = $$<HTMLButtonElement>('[data-dot]', hero);
+  const INTERVAL = 8000;
+  const intro = document.documentElement.classList.contains('is-intro');
+  let current = 0;
+  let timer = 0;
+  let textTimer = 0;
+  let paused = false;
+  const textIn = (k: number, delay: number) => {
+    clearTimeout(textTimer);
+    textTimer = window.setTimeout(() => slides.forEach((s, j) => s.classList.toggle('is-in', j === k)), reduced ? 0 : delay);
   };
-  batchReveal('[data-reveal="fade"]', '0px 0px -7% 0px', (els) =>
-    gsap.to(els, { opacity: 1, y: 0, duration: 1.05, ease: 'expo.out', stagger: 0.07 }),
-  );
-  batchReveal('[data-rule]', '0px 0px -5% 0px', (els) =>
-    gsap.to(els, { scaleX: 1, duration: 1.5, ease: 'expo.inOut', stagger: 0.1 }),
-  );
-  $$('[data-reveal="media"]').forEach((el) => {
-    const inner = $('img, canvas', el);
-    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 87%', once: true } });
-    tl.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.35, ease: 'expo.inOut' });
-    if (inner && !inner.hasAttribute('data-parallax')) tl.from(inner, { scale: 1.22, duration: 1.9, ease: 'expo.out' }, 0.05);
-  });
-  // Line drawings (contours, approach icons) draw themselves in.
-  const drawGroups = new Map<Element, SVGGeometryElement[]>();
-  $$<SVGGeometryElement>('[data-draw-line]').forEach((p) => {
-    const svg = p.ownerSVGElement ?? p;
-    if (!drawGroups.has(svg)) drawGroups.set(svg, []);
-    drawGroups.get(svg)!.push(p);
-  });
-  drawGroups.forEach((paths, svg) => {
-    paths.forEach((p) => {
-      const len = p.getTotalLength();
-      p.style.strokeDasharray = `${len}`;
-      p.style.strokeDashoffset = `${len}`;
+  const show = (i: number, quick = false) => {
+    hero.classList.toggle('is-quick', quick);
+    slides[current]?.classList.remove('is-in'); // the old text fades with its picture
+    current = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => {
+      s.classList.toggle('is-active', k === current);
+      if (k === current) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
     });
-    gsap.to(paths, {
-      strokeDashoffset: 0,
-      duration: 2.6,
-      ease: 'expo.inOut',
-      stagger: { each: 0.06, from: 'start' },
-      scrollTrigger: { trigger: svg, start: 'top 90%', once: true },
-    });
-  });
-  $$('[data-parallax]').forEach((img) =>
-    gsap.fromTo(
-      img,
-      { yPercent: -7, scale: 1.16 },
-      { yPercent: 7, scale: 1.16, ease: 'none', scrollTrigger: { trigger: img.closest('figure'), start: 'top bottom', end: 'bottom top', scrub: true } },
-    ),
-  );
+    dots.forEach((d, k) => d.setAttribute('aria-current', String(k === current)));
+    textIn(current, quick ? 400 : 900);
+  };
+  const schedule = () => {
+    clearTimeout(timer);
+    if (reduced || paused || slides.length < 2) return;
+    timer = window.setTimeout(() => { if (!document.hidden) show(current + 1); schedule(); }, INTERVAL);
+  };
+  dots.forEach((d) => d.addEventListener('click', () => { show(Number(d.dataset.dot), true); schedule(); }));
+  // stop while the pointer is over the hero (or the keyboard is in it), go on when it leaves
+  const pause = (on: boolean) => { paused = on; if (on) clearTimeout(timer); else schedule(); };
+  hero.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause(true); });
+  hero.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pause(false); });
+  hero.addEventListener('focusin', () => pause(true));
+  hero.addEventListener('focusout', (e) => { if (!hero.contains(e.relatedTarget as Node | null)) pause(false); });
+  // swipe on touch screens: to the left → next slide, to the right → previous one (vertical scrolling stays free)
+  let startX = 0;
+  let startY = 0;
+  let swiping = false;
+  hero.addEventListener('touchstart', (e) => {
+    swiping = e.touches.length === 1;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  hero.addEventListener('touchend', (e) => {
+    if (!swiping) return;
+    swiping = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { show(current + (dx < 0 ? 1 : -1), true); schedule(); }
+  }, { passive: true });
+  textIn(0, intro ? 2250 : 350);
+  window.setTimeout(schedule, intro ? 2250 : 0);
 }
 
-/* ------------------------------------------------------------------ counters */
-const swiss = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '’');
-function setupCounters() {
-  $$('[data-count]').forEach((el) => {
+/* ------------------------------------------------------------------ painting captions on touch screens */
+// Phones and iPads (3 Dec, review): the title of a painting shows while a finger rests on it and a moment after,
+// or for a few seconds after a tap; scrolling across a picture does not show it (the browser cancels the touch).
+$$('.pic').forEach((pic) => {
+  if (!pic.querySelector('figcaption')) return;
+  let showTimer = 0;
+  let hideTimer = 0;
+  const show = () => {
+    $$('.pic.is-shown').forEach((other) => other !== pic && other.classList.remove('is-shown'));
+    pic.classList.add('is-shown');
+  };
+  pic.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    clearTimeout(hideTimer);
+    showTimer = window.setTimeout(show, 150);
+  });
+  pic.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'touch') return;
+    clearTimeout(showTimer);
+    show();
+    hideTimer = window.setTimeout(() => pic.classList.remove('is-shown'), 2500);
+  });
+  pic.addEventListener('pointercancel', () => { clearTimeout(showTimer); pic.classList.remove('is-shown'); });
+});
+
+/* ------------------------------------------------------------------ testimonials: move by one quote */
+$$('[data-quotes]').forEach((root) => {
+  const track = $('[data-quotes-track]', root);
+  const prev = $<HTMLButtonElement>('[data-quotes-prev]', root);
+  const next = $<HTMLButtonElement>('[data-quotes-next]', root);
+  if (!track || !prev || !next) return;
+  const items = Array.from(track.children) as HTMLElement[];
+  let index = 0;
+  const perView = () => {
+    const w = (track.parentElement as HTMLElement).clientWidth;
+    const item = items[0]?.getBoundingClientRect().width || w;
+    return Math.max(1, Math.round((w + 30) / (item + 30)));
+  };
+  const update = () => {
+    const max = Math.max(0, items.length - perView());
+    index = Math.min(Math.max(index, 0), max);
+    const x = items[index] ? items[index].offsetLeft - items[0].offsetLeft : 0;
+    track.style.transform = `translateX(${-x}px)`;
+    prev.disabled = index <= 0;
+    next.disabled = index >= max;
+    items.forEach((it, i) => it.toggleAttribute('inert', i < index || i >= index + perView()));
+  };
+  prev.addEventListener('click', () => { index--; update(); });
+  next.addEventListener('click', () => { index++; update(); });
+  new ResizeObserver(update).observe(track.parentElement as HTMLElement);
+  update();
+});
+
+/* ------------------------------------------------------------------ other posts under a post: move by one tile */
+// The row scrolls natively (swipe, trackpad; tiles snap to the edge), so every tile can also be reached with Tab;
+// the arrows scroll by one tile and the space after it, and turn grey at the ends.
+$$('[data-news-more]').forEach((root) => {
+  const viewport = $('[data-news-more-viewport]', root);
+  const prev = $<HTMLButtonElement>('[data-news-more-prev]', root);
+  const next = $<HTMLButtonElement>('[data-news-more-next]', root);
+  if (!viewport || !prev || !next) return;
+  const step = () => {
+    const tile = $('.news-tile', viewport);
+    if (!tile) return viewport.clientWidth;
+    return tile.getBoundingClientRect().width + (parseFloat(getComputedStyle(viewport).columnGap) || 0);
+  };
+  const update = () => {
+    const max = viewport.scrollWidth - viewport.clientWidth;
+    prev.disabled = viewport.scrollLeft <= 1;
+    next.disabled = viewport.scrollLeft >= max - 1;
+  };
+  const go = (dir: number) => viewport.scrollBy({ left: dir * step(), behavior: reduced ? 'auto' : 'smooth' });
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
+  let frame = 0;
+  viewport.addEventListener('scroll', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); }, { passive: true });
+  new ResizeObserver(update).observe(viewport);
+  update();
+});
+
+/* ------------------------------------------------------------------ client logos: slow endless scroll */
+$$('[data-marquee]').forEach((track) => {
+  const set = track.firstElementChild as HTMLElement | null;
+  if (!set) return;
+  const SPEED = 32; // px per second — slow
+  const measure = () => {
+    const w = set.getBoundingClientRect().width;
+    track.style.setProperty('--shift', `${-w}px`);
+    track.style.setProperty('--dur', `${(w / SPEED).toFixed(1)}s`);
+  };
+  measure();
+  new ResizeObserver(measure).observe(set);
+  $$<HTMLImageElement>('img', set).forEach((img) => img.complete || img.addEventListener('load', measure, { once: true }));
+});
+
+/* ------------------------------------------------------------------ figures count up when they come into view */
+const counters = $$('[data-count]');
+if (counters.length) {
+  const fmt = (v: number, suffix: string) => `${Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '’')}${suffix}`;
+  const run = (el: HTMLElement) => {
     const end = Number(el.dataset.count);
     const suffix = el.dataset.suffix ?? '';
-    const plain = el.hasAttribute('data-plain');
-    const fmt = (v: number) => (plain ? String(Math.round(v)) : swiss(v)) + suffix;
-    if (reduced) { el.textContent = fmt(end); return; }
-    const o = { v: plain ? end - 15 : 0 };
-    el.textContent = fmt(o.v);
-    gsap.to(o, {
-      v: end,
-      duration: plain ? 1.6 : 2.2,
-      ease: 'expo.out',
-      onUpdate: () => (el.textContent = fmt(o.v)),
-      scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-    });
-  });
-}
-
-/* ------------------------------------------------------------------ painting loupe */
-function setupLoupes() {
-  if (!finePointer) return;
-  const ZOOM = 2.6;
-  $$('.media.has-loupe').forEach((fig) => {
-    const loupe = $('.loupe', fig);
-    const img = $<HTMLImageElement>('img', fig);
-    if (!loupe || !img) return;
-    const [nw, nh] = (fig.dataset.natural ?? '1x1').split('x').map(Number);
-    let primed = false;
-    fig.addEventListener('pointerenter', () => {
-      if (!primed) { loupe.style.backgroundImage = `url("${fig.dataset.loupe}")`; primed = true; }
-    });
-    fig.addEventListener('pointermove', (e) => {
-      const r = fig.getBoundingClientRect();
-      const x = e.clientX - r.left;
-      const y = e.clientY - r.top;
-      const s = Math.max(r.width / nw, r.height / nh);
-      const rw = nw * s;
-      const rh = nh * s;
-      const [fx, fy] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
-      const ox = (r.width - rw) * (Number.isFinite(fx) ? fx : 0.5);
-      const oy = (r.height - rh) * (Number.isFinite(fy) ? fy : 0.5);
-      const bw = rw * ZOOM;
-      const bh = rh * ZOOM;
-      const half = loupe.offsetWidth / 2;
-      loupe.style.backgroundSize = `${bw}px ${bh}px`;
-      loupe.style.backgroundPosition = `${-((x - ox) / rw) * bw + half}px ${-((y - oy) / rh) * bh + half}px`;
-      loupe.style.left = `${x}px`;
-      loupe.style.top = `${y}px`;
-    });
-  });
-}
-
-/* ------------------------------------------------------------------ testimonials (mobile carousel) */
-function setupQuotes() {
-  const track = $('[data-quotes]');
-  if (!track) return;
-  const prev = $<HTMLButtonElement>('[data-quotes-prev]');
-  const next = $<HTMLButtonElement>('[data-quotes-next]');
-  const step = () => (track.firstElementChild as HTMLElement | null)?.offsetWidth ?? 300;
-  const sync = () => {
-    const max = track.scrollWidth - track.clientWidth;
-    if (prev) prev.disabled = track.scrollLeft <= 2;
-    if (next) next.disabled = track.scrollLeft >= max - 2;
+    if (reduced) { el.textContent = fmt(end, suffix); return; }
+    const t0 = performance.now();
+    const D = 2000;
+    const frame = (now: number) => {
+      const p = Math.min(1, (now - t0) / D);
+      const e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p); // expo out
+      el.textContent = fmt(end * e, suffix);
+      if (p < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   };
-  prev?.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
-  next?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
-  track.addEventListener('scroll', sync, { passive: true });
-  new ResizeObserver(sync).observe(track);
-  sync();
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { io.unobserve(en.target); run(en.target as HTMLElement); }
+    }),
+    { rootMargin: '0px 0px -8% 0px' },
+  );
+  counters.forEach((el) => {
+    if (!reduced) el.textContent = `0${el.dataset.suffix ?? ''}`;
+    io.observe(el);
+  });
 }
 
-/* ------------------------------------------------------------------ countdown */
-function setupCountdown() {
-  $$('[data-countdown]').forEach((el) => {
-    const start = Date.parse(el.dataset.start ?? '');
-    const end = Date.parse(el.dataset.end ?? '');
-    const box = el.parentElement!;
-    const set = (k: string, v: number) => { const n = $(`[data-cd="${k}"]`, el); if (n) n.textContent = String(v).padStart(2, '0'); };
-    const tick = () => {
-      const now = Date.now();
-      const diff = start - now;
-      if (diff <= 0) {
-        el.hidden = true;
-        const lbl = $('[data-cd-label]', box);
-        if (lbl) lbl.hidden = true;
-        const running = $('[data-cd-running]', box);
-        if (running && now < end) running.hidden = false;
-        return;
-      }
-      set('d', Math.floor(diff / 864e5));
-      set('h', Math.floor((diff % 864e5) / 36e5));
-      set('m', Math.floor((diff % 36e5) / 6e4));
+/* ------------------------------------------------------------------ back to top (Figma "Moving Up") */
+const toTop = $<HTMLButtonElement>('[data-to-top]');
+if (toTop) {
+  const onScroll = () => toTop.classList.toggle('is-on', window.scrollY > window.innerHeight * 0.8);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  toTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    ($('.bar__logo') as HTMLElement | null)?.focus({ preventScroll: true });
+  });
+}
+
+/* ------------------------------------------------------------------ service illustrations (canvas) */
+const canvases = $$<HTMLCanvasElement>('canvas[data-illo]');
+if (canvases.length) {
+  import('./illustrations').then(({ initIllustrations }) => initIllustrations(canvases, { reduced }));
+}
+
+/* ------------------------------------------------------------------ enquiry form (contact page) */
+const form = $<HTMLFormElement>('[data-form]');
+if (form) import('./form').then(({ initForm }) => initForm(form));
+
+/* ------------------------------------------------------------------ event banner (Figma "Event Banner", 2 Dec) */
+// It stays folded until the visitor starts scrolling down, then unfolds from left to right; closing folds it back and
+// keeps it closed for this event (a new event shows again). Since 4 Dec it also folds away while the offices band or
+// the footer is on screen (on phones it covered the whole footer) and unfolds again above them.
+const banner = $('[data-event-banner]');
+if (banner) {
+  const KEY = 'prs-event-closed';
+  let closed = false;
+  try { closed = localStorage.getItem(KEY) === banner.dataset.event; } catch { /* storage blocked: show it */ }
+  let started = false; // the visitor has scrolled down
+  let atFoot = false; // the offices band or the footer is on screen
+  const update = () => banner.classList.toggle('is-in', started && !atFoot && !closed);
+  if (banner.dataset.ends && Date.now() > Date.parse(banner.dataset.ends)) banner.remove(); // the event is over
+  else if (!closed) {
+    banner.hidden = false;
+    const start = window.scrollY;
+    const unfold = () => {
+      if (window.scrollY < start + 60 && window.scrollY < 120) return;
+      removeEventListener('scroll', unfold);
+      started = true;
+      update();
     };
-    tick();
-    setInterval(tick, 20_000);
-  });
-}
-
-/* ------------------------------------------------------------------ filters (curriculum + team) */
-function setupFilters() {
-  $$('[data-filter-root]').forEach((rootEl) => {
-    const items = $$('[data-filter-item]', rootEl);
-    const chips = $$<HTMLButtonElement>('[data-filter]', rootEl);
-    const text = $<HTMLInputElement>('[data-filter-text]', rootEl);
-    const count = $('[data-filter-count]', rootEl);
-    const empty = $('[data-filter-empty]', rootEl);
-    const state: Record<string, string> = {};
-    const apply = () => {
-      const q = norm(text?.value ?? '').trim();
-      let visible = 0;
-      const shown: HTMLElement[] = [];
-      items.forEach((it) => {
-        const ok =
-          Object.entries(state).every(([k, v]) => v === 'all' || it.dataset[k] === v) &&
-          (!q || norm(it.textContent ?? '').includes(q));
-        it.classList.toggle('is-filtered', !ok);
-        if (ok) { visible++; shown.push(it); }
+    addEventListener('scroll', unfold, { passive: true });
+    if (start > 120) requestAnimationFrame(() => { started = true; update(); }); // the page opened further down
+    const foot = $$('.offices, .footer');
+    if (foot.length && 'IntersectionObserver' in window) {
+      const onScreen = new Set<Element>();
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => (en.isIntersecting ? onScreen.add(en.target) : onScreen.delete(en.target)));
+        atFoot = onScreen.size > 0;
+        update();
       });
-      if (count) count.textContent = `${visible} ${visible === 1 ? count.dataset.one : count.dataset.many}`;
-      if (empty) empty.hidden = visible > 0;
-      if (!reduced) gsap.fromTo(shown, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', stagger: 0.025, overwrite: true });
-      ScrollTrigger.refresh();
-    };
-    chips.forEach((chip) => {
-      const key = chip.dataset.filter!;
-      if (chip.getAttribute('aria-pressed') === 'true') state[key] = chip.dataset.value!;
-      chip.addEventListener('click', () => {
-        chips.filter((c) => c.dataset.filter === key).forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-        state[key] = chip.dataset.value!;
-        apply();
-      });
-    });
-    text?.addEventListener('input', apply);
-    // reveal items immediately (they are filtered rather than scrolled into view)
-    items.forEach((it) => { it.style.opacity = '1'; });
-  });
-
-  // Deep link to a curriculum topic: /curriculum/#sst → highlight
-  const id = decodeURIComponent(location.hash.slice(1));
-  const target = id ? document.getElementById(id) : null;
-  if (target?.hasAttribute('data-filter-item')) {
-    setTimeout(() => {
-      lenis ? lenis.scrollTo(target, { offset: -120 }) : target.scrollIntoView();
-      gsap.fromTo(target, { backgroundColor: 'rgba(94,138,104,0.14)' }, { backgroundColor: 'rgba(94,138,104,0)', duration: 2.4, delay: 0.6 });
-    }, 400);
+      foot.forEach((el) => io.observe(el));
+    }
   }
-}
-
-/* ------------------------------------------------------------------ hero */
-async function setupHero(introDone: Promise<void>, quick: boolean) {
-  if (!heroEl) return;
-  const title = $('[data-hero-title]', heroEl);
-  const sub = $('[data-hero-sub]', heroEl);
-  const foot = $('[data-hero-foot]', heroEl);
-  const { initHero } = await import('./hero');
-  const hero = initHero(heroEl, { reduced, quick });
-  await introDone;
-  hero.reveal();
-  if (reduced) {
-    gsap.set([title, sub, foot], { opacity: 1 });
-    return;
-  }
-  try { await document.fonts.ready; } catch { /* ignore */ }
-  if (title) {
-    SplitText.create(title, {
-      type: 'lines',
-      mask: 'lines',
-      autoSplit: true,
-      onSplit: (self) => {
-        gsap.set(title, { opacity: 1 });
-        return gsap.from(self.lines, { yPercent: 115, duration: 1.4, ease: 'expo.out', stagger: 0.1, delay: 0.1 });
-      },
-    });
-  }
-  if (sub) gsap.fromTo(sub, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', delay: 0.65 });
-  if (foot) gsap.to(foot, { opacity: 1, duration: 1.4, delay: 1.05 });
-  // Parallax the headline out as the hero leaves the viewport.
-  gsap.to($('.hero__content', heroEl), {
-    yPercent: -18,
-    opacity: 0.2,
-    ease: 'none',
-    scrollTrigger: { trigger: heroEl, start: 'top top', end: 'bottom top', scrub: true },
+  $('[data-event-close]', banner)?.addEventListener('click', () => {
+    try { localStorage.setItem(KEY, banner.dataset.event ?? ''); } catch { /* storage blocked: closed for this page */ }
+    closed = true;
+    update();
+    setTimeout(() => { banner.hidden = true; }, reduced ? 0 : 460);
   });
 }
-
-/* ------------------------------------------------------------------ boot */
-async function boot() {
-  let introSeen = false;
-  try { introSeen = sessionStorage.getItem('prs-intro') === '1'; } catch { /* private mode */ }
-  const introDone = playIntro();
-  setupHero(introDone, introSeen);
-  setupQuotes();
-  setupCountdown();
-  setupFilters();
-  setupLoupes();
-  try { await document.fonts.ready; } catch { /* ignore */ }
-  setupReveals();
-  setupCounters();
-  root.classList.add('motion-ready');
-  // Evaluate triggers now rather than waiting for window "load" (remote paintings can delay it).
-  requestAnimationFrame(() => ScrollTrigger.refresh());
-
-  const illos = $$<HTMLCanvasElement>('canvas[data-illo]');
-  if (illos.length) import('./illustrations').then((m) => m.initIllustrations(illos, { reduced }));
-  const globe = $('[data-globe]');
-  if (globe) import('./globe').then((m) => m.initGlobe(globe, { reduced }));
-
-  addEventListener('load', () => ScrollTrigger.refresh());
-}
-boot();

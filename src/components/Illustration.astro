@@ -1,5 +1,5 @@
 ---
-// Generative line illustrations that fill the empty "Illustrations" slot of the Figma style guide.
+// Moving line illustrations for the three service fields:
 //  models    → Galton board: Monte Carlo draws settling into a distribution
 //  products  → process flow: particles routed through data → model → product → report
 //  standards → validation: a model path checked against a tolerance band, breaches flagged and corrected
@@ -14,7 +14,7 @@ const { kind, index, lang, label } = Astro.props;
 const c = getContent(lang);
 const labels = kind === 'products' ? c.ui.flow : kind === 'standards' ? c.ui.band : [];
 ---
-<div class="illo" data-reveal="media" role="img" aria-label={label}>
+<div class="illo card__media" role="img" aria-label={label}>
   <canvas data-illo={kind} data-labels={JSON.stringify(labels)}></canvas>
-  <span class="illo__tag">{c.ui.figure} {index} — {c.ui.illo[kind]}</span>
+  <span class="illo__tag" aria-hidden="true">{c.ui.figure} {index} — {c.ui.illo[kind]}</span>
 </div>

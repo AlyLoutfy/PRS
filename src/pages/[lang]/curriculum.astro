@@ -1,72 +1,47 @@
 ---
-// Curriculum ("Lehrplan") — Figma 03_Web Design / Lehrplan, with live filters and per-topic enquiries.
+// Lehrplan — Figma 03_Web Design / "Lehrplan" and "Phone Lehrplan": the 19 topics as cards in three columns. Each
+// card opens the enquiry about its topic (its "Anfrage" button until 9 Dec, 19:08 UTC; the link is named after it).
 import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
-import IntroRow from '../../components/IntroRow.astro';
-import Pill from '../../components/Pill.astro';
+import Intro from '../../components/Intro.astro';
+import Button from '../../components/Button.astro';
 import EventCard from '../../components/EventCard.astro';
-import { getContent, staticLangPaths, type Locale } from '../../i18n';
-import { courses, type CourseCategory } from '../../data/courses';
-import { EMAIL } from '../../data/offices';
+import { spaceStyle } from '../../lib/space';
+import { getContent, enquiry, staticLangPaths, type Locale } from '../../i18n';
+import { courses } from '../../data/courses';
 
 export function getStaticPaths() {
   return staticLangPaths();
 }
 const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
-const cats: CourseCategory[] = ['modelling', 'solvency', 'reserving', 'reinsurance'];
-const count = (cat: CourseCategory) => courses.filter((k) => k.category === cat).length;
-const mail = (subject: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(`${c.ui.requestSubject}: ${subject}`)}`;
+const k = c.curriculum;
 ---
-<Base lang={lang} page="curriculum" title={c.curriculum.title} description={c.curriculum.text}>
-  <PageHead title={c.curriculum.title} index="03" section="PRS Academy" seed="curriculum">
-    <IntroRow label={c.curriculum.label}>
-      <p class="lead" data-reveal="lines">{c.curriculum.text}</p>
-    </IntroRow>
-  </PageHead>
+<Base lang={lang} page="curriculum" title={k.title} description={k.text}>
+  <Intro label={k.label} labelTag="h1">
+    <p class="intro__text">{k.text}</p>
+  </Intro>
 
-  <section class="section section--flush-top" data-filter-root>
-    <div class="container">
-      <div class="filters" data-reveal="fade">
-        <button class="chip" type="button" data-filter="category" data-value="all" aria-pressed="true">{c.ui.all} <span class="chip__count">{courses.length}</span></button>
-        {cats.map((cat) => (
-          <button class="chip" type="button" data-filter="category" data-value={cat} aria-pressed="false">
-            {c.ui.categories[cat]} <span class="chip__count">{count(cat)}</span>
-          </button>
-        ))}
-        <span class="filters__sep" aria-hidden="true"></span>
-        <button class="chip" type="button" data-filter="format" data-value="all" aria-pressed="true">{c.ui.all}</button>
-        <button class="chip" type="button" data-filter="format" data-value="workshop" aria-pressed="false">{c.ui.format.workshop}</button>
-        <button class="chip" type="button" data-filter="format" data-value="seminar" aria-pressed="false">{c.ui.format.seminar}</button>
-        <label class="filter-search">
-          <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.6" cy="7.6" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M11.8 11.8 16.5 16.5" stroke="currentColor" stroke-width="1.4" /></svg>
-          <span class="sr-only">{c.ui.filterSearch}</span>
-          <input type="search" placeholder={c.ui.filterSearch} data-filter-text autocomplete="off" />
-        </label>
-      </div>
-      <p class="meta course-count" aria-live="polite" data-filter-count data-one={c.ui.topicOne} data-many={c.ui.topicMany}>
-        {courses.length} {c.ui.topicMany}
-      </p>
-
-      <div class="grid courses">
-        {courses.map((k) => (
-          <article class="course" id={k.id} data-filter-item data-category={k.category} data-format={k.format}>
-            <span class="rule" data-rule></span>
-            <h2 class="h-card">{k.title[lang]}</h2>
-            <p class="course__meta">
-              <span>{c.ui.format[k.format]}</span><i></i><span>{k.hours} {c.ui.format.hours}</span><i></i>
-              <span class="course__tag">{c.ui.categories[k.category]}</span>
-            </p>
-            <p class="course__text">{k.text[lang]}</p>
-            <Pill href={mail(k.title[lang])} label={c.ui.request} small />
-          </article>
-        ))}
-        <p class="courses-empty" data-filter-empty hidden>{c.ui.noCourses}</p>
-      </div>
+  <section class="courses courses--list sp gutter" style={spaceStyle({ d: [0, 0] })} aria-label={k.label}>
+    <div class="cards">
+      {courses.map((course) => (
+        <article class="course card-link" id={course.id}>
+          <div class="course__head">
+            <h2 class="h4">{course.title[lang]}</h2>
+            <p class="course__meta"><span>{c.ui.format[course.format]}</span><i aria-hidden="true">|</i><span>{course.hours} {c.ui.format.hours}</span></p>
+          </div>
+          <p class="card__text">{course.text[lang]}</p>
+          <a class="card-link__a" href={enquiry(lang, course.title[lang])} aria-label={`${c.buttons.course}: ${course.title[lang]}`}></a>
+        </article>
+      ))}
     </div>
   </section>
 
-  <section class="section" id="event">
-    <div class="container"><EventCard lang={lang} /></div>
-  </section>
+  {/* the card 150 px below the topics and 60 px above the next section (phone 100 / 40; 125 / 5 before 9 Dec) */}
+  <EventCard lang={lang} space={{ d: [150, 60], p: [100, 40] }} />
+
+  {/* 90 px above (150 before 9 Dec) and below on desktop and iPad (below: 60 before 8 Dec, evening) */}
+  <Intro label={k.enquiry.label} largeLabel space={{ d: [90, 90], p: [120, 80] }}>
+    <p class="intro__text">{k.enquiry.text}</p>
+    <Button href={enquiry(lang, c.curriculum.title)} label={c.buttons.enquiry} />
+  </Intro>
 </Base>

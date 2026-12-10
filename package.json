@@ -3,29 +3,21 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "PRS Prime Re Solutions — website. v3 (Figma 1:1, ./v3) is the main site; v1 (repository root), v2 (./v2) and v4 (./v4) are built into sub-folders and not linked.",
+  "description": "PRS Prime Re Solutions — website (Astro): the Figma design PRS_Rebranding, with its content from Sanity (studio/).",
   "scripts": {
-    "dev": "astro dev --root v3",
-    "dev:v1": "astro dev",
-    "dev:v2": "astro dev --root v2",
-    "dev:v4": "astro dev --root v4",
-    "build": "node tools/fonts/fonts.mjs unpack && npm run build:v3 && npm run build:v1 && npm run build:v2 && npm run build:v4 && node tools/v3-redirects.mjs",
-    "build:v1": "astro build",
-    "build:v2": "astro build --root v2",
-    "build:v3": "astro build --root v3",
-    "build:v4": "astro build --root v4",
-    "preview": "astro preview --root v3",
+    "dev": "astro dev",
+    "build": "node tools/fonts/fonts.mjs unpack && astro check && astro build && node tools/v3-redirects.mjs",
+    "preview": "astro preview",
+    "check": "astro check",
     "fonts": "node tools/fonts/fonts.mjs unpack"
   },
   "dependencies": {
-    "@fontsource-variable/crimson-pro": "5.3.0",
     "@fontsource-variable/inter": "5.3.0",
     "@fontsource-variable/source-serif-4": "5.3.1",
-    "astro": "7.4.13",
-    "d3-geo": "3.1.2",
-    "gsap": "3.15.1",
-    "lenis": "1.3.27",
-    "topojson-client": "3.1.0",
-    "world-atlas": "2.0.2"
+    "astro": "7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "typescript": "6.0.3"
   }
 }

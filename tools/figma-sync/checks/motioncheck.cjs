@@ -9,7 +9,8 @@
 //   at; screen readers read the plain figure all along;
 // - a card lifts 4 px when pointed at and when reached with the keyboard (M4);
 // - the desktop drop-down's links arrive one after another (M6);
-// - the drawings of "So arbeiten wir" (A3) draw themselves once on screen, and their dot moves only while on screen;
+// - the drawings of "So arbeiten wir" (A3) draw themselves once on screen, and their dot moves only while on screen
+//   (they stand in while the Studio has no pictures for those two cards; with pictures, the cards show them);
 // - the soft change of page (M8) is there, and not for visitors who ask for less motion.
 // usage: node motioncheck.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
@@ -142,22 +143,33 @@ const leftovers = (p) => p.evaluate(() => {
     check(rest.translate === 'none' && !rest.deep && hover.translate === '0px -4px' && hover.deep && key.translate === '0px -4px' && key.deep,
       'M4: a card lifts 4 px with a deeper shadow, pointed at or reached with the keyboard', JSON.stringify({ rest, hover, key }));
 
-    // A3: the drawings, and their dot only while on screen
-    // (the drawing with the dot: two cylinders and an arrow)
-    await p.evaluate(() => document.querySelector('[data-cyl]:has(.cyl__dot)').scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await p.waitForTimeout(3200);
-    const on = await p.evaluate(() => {
-      const c = document.querySelector('[data-cyl]:has(.cyl__dot)');
-      return { cls: c.className, drawn: [...c.querySelectorAll('path')].every((x) => parseFloat(getComputedStyle(x).strokeDashoffset) < 0.001), dot: c.querySelector('.cyl__dot') && getComputedStyle(c.querySelector('.cyl__dot')).animationPlayState };
-    });
-    await p.evaluate(() => scrollTo(0, 0));
-    await p.waitForTimeout(300);
-    const off = await p.evaluate(() => {
-      const c = document.querySelector('[data-cyl]:has(.cyl__dot)');
-      return { cls: c.className, dot: c.querySelector('.cyl__dot') && getComputedStyle(c.querySelector('.cyl__dot')).animationPlayState };
-    });
-    check(/is-in/.test(on.cls) && on.drawn, 'A3: on screen, the drawing draws itself', JSON.stringify(on));
-    check(on.dot === 'running' && off.dot === 'paused', "A3: the drawing's dot moves only while on screen", JSON.stringify({ on: on.dot, off: off.dot }));
+    // A3: the drawings, and their dot only while on screen (the drawing with the dot: two cylinders and an arrow). They
+    // stand in for the pictures of "So arbeiten wir" while the Studio has none; with pictures (the paintings of the
+    // Figma file since 10 Dec, 13:41 UTC) the two cards show those instead.
+    if (await p.locator('[data-cyl]:has(.cyl__dot)').count()) {
+      await p.evaluate(() => document.querySelector('[data-cyl]:has(.cyl__dot)').scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await p.waitForTimeout(3200);
+      const on = await p.evaluate(() => {
+        const c = document.querySelector('[data-cyl]:has(.cyl__dot)');
+        return { cls: c.className, drawn: [...c.querySelectorAll('path')].every((x) => parseFloat(getComputedStyle(x).strokeDashoffset) < 0.001), dot: c.querySelector('.cyl__dot') && getComputedStyle(c.querySelector('.cyl__dot')).animationPlayState };
+      });
+      await p.evaluate(() => scrollTo(0, 0));
+      await p.waitForTimeout(300);
+      const off = await p.evaluate(() => {
+        const c = document.querySelector('[data-cyl]:has(.cyl__dot)');
+        return { cls: c.className, dot: c.querySelector('.cyl__dot') && getComputedStyle(c.querySelector('.cyl__dot')).animationPlayState };
+      });
+      check(/is-in/.test(on.cls) && on.drawn, 'A3: on screen, the drawing draws itself', JSON.stringify(on));
+      check(on.dot === 'running' && off.dot === 'paused', "A3: the drawing's dot moves only while on screen", JSON.stringify({ on: on.dot, off: off.dot }));
+    } else {
+      await p.evaluate(() => document.querySelector('.cards--duo').scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await p.waitForTimeout(1500);
+      const pics = await p.evaluate(() => [...document.querySelectorAll('.cards--duo > .card')].map((c) => {
+        const img = c.querySelector('img');
+        return img ? { w: img.naturalWidth, alt: img.alt } : null;
+      }));
+      check(pics.length === 2 && pics.every((x) => x && x.w > 0 && x.alt), 'A3: "So arbeiten wir" shows the two pictures from the Studio, described (no drawings needed)', JSON.stringify(pics));
+    }
 
     // M8: the soft change of page, left out for less motion
     const vt = await p.evaluate(() => {

@@ -221,9 +221,10 @@ with the office's address.
 
 **Where the design was open or inconsistent:**
 - Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations
-  (desktop home and the Expertise page; the iPad and phone home show the services without pictures, as designed),
-  and the two cards of *Unsere Arbeitsweise* on the home page, which show line drawings of cylinders (10 Dec) until
-  their pictures are added in the Studio.
+  (desktop home and the Expertise page; the iPad and phone home show the services without pictures, as designed).
+  The two cards of *Unsere Arbeitsweise* on the home page show the paintings of the Expertise page's cards, as the
+  desktop home frame does since 10 Dec, 13:41 UTC (the iPad and phone home frames still have grey boxes there); with
+  their pictures removed in the Studio, they show the line drawings of cylinders again (10 Dec, proposal A3).
 - Red text where the file has it: the Academy testimonials and the contact page introduction (2 Dec).
 - Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and two home photos next to the
   text by about 7 % (*Genau in der Methode* on desktop, *Für alle, die Risiken tragen* on phones). They are shown
@@ -255,7 +256,8 @@ iPad, phone; the photos beside a text: landscape and the iPad's portrait). Phone
 own frame's proportions (350 × 249, since 7 Dec). Sanity and Figma both name a file after its content (its SHA-1),
 so a picture on the site and in the file are the same file when their names match; where the file swaps a picture
 for a larger copy of the same photo, the larger one replaces it in Sanity with the same crops (10 Dec: the hero and
-the two home photos, up to 4096 px). Each is saved as AVIF and as WebP (`src/components/Picture.astro`;
+the two home photos, up to 4096 px), and where it swaps in another painting, that painting replaces the old one with
+its caption from the museum's own page (10 Dec: Massys, Jordaens). Each is saved as AVIF and as WebP (`src/components/Picture.astro`;
 the clients' logos as WebP only); browsers that show AVIF, nearly all, take it. At a quality 22 below the WebP's the
 AVIF looks the same (the site's pictures compared side by side, 10 Dec) and the pictures weigh about a third less
 (14.0 → 9.6 MB). Converting takes a while, so the converted files are kept between builds (`node_modules/.astro`).
@@ -272,8 +274,8 @@ AVIF looks the same (the site's pictures compared side by side, 10 Dec) and the 
 6. **Legal:** the form's consent sentence should match the final privacy policy.
 7. **LinkedIn profiles:** in the Studio, *Team* → person → *LinkedIn profile*; until then the LinkedIn logo opens the
    PRS company page.
-8. **Pictures still missing in Figma:** the placeholders (Arbeitsweise, shown as cylinder drawings; Academy formats;
-   event card) and Rebeca Juárez's portrait. Each can be added in the Studio.
+8. **Pictures still missing in Figma:** the placeholders (Academy formats; event card) and Rebeca Juárez's portrait.
+   Each can be added in the Studio.
 9. **Track record:** decide whether "Leistungsüberblick ansehen" gets its own page; it opens the Expertise page now.
 10. **Green and contrast:** the style-guide green `#5E8A68` reaches 3.95 : 1 against white, below the 4.5 : 1 that
     WCAG AA asks for small text (white labels on green, green text on white). A slightly darker green (for example

@@ -3,6 +3,20 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Revision of 10 Dec, midday (11:00–13:41 UTC): pictures**
+- Every picture on the site checked against the file: all are the file's own files (same SHA-1) except one.
+  Expertise, *Shared Expertise*: Jacob Jordaens, *The Feast of the Bean King* (c. 1640–1645, Kunsthistorisches
+  Museum, Wien; 3840 × 3095 px), in place of Jan Steen, *As the Old Sing, So Pipe the Young* (1207 × 1000 px), in
+  Sanity with the file's crop and its caption in the three languages from the museum's pages (German *Fest des
+  Bohnenkönigs*; the Spanish *La fiesta del rey de la haba* translates it).
+- Home, *Unsere Arbeitsweise*: the two cards show the two paintings of the Expertise cards (Massys with the file's
+  crop, Jordaens filling the box), as the desktop home frame now does, each described by its caption; the line
+  drawings of cylinders stand in again if the pictures are removed in the Studio. The iPad and phone home frames
+  still have grey boxes there; the site shows the same pictures at every size.
+- Not changed: the file's credits frame still names Jan Steen (the site's credits list the paintings it shows).
+- Checks: `motioncheck.cjs` checks the drawings of *Unsere Arbeitsweise* only where a card has no picture, and
+  otherwise that both cards show their described pictures.
+
 **Revision of 10 Dec, morning (10:16–11:00 UTC): news cards, a painting, larger photo files**
 - News cards (the news page, the row under a post, the home page's news with the event's card): the title first,
   the date 20 px below it (the event: *Kommende Veranstaltung* and its dates), the picture 40 px below that; 30 px

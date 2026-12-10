@@ -1,15 +1,17 @@
 // Revision of 9 Dec, 20:28–23:47 UTC: the new header and icons.
 // - desktop bar: Kontakt, 30 px, the language menu (globe 19 px, 10 px, "DE", 5 px, caret 10 × 5), 30 px, the
-//   magnifier 16 px, 47 px from the right; iPad: DE EN ES, the magnifier and the menu, 10 px apart, 30 px from the
-//   right; phones: the language menu, 30 px, the magnifier, 30 px, the menu (22 × 14), 20 px from the right;
-// - the language menu (desktop and phones): opens under the bar with the three languages, the current one green;
-//   Escape closes it and returns to its button, so do a click elsewhere and opening the menu or the search;
-// - desktop drop-downs: the section's title (serif 26 px) 30 px from the top at 49 px, "Übersicht" (green, with its
-//   caret 30 px after it) 40 px below the title, the links at 599 px; a caret after a link with sub-links only;
+//   magnifier 16 px, 47 px from the right; since 10 Dec, evening (Figma "iPad Navigation", "Phone"; DE EN ES on iPads
+//   and the language menu on phones before): iPads and phones the magnifier and the menu (22 × 14), 20 px apart, 30 px
+//   (phones 20) from the right;
+// - the language menu (desktop; iPads and phones: at the end of their menu, menucheck.cjs): opens under the bar with
+//   the three languages, the current one green; Escape closes it and returns to its button, so does a click elsewhere;
+// - desktop drop-downs (the client's boxes of 10 Dec, evening; until then a panel across the window with the section's
+//   title and "Übersicht"): a white box framed in the text colour, hanging from the bar's hairline, its links 16/24,
+//   20 px apart and 20 px inside it, in line with the section's name; a chevron 30 px after the link with sub-links
+//   (PRS Academy) only;
 // - footer: the LinkedIn logo as a 14 px vector; Lehrplan's topics numbered 01–19 in a 45 px column (16/24, the
 //   titles 18/27); the event tab's chevron 10 × 5 px (the pop-up's cross 16 px before 10 Dec).
-// The event's parts (the tab, and the caret after Aktuelles that leads to its "Veranstaltung" link) are checked on a build
-// that shows an event; on one without, the chevron is skipped and Aktuelles must have no caret.
+// The event's tab is checked on a build that shows an event; on one without, its chevron is skipped.
 // usage: node dec10check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -48,10 +50,8 @@ const spansMatch = (got, want) => got.length === want.length && got.every((s, i)
   const bars = [
     ['desktop', DESK, '.bar__contact, .lang__toggle > svg:first-of-type, .lang__label, .lang__caret, .icon-search svg',
       [[1193, 1251], [1281, 1300], [1310, 1332], [1337, 1347], [1377, 1393]], 'Kontakt 1193, globe 1281, DE 1310, caret 1337–1347, magnifier 1377–1393'],
-    ['iPad', IPAD, '.lang__row a, .icon-search svg, .icon-menu svg',
-      [[660, 682], [692, 715], [725, 746], [756, 772], [782, 804]], 'DE 660, EN 692, ES 725, magnifier 756, menu 782–804'],
-    ['phone', PHONE, '.lang__toggle > svg:first-of-type, .lang__label, .lang__caret, .icon-search svg, .icon-menu svg',
-      [[205.9, 224.9], [234.9, 256.9], [261.9, 271.9], [301.9, 317.9], [347.9, 369.9]], 'globe 206, DE 235, caret 262–272, magnifier 302–318, menu 348–370'],
+    ['iPad', IPAD, '.icon-search svg, .icon-menu svg', [[746, 762], [782, 804]], 'magnifier 746–762, menu 782–804'],
+    ['phone', PHONE, '.icon-search svg, .icon-menu svg', [[312, 328], [348, 370]], 'magnifier 312–328, menu 348–370'],
   ];
   for (const [name, o, sel, want, what] of bars) {
     const { ctx, p } = await open(o);
@@ -61,7 +61,7 @@ const spansMatch = (got, want) => got.length === want.length && got.every((s, i)
   }
 
   // the language menu
-  for (const [name, o] of [['desktop', DESK], ['phone', PHONE]]) {
+  for (const [name, o] of [['desktop', DESK]]) {
     const { ctx, p } = await open(o);
     const state = () => p.evaluate(() => {
       const d = document.querySelector('[data-lang-menu]'), list = d.querySelector('.lang__list');
@@ -85,42 +85,35 @@ const spansMatch = (got, want) => got.length === want.length && got.every((s, i)
     await p.mouse.click(o.viewport.width / 2, 600);
     const outside = await state();
     check(!esc.open && esc.focus && !outside.open, `language menu ${name}: Escape closes it (back on its button), so does a click elsewhere`, JSON.stringify([esc.open, esc.focus, outside.open]));
-    if (name === 'phone') {
-      await p.click('.lang__toggle');
-      await p.click('[data-menu-toggle]');
-      await p.waitForTimeout(500);
-      const a = await state();
-      await p.click('.lang__toggle');
-      await p.waitForTimeout(500);
-      const c = await state();
-      check(!a.open && a.menu && c.open && !c.menu, 'language menu phone: opening the menu closes it, opening it closes the menu', JSON.stringify([a.open, a.menu, c.open, c.menu]));
-    }
     await ctx.close();
   }
 
-  // desktop drop-downs (Figma "Drop-down Expertise", "Drop-down Über uns")
+  // desktop drop-downs (the client's "Drop-down Expertise", "Drop-down Über uns" of 10 Dec, evening)
   {
     const { ctx, p } = await open(DESK);
     for (const section of ['expertise', 'about']) {
-      await p.hover(`[data-section-toggle="${section}"]`);
-      await p.waitForTimeout(600);
+      await p.hover(`[data-drop-name][aria-controls="drop-${section}"]`);
+      await p.waitForTimeout(700);
       const d = await p.evaluate((sec) => {
-        const col = document.querySelector(`.menu__col[data-section="${sec}"]`), menu = document.querySelector('[data-menu]').getBoundingClientRect();
-        const t = col.querySelector('.menu__title a'), ov = col.querySelector('.menu__overview'), first = col.querySelector('.menu__links a');
-        const trim = (el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return { top: r.top - parseFloat(cs.marginTop), bottom: r.bottom + parseFloat(cs.marginBottom) }; };
-        const title = trim(col.querySelector('.menu__title')), over = trim(ov.querySelector('span'));
-        const R = (x) => Math.round(x * 10) / 10;
+        const R = (x) => Math.round(x * 10) / 10, box = document.getElementById(`drop-${sec}`), r = box.getBoundingClientRect(), cs = getComputedStyle(box);
+        const name = document.querySelector(`[aria-controls="drop-${sec}"]`), bar = document.querySelector('.bar').getBoundingClientRect();
+        const trim = (el) => { const q = el.getBoundingClientRect(), c = getComputedStyle(el); return { top: q.top - parseFloat(c.marginTop), bottom: q.bottom + parseFloat(c.marginBottom) }; };
+        const links = [...box.querySelectorAll(':scope > .links > li > a')], t = links.map(trim);
+        const more = box.querySelector('[data-links-more] svg');
         return {
-          font: `${getComputedStyle(t).fontSize} ${getComputedStyle(t).fontFamily.split(',')[0]}`, left: window.__span(t)[0], top: R(title.top - menu.top),
-          below: R(over.top - title.bottom), green: getComputedStyle(ov).color, caret: R(ov.querySelector('svg').getBoundingClientRect().left - window.__span(ov.querySelector('span'))[1]),
-          links: window.__span(first)[0], carets: [...col.querySelectorAll('.menu__links a')].filter((a) => a.querySelector('.menu__caret')).map((a) => a.textContent.trim()),
-          event: !!document.querySelector('.event-banner'),
+          top: R(r.top - bar.bottom), frame: cs.boxShadow, bg: cs.backgroundColor, left: R(window.__span(links[0])[0] - window.__span(name)[0]), inside: R(window.__span(links[0])[0] - r.left),
+          first: R(t[0].top - r.top), last: R(r.bottom - t.at(-1).bottom), apart: t.slice(1).map((x, i) => R(x.top - t[i].bottom)),
+          fonts: [...new Set(links.map((a) => `${getComputedStyle(a).fontSize}/${getComputedStyle(a).lineHeight}`))].join(' '),
+          chevrons: [...box.querySelectorAll('.links__parent > a')].map((a) => a.textContent.trim()), chevron: more ? R(more.getBoundingClientRect().left - window.__span(box.querySelector('.links__parent > a'))[1]) : null,
         };
       }, section);
-      const carets = section === 'expertise' ? 'PRS Academy' : d.event ? 'Aktuelles' : '';
-      check(d.font.startsWith('26px') && !/Suisse|Inter/.test(d.font) && near(d.left, 49) && near(d.top, 30, 1) && near(d.below, 40, 1) && d.green === 'rgb(94, 138, 104)'
-        && near(d.caret, 30, 1) && near(d.links, 599) && d.carets.join() === carets,
-        `drop-down ${section}: title 26 px serif at 49 / 30, "Übersicht" 40 px below with its caret 30 px after it, links at 599, ${carets ? `a caret after ${carets} only` : 'no caret (no event)'}`, JSON.stringify(d));
+      const chev = section === 'expertise' ? 'PRS Academy' : '';
+      check(d.bg === 'rgb(255, 255, 255)' && /rgb\(53, 52, 47\) 0px 0px 0px 1px inset/.test(d.frame) && d.top >= -1.5 && d.top <= 0.5 && near(d.left, 0, 0.6) && near(d.inside, 20, 0.6)
+        && near(d.first, 20, 0.8) && near(d.last, 20, 0.8) && d.apart.every((x) => near(x, 20, 0.6)) && d.fonts === '16px/24px'
+        && d.chevrons.join() === chev && (!chev || near(d.chevron, 30, 1)),
+        `drop-down ${section}: a white box framed in ink under the bar, its links in line with "${section === 'expertise' ? 'Expertise' : 'Über uns'}", 20 px inside and apart, 16/24${chev ? ', a chevron 30 px after PRS Academy only' : ', no chevron'}`, JSON.stringify(d));
+      await p.mouse.move(700, 700);
+      await p.waitForTimeout(500);
     }
     await ctx.close();
   }

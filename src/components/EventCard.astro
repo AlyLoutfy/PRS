@@ -1,34 +1,29 @@
 ---
-// Figma "Kommende Veranstaltung" (on the home, PRS Academy and Lehrplan pages), from Sanity ("Kommende Veranstaltung":
-// can be switched off there; the picture is a grey box until one is set). Since 9 Dec, 19:08 UTC without a button:
-// the whole card opens the enquiry form about the event (what "Mehr erfahren" did; its link keeps that name), and its
-// five parts are 40 px apart: the label, the picture, the date with the title, the text and the facts.
-import CardImage from './CardImage.astro';
+// Figma "Kommende Veranstaltung" (the home, PRS Academy and Lehrplan pages; 10 Dec, evening), from Sanity ("Upcoming
+// event": can be switched off there): a white card with a hairline frame. At the top its label, a hairline across
+// the card 20 px below it, and 30 px further the format (Studio: "Format"; none: left out), the title, the text and
+// the date. No picture, facts or button since then: the whole card opens the enquiry about the event (what
+// "Mehr erfahren" did; its link keeps that name). `level`: the label's heading level (3 below the home page's
+// "Aktuelles"), the title's one below it.
 import { spaceStyle, type Space } from '../lib/space';
 import { getContent, enquiry, type Locale } from '../i18n';
-interface Props { lang: Locale; space?: Space }
-const { lang, space = { d: [60, 60], p: [40, 60] } } = Astro.props;
+interface Props { lang: Locale; space?: Space; level?: 2 | 3 }
+const { lang, space = { d: [60, 60], p: [40, 60] }, level = 2 } = Astro.props;
 const c = getContent(lang);
 const e = c.event;
+const Label = `h${level}` as 'h2' | 'h3';
+const Title = `h${level + 1}` as 'h3' | 'h4';
 ---
 {e.show && (
 <section class="event-section sp gutter" id="veranstaltung" style={spaceStyle(space)} aria-label={e.label} data-event-end={e.end}>
   <article class="event card-link">
-    <h2 class="h4 event__label">{e.label}</h2>
-    <CardImage img={e.image} alt={e.alt} label={c.ui.placeholder} class="event__media" sizes="(min-width: 1100px) 397px, 100vw" />
-    <div class="event__head">
+    <Label class="b3 event__label">{e.label}</Label>
+    <div class="event__body">
+      {e.format && <p class="b4">{c.ui.format[e.format]}</p>}
+      <Title class="h4">{e.title}</Title>
+      <p class="card__text">{e.text}</p>
       <p class="b4">{e.date}</p>
-      <h3 class="h4">{e.title}</h3>
     </div>
-    <p class="card__text">{e.text}</p>
-    <p class="event__meta">
-      {e.meta.map((m, i) => (
-        <>
-          {i > 0 && <i aria-hidden="true">|</i>}
-          <span>{m}</span>
-        </>
-      ))}
-    </p>
     <a class="card-link__a" href={enquiry(lang, `${c.mail.event}: ${e.title}`)} aria-label={`${c.buttons.more}: ${e.title}`}></a>
   </article>
 </section>

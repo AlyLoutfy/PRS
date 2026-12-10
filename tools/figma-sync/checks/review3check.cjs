@@ -67,30 +67,28 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const afterRight = await active(p);
   check(afterLeft === 1 && afterRight === 0, 'hero: swipe left → next picture, right → previous', `${afterLeft}, ${afterRight}`);
 
-  // home: "Aktuelles" at the end (proposal A2.1, 10 Dec): the event while it is on (its tile has the green label),
-  // then the newest posts, three in a row on desktops (iPads two in a row, phones two one below the other),
-  // "Aktuelles lesen" below; team: grey squares without a photo
+  // home: since 10 Dec, evening (Figma "Startseite"), "Aktuelles" at the end holds the upcoming event's card alone,
+  // while there is an event; title and card leave together when it ends (the news row of proposal A2.1 went)
   const homeNews = (page) => page.evaluate(() => {
-    const t = [...document.querySelectorAll('.title-block .h1')].pop();
-    const row = document.querySelector('.home-news');
-    const tiles = [...(row?.querySelectorAll('.news-grid > *') ?? [])].filter((x) => x.getClientRects().length);
+    const t = [...document.querySelectorAll('.title-block .h1')].pop(), card = document.querySelector('main .event-section .event');
     return {
-      title: t?.textContent.trim(), rowAfterTitle: !!(t && row && t.getBoundingClientRect().top < row.getBoundingClientRect().top),
-      tiles: tiles.length, rows: new Set(tiles.map((x) => Math.round(x.getBoundingClientRect().top))).size,
-      event: tiles.findIndex((x) => x.querySelector('.news-tile__label')), button: row?.querySelector('.btn')?.textContent.trim(),
+      title: t?.textContent.trim(), cardAfterTitle: !!(t && card && t.getBoundingClientRect().top < card.getBoundingClientRect().top),
+      cards: document.querySelectorAll('main .event').length, posts: document.querySelectorAll('main .news-tile, main .home-news').length,
+      // in one wrapper, which the page removes when the event ends (data-event-end; not on a build that keeps an ended event)
+      together: card ? ((w) => !!w && w.tagName !== 'MAIN' && w.contains(t))(card.closest('.event-section')?.parentElement) : null,
     };
   });
   {
     const news = await homeNews(p);
-    check(news.title === 'Aktuelles' && news.rowAfterTitle && news.tiles === 2 && news.rows === 2 && news.event < 1 && news.button === 'Aktuelles lesen',
-      'home (phone): "Aktuelles" at the end: two tiles one below the other (the event first while it is on), "Aktuelles lesen" below', JSON.stringify(news));
     const dctx = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const d = await dctx.newPage();
     await d.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
     await d.goto(base + '/de/', { waitUntil: 'networkidle' });
     const dnews = await homeNews(d);
-    check(dnews.title === 'Aktuelles' && dnews.tiles === 3 && dnews.rows === 1 && dnews.event < 1 && dnews.button === 'Aktuelles lesen',
-      'home (desktop): three tiles in a row (the event first while it is on), "Aktuelles lesen" below', JSON.stringify(dnews));
+    for (const [name, n] of [['phone', news], ['desktop', dnews]]) {
+      check(n.cards ? n.title === 'Aktuelles' && n.cardAfterTitle && n.cards === 1 && !n.posts && n.together : n.title !== 'Aktuelles' && !n.posts,
+        `home (${name}): "Aktuelles" at the end with the event's card alone (no posts), leaving with it when it ends`, JSON.stringify(n));
+    }
     await dctx.close();
   }
   // painting captions on touch screens: hidden, shown after a tap

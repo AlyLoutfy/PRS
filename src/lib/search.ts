@@ -36,7 +36,7 @@ export function searchIndex(lang: Locale): SearchItem[] {
     page(c.team.title, join(c.team.label, c.team.text), href(lang, 'team')),
     page(a.title, join(a.intro.label, a.intro.text, ...stats(a.stats), a.offer, a.curriculum.title, a.enquiry.label, a.enquiry.text), href(lang, 'academy')),
     ...a.formats.map((fm) => page(fm.title, fm.text, href(lang, 'academy'), a.title)),
-    ...(e.show ? [page(e.title, join(e.label, e.date, e.text, ...e.meta, c.ui.news), href(lang, 'academy', 'veranstaltung'), join(e.label, e.date))] : []),
+    ...(e.show ? [page(e.title, join(e.label, e.date, e.format && c.ui.format[e.format], e.text, c.ui.news), href(lang, 'academy', 'veranstaltung'), join(e.label, e.date))] : []),
     page(k.title, join(k.label, k.text, k.enquiry.label, k.enquiry.text), href(lang, 'curriculum')),
     page(c.contact.title, join(f.label, f.intro, EMAIL, f.firstName, f.lastName, f.email, f.company, f.message, f.submit), href(lang, 'contact', 'anfrage')),
     ...offices.map((o) => page(o.name[lang], join(...(o.address ?? []), o.country?.[lang], o.phone, EMAIL), href(lang, 'contact'), c.contact.title)),

@@ -207,10 +207,10 @@ export const home = defineType({
       fields: [
         ls('title', 'Title'),
         titleText('practice', 'Left card', {}, [
-          picture('image', 'Picture (optional)', {description: 'Landscape format, 610 × 433. Empty: a grey area.', describe: true}),
+          defineField({name: 'painting', title: 'Painting (optional)', type: 'painting', description: 'Empty: a line drawing.'}),
         ]),
         titleText('shared', 'Right card', {}, [
-          picture('image', 'Picture (optional)', {description: 'Landscape format, 610 × 433. Empty: a grey area.', describe: true}),
+          defineField({name: 'painting', title: 'Painting (optional)', type: 'painting', description: 'Empty: a line drawing.'}),
         ]),
       ],
     }),
@@ -597,8 +597,7 @@ export const event = defineType({
       name: 'start',
       title: 'Start of the event',
       type: 'datetime',
-      description:
-        'With it, the small tab and the home page show the dates in short (e.g. “27 Nov – 7 Dec”).',
+      description: 'With it, the small tab shows the dates in short (e.g. “27 Nov – 7 Dec”).',
       options: {dateFormat: 'DD.MM.YYYY', timeFormat: 'HH:mm'},
     }),
     defineField({
@@ -616,18 +615,24 @@ export const event = defineType({
             : 'The end lies before the start.'
         }),
     }),
-    ls('label', 'Small title', {description: 'e.g. “Upcoming event”.'}),
-    ls('date', 'Date (as shown)', {description: 'e.g. “27 November – 7 December 2026”.'}),
+    ls('label', 'Small title', {description: 'At the top of the card, e.g. “Upcoming event”.'}),
+    defineField({
+      name: 'format',
+      title: 'Format',
+      type: 'string',
+      description: 'Shown above the title. Empty: left out.',
+      options: {
+        list: [
+          {title: 'Workshop', value: 'workshop'},
+          {title: 'Seminar', value: 'seminar'},
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+    }),
     ls('title', 'Title'),
     lt('text', 'Text'),
-    defineField({
-      name: 'meta',
-      title: 'Key facts',
-      type: 'array',
-      description: 'e.g. “15 hours”, “5 sessions”, “In Spanish”.',
-      of: [defineArrayMember({type: 'localeString'})],
-    }),
-    picture('image', 'Picture (optional)', {description: 'Empty: a grey area.', describe: true}),
+    ls('date', 'Date (as shown)', {description: 'At the bottom of the card, e.g. “27 November – 7 December 2026”.'}),
   ],
   preview: {select: {title: 'title.de', subtitle: 'date.de'}},
 })

@@ -11,6 +11,7 @@ const en: Interface = {
     language: 'Language',
     menu: 'Menu',
     mainMenu: 'Main menu',
+    moreLinks: 'more links',
     menuOpen: 'Open menu',
     menuClose: 'Close menu',
     search: 'Search',
@@ -44,7 +45,6 @@ const en: Interface = {
   },
   nav: {
     contact: 'Contact',
-    overview: 'Overview',
     groups: [
       {
         title: 'Expertise',
@@ -52,9 +52,14 @@ const en: Interface = {
         links: [
           { label: 'Our services', page: 'expertise', hash: 'leistungen' },
           { label: 'How we work', page: 'expertise', hash: 'arbeitsweise' },
-          { label: 'PRS Academy', page: 'expertise', hash: 'academy' },
-          { label: 'Discover the PRS Academy', page: 'academy', sub: true },
-          { label: 'Curriculum', page: 'curriculum', sub: true },
+          {
+            label: 'PRS Academy', page: 'expertise', hash: 'academy',
+            subs: [
+              { label: 'Discover the PRS Academy', page: 'academy' },
+              { label: 'Curriculum', page: 'curriculum' },
+              { label: 'Upcoming event', page: '', hash: 'aktuelles', event: true },
+            ],
+          },
           { label: 'Our clients', page: 'expertise', hash: 'kunden' },
         ],
       },
@@ -64,7 +69,6 @@ const en: Interface = {
         links: [
           { label: 'Our team', page: 'team' },
           { label: 'News', page: 'news' },
-          { label: 'Event', page: '', hash: 'aktuelles', sub: true, event: true },
         ],
       },
     ],

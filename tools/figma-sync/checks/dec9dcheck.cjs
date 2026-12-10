@@ -9,10 +9,10 @@
 // - a post: the row of other posts keeps room for a lifted card's shadow (the scrolling window reaches 40 px beyond
 //   the column, phones 20 px, the screen's edge); the arrows 40 px below the cards (phones 60); phones: the title 40 px
 //   below the bar, the date on the left; no sideways scrolling of the page;
-// - curriculum cards: white with a line, no shadow, line or button; 30 / 20 px inside; title, 20 px (phones 15), the
-//   row (14/21 semibold, 10 px apart; phones 5 px apart on regular separators, 21 px high), 40 px, the text; one link
-//   over the card;
-// - the event card: no button, one link over it; the label 20/28 on every size; the facts 10 px apart (phones too);
+// - curriculum cards: white with a line, no shadow, line or button; 30 / 20 px inside; since 10 Dec, evening, the title,
+//   the text and the row 40 px apart on every size, the row at the bottom (12/18 semibold, 5 px apart, semibold
+//   separators; before: the row 20 px below the title (phones 15), 14/21, 10 px apart); one link over the card;
+// - the event card: no button, one link over it (its design of 10 Dec, evening: dec9check.cjs);
 // - team: the title and the country 20 px below the name, 12 px apart (phones too). Since 9 Dec, 23:47 UTC the
 //   LinkedIn logo (14 × 14) on the name's right, flush with the card and centred on the name's capitals, and the
 //   envelope (17 × 14) 12 px below the country, the cards 440 px tall (before: both on the name's right, the logo
@@ -156,12 +156,17 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       const { ctx, p } = await open(o, '/de/curriculum/');
       const g = await p.evaluate(() => {
         const B = window.__box, W = window.__raw;
-        return [...document.querySelectorAll('.course')].map((c) => {
+        // the text as tall as its lines (in the card it grows, which keeps the row at the bottom)
+        const texts = [...document.querySelectorAll('.course .card__text')];
+        texts.forEach((t) => { t.style.flexGrow = '0'; });
+        const lines = texts.map((t) => B(t));
+        texts.forEach((t) => { t.style.flexGrow = ''; });
+        return [...document.querySelectorAll('.course')].map((c, i) => {
           const cs = getComputedStyle(c), meta = c.querySelector('.course__meta'), mcs = getComputedStyle(meta), sep = getComputedStyle(meta.querySelector('i'));
           const link = c.querySelector(':scope > .card-link__a');
           return {
-            box: W(c), title: B(c.querySelector('.h4')), metaT: B(meta), metaW: W(meta), text: B(c.querySelector('.card__text')),
-            bg: cs.backgroundColor, shadow: cs.boxShadow, size: mcs.fontSize, weight: mcs.fontWeight, gap: mcs.columnGap, sepW: sep.fontWeight,
+            box: W(c), title: B(c.querySelector('.h4')), meta: B(meta), text: B(c.querySelector('.card__text')), lines: lines[i],
+            bg: cs.backgroundColor, shadow: cs.boxShadow, size: mcs.fontSize, lh: mcs.lineHeight, weight: mcs.fontWeight, gap: mcs.columnGap, sepW: sep.fontWeight,
             spans: [...meta.querySelectorAll('span')].map((s) => getComputedStyle(s).fontWeight),
             links: c.querySelectorAll('a').length, cover: link ? JSON.stringify(W(link)) === JSON.stringify(W(c)) : false,
             label: link?.getAttribute('aria-label'), href: link?.getAttribute('href'), titleText: c.querySelector('.h4').textContent.trim(),
@@ -169,56 +174,27 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
           };
         });
       });
-      const m = (c) => (phone ? c.metaW : c.metaT);
       check(g.length === 19 && g.every((c) => c.bg === 'rgb(255, 255, 255)' && !/0px 5px 30px/.test(c.shadow) && /inset/.test(c.shadow)),
         `curriculum ${name}: 19 white cards with a line and no shadow`, g[0]?.shadow);
       check(g.every((c) => near(c.title.top - c.box.top, 30.6, 0.8) && near(c.title.left - c.box.left, 20.6, 0.6)
-        && near(m(c).top - c.title.bottom, phone ? 15 : 20, 0.6) && near(c.text.top - m(c).bottom, 40, 0.6)),
-        `curriculum ${name}: the title 30 px from the top and 20 px from the side, the row ${phone ? 15 : 20} px below it, the text 40 px below the row`,
-        JSON.stringify({ top: (g[0].title.top - g[0].box.top).toFixed(1), left: (g[0].title.left - g[0].box.left).toFixed(1), meta: (m(g[0]).top - g[0].title.bottom).toFixed(1), text: (g[0].text.top - m(g[0]).bottom).toFixed(1) }));
-      check(g.every((c) => c.size === '14px' && c.spans.every((w) => w === '600') && c.gap === (phone ? '5px' : '10px') && c.sepW === (phone ? '400' : '600')
-        && (!phone || near(c.metaW.h, 21, 0.1))),
-        `curriculum ${name}: the row 14/21 semibold, ${phone ? '5 px apart, regular separators, 21 px high' : '10 px apart, semibold separators'}`, `${g[0].gap} ${g[0].sepW}`);
+        && near(c.text.top - c.title.bottom, 40, 0.6) && near(c.meta.top - c.text.bottom, 40, 0.6) && near(c.box.bottom - c.meta.bottom, 30.6, 0.8)),
+        `curriculum ${name}: the title 30 px from the top and 20 px from the side, the text 40 px below it, the row 40 px below the text and 30 px above the bottom`,
+        JSON.stringify({ top: (g[0].title.top - g[0].box.top).toFixed(1), left: (g[0].title.left - g[0].box.left).toFixed(1), text: (g[0].text.top - g[0].title.bottom).toFixed(1), meta: (g[0].meta.top - g[0].text.bottom).toFixed(1), bottom: (g[0].box.bottom - g[0].meta.bottom).toFixed(1) }));
+      check(g.every((c) => c.size === '12px' && c.lh === '18px' && c.spans.every((w) => w === '600') && c.gap === '5px' && c.sepW === '600'),
+        `curriculum ${name}: the row 12/18 semibold, 5 px apart, semibold separators`, `${g[0].size}/${g[0].lh} ${g[0].gap} ${g[0].sepW}`);
       check(g.every((c) => c.links === 1 && c.cover && c.label === `Anfrage: ${c.titleText}` && /contact/.test(c.href) && !c.extra),
         `curriculum ${name}: no line or button; one link over the card ("Anfrage: <topic>") to the enquiry`, g[0]?.label);
       if (desk) {
         const rows = [];
         g.forEach((c, i) => { (rows[Math.floor(i / 3)] ??= []).push(c); });
         check(rows.every((r, i) => !i || near(r[0].box.top - Math.max(...rows[i - 1].map((c) => c.box.bottom)), 60, 0.6))
-          && rows.every((r) => near(Math.min(...r.map((c) => c.box.bottom - c.text.bottom)), 30.6, 0.8)),
-          'curriculum desktop: rows 60 px apart, the longest text 30 px above its card\'s bottom');
+          && rows.every((r) => r.every((c) => near(c.box.h, r[0].box.h, 0.5) && near(c.meta.top, r[0].meta.top, 0.5)) && near(Math.min(...r.map((c) => c.meta.top - c.lines.bottom)), 40, 0.6)),
+          'curriculum desktop: rows 60 px apart, the cards of a row as tall as the tallest, their rows on one line, 40 px below the longest text');
       }
       await ctx.close();
     }
 
-    // ---------------------------------------------------------------- the event card (academy, curriculum; on the home
-    // page a tile among the news since 10 Dec: review3check)
-    for (const path of ['/de/academy/', '/de/curriculum/']) {
-      const { ctx, p } = await open(o, path);
-      const e = await p.evaluate(() => {
-        const B = window.__box, W = window.__raw, ev = document.querySelector('.event');
-        const label = ev.querySelector('.event__label'), meta = ev.querySelector('.event__meta'), link = ev.querySelector(':scope > .card-link__a');
-        const head = ev.querySelector('.event__head');
-        return {
-          box: W(ev), label: B(label), size: getComputedStyle(label).fontSize, lh: getComputedStyle(label).lineHeight, shadow: getComputedStyle(ev).boxShadow,
-          pic: W(ev.querySelector('.event__media')), date: B(head.querySelector('.b4')), title: B(head.querySelector('.h4')),
-          text: B(ev.querySelector('.card__text')), meta: B(meta), gap: getComputedStyle(meta).columnGap,
-          seps: [...meta.querySelectorAll('i')].map((i) => getComputedStyle(i).fontWeight),
-          links: ev.querySelectorAll('a').length, cover: link ? JSON.stringify(W(link)) === JSON.stringify(W(ev)) : false,
-          label2: link?.getAttribute('aria-label'), href: link?.getAttribute('href'), btn: ev.querySelectorAll('.btn').length,
-        };
-      });
-      check(e.size === '20px' && e.lh === '28px', `event ${name} ${path}: the label 20/28`, `${e.size}/${e.lh}`);
-      check(e.shadow.includes(`rgba(53, 52, 47, 0.1) 0px 5px ${phone ? 20 : 30}px`), `event ${name} ${path}: the shadow 0 5 ${phone ? 20 : 30}, 10 % ink`, e.shadow);
-      check(near(e.pic.top - e.label.bottom, 40, 0.6) && near(e.date.top - e.pic.bottom, 40, 0.6) && near(e.title.top - e.date.bottom, 20, 0.6)
-        && near(e.text.top - e.title.bottom, 40, 0.6) && near(e.meta.top - e.text.bottom, 40, 0.6) && near(e.box.bottom - e.meta.bottom, 30.6, 0.8),
-        `event ${name} ${path}: label, picture, date (title 20 px below), text and facts 40 px apart, 30 px above the bottom`,
-        JSON.stringify({ a: (e.pic.top - e.label.bottom).toFixed(1), b: (e.date.top - e.pic.bottom).toFixed(1), c: (e.title.top - e.date.bottom).toFixed(1), d: (e.text.top - e.title.bottom).toFixed(1), e: (e.meta.top - e.text.bottom).toFixed(1), f: (e.box.bottom - e.meta.bottom).toFixed(1) }));
-      check(e.gap === '10px' && e.seps.every((w) => w === '600'), `event ${name} ${path}: the facts 10 px apart, semibold separators`, `${e.gap} ${e.seps.join(',')}`);
-      check(e.links === 1 && e.cover && !e.btn && /^Mehr erfahren: /.test(e.label2) && /contact/.test(e.href),
-        `event ${name} ${path}: no button; one link over the card ("Mehr erfahren: <title>") to the enquiry`, e.label2);
-      await ctx.close();
-    }
+    // (the event card: dec9check.cjs, since its new design of 10 Dec, evening)
 
     // ---------------------------------------------------------------- team
     {
@@ -262,8 +238,8 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       await ctx.close();
     }
 
-    // ---------------------------------------------------------------- home spacing (iPad and phone; since 10 Dec the
-    // news row in the event section's place, with its spacing)
+    // ---------------------------------------------------------------- home spacing (iPad and phone; since 10 Dec,
+    // evening, the event's card under the title "Aktuelles" at the end, while there is an event; the titles 60 / 40)
     if (!desk) {
       const { ctx, p } = await open(o, '/de/');
       const s = await p.evaluate(() => {
@@ -273,16 +249,17 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
         return {
           intro: pad(intros[0]), stats: pad(document.querySelector('main .stats')), titles: [...document.querySelectorAll('main .title-block')].map(pad),
           services: pad(intros[1]), method: pad(tbs[0]), trio: pad(cards[0]), duo: pad(cards[1]), audience: pad(tbs[1]),
-          clients: pad(document.querySelector('main .clients')), news: pad(document.querySelector('main .home-news')),
+          clients: pad(document.querySelector('main .clients')), event: document.querySelector('main .event-section') && pad(document.querySelector('main .event-section')),
         };
       });
       const want = name === 'iPad'
-        ? { intro: [120, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 90], news: [40, 90] }
-        : { intro: [100, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 80], news: [40, 80] };
-      const t = name === 'iPad' ? [60, 20] : [40, 20];
+        ? { intro: [120, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 90], event: [40, 60] }
+        : { intro: [100, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 80], event: [40, 60] };
+      const t = [60, 40], titles = s.event ? 4 : 3;
+      if (!s.event) delete want.event;
       const wrong = Object.entries(want).filter(([k, v]) => s[k][0] !== v[0] || s[k][1] !== v[1]).map(([k]) => `${k} ${s[k].join('/')}`);
       check(!wrong.length, `home ${name}: sections ${Object.entries(want).map(([k, v]) => `${k} ${v.join('/')}`).join(', ')}`, wrong.join('; '));
-      check(s.titles.length === 4 && s.titles.every((x) => x[0] === t[0] && x[1] === t[1]), `home ${name}: the four titles ${t.join(' / ')} px`, s.titles.map((x) => x.join('/')).join(' '));
+      check(s.titles.length === titles && s.titles.every((x) => x[0] === t[0] && x[1] === t[1]), `home ${name}: the ${titles} titles ${t.join(' / ')} px`, s.titles.map((x) => x.join('/')).join(' '));
       await ctx.close();
     }
 

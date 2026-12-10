@@ -201,21 +201,26 @@ next slide comes in as its colour over the one before, its picture appears on it
 its text follows a moment later. Cards rise in, slowly and one after another, as they come on screen (news, About us,
 curriculum); on the home and Expertise pages a card's hairline is there from the start and its texts fade in
 (`?m7=vertical` after an address shows the second way in that browser tab, the card unrolling from its line;
-`?m7=horizontal` goes back); the figures roll up digit by digit from 0, like a counter, their hairline still; the home
+`?m7=horizontal` goes back); the figures roll up digit by digit from 0, like a counter; the home
 page's big titles and its two big photos, and a news post's picture, rise a little into place as they come on screen
 (a picture's frame moves; the picture in it never zooms); a card lifts when pointed at or reached with the keyboard,
-and nothing else about it changes; arrows move on when pointed at; the desktop drop-down's links arrive one after
-another; the team's portraits, the curriculum's topics and the news posts glide to their new places when sorted or
+and nothing else about it changes; arrows move on when pointed at; a desktop drop-down unrolls, its links arriving one
+after another; the team's portraits, the curriculum's topics and the news posts glide to their new places when sorted or
 filtered; the pages change with a soft fade where the browser can (Chrome, Edge, Safari), and the new page's heading
 and first lines rise into place. Lines next to titles never move. All of it only with JavaScript and where the
 visitor's system allows motion; otherwise everything is simply there. The Lehrplan page shows its topics as cards or
 as a list (the visitor's choice is remembered in the browser).
 
-**Header, search, reading** (10 Dec): the bar stays at the top of the window (the client's wish), without a line under
-it; on a news post a small label under the bar says how many minutes are left. The search opens as a palette in the
-middle of the screen, from the magnifier or with Ctrl K / ⌘ K. On phones the menu rises from the bottom as a sheet,
-with *Kontakt* as its last row. A page starts loading while the pointer rests on a link to it, or the link has the
-keyboard's focus (not on slow connections or with data saving on; `astro.config.mjs`).
+**Header, search, reading** (10 Dec): the bar, 60 px high, stays at the top of the window (the client's wish), without
+a line under it; on a news post a small label under the bar says how many minutes are left. On desktop, *Expertise*
+and *Über uns* each open a small white box under the bar when pointed at (a tap on touch screens, Enter with the
+keyboard), and the language opens one with the three languages (the client's drop-downs of 10 Dec, evening). *PRS
+Academy* is followed by a chevron: its three links show only once it is pressed (`MenuLinks.astro`, `header.ts`). On
+iPads and phones the bar has the magnifier and the menu; the menu opens under the bar with each section's title over a
+hairline and its links, PRS Academy's behind the same chevron, then the three languages. The search opens as a
+palette in the middle of the screen, from the magnifier or with Ctrl K / ⌘ K. A page starts loading while the pointer
+rests on a link to it, or the link has the keyboard's focus (not on slow connections or with data saving on;
+`astro.config.mjs`).
 
 **Map** (contact page, 10 Dec): beside the form (below it on iPads and phones), a drawing of the streets around the
 Zug office from OpenStreetMap data in the site's colours, the lake in blue (`public/map/`, made with
@@ -225,9 +230,10 @@ with the office's address.
 **Where the design was open or inconsistent:**
 - Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations
   (desktop home and the Expertise page; the iPad and phone home show the services without pictures, as designed).
-  The two cards of *Unsere Arbeitsweise* on the home page show the paintings of the Expertise page's cards, as the
-  desktop home frame does since 10 Dec, 13:41 UTC (the iPad and phone home frames still have grey boxes there); with
-  their pictures removed in the Studio, they show the line drawings of cylinders again (10 Dec, proposal A3).
+  The two cards of *Unsere Arbeitsweise* on the home page show two paintings with their captions (Massys, *The
+  Moneylender and His Wife*; Bruegel, *Children's Games*), as the desktop home frame does since 10 Dec, evening; they
+  are the home page's own in the Studio (*Home page › How we work › Painting*), and a card without one shows the line
+  drawings of cylinders (proposal A3).
 - Red text where the file has it: the Academy testimonials and the contact page introduction (2 Dec).
 - Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and two home photos next to the
   text by about 7 % (*Genau in der Methode* on desktop, *Für alle, die Risiken tragen* on phones). They are shown
@@ -241,7 +247,14 @@ with the office's address.
   text stayed (since 7 Dec, evening, the frame has the PRS text too).
 - Hero shade (2 Dec): 20 % black over the upper half of every hero picture, 70 % at the bottom, on desktop, iPad
   and phone (as the file's page frames; the hero components of *02_Components* still have 10 %).
-- Card titles: 20 px everywhere since 2 Dec ("Kommende Veranstaltung" 26 px on iPads, as in the iPad frame).
+- Card titles: 20 px everywhere since 2 Dec.
+- Menu of iPads and phones (10 Dec, evening): the file shows no language switch on iPads and phones any more, so the
+  menu ends with the three languages, to keep the site's languages reachable there. *Kontakt* is not in it, as in the
+  file (desktop has it in the bar).
+- Figures (10 Dec, evening): the file sets the first figure's label in 12/18 and the other two in 18/27; all three are
+  18/27.
+- The phone frames of PRS Academy and Lehrplan hold empty copies of the old event card (10 Dec, 20:40 UTC); those
+  pages show the phone card of the home frame.
 - 2 Dec: the iPad home frame lists "Standards & Regulierung" twice; the second service stays "Produkte & Prozesse".
   The new frame of hero picture 2 carries the text of picture A; the slide keeps its own text. The phone Academy
   figures use 16 px semibold for all three labels (the file has one at 18 px regular). The phone contact frame still
@@ -260,7 +273,9 @@ own frame's proportions (350 × 249, since 7 Dec). Sanity and Figma both name a 
 so a picture on the site and in the file are the same file when their names match; where the file swaps a picture
 for a larger copy of the same photo, the larger one replaces it in Sanity with the same crops (10 Dec: the hero and
 the two home photos, up to 4096 px), and where it swaps in another painting, that painting replaces the old one with
-its caption from the museum's own page (10 Dec: Massys, Jordaens). Each is saved as AVIF and as WebP (`src/components/Picture.astro`;
+its caption from the museum's own page (10 Dec: Massys, Jordaens, Bruegel's *Children's Games*, Vermeer's *The Art
+of Painting*, Rembrandt's *Self Portrait at the Age of 34*). Figma keeps no names for its picture files, so a
+painting's title, artist, year and museum are written in the Studio, where the caption takes them from. Each is saved as AVIF and as WebP (`src/components/Picture.astro`;
 the clients' logos as WebP only); browsers that show AVIF, nearly all, take it. At a quality 22 below the WebP's the
 AVIF looks the same (the site's pictures compared side by side, 10 Dec) and the pictures weigh about a third less
 (14.0 → 9.6 MB). Converting takes a while, so the converted files are kept between builds (`node_modules/.astro`).

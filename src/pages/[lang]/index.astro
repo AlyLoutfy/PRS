@@ -1,8 +1,8 @@
 ---
 // Home — Figma 03_Web Design / "PRS Homepage" (desktop), "iPad Homepage", "iPhone 13 & 14 - 2".
 // The button marked only-tablet follows the iPad frame, which (1 Dec) differs from the desktop and phone frames
-// there. At the end, under the title "Aktuelles", the upcoming event and the two newest posts (proposal A2.1, picked
-// 10 Dec; until then the event card alone).
+// there. At the end, under the title "Aktuelles", the upcoming event's card (the file again since 10 Dec, evening;
+// the event and the two newest posts, proposal A2.1, that afternoon); title and card leave together when it ends.
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Intro from '../../components/Intro.astro';
@@ -12,14 +12,12 @@ import Illustration from '../../components/Illustration.astro';
 import Button from '../../components/Button.astro';
 import Quotes from '../../components/Quotes.astro';
 import Clients from '../../components/Clients.astro';
-import EventTile from '../../components/EventTile.astro';
-import NewsCard from '../../components/NewsCard.astro';
+import EventCard from '../../components/EventCard.astro';
 import Stats from '../../components/Stats.astro';
-import CardImage from '../../components/CardImage.astro';
+import Painting from '../../components/Painting.astro';
 import Cylinders from '../../components/Cylinders.astro';
 import { spaceStyle } from '../../lib/space';
 import { getContent, href, staticLangPaths, type Locale } from '../../i18n';
-import { posts } from '../../data/news';
 
 export function getStaticPaths() {
   return staticLangPaths();
@@ -47,7 +45,7 @@ const first = h.slides[0].image;
     <Button class="only-tablet" href={href(lang, 'about')} label={c.buttons.more} />
   </Intro>
 
-  <Stats items={h.stats} label={c.ui.facts} space={{ d: [120, 30], t: [80, 80], p: [80, 80] }} /> {/* iPad 80 / 80 (120 / 90 before) */}
+  <Stats items={h.stats} label={c.ui.facts} space={{ d: [120, 60], t: [80, 80], p: [80, 80] }} /> {/* desktop 60 px below (10 Dec, evening; 30 before); iPad 80 / 80 (120 / 90 before) */}
 
   <TitleBlock title={h.services.title} id="leistungen" />
   {/* iPad: the sections below the titles 40 px apart (9 Dec, 19:08 UTC; 60 before), as on phones */}
@@ -58,7 +56,8 @@ const first = h.slides[0].image;
 
   <TextImage title={h.method.title} text={h.method.text} image={h.method.image} alt={h.method.alt} space={{ d: [60, 60], t: [40, 40], p: [40, 40] }} />
 
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 100], t: [40, 80], p: [40, 80] })} aria-label={h.services.title}>
+  {/* desktop: 90 px above the cards' lines (10 Dec, evening; 60 before) */}
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [90, 100], t: [40, 80], p: [40, 80] })} aria-label={h.services.title}>
     <div class="cards trio" data-lines>
       {h.trio.map((s, i) => (
         <article class="card">
@@ -77,13 +76,13 @@ const first = h.slides[0].image;
       <article class="card">
         <span class="line"></span>
         <h3 class="h4">{h.approach.practice.title}</h3>
-        {h.approach.practice.image ? <CardImage img={h.approach.practice.image} alt={h.approach.practice.alt} label={c.ui.placeholder} /> : <Cylinders kind="practice" />}
+        {h.approach.practice.painting ? <Painting painting={h.approach.practice.painting} /> : <Cylinders kind="practice" />}
         <p class="card__text">{h.approach.practice.text}</p>
       </article>
       <article class="card">
         <span class="line"></span>
         <h3 class="h4">{h.approach.shared.title}</h3>
-        {h.approach.shared.image ? <CardImage img={h.approach.shared.image} alt={h.approach.shared.alt} label={c.ui.placeholder} /> : <Cylinders kind="shared" />}
+        {h.approach.shared.painting ? <Painting painting={h.approach.shared.painting} /> : <Cylinders kind="shared" />}
         <p class="card__text">{h.approach.shared.text}</p>
         <Button class="card__cta" href={href(lang, 'academy')} label={c.buttons.academy} />
       </article>
@@ -96,19 +95,10 @@ const first = h.slides[0].image;
   <Quotes lang={lang} label={c.ui.voices} />
   <Clients label={h.clients.title} space={{ d: [60, 90], t: [40, 90], p: [40, 80] }} /> {/* iPad 40 px below the title (60 before) */}
 
-  {/* News (A2.1): three cards as on the news page, the upcoming event first, then the newest posts (the third post
-      waits, hidden, for the event's end); "Aktuelles lesen" below to the news page. 60 px below the title and 90 px
-      above the offices, as the event card was (iPad 40 / 90, phone 40 / 80). */}
-  {(c.event.show || posts.length > 0) && (
-    <>
+  {c.event.show && (
+    <div data-event-end={c.event.end}>
       <TitleBlock title={c.ui.news} id="aktuelles" />
-      <section class="home-news sp gutter" style={spaceStyle({ d: [60, 90], t: [40, 90], p: [40, 80] })} aria-label={c.ui.news}>
-        <div class="news-grid" data-rise>
-          {c.event.show && <EventTile lang={lang} />}
-          {posts.slice(0, 3).map((post, i) => <NewsCard post={post} lang={lang} level="h3" spare={c.event.show && i === 2} />)}
-        </div>
-        {posts.length > 0 && <Button href={href(lang, 'news')} label={c.buttons.news} />}
-      </section>
-    </>
+      <EventCard lang={lang} level={3} space={{ d: [60, 90], t: [40, 60], p: [40, 60] }} />
+    </div>
   )}
 </Base>

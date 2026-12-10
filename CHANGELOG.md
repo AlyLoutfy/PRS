@@ -3,6 +3,46 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Revision of 10 Dec, evening (Figma 13:41–20:40 UTC, and the client's messages): header, cards, paintings**
+- Header: the bar 60 px high on every size (50 before). Desktop: *Expertise* and *Über uns* each open a small white
+  box under the bar, framed in the text colour, its links 16/24, 20 px apart and in line with the section's name (the
+  client's drop-downs, after an AI's language menu; a panel across the window with the section's title and
+  *Übersicht* before); the language opens the same kind of box with *Deutsch*, *English*, *Español*, the current one
+  green. *PRS Academy* is followed by a chevron, and only a click on it shows its three links (*PRS Academy
+  kennenlernen*, *Lehrplan*, *Kommende Veranstaltung* while there is an event); they are hidden otherwise, and folded
+  again when the box or menu closes.
+- iPads and phones: the bar holds the magnifier and the menu, 20 px apart (iPads had DE EN ES, phones the language
+  menu). The menu opens under the bar (Figma "Phone Drop-down"; the sheet from the bottom of proposal 2.2.5 is gone):
+  each section's title (18/27, leading to its page) over a hairline, its links 30 px below it, 20 px apart, PRS
+  Academy's behind the same chevron, 30 px in. It ends with the three languages, which the file no longer shows on
+  iPads and phones; *Kontakt* is no longer in it, as in the file.
+- Labels and dates (12/18 semibold; 14/21 before): the event's, the news cards' dates, the curriculum cards' row, the
+  quotes' names.
+- Figures: no hairline between a figure and its label (it came with proposal 3.1.1); the digits still roll.
+- Section titles (Figma "Titel"): 60 / 40 px on iPads and phones (60 / 20 and 40 / 20 before).
+- Curriculum cards: the title, the text and the row *Format | Hours* 40 px apart, the row at the bottom of the card
+  (it stood 20 px under the title), its parts 5 px apart.
+- Event (Figma "Kommende Veranstaltung"): a white card in the hairline frame, without shadow, 396 px wide (iPad 342,
+  phones the column): its label, a hairline across the card, then the format, the title, the text and the date,
+  30 px apart (phones 40). No picture, facts or button: the whole card opens the enquiry. On the home page it stands
+  alone under *Aktuelles* (the row of the event and two news posts of proposal A2.1 is gone), and on PRS Academy and
+  Lehrplan. Studio: the event has a *Format* (Workshop, Seminar …); its picture and key facts are no longer used.
+- Testimonials: the arrows green, as in the file; they turn the quotes round and round, so they also move the three
+  that fit on a desktop screen.
+- Paintings: the home page's cards of *So arbeiten wir* show paintings with their captions (title, artist, year,
+  museum on hover, or on a tap on touch screens), set on the home page in the Studio: Quentin Massys, *The Moneylender
+  and His Wife*, and Pieter Bruegel the Elder, *Children's Games* (1560, Kunsthistorisches Museum, Wien), which also
+  replaces Jordaens on the Expertise page's right card. *Über uns*: Vermeer, *The Art of Painting* (c. 1666–1668,
+  Kunsthistorisches Museum, Wien) and Rembrandt, *Self Portrait at the Age of 34* (1640, The National Gallery, London),
+  Bruegel's *The Harvesters* in a new file. Figma keeps no file names, so the paintings are named in the Studio.
+- Pictures from the file in Sanity with its crops: the hero (the phone's picture a mountain glacier), *Genau in der
+  Methode* (the iPad's portrait crop from the same photo), *Für alle, die Risiken tragen* (the iPad's portrait a
+  crevassed glacier).
+- Not applied yet (being edited in the file): the new news card (picture on top, date at the bottom), the dates
+  without a full stop, and the event pop-up with a cross (*Event Banner*), which would replace the folded tab.
+- Checks: `menucheck.cjs` rewritten for the boxes, the chevron and the new menu; `dec3`, `dec4`, `dec9`, `dec9b`,
+  `dec9d`, `dec10`, `a11y`, `motion`, `review3` and `gaps` follow the new header, cards and figures.
+
 **The client's review of 10 Dec, afternoon: motion, header, news cards, map**
 - Hero: on arrival, the first slide's title and text are there at once on the slide's colour, and its picture
   appears on that colour right after (1.6 s). Each next slide comes in as its colour over the one before (0.9 s), its

@@ -13,12 +13,12 @@ const PAGES = {
   '824:11326': ['/de/academy/', 1440], '827:12065': ['/de/curriculum/', 1440], '828:17853': ['/de/contact/', 1440], '836:2760': ['/de/', 834],
   '828:18594': ['/de/', 390], '828:18780': ['/de/expertise/', 390], '832:5406': ['/de/team/', 390], '832:5402': ['/de/academy/', 390],
   '832:5400': ['/de/curriculum/', 390], '828:18816': ['/de/about/', 390], '828:18814': ['/de/contact/', 390],
-  '828:17468': ['/de/', 1440, 'menu', '[data-section-toggle="expertise"]'], '899:12092': ['/de/', 1440, 'menu', '[data-section-toggle="about"]'],
+  '828:17468': ['/de/', 1440, 'menu', '[aria-controls="drop-expertise"]'], '899:12092': ['/de/', 1440, 'menu', '[aria-controls="drop-about"]'],
   '836:3149': ['/de/', 390, 'menu', '[data-menu-toggle]'],
 };
 const key = (t) => t.replace(/[“”"„«»\s]+/g, ' ').trim().toLowerCase().slice(0, 18);
 const SEL = '.h1,.h2,.h4,.b2,.b3,.b4,.intro__label,.intro__text,.intro__list,.card__text,.card__list,.quote__text,.quote__by,' +
-  '.course__meta,.member__lines > p,.office__lines,.menu__links li,.topics__list a,.footer__copy,.footer__links a,.event__meta,.stat .b3,.btn';
+  '.course__meta,.member__lines > p,.office__lines,.menu__title,.links a,.topics__list a,.footer__copy,.footer__links a,.stat .b3,.btn';
 
 /** the text just above: in the same column (overlapping x) unless something else ends much lower above it */
 function gaps(items) {
@@ -47,9 +47,10 @@ function gaps(items) {
     await page.goto(base + path, { waitUntil: 'load' });
     await page.waitForTimeout(600);
     // desktop drop-downs open on hover (a mouse click goes to the page); the phone menu with its button
-    if (mode === 'menu') { await (opener.includes('section-toggle') ? page.hover(opener) : page.click(opener)); await page.waitForTimeout(800); }
-    const dom = await page.evaluate(({ SEL, mode }) => {
-      const scope = mode === 'menu' ? document.querySelector('.menu') : document;
+    const box = opener?.match(/drop-\w+/)?.[0];
+    if (mode === 'menu') { await (box ? page.hover(opener) : page.click(opener)); await page.waitForTimeout(800); }
+    const dom = await page.evaluate(({ SEL, mode, box }) => {
+      const scope = mode === 'menu' ? (box ? document.getElementById(box) : document.querySelector('.menu')) : document;
       return [...scope.querySelectorAll(SEL)].filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !(mode !== 'menu' && el.closest('.menu, .search')))
         .map((el) => {
           const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
@@ -59,7 +60,7 @@ function gaps(items) {
           const text = el.matches('ul, ol') ? el.querySelector('li')?.innerText ?? '' : el.innerText;
           return { text, x: r.left, w: r.width, top: r.top + scrollY + t, bottom: r.bottom + scrollY - u };
         }).filter((e) => e.w > 0 && e.text.trim());
-    }, { SEL, mode });
+    }, { SEL, mode, box });
     const fk = new Map(); fr.texts.forEach((t) => { const k = key(t.t); if (!fk.has(k)) fk.set(k, t); });
     const dk = new Map(); dom.forEach((t) => { const k = key(t.text); if (!dk.has(k)) dk.set(k, t); });
     const common = [...fk.keys()].filter((k) => dk.has(k));

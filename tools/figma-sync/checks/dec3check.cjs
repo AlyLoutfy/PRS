@@ -2,7 +2,8 @@
 // buttons (About card, Expertise clients), team envelope and names, card titles, home photos, curriculum label.
 // 19:24: the search bar ("Search", "iPhone Search"; 56 px with 16 px icons since 9 Dec, 23:47 UTC; a palette on desktops
 // and iPads since 10 Dec) and the topics under hairlines ("Lehrplan", "Phone Lehrplan"). The button "Kundenrezensionen lesen"
-// since 9 Dec, 11:01 UTC. The phone menu as a sheet from the bottom since 10 Dec.
+// since 9 Dec, 11:01 UTC. The menu of iPads and phones of Figma "Phone Drop-down" since 10 Dec, evening (a sheet from
+// the bottom before that day), the bar 60 px high since 18:03 UTC that day, the drop-downs as boxes since that evening.
 // usage: node dec3check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
 const base = process.argv[2];
@@ -23,13 +24,16 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
   const bar = await p.evaluate(() => ({
     contact: getComputedStyle(document.querySelector('.bar__contact')).fontSize,
-    lang: getComputedStyle(document.querySelector('.lang a')).fontSize,
+    lang: getComputedStyle(document.querySelector('.lang__label')).fontSize,
     nav: getComputedStyle(document.querySelector('.bar__nav a')).fontSize,
   }));
-  check(bar.contact === '16px' && bar.lang === '16px' && bar.nav === '18px', 'bar: Kontakt and DE EN ES 16 px, Expertise / Über uns 18 px', JSON.stringify(bar));
-  const subs = await p.evaluate(() => [...document.querySelectorAll('.menu__sub a')].map((a) => [a.textContent.trim(), a.getAttribute('href'), getComputedStyle(a).fontSize]));
-  check(subs.length === 3 && subs[0][0] === 'PRS Academy kennenlernen' && /\/de\/academy\/$/.test(subs[0][1]) && subs[1][0] === 'Lehrplan' && /\/de\/curriculum\/$/.test(subs[1][1])
-    && subs[2][0] === 'Veranstaltung' && /\/de\/#aktuelles$/.test(subs[2][1]) && subs.every((s) => s[2] === '16px'), 'menu: sub-links at 16 px (Academy › kennenlernen, Lehrplan; Aktuelles › Veranstaltung)', JSON.stringify(subs));
+  check(bar.contact === '16px' && bar.lang === '16px' && bar.nav === '18px', 'bar: Kontakt and DE 16 px, Expertise / Über uns 18 px', JSON.stringify(bar));
+  // PRS Academy's links (the event's only while there is one)
+  const subs = await p.evaluate(() => [...document.querySelectorAll('#drop-expertise .links__subs a')].map((a) => [a.textContent.trim(), a.getAttribute('href'), getComputedStyle(a).fontSize]));
+  const event = await p.evaluate(() => !!document.querySelector('.event-banner'));
+  check(subs.length === (event ? 3 : 2) && subs[0][0] === 'PRS Academy kennenlernen' && /\/de\/academy\/$/.test(subs[0][1]) && subs[1][0] === 'Lehrplan' && /\/de\/curriculum\/$/.test(subs[1][1])
+    && (!event || (subs[2][0] === 'Kommende Veranstaltung' && /\/de\/#aktuelles$/.test(subs[2][1]))) && subs.every((s) => s[2] === '16px'),
+    `menu: PRS Academy's links at 16 px (kennenlernen, Lehrplan${event ? ', Kommende Veranstaltung' : ''})`, JSON.stringify(subs));
   const titles = await p.evaluate(() => [...document.querySelectorAll('.card h3, .card .h4')].map((e) => e.textContent.trim()).filter((t) => /Expertise/.test(t)));
   check(titles.includes('Practical Expertise') && titles.includes('Shared Expertise'), 'home: "Practical Expertise", "Shared Expertise"', titles.join(', '));
   const photos = await p.evaluate(() => [...document.querySelectorAll('.tb img')].map((i) => (i.currentSrc || i.src).split('/').pop().slice(0, 10)));
@@ -78,7 +82,7 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   check(lbl === '18px', 'Lehrplan: "Unser Lehrplan" 18 px', lbl);
 
   // search (Figma "Search"; a palette since 10 Dec, proposal 2.1.1): a panel 680 px wide in the middle of the window,
-  // 10 % of its height below the bar (90 px at 900); its row 56 px high, the magnifier 30 px in (410), the text 30 px
+  // 10 % of its height below the bar (90 px at 900, the bar 60 px high); its row 56 px high, the magnifier 30 px in (410), the text 30 px
   // after it (456), the cross 30 px from the right (1014) closes it
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
   await p.click('[data-search-toggle]');
@@ -89,7 +93,7 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     return { w: r('.search').width, left: r('.search').left, h: r('.search__bar').height, top: r('.search__bar').top, icon: Math.round(r('.search__field svg').left),
       text: Math.round(r('.search input').left), x: Math.round(r('.search__close svg').left), ph: i.placeholder, size: getComputedStyle(i).fontSize, focus: document.activeElement === i };
   });
-  check(sb.w === 680 && sb.left === 380 && sb.h === 56 && sb.top === 140 && sb.icon === 410 && sb.text === 456 && sb.x === 1014 && sb.ph === 'Website durchsuchen …' && sb.size === '16px' && sb.focus,
+  check(sb.w === 680 && sb.left === 380 && sb.h === 56 && sb.top === 150 && sb.icon === 410 && sb.text === 456 && sb.x === 1014 && sb.ph === 'Website durchsuchen …' && sb.size === '16px' && sb.focus,
     'search: the palette in the middle (680 px; row 56 px; magnifier at 410, "Website durchsuchen …" 16 px at 456, cross at 1014)', JSON.stringify(sb));
   await p.fill('[data-search-input]', 'Solvency');
   await p.waitForTimeout(600);
@@ -105,13 +109,14 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
   await p.click('[data-menu-toggle]');
   await p.waitForTimeout(800);
-  // the sheet (proposal 2.2.5, 10 Dec): each section a row of its name, 18 px sans, with a hairline under it
-  const pm = await p.evaluate(() => [...document.querySelectorAll('.menu__col')].map((c) => {
-    const t = c.querySelector('.menu__acc'), cs = getComputedStyle(c);
+  // Figma "Phone Drop-down" (10 Dec, evening): each section's title, 18 px sans, over a hairline; the languages last
+  const pm = await p.evaluate(() => [...document.querySelectorAll('.menu__group')].map((g) => {
+    const t = g.querySelector('.menu__title'), line = g.querySelector(':scope > .line');
     return { title: [t.textContent.trim(), getComputedStyle(t).fontSize, getComputedStyle(t).fontFamily.split(',')[0]], shown: t.checkVisibility(),
-      line: cs.borderBottomStyle === 'solid' && parseFloat(cs.borderBottomWidth) > 0 };
+      line: !!line && line.checkVisibility() && line.getBoundingClientRect().top > t.getBoundingClientRect().bottom };
   }));
-  check(pm.length === 2 && pm.every((c) => c.title[1] === '18px' && !/SangBleu|Source Serif/.test(c.title[2]) && c.shown && c.line), 'phone menu: a row per section, its name 18 px sans with a hairline under it', JSON.stringify(pm));
+  check(pm.map((c) => c.title[0]).join() === 'Expertise,Über uns,Sprache' && pm.every((c) => c.title[1] === '18px' && !/SangBleu|Source Serif/.test(c.title[2]) && c.shown && c.line),
+    'phone menu: Expertise, Über uns and the languages, each title 18 px sans over a hairline', JSON.stringify(pm));
   // phone search (Figma "iPhone Search"): the bar's search and menu buttons give way to a cross that closes it
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
   await p.click('[data-search-toggle]');

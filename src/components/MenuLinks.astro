@@ -1,0 +1,46 @@
+---
+// The links of one section of the menu (Header.astro), in a desktop drop-down and in the menu of iPads and phones. A
+// link with sub-links ("PRS Academy") is followed by a chevron that shows and hides them: they stay hidden until it is
+// pressed (the client, 10 Dec; header.ts). "Kommende Veranstaltung" is there only while the event is shown.
+import Icon from './Icon.astro';
+import { getContent, href, type Locale, type PageSlug } from '../i18n';
+import type { NavLink } from '../i18n/de';
+
+interface Props {
+  lang: Locale;
+  /** the page shown, marked for screen readers (no visible mark: the Figma frames show none) */
+  page: PageSlug;
+  links: NavLink[];
+  /** where the list is shown ("drop", "menu"): keeps the ids of the sub-link lists unique on the page */
+  place: string;
+}
+const { lang, page, links, place } = Astro.props;
+const c = getContent(lang);
+const shown = (ls: NavLink[]) => ls.filter((l) => !l.event || c.event.show);
+const current = (l: NavLink) => (!l.hash && l.page === page ? 'page' : undefined);
+---
+<ul class="links">
+  {shown(links).map((l, i) => {
+    const subs = shown(l.subs ?? []);
+    const id = `${place}-${l.hash ?? l.page}-links`;
+    return subs.length ? (
+      <li class="links__parent" style={`--i: ${i}`}>
+        <a href={href(lang, l.page, l.hash)} aria-current={current(l)}>{l.label}</a>
+        <button class="links__more" type="button" aria-expanded="false" aria-controls={id} aria-label={`${l.label}: ${c.ui.moreLinks}`} data-links-more>
+          <Icon name="caret-right" />
+        </button>
+        <div class="links__fold" id={id}>
+          <ul class="links__subs">
+            {subs.map((s) => (
+              <li data-event-end={s.event ? c.event.end : undefined}>
+                <a href={href(lang, s.page, s.hash)} aria-current={current(s)}>{s.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </li>
+    ) : (
+      <li style={`--i: ${i}`}><a href={href(lang, l.page, l.hash)} aria-current={current(l)}>{l.label}</a></li>
+    );
+  })}
+</ul>

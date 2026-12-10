@@ -47,16 +47,13 @@ export interface Copy {
     /** when it ends (ISO): from then on the browser hides it (event.ts) until the next build leaves it out */
     end?: string;
     label: string;
-    date: string;
-    /** the dates in short from the Studio's start and end ("27 Nov – 7 Dec", and with the year for the home page's
-        card); empty without a start */
-    short: { tab: string; card: string };
+    /** shown above the title (none: left out) */
+    format?: 'workshop' | 'seminar';
     title: string;
     text: string;
-    meta: string[];
-    image?: Img;
-    /** what the picture shows (altOf) */
-    alt: string;
+    date: string;
+    /** the dates in short from the Studio's start and end ("27 Nov – 7 Dec", the event tab); empty without a start */
+    short: string;
   };
   home: {
     title: string;
@@ -67,7 +64,8 @@ export interface Copy {
     services: { title: string; label: string; text: string };
     method: { title: string; text: string; alt: string; image: PhotoImg };
     trio: { key: 'models' | 'products' | 'standards'; title: string; text: string }[];
-    approach: { title: string; practice: { title: string; text: string; image?: Img; alt: string }; shared: { title: string; text: string; image?: Img; alt: string } };
+    /** the cards' paintings (none: the line drawing) */
+    approach: { title: string; practice: { title: string; text: string; painting?: Painting }; shared: { title: string; text: string; painting?: Painting } };
     audience: { title: string; text: string; alt: string; image: PhotoImg };
     clients: { title: string };
   };
@@ -184,7 +182,7 @@ const PHOTO_PORTRAIT = { aspect: 298 / 420, widths: [596, 894], quality: 80 } sa
 // the phone frames' photo box (350 × 249, a little wider than desktop's 580 × 440): the same crop, re-fitted (7 Dec)
 const PHOTO_PHONE = { aspect: 350 / 249, widths: [700, 1050], quality: 80 } satisfies Spec;
 const CARD = { aspect: 397 / 281, widths: [400, 800], quality: 82 } satisfies Spec;
-/** optional pictures of the wider cards (two per row) and the event card */
+/** optional pictures of the wider cards (two per row) */
 const CARD_WIDE = { aspect: 397 / 281, widths: [610, 1220], quality: 80 } satisfies Spec;
 // team photos: the cut-out portraits of the Figma file on its light grey (3 Dec)
 const PORTRAIT = { aspect: 1, widths: [360, 720], quality: 80, bg: 'f2f2f2' } satisfies Spec;
@@ -308,10 +306,12 @@ async function build(): Promise<Site> {
   const method = await photo(d.home.method ?? {}, assets, 'Home page › Text and photo (“Precise in method …”)');
   const audience = await photo(d.home.audience ?? {}, assets, 'Home page › Text and photo (“For everyone who carries …”)');
   const cardImg = (v: Doc | undefined) => render(v?.image, assets, CARD_WIDE);
-  const [practiceImg, sharedImg, workshopImg, seminarImg, eventImg] = await Promise.all([
-    cardImg(d.home.approach?.practice), cardImg(d.home.approach?.shared),
-    cardImg(d.academy.formats?.workshop), cardImg(d.academy.formats?.seminar), cardImg(d.event),
-  ]);
+  const [workshopImg, seminarImg] = await Promise.all([cardImg(d.academy.formats?.workshop), cardImg(d.academy.formats?.seminar)]);
+  // the home page's "How we work" cards: paintings with their label as on the Expertise page (10 Dec), each optional
+  const [homePracticeArt, homeSharedArt] = await Promise.all((['practice', 'shared'] as const).map((k, i) => {
+    const p = d.home.approach?.[k]?.painting;
+    return p?.image?.asset ? painting(p, assets, `Home page › How we work › ${i ? 'Right' : 'Left'} card`) : undefined;
+  }));
   const ex = d.expertise;
   const [practiceArt, sharedArt, academyArt] = await Promise.all([
     painting(ex.approach?.practice?.painting, assets, 'Expertise › How we work › Left card'),
@@ -331,10 +331,9 @@ async function build(): Promise<Site> {
   const eventEnd = Date.parse(d.event.end ?? '');
   const eventStart = Date.parse(d.event.start ?? '');
   const eventOn = d.event.show !== false && (keepEnded || !(eventEnd <= Date.now()));
-  const eventDates = (lang: Locale, year: boolean) =>
+  const eventDates = (lang: Locale) =>
     eventStart <= eventEnd
-      ? new Intl.DateTimeFormat(intlLocale[lang], { day: 'numeric', month: 'short', ...(year && { year: 'numeric' }), timeZone: 'Europe/Zurich' })
-        .formatRange(eventStart, eventEnd)
+      ? new Intl.DateTimeFormat(intlLocale[lang], { day: 'numeric', month: 'short', timeZone: 'Europe/Zurich' }).formatRange(eventStart, eventEnd)
       : '';
 
   // A group of fields left empty in the Studio is missing in the data: its texts are then empty on the page (as any
@@ -352,13 +351,11 @@ async function build(): Promise<Site> {
         show: eventOn,
         end: eventOn && !keepEnded && eventEnd ? new Date(eventEnd).toISOString() : undefined,
         label: L(d.event.label),
-        date: L(d.event.date),
-        short: { tab: eventDates(lang, false), card: eventDates(lang, true) },
+        format: oneOf(['workshop', 'seminar'] as const, d.event.format),
         title: L(d.event.title),
         text: L(d.event.text),
-        meta: L(d.event.meta ?? []),
-        image: eventImg,
-        alt: altOf(d.event.image, lang),
+        date: L(d.event.date),
+        short: eventDates(lang),
       },
       home: {
         title: L(h.title),
@@ -373,8 +370,8 @@ async function build(): Promise<Site> {
         trio: (['models', 'products', 'standards'] as const).map((key) => ({ key, title: L(h.trio?.[key]?.title), text: L(h.trio?.[key]?.text) })),
         approach: {
           title: L(h.approach?.title),
-          practice: { title: L(h.approach?.practice?.title), text: L(h.approach?.practice?.text), image: practiceImg, alt: altOf(h.approach?.practice?.image, lang) },
-          shared: { title: L(h.approach?.shared?.title), text: L(h.approach?.shared?.text), image: sharedImg, alt: altOf(h.approach?.shared?.image, lang) },
+          practice: { title: L(h.approach?.practice?.title), text: L(h.approach?.practice?.text), painting: homePracticeArt?.[lang] },
+          shared: { title: L(h.approach?.shared?.title), text: L(h.approach?.shared?.text), painting: homeSharedArt?.[lang] },
         },
         audience: { title: L(h.audience?.title), text: L(h.audience?.text), alt: L(h.audience?.alt), image: audience },
         clients: L(h.clients),
@@ -431,9 +428,9 @@ async function build(): Promise<Site> {
         imprintText: imprint?.length ? portableTextToPlain(imprint) : '',
         privacyText: privacy?.length ? portableTextToPlain(privacy) : '',
         // picture credits: every painting on the site, in page order, once each (a painting may hang on two pages)
-        artworks: [...aboutArt.map((p) => p[lang]), practiceArt[lang], sharedArt[lang], academyArt[lang]].filter(
-          (p, i, all) => all.findIndex((q) => q.caption === p.caption && q.collection === p.collection) === i,
-        ),
+        artworks: [...aboutArt, practiceArt, sharedArt, academyArt, homePracticeArt, homeSharedArt]
+          .flatMap((p) => (p ? [p[lang]] : []))
+          .filter((p, i, all) => all.findIndex((q) => q.caption === p.caption && q.collection === p.collection) === i),
       },
     };
   };

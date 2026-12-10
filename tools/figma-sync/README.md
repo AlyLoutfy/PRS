@@ -20,8 +20,9 @@ last applied state and the changes are built into the site, checked, committed a
   team filter and the news pages (`filtercheck.cjs`, `newscheck.cjs`, `newspages.cjs`);
   `gaps.cjs`: the vertical space between texts on each page against the Figma frames, measured between capitals and
   baselines as the file's vertical trim does; `dec…check.cjs`: what each revision changed beyond the text gaps, kept
-  up to date with the later revisions, so the whole set passes against the current design — the newest,
-  `dec10check.cjs`, covers the header of 9 Dec, 23:47 UTC: bars, language menu, drop-downs; `motioncheck.cjs` and
+  up to date with the later revisions, so the whole set passes against the current design — `dec10check.cjs` covers
+  the header: bars, language box, drop-downs, and `menucheck.cjs` how the drop-downs and the menu of iPads and phones
+  behave (the client's design of 10 Dec, evening); `motioncheck.cjs` and
   `coursescheck.cjs`: the motion and the Lehrplan's cards / list switch picked on 10 Dec). The event's tab and cards
   are checked in `dec9check.cjs`, `dec9bcheck.cjs` and `dec9dcheck.cjs`, so run those on a build that shows an event
   (once it has ended, `SHOW_ENDED_EVENT=1`; the tab's dates need its *Start* in Sanity).

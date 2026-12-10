@@ -1,9 +1,9 @@
 ---
-// Figma "Zahlen": figures with a label below them, three side by side on desktop, one below the other (80 px apart
-// since 9 Dec, 11:01 UTC) on iPads and phones. Numbers H1 (55 px), labels 18/27, a still hairline between them
-// (proposal 3.1.1). With motion each digit rolls up from 0 into place, like a counter, once the band comes into view
-// (proposal M3; motion.ts and global.css "figures"); the page itself holds the plain figures, their thousands grouped
-// (a year, a figure from 1900 to 2100 without a suffix, is not).
+// Figma "Zahlen": figures with a label 40 px below them, three side by side on desktop, one below the other (80 px
+// apart since 9 Dec, 11:01 UTC) on iPads and phones. Numbers H1 (55 px), labels 18/27 (no hairline between them since
+// 10 Dec, evening: proposal 3.1.1 left the file's design). With motion each digit rolls up from 0 into place, like a
+// counter, once the band comes into view (proposal M3; motion.ts and global.css "figures"); the page itself holds the
+// plain figures, their thousands grouped (a year, a figure from 1900 to 2100 without a suffix, is not).
 import { spaceStyle, type Space } from '../lib/space';
 import { groupDigits } from '../lib/format';
 type Item = { value: number; suffix: string; label: string };
@@ -17,7 +17,6 @@ const isYear = (s: Item) => !s.suffix && s.value >= 1900 && s.value <= 2100;
       {items.map((s) => (
         <li class="stat">
           <p class="h1 stat__num">{isYear(s) ? s.value : groupDigits(s.value)}{s.suffix}</p>
-          <span class="line stat__line"></span>
           <p class="b3">{s.label}</p>
         </li>
       ))}

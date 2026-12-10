@@ -11,7 +11,8 @@
 // - team: the name 20 px above the lines (the cards 9 px inside their rows until 12:49 UTC, now flush: dec9ccheck);
 // - (curriculum cards: dec9dcheck.cjs, since 9 Dec, 19:08 UTC);
 // - phone menu: the sections 80 px apart, the hairline 20 px below a section's title, the links 30 px below it (40 until
-//   9 Dec, 23:47 UTC);
+//   9 Dec, 23:47 UTC); since Figma "Phone Drop-down" of 10 Dec, evening, the links 20 px apart (18/27), PRS Academy's
+//   three 20 px below it once shown, 30 px in (16/24); iPads: the sections side by side, centred;
 // - contact form: the boxes 40 px apart, the consent box 40 px below the last, the button 40 px below that.
 // usage: node dec9bcheck.cjs <base url>
 const { chromium, devices } = require('playwright');
@@ -94,9 +95,12 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
     check(f.on && near(f.left, 15, 0.1) && near(f.bottom, 15, 0.1) && near(f.h, 52, 0.1) && /rgba\(53, 52, 47, 0\.1\) 5px 5px 30px/.test(f.shadow),
       `event tab (${name}): 15 px from the left and bottom edges, 52 px high, shadow 5 5 30 px at 10 % ink`, JSON.stringify({ on: f.on, left: f.left, bottom: f.bottom, h: f.h, shadow: f.shadow }));
     const phone = name === 'phone';
-    check(f.dot[0] === 7 && f.dot[1] === 7 && near(f.dot[2], 20, 0.3) && near(f.label, 10, 0.3) && (phone ? f.when === null : near(f.when, 12, 0.3))
-      && f.caret >= 19.7 && f.caret <= 21.3 && near(f.right, 20, 0.3) && f.sizes[0] === '18px' && (phone || f.sizes[1] === '14px'),
-      `event tab (${name}): as wide as its content: the dot 20 px inside, the label 10 px after it${phone ? '' : ', the dates 12 px after that'}, the chevron 20 px further and 20 px from the edge`, JSON.stringify(f));
+    // (the short dates come from the event's start and end in the Studio; without a start there are none)
+    const dates = !phone && f.when !== null;
+    if (!phone && !dates) console.log('SKIP  event tab (desktop): the dates 12 px after the label (the event has no start in the Studio)');
+    check(f.dot[0] === 7 && f.dot[1] === 7 && near(f.dot[2], 20, 0.3) && near(f.label, 10, 0.3) && (dates ? near(f.when, 12, 0.3) && f.sizes[1] === '12px' : f.when === null)
+      && f.caret >= 19.7 && f.caret <= 21.3 && near(f.right, 20, 0.3) && f.sizes[0] === '18px',
+      `event tab (${name}): as wide as its content: the dot 20 px inside, the label 10 px after it${dates ? ', the dates 12 px after that' : ''}, the chevron 20 px further and 20 px from the edge`, JSON.stringify(f));
     await p.click('[data-event-toggle]');
     await p.waitForTimeout(300);
     const r = await p.evaluate(() => {
@@ -134,29 +138,37 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
 
   // curriculum cards: dec9dcheck.cjs (9 Dec, 19:08 UTC)
 
-  // phone menu (a sheet from the bottom since 10 Dec, proposal 2.2.5, instead of the file's drop-down): a tap on a
-  // section's row opens its links below it, "Übersicht" first in green, the sub-links 20 px further in; another tap
-  // closes them
-  {
-    const { ctx, p } = await open(sizes[2][1], '/de/');
+  // the menu of phones and iPads (Figma "Phone Drop-down", 10 Dec, evening; what the chevron and the links do:
+  // menucheck.cjs), with PRS Academy's three links shown
+  for (const [name, o] of [sizes[2], sizes[1]]) {
+    const { ctx, p } = await open(o, '/de/');
     await p.click('[data-menu-toggle]'); await p.waitForTimeout(800);
-    const acc = p.locator('.menu__col[data-section="about"] .menu__acc');
-    await acc.click(); await p.waitForTimeout(600);
+    await p.click('.menu [data-links-more]'); await p.waitForTimeout(600);
     const r = await p.evaluate(() => {
-      const c = document.querySelector('.menu__col[data-section="about"]'), row = c.querySelector('.menu__acc').getBoundingClientRect();
-      const ov = c.querySelector('.menu__overview'), links = [...c.querySelectorAll('.menu__links li')];
-      const left = (li) => Math.round(li.querySelector('a').getBoundingClientRect().left);
-      return { open: c.querySelector('.menu__acc').getAttribute('aria-expanded'), below: ov.getBoundingClientRect().top >= row.bottom - 0.5,
-        first: !!(ov.compareDocumentPosition(links[0]) & Node.DOCUMENT_POSITION_FOLLOWING), green: getComputedStyle(ov).color,
-        main: [...new Set(links.filter((l) => !l.matches('.menu__sub')).map(left))], sub: [...new Set(links.filter((l) => l.matches('.menu__sub')).map(left))] };
+      const B = window.__box, R = window.__r, font = (el) => `${getComputedStyle(el).fontSize}/${getComputedStyle(el).lineHeight}`;
+      return [...document.querySelectorAll('.menu__group')].map((g) => {
+        const gr = g.getBoundingClientRect(), title = B(g.querySelector('.menu__title')), line = g.querySelector(':scope > .line').getBoundingClientRect();
+        const all = [...g.querySelectorAll('.links a')], links = all.map(B), subs = [...g.querySelectorAll('.links__subs a')];
+        const parent = g.querySelector('.links__parent > a');
+        return {
+          top: R(gr.top + scrollY), bottom: R(gr.bottom + scrollY), left: R(gr.left), right: R(gr.right),
+          line: R(line.top + scrollY - title.bottom), links: R(links[0].top - (line.bottom + scrollY)), apart: links.slice(1).map((x, i) => R(x.top - links[i].bottom)),
+          fonts: [...new Set([g.querySelector('.menu__title'), ...all.filter((a) => !a.closest('.links__subs'))].map(font))].join(' '),
+          subs: subs.length ? { in: [...new Set(subs.map((a) => R(a.getBoundingClientRect().left - parent.getBoundingClientRect().left)))].join(' '), font: [...new Set(subs.map(font))].join(' ') } : null,
+        };
+      });
     });
-    await acc.click(); await p.waitForTimeout(600);
-    const closed = await p.evaluate(() => {
-      const c = document.querySelector('.menu__col[data-section="about"]');
-      return [c.querySelector('.menu__acc').getAttribute('aria-expanded'), c.querySelector('.menu__links').checkVisibility({ visibilityProperty: true })];
-    });
-    check(r.open === 'true' && r.below && r.first && r.green === 'rgb(94, 138, 104)' && r.main.length === 1 && r.sub.length > 0 && r.sub.every((x) => x === r.main[0] + 20) && closed[0] === 'false' && !closed[1],
-      'phone menu: a tap on a row opens its links below it ("Übersicht" first, green; sub-links 20 px in), another closes them', JSON.stringify({ ...r, closed }));
+    const each = r.every((g) => near(g.line, 20, 0.6) && near(g.links, 30, 0.8) && g.apart.every((x) => near(x, 20, 0.6)) && g.fonts === '18px/27px');
+    const academy = r.find((g) => g.subs);
+    check(r.length === 3 && each && academy?.subs.in === '30' && academy.subs.font === '16px/24px',
+      `menu (${name}): each section's title 20 px above its hairline, its links 30 px below it and 20 px apart (18/27); PRS Academy's three 30 px in (16/24)`, JSON.stringify(r));
+    if (name === 'phone') {
+      check(r.slice(1).every((g, i) => near(g.top - r[i].bottom, 80, 0.8)), 'menu (phone): the sections one below the other, 80 px apart', r.map((g) => `${g.top}–${g.bottom}`).join(' '));
+    } else {
+      const vw = o.viewport.width;
+      check(r.every((g) => g.top === r[0].top) && r.slice(1).every((g, i) => g.left > r[i].right) && near(r[0].left, vw - r[2].right, 1),
+        'menu (iPad): the sections side by side, centred', r.map((g) => `${g.left}–${g.right}`).join(' '));
+    }
     await ctx.close();
   }
 

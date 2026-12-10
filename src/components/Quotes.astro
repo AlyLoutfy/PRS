@@ -1,7 +1,8 @@
 ---
-// Figma "Testimonials": three quotes side by side with the two round arrows below. The arrows move the row by
-// one quote; an arrow that cannot be pressed is grey. (With three quotes all of them fit on a desktop screen,
-// so both arrows are grey there.) The phone frames have no testimonials.
+// Figma "Testimonials": three quotes side by side with the two round arrows below, green since 10 Dec, evening
+// ("Arrow … Green"). The arrows move the row by one quote, round and round (carousels.ts), so they also turn the three
+// quotes that fit on a desktop screen; without the script, or with fewer than two quotes, they are grey. The iPad and
+// phone frames have no testimonials.
 import Icon from './Icon.astro';
 import { spaceStyle, type Space } from '../lib/space';
 import { getContent, type Locale } from '../i18n';
@@ -22,7 +23,7 @@ const c = getContent(lang);
     </ul>
   </div>
   <div class="quotes__nav">
-    <button class="arrow" type="button" data-quotes-prev aria-label={c.ui.prev} disabled><Icon name="chevron-left" /></button>
-    <button class="arrow" type="button" data-quotes-next aria-label={c.ui.next} disabled><Icon name="chevron-right" /></button>
+    <button class="arrow arrow--green" type="button" data-quotes-prev aria-label={c.ui.prev} disabled><Icon name="chevron-left" /></button>
+    <button class="arrow arrow--green" type="button" data-quotes-next aria-label={c.ui.next} disabled><Icon name="chevron-right" /></button>
   </div>
 </section>

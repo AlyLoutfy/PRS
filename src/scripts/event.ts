@@ -1,20 +1,14 @@
 // The upcoming event (proposals A1.2 and M13, 10 Dec).
 // It leaves the site when it ends: a build after its end leaves it out (site.ts; the site is built every night), and
-// until then this removes it from that moment on: the tab, the event card (PRS Academy, Lehrplan), the home page's
-// event tile, whose place the third post takes, and the menu's "Veranstaltung", whose chevron on "Aktuelles" goes with
-// it. (main.ts imports this first, before anything measures the page.)
+// until then this removes it from that moment on: the tab, the event card (the home page, with its title "Aktuelles",
+// PRS Academy and Lehrplan) and the menu's "Kommende Veranstaltung". (main.ts imports this first, before anything
+// measures the page.)
 // The tab unfolds from the left once the visitor starts scrolling down and folds away while the offices band or the
 // footer is on screen (4 Dec); the keyboard reaches it at the end of the page, where it shows while it has the focus.
 // A click on the tab opens the card (M13) and closes it again; Escape closes it too.
 import { $, $$ } from './dom';
 
-const gone = $$('[data-event-end]').filter((el) => Date.now() >= Date.parse(el.dataset.eventEnd ?? ''));
-for (const el of gone) {
-  const before = el.previousElementSibling;
-  el.remove();
-  if (before?.matches('.menu__links li') && !before.nextElementSibling?.matches('.menu__sub')) $('.menu__caret', before)?.remove();
-}
-if (gone.length) $$('[data-event-spare]').forEach((el) => { el.hidden = false; });
+$$('[data-event-end]').filter((el) => Date.now() >= Date.parse(el.dataset.eventEnd ?? '')).forEach((el) => el.remove());
 
 const banner = $('[data-event-banner]');
 const tab = banner && $<HTMLButtonElement>('[data-event-toggle]', banner);

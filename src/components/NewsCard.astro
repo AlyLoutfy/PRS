@@ -3,9 +3,8 @@
 // line, holding the title, the date 20 px below it and the picture (the grey box while there is none) 40 px below
 // that; 30 px from the top and bottom edges and 20 px from the sides. No line, text or button: the whole card opens
 // the post, as the cards of the file's reference (Swiss Re's news, each card a link); its link is named after the
-// post's title. On the news page, in the row of other posts under a post and on the home page (its title an h3 there,
-// below "Aktuelles"; `spare`: the third post, hidden while the event takes its place). The title is in the post's
-// language. `data-key`: the post's topic, for the news page's chips (filters.ts).
+// post's title. On the news page and in the row of other posts under a post. The title is in the post's language.
+// `data-key`: the post's topic, for the news page's chips (filters.ts).
 import CardImage from './CardImage.astro';
 import { getContent, formatDate, newsHref, type Locale } from '../i18n';
 import type { NewsPost } from '../cms/site';
@@ -13,16 +12,14 @@ import type { NewsPost } from '../cms/site';
 interface Props {
   post: NewsPost;
   lang: Locale;
-  level?: 'h2' | 'h3';
-  spare?: boolean;
 }
-const { post, lang, level: Title = 'h2', spare = false } = Astro.props;
+const { post, lang } = Astro.props;
 const c = getContent(lang);
 const url = newsHref(lang, post.slug);
 ---
-<article class="news-tile card-link" hidden={spare} data-event-spare={spare ? '' : undefined} data-key={post.topic}>
+<article class="news-tile card-link" data-key={post.topic}>
   <div class="news-tile__head">
-    <Title class="h4" lang={post.lang}>{post.title}</Title>
+    <h2 class="h4" lang={post.lang}>{post.title}</h2>
     <p class="b4"><time datetime={post.date}>{formatDate(lang, post.date)}</time></p>
   </div>
   <CardImage img={post.image} alt={post.imageAlt} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 358px, (min-width: 1100px) calc(28.94vw - 59px), (min-width: 640px) calc(50vw - 114px), calc(100vw - 82px)" />

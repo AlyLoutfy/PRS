@@ -53,13 +53,14 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const menu = await p.$$eval('.menu a', (as) => Object.fromEntries(as.map((x) => [x.textContent.trim(), new URL(x.href).pathname + new URL(x.href).hash])));
   check(menu['PRS Academy'] === `${root}/de/expertise/#academy` && menu['PRS Academy kennenlernen'] === `${root}/de/academy/`, 'menu: PRS Academy → Expertise #academy, kennenlernen → Academy page',
     `${menu['PRS Academy']} · ${menu['PRS Academy kennenlernen']}`);
-  await p.hover('[data-section-toggle="expertise"]');
+  // the desktop drop-down of Expertise (10 Dec, evening: a box under its name)
+  await p.hover('[data-drop-name][href$="/de/expertise/"]');
   await p.waitForTimeout(600);
-  await Promise.all([p.waitForURL('**/expertise/#academy'), p.locator('.menu a', { hasText: /^PRS Academy$/ }).click()]);
+  await Promise.all([p.waitForURL('**/expertise/#academy'), p.locator('#drop-expertise a', { hasText: /^PRS Academy$/ }).click()]);
   await p.waitForTimeout(2200); // the page scrolls there smoothly
-  // just below the bar, which stays at the top of the window (10 Dec)
+  // just below the bar (60 px since 10 Dec, 18:03 UTC), which stays at the top of the window (10 Dec)
   const land = await p.evaluate(() => ({ top: Math.round(document.getElementById('academy').getBoundingClientRect().top), bar: Math.round(document.querySelector('.bar').getBoundingClientRect().bottom), label: document.querySelector('#academy .intro__label').textContent.trim() }));
-  check(land.bar === 50 && Math.abs(land.top - land.bar) <= 2 && land.label === 'PRS Academy', 'menu: lands on the Academy section of the Expertise page, just below the bar', JSON.stringify(land));
+  check(land.bar === 60 && Math.abs(land.top - land.bar) <= 2 && land.label === 'PRS Academy', 'menu: lands on the Academy section of the Expertise page, just below the bar', JSON.stringify(land));
   await ctx.close();
 
   // 4. phone offices band and footer as "Phone Kontakt" (832:5041) and "Phone Footer" (832:5074), 4 Dec, 20:25 UTC: office

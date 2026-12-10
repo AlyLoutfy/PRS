@@ -18,7 +18,7 @@ const e = c.event;
     <button class="event-banner__tab" type="button" aria-expanded="false" aria-controls="event-banner-card" data-event-toggle>
       <span class="event-banner__dot"></span>
       <span class="event-banner__label">{e.label}</span>
-      {e.short.tab && <span class="event-banner__when b4">{e.short.tab}</span>}
+      {e.short && <span class="event-banner__when b4">{e.short}</span>}
       <span class="event-banner__caret"><Icon name="caret-down" /></span>
     </button>
     <div class="event-banner__card" id="event-banner-card">

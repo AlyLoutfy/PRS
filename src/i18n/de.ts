@@ -8,8 +8,8 @@ export interface NavLink {
   label: string;
   page: PageSlug;
   hash?: string;
-  /** indented and smaller, under the link before it, which shows a chevron */
-  sub?: boolean;
+  /** the links behind the chevron after this one, hidden until it is pressed (smaller, indented) */
+  subs?: NavLink[];
   /** shown only while the event is switched on (Studio: "Upcoming event") */
   event?: boolean;
 }
@@ -27,6 +27,8 @@ const de = {
     language: 'Sprache',
     menu: 'Menü',
     mainMenu: 'Hauptmenü',
+    /** the chevron that shows a link's sub-links in the menu, for screen readers: "PRS Academy: weitere Links" */
+    moreLinks: 'weitere Links',
     menuOpen: 'Menü öffnen',
     menuClose: 'Menü schliessen',
     search: 'Suche',
@@ -66,12 +68,10 @@ const de = {
   },
   nav: {
     contact: 'Kontakt',
-    // the link to a section's own page beside its title in the desktop drop-down (Figma, 9 Dec, 23:47 UTC)
-    overview: 'Übersicht',
-    // Figma "Drop-down Expertise", "Drop-down Über uns" and "Phone Drop-down": each section's title leads to its page.
-    // `sub`: indented, smaller (16 px) under the link before it, which shows a chevron; "Veranstaltung" leads to the
-    // event at the end of the home page (only while the event is shown). "PRS Academy" leads to the Academy section of
-    // the Expertise page, "PRS Academy kennenlernen" to the Academy page. The bar's sections are these groups too.
+    // Figma "Drop-down Expertise", "Drop-down Über uns" and "Phone Drop-down" (10 Dec, evening). The bar's sections are
+    // these groups; on iPads and phones each section's title leads to its page. "PRS Academy" leads to the Academy section
+    // of the Expertise page; the chevron after it shows its three links (`subs`): "PRS Academy kennenlernen" (the Academy
+    // page), "Lehrplan" and "Kommende Veranstaltung", the event at the end of the home page, only while it is shown.
     groups: [
       {
         title: 'Expertise',
@@ -79,9 +79,14 @@ const de = {
         links: [
           { label: 'Unsere Leistung', page: 'expertise', hash: 'leistungen' },
           { label: 'Unsere Arbeitsweise', page: 'expertise', hash: 'arbeitsweise' },
-          { label: 'PRS Academy', page: 'expertise', hash: 'academy' },
-          { label: 'PRS Academy kennenlernen', page: 'academy', sub: true },
-          { label: 'Lehrplan', page: 'curriculum', sub: true },
+          {
+            label: 'PRS Academy', page: 'expertise', hash: 'academy',
+            subs: [
+              { label: 'PRS Academy kennenlernen', page: 'academy' },
+              { label: 'Lehrplan', page: 'curriculum' },
+              { label: 'Kommende Veranstaltung', page: '', hash: 'aktuelles', event: true },
+            ],
+          },
           { label: 'Unsere Kunden', page: 'expertise', hash: 'kunden' },
         ],
       },
@@ -91,7 +96,6 @@ const de = {
         links: [
           { label: 'Unser Team', page: 'team' },
           { label: 'Aktuelles', page: 'news' },
-          { label: 'Veranstaltung', page: '', hash: 'aktuelles', sub: true, event: true },
         ],
       },
     ] satisfies NavGroup[],

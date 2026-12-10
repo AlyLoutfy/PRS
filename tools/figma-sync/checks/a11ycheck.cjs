@@ -98,13 +98,15 @@ async function axe(p, label, include) {
     ok(await p.evaluate(() => document.activeElement?.matches('[data-search-toggle]')), 'Escape closes the search, focus on the search button');
     ok((await inertMain()) === false, 'main is no longer inert after closing');
     // desktop drop-down is not modal
-    await p.focus('[data-section-toggle="expertise"]');
+    const EX = '[data-drop-name][aria-controls="drop-expertise"]';
+    await p.focus(EX);
     await p.keyboard.press('Enter');
     await p.waitForTimeout(150);
-    ok((await p.getAttribute('[data-section-toggle="expertise"]', 'aria-expanded')) === 'true', 'desktop: Enter on Expertise opens its links');
+    ok((await p.getAttribute(EX, 'aria-expanded')) === 'true', 'desktop: Enter on Expertise opens its links');
     ok((await inertMain()) === false, 'desktop drop-down leaves the page reachable');
+    await axe(p, 'desktop drop-down open', '[data-header]');
     await p.keyboard.press('Escape');
-    ok(await p.evaluate(() => document.activeElement?.matches('[data-section-toggle="expertise"]')), 'Escape returns focus to Expertise');
+    ok(await p.evaluate((sel) => document.activeElement?.matches(sel), EX), 'Escape returns focus to Expertise');
     await ctx.close();
   }
   // ---------- phone menu

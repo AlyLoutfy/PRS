@@ -2,15 +2,15 @@
 import type { Interface } from './de';
 
 const es: Interface = {
-  code: 'es',
   htmlLang: 'es',
   name: 'Español',
-  meta: { siteName: 'PRS Prime Re Solutions' },
+  meta: { siteName: 'PRS Prime Re Solutions', company: 'PRS Prime Re Solutions AG' },
   ui: {
     skip: 'Saltar al contenido',
     home: 'Inicio',
     language: 'Idioma',
     menu: 'Menú',
+    mainMenu: 'Menú principal',
     menuOpen: 'Abrir menú',
     menuClose: 'Cerrar menú',
     search: 'Búsqueda',
@@ -18,6 +18,8 @@ const es: Interface = {
     searchClose: 'Cerrar búsqueda',
     searchPlaceholder: 'Buscar en el sitio web …',
     searchEmpty: 'Sin resultados para',
+    searchCount: ['1 resultado', '{n} resultados'],
+    quotes: ['«', '»'],
     groups: { pages: 'Páginas', news: 'Novedades', courses: 'Plan de estudios', people: 'Equipo' },
     prev: 'Anterior',
     next: 'Siguiente',
@@ -27,7 +29,6 @@ const es: Interface = {
     facts: 'PRS en cifras',
     news: 'Novedades',
     close: 'Cerrar',
-    version: 'Versión',
     countries: { ch: 'Suiza', si: 'Eslovenia', mx: 'México', pe: 'Perú', ec: 'Ecuador' },
     format: { workshop: 'Taller', seminar: 'Seminario', hours: 'horas' },
     figure: 'Fig.',
@@ -38,8 +39,6 @@ const es: Interface = {
     placeholder: 'Imagen pendiente',
   },
   nav: {
-    expertise: 'Expertise',
-    about: 'Quiénes somos',
     contact: 'Contacto',
     overview: 'Vista general',
     groups: [
@@ -71,9 +70,8 @@ const es: Interface = {
     privacy: 'Privacidad',
     credits: 'Créditos de las imágenes',
     linkedin: 'PRS en LinkedIn',
-    copyright: '© 2026 PRS Prime Re Solutions AG',
   },
-  mail: { subject: 'Consulta', event: 'Evento', general: 'Consulta general' },
+  mail: { subject: 'Consulta', event: 'Evento' },
   // labels for screen readers on the team page: "Currículum de <name>", "Correo a <name>"
   team: { cvOf: 'Currículum de', emailTo: 'Correo a', filter: 'Filtro', order: 'Orden', random: 'Orden aleatorio', az: 'Alfabético (A–Z)', byCountry: 'Por país' },
   form: {
@@ -114,13 +112,11 @@ const es: Interface = {
     paintingsNote: 'Todas las pinturas son de dominio público.',
   },
   news: {
-    locale: 'es-ES',
-    read: 'Leer más',
     more: 'Más novedades',
     categories: { news: 'Novedades', interviews: 'Entrevistas', publications: 'Publicaciones', workshops: 'Talleres' },
     empty: 'Por el momento no hay entradas.',
   },
-  notFound: { title: 'Página no encontrada', text: 'Esta página no existe o ya no está disponible.', cta: 'Ir a la página de inicio' },
+  notFound: { title: 'Página no encontrada', cta: 'Ir a la página de inicio' },
 };
 
 export default es;

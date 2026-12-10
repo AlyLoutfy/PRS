@@ -4,6 +4,8 @@
 // "name" is first and last name together (empty if both are). _subject is the e-mail subject for form services such
 // as Formspree ("Anfrage – <topic>"); they also use "email" as the reply address. Any 2xx answer counts as sent.
 // Without it, the visitor's e-mail app opens with the enquiry written out, and the page says so.
+import { esc } from '../lib/html';
+
 type Strings = {
   address: string;
   subject: string;
@@ -96,7 +98,7 @@ export function initForm(form: HTMLFormElement) {
     result.focus({ preventScroll: true });
     result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
-  const esc = (t: string) => t.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
+  const address = esc(s.address);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -128,7 +130,7 @@ export function initForm(form: HTMLFormElement) {
         ready();
         show(`<p class="h4">${esc(s.success.title)}</p><p>${esc(s.success.text)}</p>`);
       } catch {
-        show(`<p>${esc(s.failure)} <a href="mailto:${s.address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailBody())}">${s.address}</a>.</p>`);
+        show(`<p>${esc(s.failure)} <a href="mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailBody())}">${address}</a>.</p>`);
       } finally {
         submit.disabled = false;
         submit.textContent = s.submit;
@@ -139,7 +141,7 @@ export function initForm(form: HTMLFormElement) {
     location.href = `mailto:${s.address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     show(
       `<p class="h4">${esc(s.mail.title)}</p><p>${esc(s.mail.text)}</p>` +
-        `<p>${esc(s.mail.notOpened)} <a href="mailto:${s.address}">${s.address}</a>.</p>` +
+        `<p>${esc(s.mail.notOpened)} <a href="mailto:${address}">${address}</a>.</p>` +
         `<button class="btn" type="button" data-copy>${esc(s.mail.copy)}</button>`,
     );
     result.querySelector<HTMLButtonElement>('[data-copy]')?.addEventListener('click', async (ev) => {

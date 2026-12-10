@@ -11,7 +11,7 @@ const rgba = (c: string, a: number) => `rgba(${c}, ${a})`;
 
 interface Scene {
   resize(w: number, h: number): void;
-  step(dt: number, t: number): void;
+  step(dt: number): void;
   draw(ctx: CanvasRenderingContext2D): void;
   settle?(): void;
 }
@@ -424,7 +424,6 @@ export function initIllustrations(canvases: HTMLCanvasElement[], opts: { reduced
     let visible = false;
     let raf = 0;
     let last = 0;
-    let t = 0;
     const size = () => {
       const r = canvas.getBoundingClientRect();
       if (!r.width || !r.height) return; // hidden (the iPad and phone home pages show no pictures in the service cards)
@@ -441,8 +440,7 @@ export function initIllustrations(canvases: HTMLCanvasElement[], opts: { reduced
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
       last = now;
-      t += dt;
-      scene.step(dt, t);
+      scene.step(dt);
       scene.draw(ctx);
       if (visible && !document.hidden) raf = requestAnimationFrame(tick);
     };

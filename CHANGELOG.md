@@ -3,6 +3,26 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**10 Dec: code review.** The pages look as before.
+- Search for screen readers: the field is a combobox. The results are a named list of options; the arrow keys move
+  through them while the focus stays in the field; the number of results is announced. The "/" shortcut is gone, as
+  single-key shortcuts get in the way of speech input (WCAG 2.1.4); Ctrl/⌘ K stays.
+- While the search, or the menu on iPads and phones, is open, the page behind it is out of reach for the keyboard
+  and screen readers. Turning an iPad between its iPad and desktop layouts closes an open menu or search.
+- Closing the event pop-up moves the focus to the page's content.
+- Screen readers skip the moving illustrations (the card beside each says the same); the team portraits have an
+  empty alt text, as the name is right below. The 404 page names no address or language versions of its own.
+  Headings in the legal texts follow the page's outline.
+- Files attached to a news post download under their name; browsers ignored the download hint for files on
+  Sanity's server and opened them instead.
+- Links entered in Sanity are used only if they are web, e-mail or phone links or addresses on the site; a link in a
+  text that is not stays plain text. Texts written into the page's scripts are escaped.
+- A text group left empty in Sanity no longer stops the build. Build errors name the Studio's English menus and
+  fields.
+- Removed: unused interface texts, component options, styles and helpers. The languages and their date formats are
+  set in one place (`src/i18n/config.ts`).
+- Checks: `tools/figma-sync/checks/a11ycheck.cjs` (new: the search, the open menus, the portraits, the downloads).
+
 **Revision of 9 Dec, evening (20:28–23:47 UTC): header, language menu, icons**
 - Languages (desktop and phones): a menu in the bar, the globe, the current language and a caret (10 and 5 px
   apart). It opens the three languages under the bar, the current one green; Escape, a click elsewhere, the menu or

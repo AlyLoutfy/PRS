@@ -1,14 +1,16 @@
 ---
 // "/" → German, the default language (no detection of the browser language).
 import { withBase } from '../lib/url';
-const target = withBase('/de/');
+import { defaultLocale, getContent, href } from '../i18n';
+const target = href(defaultLocale);
+const c = getContent(defaultLocale);
 ---
 <!doctype html>
-<html lang="de-CH">
+<html lang={c.htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PRS Prime Re Solutions</title>
+    <title>{c.meta.siteName}</title>
     <meta name="robots" content="noindex" />
     <meta http-equiv="refresh" content={`0; url=${target}`} />
     <link rel="canonical" href={target} />
@@ -16,6 +18,6 @@ const target = withBase('/de/');
     <script is:inline define:vars={{ target }}>location.replace(target);</script>
   </head>
   <body>
-    <a href={target}>PRS Prime Re Solutions</a>
+    <a href={target}>{c.meta.siteName}</a>
   </body>
 </html>

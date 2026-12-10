@@ -1,6 +1,10 @@
 // The site's behaviour: menu and search panels, hero rotation, testimonial arrows, the row of other posts under a news post,
 // client-logo marquee, count-up figures, back-to-top button, the service illustrations and the event banner. (The two
 // home photos drift with the scroll in CSS: global.css, "photo".)
+import { esc } from '../lib/html';
+import { groupDigits } from '../lib/format';
+import type { SearchItem } from '../lib/search';
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => Array.from(el.querySelectorAll<T>(s));
@@ -49,8 +53,16 @@ function setPanel(next: 'menu' | 'search' | null) {
   }
   for (const a of sectionLinks) a.setAttribute('aria-expanded', String(next === 'menu' && desk.matches && header.dataset.section === a.dataset.sectionToggle));
   document.documentElement.style.overflow = next && matchMedia('(max-width: 639px)').matches ? 'hidden' : '';
+  // the search, and the menu on iPads and phones, cover the dimmed page: it is out of reach for the keyboard and
+  // screen readers meanwhile (the desktop drop-down is a plain disclosure under its link)
+  const modal = next === 'search' || (next === 'menu' && !desk.matches);
+  for (const el of Array.from(document.body.children)) {
+    if (el !== header && el !== scrim && el instanceof HTMLElement && el.tagName !== 'SCRIPT') el.inert = modal;
+  }
   if (next === 'search') setTimeout(() => searchInput?.focus(), 60);
 }
+// turning an iPad (menu button ↔ desktop bar) closes an open panel, which the other layout shows differently
+desk.addEventListener('change', () => { if (panel) setPanel(null); });
 menuBtn?.addEventListener('click', () => {
   byHover = false;
   const was = panel;
@@ -58,7 +70,6 @@ menuBtn?.addEventListener('click', () => {
   if (was === 'search') searchBtn?.focus();
 });
 sectionLinks.forEach((a) => {
-  a.setAttribute('role', 'button');
   a.setAttribute('aria-controls', 'menu');
   a.setAttribute('aria-expanded', 'false');
   a.addEventListener('click', (e) => {
@@ -126,7 +137,7 @@ document.addEventListener('keydown', (e) => {
     setPanel(null);
     (was === 'menu' ? (desk.matches ? sectionLink() : null) ?? menuBtn : searchBtn)?.focus();
   }
-  if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !/input|textarea/i.test((e.target as HTMLElement).tagName))) {
+  if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
     e.preventDefault();
     setPanel('search');
   }
@@ -137,28 +148,34 @@ $$<HTMLAnchorElement>('.menu a').forEach((a) => a.addEventListener('click', () =
 /* search (rebuilt 3 Dec, review): the whole site — pages and their sections, topics, people — from /<lang>/search.json,
    loaded when the search first opens. Each word may be the start or part of a word on the site; umlauts may be
    written as ae/oe/ue, endings (plural, cases) are ignored, a small typo in a longer word is forgiven. Results that
-   contain every word come first; if none does, those with most of the words are shown. */
-type Item = { g: 'pages' | 'news' | 'courses' | 'people'; t: string; d: string; u: string; m?: string };
-type Prepared = { it: Item; t: string; d: string; words: string[] };
+   contain every word come first; if none does, those with most of the words are shown. For screen readers the field is
+   a combobox: the results are a list of options, the arrows move through them while the focus stays in the field, and
+   their number is announced. */
+type Prepared = { it: SearchItem; t: string; d: string; words: string[] };
+type SearchMeta = { groups: Record<SearchItem['g'], string>; empty: string; count: [one: string, many: string]; quotes: [string, string]; src: string };
 const searchIndex = $('[data-search-index]');
 const results = $('[data-search-results]');
-const meta: { groups: Record<string, string>; empty: string; src: string } | null = searchIndex ? JSON.parse(searchIndex.textContent || 'null') : null;
+const status = $('[data-search-status]');
+const meta: SearchMeta | null = searchIndex ? JSON.parse(searchIndex.textContent || 'null') : null;
 const norm = (s: string) =>
-  s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
-const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
+  s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
 let index: Prepared[] | null = null;
 let loading: Promise<void> | null = null;
+// a failed request leaves the index unloaded, so the next search tries again
 const loadIndex = () =>
   (loading ??= fetch(meta!.src)
-    .then((r) => r.json())
-    .then((items: Item[]) => {
+    .then((r) => {
+      if (!r.ok) throw new Error(`search.json: ${r.status}`);
+      return r.json();
+    })
+    .then((items: SearchItem[]) => {
       index = items.map((it) => {
         const t = norm(it.t);
         const d = norm(`${it.d} ${it.m ?? ''}`);
         return { it, t, d, words: [...new Set(`${t} ${d}`.split(/[^a-z0-9+]+/).filter((w) => w.length > 2))] };
       });
     })
-    .catch(() => { index = []; }));
+    .catch(() => { loading = null; }));
 /** at most `max` edits apart (insert, delete, replace), comparing `w` with the start of `v` when that is longer */
 function near(w: string, v: string, max: number) {
   const b = v.length > w.length + max ? v.slice(0, w.length + max) : v;
@@ -189,14 +206,9 @@ function wordScore(w: string, p: Prepared): number {
   if (w.length >= 5 && p.words.some((x) => near(w, x, w.length >= 9 ? 2 : 1))) return 0.5;
   return 0;
 }
-let hits: Item[] = [];
+const GROUPS: SearchItem['g'][] = ['pages', 'news', 'courses', 'people'];
 let active = -1;
-async function runSearch(q: string) {
-  if (!results || !meta) return;
-  const words = norm(q).split(/[^a-z0-9+]+/).filter((w) => w.length > 1);
-  active = -1;
-  if (!words.length) { results.innerHTML = ''; hits = []; return; }
-  if (!index) { await loadIndex(); if (norm(searchInput?.value ?? '') !== norm(q)) return; }
+function find(words: string[]): SearchItem[] {
   const scored = index!
     .map((p) => {
       const scores = words.map((w) => wordScore(w, p));
@@ -205,34 +217,62 @@ async function runSearch(q: string) {
     .filter((x) => x.found > 0);
   const all = scored.filter((x) => x.found === words.length);
   const best = Math.max(0, ...scored.map((x) => x.found));
-  hits = (all.length ? all : scored.filter((x) => x.found === best))
+  return (all.length ? all : scored.filter((x) => x.found === best))
     .sort((a, b) => b.score - a.score)
     .slice(0, 12)
     .map((x) => x.it);
-  if (!hits.length) { results.innerHTML = `<p class="search__empty">${esc(meta.empty)} «${esc(q)}»</p>`; return; }
-  const order: Item['g'][] = ['pages', 'news', 'courses', 'people'];
-  results.innerHTML = order
-    .filter((g) => hits.some((h) => h.g === g))
-    .map((g) => `<div class="search__group"><p>${esc(meta.groups[g])}</p><ul>${hits
-      .filter((h) => h.g === g)
-      .map((h) => `<li class="search__item"><a href="${h.u}">${esc(h.t)}${h.m ? `<small>${esc(h.m)}</small>` : ''}</a></li>`)
-      .join('')}</ul></div>`)
-    .join('');
+}
+async function runSearch(q: string) {
+  if (!results || !meta || !searchInput) return;
+  const words = norm(q).split(/[^a-z0-9+]+/).filter((w) => w.length > 1);
+  if (words.length && !index) {
+    await loadIndex();
+    if (searchInput.value !== q) return; // typed on meanwhile: that search shows its results
+  }
+  const searched = words.length > 0 && index !== null;
+  const hits = searched ? find(words) : [];
+  const [open, close] = meta.quotes;
+  const empty = `${meta.empty} ${open}${q.trim()}${close}`;
+  let n = 0;
+  results.innerHTML = hits.length
+    ? GROUPS.filter((g) => hits.some((h) => h.g === g))
+        .map((g) => `<div class="search__group" role="group" aria-labelledby="search-${g}"><p id="search-${g}">${esc(meta.groups[g])}</p>${hits
+          .filter((h) => h.g === g)
+          .map((h) => `<a class="search__item" id="search-hit-${n++}" role="option" aria-selected="false" href="${esc(h.u)}" tabindex="-1">${esc(h.t)}${h.m ? `<small>${esc(h.m)}</small>` : ''}</a>`)
+          .join('')}</div>`)
+        .join('')
+    : searched ? `<p class="search__empty">${esc(empty)}</p>` : '';
+  if (hits.length) {
+    results.setAttribute('role', 'listbox');
+    results.setAttribute('aria-labelledby', 'search-label');
+  } else {
+    results.removeAttribute('role');
+    results.removeAttribute('aria-labelledby');
+  }
+  searchInput.setAttribute('aria-expanded', String(hits.length > 0));
+  searchInput.removeAttribute('aria-activedescendant');
+  active = -1;
+  if (status) status.textContent = !searched ? '' : !hits.length ? empty : hits.length === 1 ? meta.count[0] : meta.count[1].replace('{n}', String(hits.length));
 }
 searchInput?.addEventListener('focus', () => { if (meta) loadIndex(); });
 searchInput?.addEventListener('input', () => runSearch(searchInput.value));
 searchInput?.addEventListener('keydown', (e) => {
-  const links = $$<HTMLAnchorElement>('a', results ?? document.body);
-  if (!links.length) return;
+  const options = $$('[role="option"]', results ?? document.body);
+  if (!options.length) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
-    active = (active + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
-    links.forEach((l, i) => l.classList.toggle('is-active', i === active));
-    links[active].scrollIntoView({ block: 'nearest' });
+    const n = options.length;
+    active = e.key === 'ArrowDown' ? (active + 1) % n : active <= 0 ? n - 1 : active - 1;
+    options.forEach((o, i) => {
+      o.setAttribute('aria-selected', String(i === active));
+      o.classList.toggle('is-active', i === active);
+    });
+    searchInput.setAttribute('aria-activedescendant', options[active].id);
+    options[active].scrollIntoView({ block: 'nearest' });
   }
   if (e.key === 'Enter') {
     e.preventDefault();
-    links[Math.max(active, 0)].click();
+    options[Math.max(active, 0)].click();
   }
 });
 
@@ -335,7 +375,8 @@ $$('[data-quotes]').forEach((root) => {
   const perView = () => {
     const w = (track.parentElement as HTMLElement).clientWidth;
     const item = items[0]?.getBoundingClientRect().width || w;
-    return Math.max(1, Math.round((w + 30) / (item + 30)));
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    return Math.max(1, Math.round((w + gap) / (item + gap)));
   };
   const update = () => {
     const max = Math.max(0, items.length - perView());
@@ -397,7 +438,7 @@ $$('[data-marquee]').forEach((track) => {
 /* ------------------------------------------------------------------ figures count up when they come into view */
 const counters = $$('[data-count]');
 if (counters.length) {
-  const fmt = (v: number, suffix: string) => `${Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '’')}${suffix}`;
+  const fmt = (v: number, suffix: string) => `${groupDigits(Math.round(v))}${suffix}`;
   const run = (el: HTMLElement) => {
     const end = Number(el.dataset.count);
     const suffix = el.dataset.suffix ?? '';
@@ -458,8 +499,7 @@ if (banner) {
   let started = false; // the visitor has scrolled down
   let atFoot = false; // the offices band or the footer is on screen
   const update = () => banner.classList.toggle('is-in', started && !atFoot && !closed);
-  if (banner.dataset.ends && Date.now() > Date.parse(banner.dataset.ends)) banner.remove(); // the event is over
-  else if (!closed) {
+  if (!closed) {
     banner.hidden = false;
     const start = window.scrollY;
     const unfold = () => {
@@ -485,6 +525,8 @@ if (banner) {
     try { localStorage.setItem(KEY, banner.dataset.event ?? ''); } catch { /* storage blocked: closed for this page */ }
     closed = true;
     update();
+    // the focus was on the cross, which goes with the banner: it continues at the page's content
+    $('#main')?.focus({ preventScroll: true });
     setTimeout(() => { banner.hidden = true; }, reduced ? 0 : 460);
   });
 }

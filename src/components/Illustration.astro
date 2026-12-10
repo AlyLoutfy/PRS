@@ -3,18 +3,18 @@
 //  models    → Galton board: Monte Carlo draws settling into a distribution
 //  products  → process flow: particles routed through data → model → product → report
 //  standards → validation: a model path checked against a tolerance band, breaches flagged and corrected
+// Decoration: the card's title and text beside it say what it is about, so screen readers skip it.
 import { getContent, type Locale } from '../i18n';
 interface Props {
   kind: 'models' | 'products' | 'standards';
   index: number;
   lang: Locale;
-  label: string;
 }
-const { kind, index, lang, label } = Astro.props;
+const { kind, index, lang } = Astro.props;
 const c = getContent(lang);
 const labels = kind === 'products' ? c.ui.flow : kind === 'standards' ? c.ui.band : [];
 ---
-<div class="illo card__media" role="img" aria-label={label}>
+<div class="illo card__media" aria-hidden="true">
   <canvas data-illo={kind} data-labels={JSON.stringify(labels)}></canvas>
-  <span class="illo__tag" aria-hidden="true">{c.ui.figure} {index} — {c.ui.illo[kind]}</span>
+  <span class="illo__tag">{c.ui.figure} {index} — {c.ui.illo[kind]}</span>
 </div>

@@ -12,8 +12,6 @@ import { news, posts } from '../data/news';
 
 export type SearchItem = { g: 'pages' | 'news' | 'courses' | 'people'; t: string; d: string; u: string; m?: string };
 
-const strip = (html: string) =>
-  html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
 const join = (...parts: (string | number | undefined | null | false)[]) => parts.filter((x) => x || x === 0).join(' · ');
 
 export function searchIndex(lang: Locale): SearchItem[] {
@@ -47,8 +45,8 @@ export function searchIndex(lang: Locale): SearchItem[] {
       g: 'news' as const, t: p.title, u: newsHref(lang, p.slug), m: formatDate(lang, p.date),
       d: join(p.text, p.author, ...p.categories.map((k) => c.news.categories[k])),
     })),
-    page(c.footer.imprint, strip(c.legal.imprintHtml), href(lang, 'legal', 'impressum'), c.legal.title),
-    page(c.footer.privacy, strip(c.legal.privacyHtml), href(lang, 'legal', 'datenschutz'), c.legal.title),
+    page(c.footer.imprint, c.legal.imprintText, href(lang, 'legal', 'impressum'), c.legal.title),
+    page(c.footer.privacy, c.legal.privacyText, href(lang, 'legal', 'datenschutz'), c.legal.title),
     page(c.footer.credits, join(...c.legal.artworks.flatMap((p) => [p.title, p.artist, p.year, p.collection])), href(lang, 'legal', 'bildnachweis'), c.legal.title),
     ...courses.map((co) => ({ g: 'courses' as const, t: co.title[lang], d: co.text[lang], u: href(lang, 'curriculum', co.id), m: `${c.ui.format[co.format]} · ${co.hours} ${c.ui.format.hours}` })),
     ...team.map((p) => ({ g: 'people' as const, t: p.name, d: join(personTitle(p, lang), c.ui.countries[p.country]), u: href(lang, 'team'), m: c.ui.countries[p.country] })),

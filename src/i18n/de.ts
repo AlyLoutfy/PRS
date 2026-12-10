@@ -1,18 +1,32 @@
 // German (Swiss) interface texts: menus, labels for assistive technology, search, form messages, legal
 // headings. The page content (texts and pictures) is edited in Sanity and read at build time (src/cms/site.ts).
 // Swiss orthography: "ss" instead of "ß".
+import type { PageSlug } from './config';
+
+/** a link of the menu (nav.groups) */
+export interface NavLink {
+  label: string;
+  page: PageSlug;
+  hash?: string;
+  /** indented and smaller, under the link before it, which shows a chevron */
+  sub?: boolean;
+  /** shown only while the event is switched on (Studio: "Upcoming event") */
+  event?: boolean;
+}
+export interface NavGroup { title: string; page: PageSlug; links: NavLink[] }
 
 const de = {
-  code: 'de',
   htmlLang: 'de-CH',
   name: 'Deutsch',
-  meta: { siteName: 'PRS Prime Re Solutions' },
-  // not in Figma: labels for assistive technology, search, version switch
+  /** the name of the site and, in the imprint and the footer, of the company */
+  meta: { siteName: 'PRS Prime Re Solutions', company: 'PRS Prime Re Solutions AG' },
+  // not in Figma: labels for assistive technology, the search
   ui: {
     skip: 'Zum Inhalt springen',
     home: 'Startseite',
     language: 'Sprache',
     menu: 'Menü',
+    mainMenu: 'Hauptmenü',
     menuOpen: 'Menü öffnen',
     menuClose: 'Menü schliessen',
     search: 'Suche',
@@ -20,6 +34,10 @@ const de = {
     searchClose: 'Suche schliessen',
     searchPlaceholder: 'Website durchsuchen …', // Figma "Search" (3 Dec, evening)
     searchEmpty: 'Keine Treffer für',
+    /** the number of results, for screen readers: one, several ({n}) */
+    searchCount: ['1 Treffer', '{n} Treffer'],
+    /** quotation marks around a search term */
+    quotes: ['«', '»'],
     groups: { pages: 'Seiten', news: 'Aktuelles', courses: 'Lehrplan', people: 'Team' },
     prev: 'Zurück',
     next: 'Weiter',
@@ -29,7 +47,6 @@ const de = {
     facts: 'PRS in Zahlen',
     news: 'Aktuelles',
     close: 'Schliessen',
-    version: 'Version',
     countries: { ch: 'Schweiz', si: 'Slowenien', mx: 'Mexiko', pe: 'Peru', ec: 'Ecuador' },
     format: { workshop: 'Workshop', seminar: 'Seminar', hours: 'Stunden' },
     figure: 'Abb.',
@@ -40,15 +57,13 @@ const de = {
     placeholder: 'Bild folgt',
   },
   nav: {
-    expertise: 'Expertise',
-    about: 'Über uns',
     contact: 'Kontakt',
     // the link to a section's own page beside its title in the desktop drop-down (Figma, 9 Dec, 23:47 UTC)
     overview: 'Übersicht',
     // Figma "Drop-down Expertise", "Drop-down Über uns" and "Phone Drop-down": each section's title leads to its page.
     // `sub`: indented, smaller (16 px) under the link before it, which shows a chevron; "Veranstaltung" leads to the
     // event at the end of the home page (only while the event is shown). "PRS Academy" leads to the Academy section of
-    // the Expertise page, "PRS Academy kennenlernen" to the Academy page.
+    // the Expertise page, "PRS Academy kennenlernen" to the Academy page. The bar's sections are these groups too.
     groups: [
       {
         title: 'Expertise',
@@ -71,17 +86,16 @@ const de = {
           { label: 'Veranstaltung', page: '', hash: 'aktuelles', sub: true, event: true },
         ],
       },
-    ],
+    ] satisfies NavGroup[],
   },
   footer: {
     imprint: 'Impressum',
     privacy: 'Datenschutz',
     credits: 'Bildnachweis',
     linkedin: 'PRS auf LinkedIn',
-    copyright: '© 2026 PRS Prime Re Solutions AG',
   },
   // subject line of the e-mail the enquiry buttons open
-  mail: { subject: 'Anfrage', event: 'Veranstaltung', general: 'Allgemeine Anfrage' },
+  mail: { subject: 'Anfrage', event: 'Veranstaltung' },
   // labels for screen readers on the team page: "Lebenslauf von <name>", "E-Mail an <name>"
   // the filter above the portraits (Figma "Filter", 8 Dec): its three choices are icons, named here for screen readers and tooltips
   team: { cvOf: 'Lebenslauf von', emailTo: 'E-Mail an', filter: 'Filter', order: 'Reihenfolge', random: 'Zufällige Reihenfolge', az: 'Alphabetisch (A–Z)', byCountry: 'Nach Land' },
@@ -126,13 +140,11 @@ const de = {
   },
   // the news page and the posts (the posts themselves are not translated; their language is set in Sanity)
   news: {
-    locale: 'de-CH',
-    read: 'Mehr lesen',
     more: 'Weitere Beiträge',
     categories: { news: 'Aktuelles', interviews: 'Interviews', publications: 'Publikationen', workshops: 'Workshops' },
     empty: 'Zurzeit gibt es keine Beiträge.',
   },
-  notFound: { title: 'Seite nicht gefunden', text: 'Diese Seite gibt es nicht (mehr).', cta: 'Zur Startseite' },
+  notFound: { title: 'Seite nicht gefunden', cta: 'Zur Startseite' },
 };
 
 /** the interface texts; the page content is typed in src/cms/site.ts (Copy) */

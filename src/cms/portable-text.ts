@@ -2,6 +2,7 @@
 // exactly what the Studio offers (studio/schemaTypes/fields.ts, localeBlock; studio/schemaTypes/news.ts for the
 // news posts, which add a second subheading level, passages marked as another language, and pictures, galleries,
 // videos and files, rendered by the caller through `custom`).
+import { esc, safeHref } from '../lib/html';
 
 export interface Span { _type: 'span'; text: string; marks?: string[] }
 export interface Block {
@@ -18,9 +19,9 @@ export interface Block {
 export interface RenderOptions {
   /** HTML for a block that is not text (a picture, a gallery …); nothing for unknown types */
   custom?: (block: Block) => string | undefined;
+  /** the HTML level of the Studio's first subheading level: 2 (default), or 3 where the text sits under an h2 */
+  headingLevel?: 2 | 3;
 }
-
-export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 /** the language of the whole block, when every span carries the same "language" mark */
 function blockLanguage(block: Block): { key: string; lang: string } | undefined {
@@ -41,9 +42,11 @@ function inline(block: Block, skip?: string): string {
         else if (mark === 'em') html = `<em>${html}</em>`;
         else {
           const def = defs.get(mark);
-          if (def?._type === 'link' && def.href) {
-            const external = /^https?:/.test(def.href);
-            html = `<a href="${esc(def.href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${html}</a>`;
+          // a link of an unsafe kind (javascript: …) stays plain text
+          const href = def?._type === 'link' ? safeHref(def.href) : undefined;
+          if (href) {
+            const external = /^https?:/i.test(href);
+            html = `<a href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${html}</a>`;
           } else if (def?._type === 'language' && def.lang) html = `<span lang="${esc(def.lang)}">${html}</span>`;
         }
       }
@@ -53,6 +56,7 @@ function inline(block: Block, skip?: string): string {
 }
 
 export function renderPortableText(blocks: Block[], options: RenderOptions = {}): string {
+  const h = options.headingLevel ?? 2;
   let html = '';
   let list: 'ul' | 'ol' | null = null;
   for (const b of blocks) {
@@ -74,9 +78,10 @@ export function renderPortableText(blocks: Block[], options: RenderOptions = {})
         list = tag;
       }
       html += `<li${attr}>${content}</li>`;
-    } else if (b.style === 'h2') html += `<h2 class="h4"${attr}>${content}</h2>`;
-    else if (b.style === 'h3') html += `<h3 class="h4"${attr}>${content}</h3>`;
-    else html += `<p${attr}>${content}</p>`;
+    } else if (b.style === 'h2' || b.style === 'h3') {
+      const level = b.style === 'h2' ? h : h + 1;
+      html += `<h${level} class="h4"${attr}>${content}</h${level}>`;
+    } else html += `<p${attr}>${content}</p>`;
   }
   if (list) html += `</${list}>`;
   return html;

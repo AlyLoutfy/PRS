@@ -1,7 +1,9 @@
 ---
 // Impressum, Datenschutz, Bildnachweis — not in Figma; set in the design's "Einleitung" style. The imprint and
-// privacy texts come from Sanity ("Impressum & Datenschutz"); while they are empty, a note says the text will
-// follow. The picture credits list the photographer (Sanity: "Allgemein") and every painting on the site.
+// privacy texts come from the Studio ("Imprint & privacy"); while they are empty, a note says the text will follow.
+// The imprint opens with the company and its head office (the first of the Studio's "Offices", whose first address
+// line, its short name «PRS», gives way to the company's full name). The picture credits list the photographer
+// (Studio: "General settings") and every painting on the site.
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import { getContent, staticLangPaths, type Locale } from '../../i18n';
@@ -14,14 +16,14 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 const l = c.legal;
-const hq = offices[0];
+const hq = offices.at(0);
 ---
 <Base lang={lang} page="legal" title={l.title}>
   <Intro label={l.title} labelTag="h1">
     <div class="prose">
       <h2 class="h2" id="impressum">{l.imprint}</h2>
-      <p>PRS Prime Re Solutions AG<br />{hq.address?.slice(1).join(', ')}<br />{hq.country?.[lang]}</p>
-      <p><a href={telHref(hq.phone)}>T {hq.phone}</a><br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+      <p>{c.meta.company}{hq?.address && <><br />{hq.address.slice(1).join(', ')}</>}{hq?.country && <><br />{hq.country[lang]}</>}</p>
+      <p>{hq?.phone && <><a href={telHref(hq.phone)}>T {hq.phone}</a><br /></>}<a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
       {l.imprintHtml ? <Fragment set:html={l.imprintHtml} /> : <p class="note">{l.placeholder}</p>}
       <h2 class="h2" id="datenschutz">{l.privacy}</h2>
       {l.privacyHtml ? <Fragment set:html={l.privacyHtml} /> : <p class="note">{l.placeholder}</p>}
@@ -29,7 +31,8 @@ const hq = offices[0];
       {site.settings.photoCredit && <p>{l.photos}: {site.settings.photoCredit}</p>}
       <p>{l.paintings} ({l.paintingsNote})</p>
       <ol>
-        {l.artworks.map((a) => <li>{a.artist}, <i>{a.title}</i>, {a.year} — {a.collection}</li>)}
+        {/* "Artist, Title, Year — Collection", leaving out what is not filled in */}
+        {l.artworks.map((a) => <li>{[a.artist, a.title && <i>{a.title}</i>, a.year].filter(Boolean).map((part, i) => <>{i > 0 && ', '}{part}</>)}{a.collection && ` — ${a.collection}`}</li>)}
       </ol>
     </div>
   </Intro>

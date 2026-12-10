@@ -30,8 +30,10 @@ src/
 ├── scripts/            behaviour (main.ts), the enquiry form (form.ts), the service illustrations (illustrations.ts)
 ├── cms/                the build-time Sanity loader (site.ts) and Portable Text to HTML (portable-text.ts)
 ├── content.ts, data/   the loaded content as the pages use it (team, courses, offices, clients, news)
-├── i18n/               interface texts in de, en and es (menus, labels, form messages) and the URL helpers
-└── lib/                base-path URLs (url.ts), section spacing (space.ts), the search index (search.ts)
+├── i18n/               the languages (config.ts), interface texts in de, en and es (menus, labels, form messages)
+│                       and the URL helpers (index.ts)
+└── lib/                base-path URLs (url.ts), section spacing (space.ts), the search index (search.ts),
+                        HTML escaping and safe links (html.ts), digit grouping (format.ts)
 public/                 logo, favicon, share picture; fonts/ is filled at build time and never committed
 studio/                 the Sanity Studio: content model (schemaTypes/) and menu (structure.ts)
 tools/

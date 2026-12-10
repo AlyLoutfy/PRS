@@ -2,15 +2,15 @@
 import type { Interface } from './de';
 
 const en: Interface = {
-  code: 'en',
   htmlLang: 'en',
   name: 'English',
-  meta: { siteName: 'PRS Prime Re Solutions' },
+  meta: { siteName: 'PRS Prime Re Solutions', company: 'PRS Prime Re Solutions AG' },
   ui: {
     skip: 'Skip to content',
     home: 'Home',
     language: 'Language',
     menu: 'Menu',
+    mainMenu: 'Main menu',
     menuOpen: 'Open menu',
     menuClose: 'Close menu',
     search: 'Search',
@@ -18,6 +18,8 @@ const en: Interface = {
     searchClose: 'Close search',
     searchPlaceholder: 'Search the website …',
     searchEmpty: 'No results for',
+    searchCount: ['1 result', '{n} results'],
+    quotes: ['“', '”'],
     groups: { pages: 'Pages', news: 'News', courses: 'Curriculum', people: 'Team' },
     prev: 'Previous',
     next: 'Next',
@@ -27,7 +29,6 @@ const en: Interface = {
     facts: 'PRS in figures',
     news: 'News',
     close: 'Close',
-    version: 'Version',
     countries: { ch: 'Switzerland', si: 'Slovenia', mx: 'Mexico', pe: 'Peru', ec: 'Ecuador' },
     format: { workshop: 'Workshop', seminar: 'Seminar', hours: 'hours' },
     figure: 'Fig.',
@@ -38,8 +39,6 @@ const en: Interface = {
     placeholder: 'Picture to follow',
   },
   nav: {
-    expertise: 'Expertise',
-    about: 'About us',
     contact: 'Contact',
     overview: 'Overview',
     groups: [
@@ -71,9 +70,8 @@ const en: Interface = {
     privacy: 'Privacy',
     credits: 'Image credits',
     linkedin: 'PRS on LinkedIn',
-    copyright: '© 2026 PRS Prime Re Solutions AG',
   },
-  mail: { subject: 'Enquiry', event: 'Event', general: 'General enquiry' },
+  mail: { subject: 'Enquiry', event: 'Event' },
   // labels for screen readers on the team page: "CV of <name>", "Email <name>"
   team: { cvOf: 'CV of', emailTo: 'Email', filter: 'Filter', order: 'Order', random: 'Random order', az: 'Alphabetical (A–Z)', byCountry: 'By country' },
   form: {
@@ -114,13 +112,11 @@ const en: Interface = {
     paintingsNote: 'All paintings are in the public domain.',
   },
   news: {
-    locale: 'en-GB',
-    read: 'Read more',
     more: 'More news',
     categories: { news: 'News', interviews: 'Interviews', publications: 'Publications', workshops: 'Workshops' },
     empty: 'There are no posts at the moment.',
   },
-  notFound: { title: 'Page not found', text: 'This page does not exist or is no longer available.', cta: 'Go to the home page' },
+  notFound: { title: 'Page not found', cta: 'Go to the home page' },
 };
 
 export default en;

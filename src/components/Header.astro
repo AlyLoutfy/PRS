@@ -13,7 +13,9 @@
 // the menu is open.
 import Icon from './Icon.astro';
 import { getContent, href, locales, type Locale, type PageSlug } from '../i18n';
+import type { NavGroup, NavLink } from '../i18n/de';
 import { withBase } from '../lib/url';
+import { jsonScript } from '../lib/html';
 
 interface Props {
   lang: Locale;
@@ -24,29 +26,30 @@ interface Props {
 const { lang, page, alternates } = Astro.props;
 const c = getContent(lang);
 
-type NavLink = { label: string; page: string; hash?: string; sub?: boolean; event?: boolean };
 // "Veranstaltung" only while the event is shown (it leads to the event at the end of the home page)
-const linksOf = (g: (typeof c.nav.groups)[number]) => (g.links as NavLink[]).filter((l) => !l.event || c.event.show);
+const linksOf = (g: NavGroup) => g.links.filter((l) => !l.event || c.event.show);
 // the link of the page you are on, for screen readers (aria-current; no visible mark: the links do not move and the
 // Figma frames show none)
 const isCurrent = (l: NavLink) => !l.hash && l.page === page;
-// the bar's sections: "page" on the section's own page, "true" on the pages under it
-const sectionCurrent = (section: PageSlug, under: PageSlug[]) =>
-  page === section ? 'page' : under.includes(page) ? 'true' : undefined;
+// the bar's sections: "page" on the section's own page, "true" on the pages its menu leads to
+const sectionCurrent = (g: NavGroup) => (page === g.page ? 'page' : g.links.some(isCurrent) ? 'true' : undefined);
 const languages = locales.map((l) => ({ code: l, name: getContent(l).name, href: alternates?.[l] ?? href(l, page) }));
 
 // search: the labels and the address of the index, which the search loads when it first opens (src/lib/search.ts)
-const searchData = JSON.stringify({ groups: c.ui.groups, empty: c.ui.searchEmpty, src: withBase(`/${lang}/search.json`) });
+const searchData = jsonScript({
+  groups: c.ui.groups, empty: c.ui.searchEmpty, count: c.ui.searchCount, quotes: c.ui.quotes, src: withBase(`/${lang}/search.json`),
+});
 ---
 <header class="site-header" data-header>
   <div class="bar">
-    <a class="bar__logo" href={href(lang)} aria-label={`PRS Prime Re Solutions – ${c.ui.home}`}>
+    <a class="bar__logo" href={href(lang)} aria-label={`${c.meta.siteName} – ${c.ui.home}`}>
       <img src={withBase('/brand/prs-logo.png')} alt="PRS" width="83" height="30" />
     </a>
 
-    <nav class="bar__nav" aria-label={c.ui.menu}>
-      <a href={href(lang, 'expertise')} data-section-toggle="expertise" aria-current={sectionCurrent('expertise', ['academy', 'curriculum'])}>{c.nav.expertise}</a>
-      <a href={href(lang, 'about')} data-section-toggle="about" aria-current={sectionCurrent('about', ['team', 'news'])}>{c.nav.about}</a>
+    <nav class="bar__nav" aria-label={c.ui.mainMenu}>
+      {c.nav.groups.map((g) => (
+        <a href={href(lang, g.page)} data-section-toggle={g.page} aria-current={sectionCurrent(g)}>{g.title}</a>
+      ))}
     </nav>
 
     <div class="bar__tools">
@@ -84,14 +87,14 @@ const searchData = JSON.stringify({ groups: c.ui.groups, empty: c.ui.searchEmpty
       {c.nav.groups.map((g) => (
         <div class="menu__col" data-section={g.page}>
           <div class="menu__head">
-            <p class="menu__title"><a href={href(lang, g.page as PageSlug)}>{g.title}</a></p>
-            <a class="menu__overview" href={href(lang, g.page as PageSlug)}><span>{c.nav.overview}</span><Icon name="caret-right" /></a>
+            <p class="menu__title"><a href={href(lang, g.page)}>{g.title}</a></p>
+            <a class="menu__overview" href={href(lang, g.page)}><span>{c.nav.overview}</span><Icon name="caret-right" /></a>
           </div>
           <span class="line"></span>
           <ul class="menu__links">
             {linksOf(g).map((l, i, links) => (
               <li class:list={[{ menu__sub: l.sub }]}>
-                <a href={href(lang, l.page as PageSlug, l.hash)} aria-current={isCurrent(l) ? 'page' : undefined}>
+                <a href={href(lang, l.page, l.hash)} aria-current={isCurrent(l) ? 'page' : undefined}>
                   {l.label}
                   {!l.sub && links[i + 1]?.sub && <Icon name="caret-down" class="menu__caret" />}
                 </a>
@@ -107,12 +110,27 @@ const searchData = JSON.stringify({ groups: c.ui.groups, empty: c.ui.searchEmpty
     <div class="search__bar">
       <div class="search__field">
         <Icon name="search" />
-        <label class="sr-only" for="search-q">{c.ui.search}</label>
-        <input id="search-q" type="search" placeholder={c.ui.searchPlaceholder} autocomplete="off" spellcheck="false" enterkeyhint="search" data-search-input />
+        <label class="sr-only" id="search-label" for="search-q">{c.ui.search}</label>
+        <input
+          id="search-q"
+          type="search"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="search-results"
+          placeholder={c.ui.searchPlaceholder}
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          data-search-input
+        />
       </div>
       <button class="icon-btn search__close" type="button" data-search-close aria-label={c.ui.searchClose}><Icon name="cross" /></button>
     </div>
-    <div class="search__results" data-search-results aria-live="polite"></div>
+    {/* the results (while there are any, a list of options named by the field's label: main.ts), and their number for
+        screen readers */}
+    <div class="search__results" id="search-results" data-search-results></div>
+    <p class="sr-only" role="status" data-search-status></p>
     <script type="application/json" data-search-index set:html={searchData} />
   </div>
 </header>

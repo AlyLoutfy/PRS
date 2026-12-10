@@ -8,6 +8,7 @@ import Painting from '../../components/Painting.astro';
 import Button from '../../components/Button.astro';
 import { spaceStyle } from '../../lib/space';
 import { getContent, href, staticLangPaths, type Locale } from '../../i18n';
+import type { AboutCta } from '../../cms/site';
 
 export function getStaticPaths() {
   return staticLangPaths();
@@ -15,7 +16,7 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 const a = c.about;
-const ctas: Record<'academy' | 'team' | 'overview' | 'news', { href: string; label: string; attrs?: Record<string, string> }> = {
+const ctas: Record<AboutCta, { href: string; label: string }> = {
   academy: { href: href(lang, 'academy'), label: c.buttons.academyPrs },
   team: { href: href(lang, 'team'), label: c.buttons.team },
   overview: { href: href(lang, 'expertise'), label: c.buttons.overview },
@@ -35,7 +36,7 @@ const ctas: Record<'academy' | 'team' | 'overview' | 'news', { href: string; lab
           <h2 class="h4">{card.title}</h2>
           <Painting painting={card.painting} />
           <p class="card__text">{card.text}</p>
-          {card.cta && <Button class="card__cta" href={ctas[card.cta].href} label={ctas[card.cta].label} {...ctas[card.cta].attrs} />}
+          {card.cta && <Button class="card__cta" {...ctas[card.cta]} />}
         </article>
       ))}
     </div>

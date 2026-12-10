@@ -8,7 +8,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import EventBanner from '../components/EventBanner.astro';
 import Icon from '../components/Icon.astro';
-import { getContent, href, locales, type Locale, type PageSlug } from '../i18n';
+import { defaultLocale, getContent, href, locales, type Locale, type PageSlug } from '../i18n';
 import { withBase } from '../lib/url';
 
 // Fonts: the design's Suisse Intl (300, 400, 600) and SangBleu Republic Book (450), self-hosted from public/fonts
@@ -43,14 +43,18 @@ interface Props {
   alternates?: Record<Locale, string>;
   /** the picture shown when a link to the page is shared (default: public/og.jpg) */
   image?: string;
+  /** the 404 page: served at any missing address, so it names no address of its own or in other languages */
+  notFound?: boolean;
 }
-const { lang, page, title, description, offices = true, preload = [], alternates, image } = Astro.props;
+const { lang, page, title, description, offices = true, preload = [], alternates, image, notFound = false } = Astro.props;
 const pageHref = (l: Locale) => alternates?.[l] ?? href(l, page);
 const c = getContent(lang);
 const fullTitle = page === '' ? `${c.meta.siteName} — ${title}` : `${title} — ${c.meta.siteName}`;
 const desc = description ?? c.meta.description;
 const site = Astro.site;
 const abs = (path: string) => (site ? new URL(path, site).href : undefined);
+// the page's own address and its other languages (not on the 404 page)
+const addressed = site && !notFound;
 ---
 <!doctype html>
 <html lang={c.htmlLang}>
@@ -82,14 +86,14 @@ const abs = (path: string) => (site ? new URL(path, site).href : undefined);
     <meta property="og:site_name" content={c.meta.siteName} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
-    {site && <meta property="og:url" content={abs(pageHref(lang))} />}
+    {addressed && <meta property="og:url" content={abs(pageHref(lang))} />}
     {site && <meta property="og:image" content={abs(image ?? withBase('/og.jpg'))} />}
     <meta name="twitter:card" content="summary_large_image" />
-    {site && <link rel="canonical" href={abs(pageHref(lang))} />}
-    {site && locales.map((l) => <link rel="alternate" hreflang={l} href={abs(pageHref(l))} />)}
-    {site && <link rel="alternate" hreflang="x-default" href={abs(pageHref('de'))} />}
+    {addressed && <link rel="canonical" href={abs(pageHref(lang))} />}
+    {addressed && locales.map((l) => <link rel="alternate" hreflang={l} href={abs(pageHref(l))} />)}
+    {addressed && <link rel="alternate" hreflang="x-default" href={abs(pageHref(defaultLocale))} />}
   </head>
-  <body data-page={page || 'home'} id="top">
+  <body>
     <div class="intro-screen" data-intro aria-hidden="true" style={`--logo:url(${withBase('/brand/prs-logo-intro.png')})`}>
       <span class="intro-screen__logo"><span class="intro-screen__a"></span><span class="intro-screen__b"></span><span class="intro-screen__word"></span></span>
     </div>

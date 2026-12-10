@@ -11,13 +11,14 @@
 // See README, "Enquiry form".
 import { getContent, href, type Locale } from '../i18n';
 import { EMAIL } from '../data/offices';
+import { jsonScript } from '../lib/html';
 
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const c = getContent(lang);
 const f = c.form;
 const endpoint = (import.meta.env.PUBLIC_LEAD_ENDPOINT as string | undefined) || '';
-const strings = JSON.stringify({ ...f, address: EMAIL, subject: c.mail.subject }).replace(/</g, '\\u003c');
+const strings = jsonScript({ ...f, address: EMAIL, subject: c.mail.subject });
 ---
 <form
   class="form"

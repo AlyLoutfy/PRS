@@ -22,7 +22,7 @@ const c = getContent(lang);
           <p class="office__lines">
             {o.address && o.address.map((l) => <>{l}<br /></>)}
             {o.country && <>{o.country[lang]}<br /></>}
-            <a href={telHref(o.phone)}>T {o.phone}</a>
+            {o.phone && <a href={telHref(o.phone)}>T {o.phone}</a>}
             {i === 0 && <><br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></>}
           </p>
         </div>
@@ -32,7 +32,7 @@ const c = getContent(lang);
 )}
 <footer class="footer">
   <div class="footer__row">
-    <p class="footer__copy"><span>©</span> 2026 PRS Prime Re Solutions AG</p>
+    <p class="footer__copy">© 2026 {c.meta.company}</p>
     <nav class="footer__links" aria-label={c.legal.title}>
       <a href={href(lang, 'legal', 'impressum')}>{c.footer.imprint}</a>
       <a href={href(lang, 'legal', 'datenschutz')}>{c.footer.privacy}</a>

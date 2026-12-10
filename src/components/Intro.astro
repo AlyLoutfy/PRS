@@ -9,17 +9,16 @@ interface Props {
   space?: Space;
   /** label at 20 px (H3) instead of 18 px, as on "Anfrage" */
   largeLabel?: boolean;
-  red?: boolean;
   id?: string;
   /** "Tailored Thinking": label 20 px on iPad and phone */
   tailored?: boolean;
 }
-const { label, labelTag = 'h2', space = { d: [120, 180], p: [100, 140] }, largeLabel = false, red = false, id, tailored = false } = Astro.props;
+const { label, labelTag = 'h2', space = { d: [120, 180], p: [100, 140] }, largeLabel = false, id, tailored = false } = Astro.props;
 const Tag = labelTag;
 ---
 <section class:list={['intro sp gutter', { 'intro--tailored': tailored }]} style={spaceStyle(space)} id={id}>
   <div class="intro__row">
-    <Tag class:list={['intro__label', { 'intro__label--20': largeLabel, 'is-red': red }]}>{label}</Tag>
+    <Tag class:list={['intro__label', { 'intro__label--20': largeLabel }]}>{label}</Tag>
     <div class="intro__body"><slot /></div>
   </div>
 </section>

@@ -1,15 +1,13 @@
 import de from './de';
 import en from './en';
 import es from './es';
+import { defaultLocale, intlLocale, locales, type Locale, type PageSlug } from './config';
 import { withBase } from '../lib/url';
 import { site } from '../content';
 import type { Interface } from './de';
 import type { Copy } from '../cms/site';
 
-export const locales = ['de', 'en', 'es'] as const;
-export type Locale = (typeof locales)[number];
-/** German is the default language: "/" opens /de/. */
-export const defaultLocale: Locale = 'de';
+export { defaultLocale, locales, type Locale, type PageSlug };
 
 /** Interface texts (src/i18n) and page content (Sanity) of one language. */
 export type Content = Interface & Copy;
@@ -35,12 +33,9 @@ export function getContent(lang: string | undefined): Content {
   return dictionaries[(lang as Locale) ?? defaultLocale] ?? dictionaries[defaultLocale];
 }
 
-/** Page slugs are shared across languages, so the language switch maps 1:1. */
-export type PageSlug = '' | 'expertise' | 'academy' | 'curriculum' | 'about' | 'team' | 'news' | 'contact' | 'legal';
-
 export function href(lang: Locale, page: PageSlug = '', hash?: string): string {
   const path = withBase(`/${lang}/${page ? `${page}/` : ''}`);
-  return hash ? `${path}#${hash}` : path;
+  return hash ? `${path}#${encodeURIComponent(hash)}` : path;
 }
 
 /** a news post's page: /<lang>/news/<web address>/ (the same post in every language) */
@@ -50,7 +45,7 @@ export function newsHref(lang: Locale, slug: string): string {
 
 /** a date as the site's language writes it, e.g. "8. Juni 2026", "8 June 2026", "8 de junio de 2026" */
 export function formatDate(lang: Locale, iso: string): string {
-  return new Intl.DateTimeFormat(getContent(lang).news.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' }).format(new Date(iso));
+  return new Intl.DateTimeFormat(intlLocale[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' }).format(new Date(iso));
 }
 
 export function staticLangPaths() {

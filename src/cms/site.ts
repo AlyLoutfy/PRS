@@ -7,15 +7,15 @@
 // Only published content is read, without a token (the dataset is public). A failed request stops the build, so
 // a deployment never goes out with missing content; the previous one stays online.
 import { getImage } from 'astro:assets';
-import { renderPortableText, portableTextToPlain, esc, type Block } from './portable-text';
+import { renderPortableText, portableTextToPlain, type Block } from './portable-text';
+import { esc, safeHref } from '../lib/html';
+import { isLocale, intlLocale, type Locale } from '../i18n/config';
 
-export const PROJECT_ID = 'd4iofbqd';
-export const DATASET = 'production';
+const PROJECT_ID = 'd4iofbqd';
+const DATASET = 'production';
 const API = `https://${PROJECT_ID}.api.sanity.io/v2025-02-19/data/query/${DATASET}`;
 const DOCUMENTS = ['settings', 'home', 'expertise', 'about', 'team', 'academy', 'curriculum', 'contact', 'legal', 'event', 'testimonials', 'clients', 'offices'] as const;
 
-export type Locale = 'de' | 'en' | 'es';
-export const LOCALES: Locale[] = ['de', 'en', 'es'];
 type Localized<T = string> = Record<Locale, T>;
 
 /* ------------------------------------------------------------------------------------------- output types */
@@ -25,6 +25,10 @@ export interface Img { src: string; srcset: string; width: number; height: numbe
 export interface HeroImg { desktop: Img; ipad: Img; phone: Img }
 export const SLIDE_LINKS = ['academy', 'expertise', 'about', 'team', 'curriculum', 'contact'] as const;
 export type SlideLink = (typeof SLIDE_LINKS)[number];
+/** the pages an About card's button can lead to (Sanity «Button») */
+const ABOUT_CTAS = ['academy', 'team', 'overview', 'news'] as const;
+export type AboutCta = (typeof ABOUT_CTAS)[number];
+const oneOf = <T extends string>(list: readonly T[], v: unknown): T | undefined => (list as readonly unknown[]).includes(v) ? (v as T) : undefined;
 /** photograph next to a text: landscape crop, the portrait crop the iPad layout uses, and the phone's wider crop */
 export interface PhotoImg { landscape: Img; portrait: Img; phone: Img }
 export interface Painting { img: Img; title: string; artist: string; year: string; collection: string; caption: string }
@@ -33,10 +37,10 @@ export interface Copy {
   meta: { description: string };
   buttons: Record<'more' | 'academy' | 'academyPrs' | 'team' | 'overview' | 'news' | 'academyFull' | 'reviews' | 'curriculum' | 'workshop' | 'seminar' | 'enquiry' | 'course', string>;
   testimonials: { quote: string; by: string }[];
-  event: { show: boolean; end: string; label: string; date: string; title: string; text: string; meta: string[]; image?: Img };
+  event: { show: boolean; label: string; date: string; title: string; text: string; meta: string[]; image?: Img };
   home: {
     title: string;
-    /** link: the page the slide's text opens (Sanity «Text führt zu»; none: no link) */
+    /** link: the page the slide's text opens (Studio: «Text links to»; none: no link) */
     slides: { title: string; sub: string; image: HeroImg; link?: SlideLink }[];
     intro: { label: string; text: string };
     stats: { value: number; suffix: string; label: string }[];
@@ -58,29 +62,30 @@ export interface Copy {
   about: {
     title: string;
     intro: { label: string; text: string };
-    cards: { key: string; title: string; text: string; painting: Painting; cta?: 'academy' | 'team' | 'overview' | 'news' }[];
+    cards: { key: string; title: string; text: string; painting: Painting; cta?: AboutCta }[];
   };
-  team: { title: string; label: string; text: string; cv: string; email: string };
+  team: { title: string; label: string; text: string };
   academy: {
     title: string;
     intro: { label: string; text: string };
     stats: { value: number; suffix: string; label: string }[];
     offer: string;
     formats: { key: 'workshop' | 'seminar'; title: string; text: string; image?: Img }[];
-    curriculum: { title: string; label: string; text: string };
+    curriculum: { title: string; text: string };
     enquiry: { label: string; text: string };
   };
   curriculum: { title: string; label: string; text: string; enquiry: { label: string; text: string } };
   contact: { title: string };
   form: { label: string; intro: string };
-  legal: { title: string; imprintHtml: string; privacyHtml: string; artworks: Painting[] };
+  /** the imprint and privacy policy as HTML for the page and as plain text for the search; empty while not written */
+  legal: { title: string; imprintHtml: string; privacyHtml: string; imprintText: string; privacyText: string; artworks: Painting[] };
 }
 
 export type CountryKey = 'ch' | 'si' | 'mx' | 'pe' | 'ec';
-export interface Person { key: string; name: string; title: Localized; country: CountryKey; photo?: Img; email: string; linkedin?: string }
+export interface Person { name: string; title: Localized; country: CountryKey; photo?: Img; email: string; linkedin?: string }
 export interface Course { id: string; format: 'workshop' | 'seminar'; hours: number; title: Localized; text: Localized }
-export interface Office { key: string; name: Localized; address?: string[]; country?: Localized; phone: string }
-export interface Client { key: string; name: string; logo: Img; scale: number }
+export interface Office { name: Localized; address?: string[]; country?: Localized; phone?: string }
+export interface Client { name: string; logo: Img; scale: number }
 
 export interface Site {
   copy: Record<Locale, Copy>;
@@ -217,7 +222,7 @@ async function hero(slide: Doc, assets: Map<string, Asset>): Promise<HeroImg> {
     render(slide.imageTablet?.asset ? slide.imageTablet : uncropped, assets, HERO.ipad),
     render(slide.imagePhone?.asset ? slide.imagePhone : uncropped, assets, HERO.phone),
   ]);
-  if (!desktop || !ipad || !phone) throw new Error('A slide on the Startseite has no photo.');
+  if (!desktop || !ipad || !phone) throw new Error('A picture of Home page › Rotating pictures has no photo.');
   return { desktop, ipad, phone };
 }
 
@@ -253,9 +258,10 @@ async function build(): Promise<Site> {
   const assets = await loadAssets(list);
 
   // pictures (the same files for every language)
-  const slides = await Promise.all((d.home.slides ?? []).map((s: Doc) => hero(s, assets)));
-  const method = await photo(d.home.method ?? {}, assets, 'Startseite, «Text und Foto («Genau in der Methode»)»');
-  const audience = await photo(d.home.audience ?? {}, assets, 'Startseite, «Text und Foto («Für alle, die Risiken tragen»)»');
+  if (!d.home.slides?.length) throw new Error('The home page has no rotating pictures (Home page › Rotating pictures).');
+  const slides = await Promise.all((d.home.slides as Doc[]).map((s) => hero(s, assets)));
+  const method = await photo(d.home.method ?? {}, assets, 'Home page › Text and photo (“Precise in method …”)');
+  const audience = await photo(d.home.audience ?? {}, assets, 'Home page › Text and photo (“For everyone who carries …”)');
   const cardImg = (v: Doc | undefined) => render(v?.image, assets, CARD_WIDE);
   const [practiceImg, sharedImg, workshopImg, seminarImg, eventImg] = await Promise.all([
     cardImg(d.home.approach?.practice), cardImg(d.home.approach?.shared),
@@ -263,16 +269,18 @@ async function build(): Promise<Site> {
   ]);
   const ex = d.expertise;
   const [practiceArt, sharedArt, academyArt] = await Promise.all([
-    painting(ex.approach?.practice?.painting, assets, 'Expertise, «Unsere Arbeitsweise», Karte links'),
-    painting(ex.approach?.shared?.painting, assets, 'Expertise, «Unsere Arbeitsweise», Karte rechts'),
-    painting(ex.academy?.card?.painting, assets, 'Expertise, Karte «PRS Academy»'),
+    painting(ex.approach?.practice?.painting, assets, 'Expertise › How we work › Left card'),
+    painting(ex.approach?.shared?.painting, assets, 'Expertise › How we work › Right card'),
+    painting(ex.academy?.card?.painting, assets, 'Expertise › PRS Academy › Card'),
   ]);
   const aboutCards: Doc[] = d.about.cards ?? [];
-  const aboutArt = await Promise.all(aboutCards.map((c) => painting(c.painting, assets, `Über uns, Karte «${c.title?.de ?? ''}»`)));
+  const aboutArt = await Promise.all(aboutCards.map((c) => painting(c.painting, assets, `About us › Cards › «${c.title?.de ?? ''}»`)));
   const members: Doc[] = d.team.members ?? [];
   const portraits = await Promise.all(members.map((m) => render(m.photo, assets, PORTRAIT)));
   const logos = await Promise.all((d.clients.items ?? []).map((c: Doc) => render(c.logo, assets, LOGO)));
 
+  // A group of fields left empty in the Studio is missing in the data: its texts are then empty on the page (as any
+  // empty text), hence the `?.` below.
   const copy = (lang: Locale): Copy => {
     const L = (v: unknown) => localize(v, lang);
     const h = d.home;
@@ -284,7 +292,6 @@ async function build(): Promise<Site> {
       testimonials: (d.testimonials.items ?? []).map((t: Doc) => ({ quote: L(t.quote), by: L(t.by) })),
       event: {
         show: d.event.show !== false,
-        end: d.event.end,
         label: L(d.event.label),
         date: L(d.event.date),
         title: L(d.event.title),
@@ -301,34 +308,34 @@ async function build(): Promise<Site> {
         intro: L(h.intro),
         stats: (h.stats ?? []).map((s: Doc) => ({ value: s.value, suffix: s.suffix ?? '', label: L(s.label) })),
         services: L(h.services),
-        method: { title: L(h.method.title), text: L(h.method.text), alt: L(h.method.alt), image: method },
-        trio: (['models', 'products', 'standards'] as const).map((key) => ({ key, title: L(h.trio[key].title), text: L(h.trio[key].text) })),
+        method: { title: L(h.method?.title), text: L(h.method?.text), alt: L(h.method?.alt), image: method },
+        trio: (['models', 'products', 'standards'] as const).map((key) => ({ key, title: L(h.trio?.[key]?.title), text: L(h.trio?.[key]?.text) })),
         approach: {
-          title: L(h.approach.title),
-          practice: { title: L(h.approach.practice.title), text: L(h.approach.practice.text), image: practiceImg },
-          shared: { title: L(h.approach.shared.title), text: L(h.approach.shared.text), image: sharedImg },
+          title: L(h.approach?.title),
+          practice: { title: L(h.approach?.practice?.title), text: L(h.approach?.practice?.text), image: practiceImg },
+          shared: { title: L(h.approach?.shared?.title), text: L(h.approach?.shared?.text), image: sharedImg },
         },
-        audience: { title: L(h.audience.title), text: L(h.audience.text), alt: L(h.audience.alt), image: audience },
+        audience: { title: L(h.audience?.title), text: L(h.audience?.text), alt: L(h.audience?.alt), image: audience },
         clients: L(h.clients),
       },
       expertise: {
         title: L(ex.title),
         intro: L(ex.intro),
         services: (['models', 'products', 'standards'] as const).map((key) => ({
-          key, title: L(ex.services[key].title), text: L(ex.services[key].text), bullets: L(ex.services[key].bullets ?? []),
+          key, title: L(ex.services?.[key]?.title), text: L(ex.services?.[key]?.text), bullets: L(ex.services?.[key]?.bullets ?? []),
         })),
         approach: {
-          title: L(ex.approach.title),
-          label: L(ex.approach.label),
-          text: L(ex.approach.text),
-          practice: { title: L(ex.approach.practice.title), text: L(ex.approach.practice.text), painting: practiceArt[lang] },
-          shared: { title: L(ex.approach.shared.title), text: L(ex.approach.shared.text), painting: sharedArt[lang] },
+          title: L(ex.approach?.title),
+          label: L(ex.approach?.label),
+          text: L(ex.approach?.text),
+          practice: { title: L(ex.approach?.practice?.title), text: L(ex.approach?.practice?.text), painting: practiceArt[lang] },
+          shared: { title: L(ex.approach?.shared?.title), text: L(ex.approach?.shared?.text), painting: sharedArt[lang] },
         },
         academy: {
-          title: L(ex.academy.title),
-          label: L(ex.academy.label),
-          text: L(ex.academy.text),
-          card: { title: L(ex.academy.card.title), text: L(ex.academy.card.text), painting: academyArt[lang] },
+          title: L(ex.academy?.title),
+          label: L(ex.academy?.label),
+          text: L(ex.academy?.text),
+          card: { title: L(ex.academy?.card?.title), text: L(ex.academy?.card?.text), painting: academyArt[lang] },
         },
         clients: L(ex.clients),
       },
@@ -336,19 +343,18 @@ async function build(): Promise<Site> {
         title: L(d.about.title),
         intro: L(d.about.intro),
         cards: aboutCards.map((c, i) => ({
-          key: c._key, title: L(c.title), text: L(c.text), painting: aboutArt[i][lang],
-          cta: ['academy', 'team', 'overview', 'news'].includes(c.cta) ? c.cta : undefined,
+          key: c._key, title: L(c.title), text: L(c.text), painting: aboutArt[i][lang], cta: oneOf(ABOUT_CTAS, c.cta),
         })),
       },
-      team: { title: L(d.team.title), label: L(d.team.label), text: L(d.team.text), cv: L(d.team.cv), email: L(d.team.email) },
+      team: { title: L(d.team.title), label: L(d.team.label), text: L(d.team.text) },
       academy: {
         title: L(d.academy.title),
         intro: L(d.academy.intro),
         stats: (d.academy.stats ?? []).map((s: Doc) => ({ value: s.value, suffix: s.suffix ?? '', label: L(s.label) })),
         offer: L(d.academy.offer),
         formats: [
-          { key: 'workshop' as const, title: L(d.academy.formats.workshop.title), text: L(d.academy.formats.workshop.text), image: workshopImg },
-          { key: 'seminar' as const, title: L(d.academy.formats.seminar.title), text: L(d.academy.formats.seminar.text), image: seminarImg },
+          { key: 'workshop' as const, title: L(d.academy.formats?.workshop?.title), text: L(d.academy.formats?.workshop?.text), image: workshopImg },
+          { key: 'seminar' as const, title: L(d.academy.formats?.seminar?.title), text: L(d.academy.formats?.seminar?.text), image: seminarImg },
         ],
         curriculum: L(d.academy.curriculum),
         enquiry: L(d.academy.enquiry),
@@ -358,29 +364,34 @@ async function build(): Promise<Site> {
       form: { label: L(d.contact.formLabel), intro: L(d.contact.formIntro) },
       legal: {
         title: L(d.legal.title),
-        imprintHtml: imprint?.length ? renderPortableText(imprint) : '',
-        privacyHtml: privacy?.length ? renderPortableText(privacy) : '',
+        // the texts sit under the page's own headings (h2), so their subheadings are h3
+        imprintHtml: imprint?.length ? renderPortableText(imprint, { headingLevel: 3 }) : '',
+        privacyHtml: privacy?.length ? renderPortableText(privacy, { headingLevel: 3 }) : '',
+        imprintText: imprint?.length ? portableTextToPlain(imprint) : '',
+        privacyText: privacy?.length ? portableTextToPlain(privacy) : '',
         // picture credits: every painting on the site, in page order
         artworks: [...aboutArt.map((p) => p[lang]), practiceArt[lang], sharedArt[lang], academyArt[lang]],
       },
     };
   };
 
+  const linkedin = safeHref(d.settings.linkedin);
+  if (!linkedin) throw new Error('General settings › PRS LinkedIn page: enter the address of the page (https://…).');
   return {
     copy: { de: copy('de'), en: copy('en'), es: copy('es') },
     team: members.map((m, i) => ({
-      key: m._key, name: m.name, title: each(m.title), country: m.country, photo: portraits[i],
-      // no personal address: the general one (Sanity "Allgemein")
-      email: m.email || d.settings.email, linkedin: m.linkedin || undefined,
+      name: m.name, title: each(m.title), country: m.country, photo: portraits[i],
+      // no personal address: the general one (General settings)
+      email: m.email || d.settings.email, linkedin: safeHref(m.linkedin),
     })),
     courses: (d.curriculum.courses ?? []).map((k: Doc) => ({
       id: k.anchor?.current || k._key, format: k.format, hours: k.hours, title: each(k.title), text: each(k.text),
     })),
     offices: (d.offices.items ?? []).map((o: Doc) => ({
-      key: o._key, name: each(o.name), address: o.address?.length ? o.address : undefined, country: o.country ? each(o.country) : undefined, phone: o.phone,
+      name: each(o.name), address: o.address?.length ? o.address : undefined, country: o.country ? each(o.country) : undefined, phone: o.phone || undefined,
     })),
-    clients: (d.clients.items ?? []).flatMap((c: Doc, i: number) => (logos[i] ? [{ key: c._key, name: c.name, logo: logos[i]!, scale: c.scale ?? 1 }] : [])),
-    settings: { email: d.settings.email, linkedin: d.settings.linkedin, photoCredit: d.settings.photoCredit ?? '' },
+    clients: (d.clients.items ?? []).flatMap((c: Doc, i: number) => (logos[i] ? [{ name: c.name, logo: logos[i]!, scale: c.scale ?? 1 }] : [])),
+    settings: { email: d.settings.email, linkedin, photoCredit: d.settings.photoCredit ?? '' },
   };
 }
 
@@ -409,9 +420,7 @@ export interface NewsPost {
   /** the pictures (a gallery's one below the other) and videos as HTML, in their order: below the text (Figma
    *  "Aktuelles Bericht Fotos", 8 Dec) */
   media: string;
-  /** the beginning of the text in whole sentences, at most 170 characters (the tiles) */
-  excerpt: string;
-  /** the plain text (search) */
+  /** the plain text (search, the page's description) */
   text: string;
 }
 export interface NewsPage { title: string; intro: { label: string; text: string } }
@@ -471,23 +480,13 @@ function newsFiles(lang: Locale, files: Map<string, FileAsset>) {
     const f = files.get((b as Doc).file?.asset?._ref);
     if (!f) return '';
     const label = esc((b as Doc).title || f.originalFilename || 'Download');
-    const size = f.size ? ` (${f.extension?.toUpperCase() ?? ''}${f.extension ? ', ' : ''}${(f.size / 1e6).toLocaleString(lang === 'en' ? 'en-GB' : lang === 'de' ? 'de-CH' : 'es', { maximumFractionDigits: 1 })} MB)` : '';
-    return `<p class="news-file"><a href="${esc(f.url)}" download="${esc(f.originalFilename ?? '')}">${label}</a><span class="news-file__meta">${esc(size)}</span></p>`;
+    const size = f.size ? ` (${f.extension?.toUpperCase() ?? ''}${f.extension ? ', ' : ''}${(f.size / 1e6).toLocaleString(intlLocale[lang], { maximumFractionDigits: 1 })} MB)` : '';
+    // the file is on Sanity's CDN, another site, where browsers ignore the download attribute: a bare ?dl= makes the CDN
+    // send it as a download under its original name (a name given there would reach the browser still URL-encoded)
+    return `<p class="news-file"><a href="${esc(`${f.url}?dl=`)}" download>${label}</a><span class="news-file__meta">${esc(size)}</span></p>`;
   };
 }
 
-/** the beginning of a text for the tiles: as many whole sentences as fit in `max` characters (Figma, 8 Dec, 22:29 UTC:
- *  the first two sentences of "Frank is 65"); when that is less than `min`, the text cut after a word, with " …".
- *  A full stop after a title (Dr., Prof., …), an initial or a day ("7. Dezember") does not end a sentence. */
-function excerpt(text: string, max = 170, min = 60): string {
-  if (text.length <= max) return text;
-  const ends = [...text.matchAll(/[.!?…]["'”’»)\]]*(?=\s)/g)]
-    .filter((m) => !/(?:\b(?:Dr|Prof|Mr|Mrs|Ms|St|Nr|No|ca|bzw|vs|etc|e\.g|i\.e|z\.B)|\b[A-Z]|(?:^|\s)\d{1,2})\.$/.test(text.slice(0, m.index! + 1)))
-    .map((m) => m.index! + m[0].length);
-  const fit = ends.filter((e) => e <= max).pop();
-  if (fit && fit >= min) return text.slice(0, fit);
-  return `${text.slice(0, max + 1).replace(/\s+\S*$/, '').replace(/[\s,;:(–—-]+$/, '')} …`;
-}
 interface FileAsset { _id: string; url: string; originalFilename?: string; size?: number; extension?: string }
 
 async function buildNews(): Promise<News> {
@@ -516,7 +515,7 @@ async function buildNews(): Promise<News> {
       }
     }
     const text = portableTextToPlain(body as Block[]);
-    const lang = (LOCALES as string[]).includes(d.lang) ? (d.lang as Locale) : 'en';
+    const lang: Locale = isLocale(d.lang) ? d.lang : 'en';
     posts.push({
       slug: d.slug.current,
       title: d.title ?? '',
@@ -527,7 +526,6 @@ async function buildNews(): Promise<News> {
       image: await render(d.mainImage, assets, CARD),
       html: renderPortableText(body.filter((b) => !MEDIA.has(b._type)) as Block[], { custom: newsFiles(lang, files) }),
       media: newsMedia(body.filter((b) => MEDIA.has(b._type)), rendered),
-      excerpt: excerpt(text),
       text,
     });
   }

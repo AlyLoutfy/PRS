@@ -2,14 +2,10 @@
 // A painting in a card slot (397 × 281 in the design) with the Figma caption "Title, Painter, Year" bottom left.
 // Picture, crop and label: Sanity (the "Gemälde" fields of the page).
 import type { Painting } from '../cms/site';
-interface Props {
-  painting: Painting;
-  sizes?: string;
-  eager?: boolean;
-}
-const { painting: p, sizes = '(min-width: 1440px) 397px, (min-width: 1100px) 28vw, (min-width: 640px) 46vw, 100vw', eager = false } = Astro.props;
+interface Props { painting: Painting }
+const { painting: p } = Astro.props;
 ---
 <figure class="pic card__media" style={`--tone:${p.img.tone}`}>
-  <img src={p.img.src} srcset={p.img.srcset} sizes={sizes} width={p.img.width} height={p.img.height} alt={p.caption} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  <img src={p.img.src} srcset={p.img.srcset} sizes="(min-width: 1440px) 397px, (min-width: 1100px) 28vw, (min-width: 640px) 46vw, 100vw" width={p.img.width} height={p.img.height} alt={p.caption} loading="lazy" decoding="async" />
   <figcaption aria-hidden="true">{p.caption}</figcaption>
 </figure>

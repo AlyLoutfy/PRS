@@ -4,8 +4,7 @@ interface Props {
   href: string;
   label: string;
   class?: string;
-  [key: string]: unknown;
 }
-const { href, label, class: cls, ...rest } = Astro.props;
+const { href, label, class: cls } = Astro.props;
 ---
-<a class:list={['btn', cls]} href={href} {...rest}>{label}</a>
+<a class:list={['btn', cls]} href={href}>{label}</a>

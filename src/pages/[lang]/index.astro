@@ -1,7 +1,7 @@
 ---
 // Home — Figma 03_Web Design / "PRS Homepage" (desktop), "iPad Homepage", "iPhone 13 & 14 - 2".
-// Left out for now: the "Aktuelles" section (no news on the site yet). Buttons marked only-tablet / not-tablet follow
-// the iPad frame, which (1 Dec) differs from the desktop and phone frames there.
+// The button marked only-tablet follows the iPad frame, which (1 Dec) differs from the desktop and phone frames
+// there. At the end, while it is switched on, the upcoming event under the title "Aktuelles".
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Intro from '../../components/Intro.astro';
@@ -60,7 +60,7 @@ const first = h.slides[0].image;
         <article class="card">
           <span class="line"></span>
           <h3 class="h4">{s.title}</h3>
-          <Illustration kind={s.key} index={i + 1} lang={lang} label={s.text} />
+          <Illustration kind={s.key} index={i + 1} lang={lang} />
           <p class="card__text">{s.text}</p>
         </article>
       ))}

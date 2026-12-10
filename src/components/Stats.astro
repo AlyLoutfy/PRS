@@ -1,8 +1,10 @@
 ---
 // Figma "Zahlen": figures with a label 40 px below them, three side by side on desktop, one below the other (80 px
 // apart since 9 Dec, 11:01 UTC) on iPads and phones. Numbers H1 (55 px), labels 18/27. On the PRS Academy page they
-// count up when scrolled to (data-count, main.ts); on the home page they stand (a year would count up oddly).
+// count up when scrolled to (data-count, main.ts), their thousands grouped as the count shows them; on the home page
+// they stand (a year would count up oddly, and is not grouped).
 import { spaceStyle, type Space } from '../lib/space';
+import { groupDigits } from '../lib/format';
 interface Props { items: { value: number; suffix: string; label: string }[]; label: string; space?: Space; count?: boolean }
 const { items, label, space = { d: [0, 0] }, count = false } = Astro.props;
 ---
@@ -11,7 +13,7 @@ const { items, label, space = { d: [0, 0] }, count = false } = Astro.props;
     <ul class="stats__grid">
       {items.map((s) => (
         <li class="stat">
-          <p class="h1 stat__num" data-count={count ? s.value : undefined} data-suffix={count ? s.suffix : undefined}>{s.value}{s.suffix}</p>
+          <p class="h1 stat__num" data-count={count ? s.value : undefined} data-suffix={count ? s.suffix : undefined}>{count ? groupDigits(s.value) : s.value}{s.suffix}</p>
           <p class="b3">{s.label}</p>
         </li>
       ))}

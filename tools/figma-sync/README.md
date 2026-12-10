@@ -15,7 +15,8 @@ last applied state and the changes are built into the site, checked, committed a
   `figinspect.py` (one section's layers with positions), `figtexts.py` (the frames' texts for `checks/gaps.cjs`)
   — Python 3, run with `-I`.
 - `checks/` — the browser checks used after each update (behaviour of the intro, hero, captions and team links;
-  accessibility with axe-core; links in `dist/`; screenshots; measurements at 1440, 834 and 390 px, among them the
+  accessibility with axe-core, and `a11ycheck.cjs` for the search, the open menus, the team portraits and the news
+  downloads; links in `dist/`; screenshots; measurements at 1440, 834 and 390 px, among them the
   team filter and the news pages (`filtercheck.cjs`, `newscheck.cjs`, `newspages.cjs`);
   `gaps.cjs`: the vertical space between texts on each page against the Figma frames, measured between capitals and
   baselines as the file's vertical trim does; `dec…check.cjs`: what each revision changed beyond the text gaps, kept

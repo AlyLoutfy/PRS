@@ -12,7 +12,9 @@
   --red: #bf472c;
   --tile: #ebebea; /* #35342f at 10 % on white: image placeholders, portrait background */
   --muted: #b5b4af; /* arrows that cannot be pressed */
+  --ink-soft: #6b6a65; /* secondary text: search groups and hints, captions, notes */
   --white: #fff;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.3l3.2 3.2L12 3.6' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E"); /* the white tick of a ticked box */
   --serif: 'SangBleu Republic', 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
   --sans: 'Suisse Intl', 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
   /* 0.6 px strokes of the design: one pixel at 62 % reads the same on 1× screens */
@@ -54,21 +56,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (min-width: 1100px), (max-width: 639px) { .only-tablet { display: none !important; } }
 @media (min-width: 640px) and (max-width: 1099px) { .not-tablet { display: none !important; } }
 @media (max-width: 1099px) { .only-desktop { display: none !important; } }
-@media (min-width: 640px) { .only-phone { display: none !important; } }
-@media (max-width: 639px) { .not-phone { display: none !important; } }
 .skip-link { position: absolute; left: 16px; top: -60px; z-index: 100; background: var(--white); padding: 10px 16px; border: var(--hair); transition: top 0.2s; }
 .skip-link:focus-visible { top: 12px; }
 /* for keyboard users on computers only: on phones and iPads Safari can move the focus to it by itself, which showed
    it with its green ring (9 Dec, user) */
 @media (hover: none), (pointer: coarse) { .skip-link { display: none; } }
-main { display: block; }
 main:focus { outline: none; }
 
 /* ------------------------------------------------------------------ type (01_Style Guide) */
 .h1 { font-family: var(--serif); font-weight: 450; font-size: 55px; line-height: 1.25; }     /* H1 55/125 % (2 Dec, afternoon) */
 .h2 { font-family: var(--serif); font-weight: 450; font-size: 26px; line-height: 1.4; }      /* H2 26/140 % */
 .h4 { font-family: var(--serif); font-weight: 450; font-size: 20px; line-height: 1.4; }      /* H4 20/140 % */
-.b1 { font-size: 26px; line-height: 1.5; }                                                    /* B1 */
 .b2 { font-size: 22px; line-height: 1.5; font-weight: 300; }                                  /* B2, light */
 .b3 { font-size: 18px; line-height: 1.5; }                                                    /* B3 */
 .b4 { font-size: 14px; line-height: 1.5; font-weight: 600; }                                  /* dates: 14/21 semibold (9 Dec; 16/24 before) */
@@ -83,19 +81,14 @@ main:focus { outline: none; }
    there, and the trim moves by it (exact; the stand-ins Inter and Source Serif 4 need none). As in the file, the 20 px labels, the
    separators, buttons and picture captions keep their full line height. Trimmed texts sit in flex or grid
    containers, where these margins do not collapse. */
-.h1, .h2, .h4, .b2, .b3, .b4, .intro__label, .intro__text, .intro__list, .card__text, .card__list, .quote__text, .quote__by,
+.h1, .h2, .h4, .b2, .b3, .b4, .intro__label, .intro__text, .card__text, .card__list, .quote__text, .quote__by,
 .member__lines > p, .office__lines, .menu__title, .menu__links li, .menu__overview span, .lang__label, .lang__list li,
 .search input, .topics__no, .topics__title, .event__meta, .course__meta { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
-.hyphens { hyphens: auto; -webkit-hyphens: auto; }
 /* long words break with a hyphen where the line is too short (3 Dec, review; especially the titles), in the
    page's language; only words of 10 letters or more, at least 4 letters on each side of the break */
 .h1, .h2, .h4, .b2, .b3, .intro__text, .card__text, .card__list, .quote__text, .office__lines, .member__lines, .form__result {
   hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4;
 }
-
-/* links that turn green on hover (the primary colour, used for buttons) */
-.link { transition: color 0.2s var(--ease); }
-@media (hover: hover) { .link:hover { color: var(--green); } }
 
 /* ------------------------------------------------------------------ hairline */
 .line { display: block; width: 100%; border-top: var(--hair); }
@@ -250,7 +243,6 @@ main:focus { outline: none; }
   .menu__col > .line { display: none; }
 }
 @media (hover: hover) and (min-width: 1100px) {
-  .menu__overview:hover { color: var(--green); }
   .menu__overview:hover svg { translate: 3px 0; }
 }
 .scrim {
@@ -293,19 +285,18 @@ main:focus { outline: none; }
 .search__results:not(:empty) { padding-block: 30px; }
 .search__group { margin-top: 18px; }
 .search__group:first-child { margin-top: 0; }
-.search__group p { font-size: 16px; line-height: 1.5; color: #6b6a65; }
-.search__item a { display: block; padding: 6px 0; font-size: 18px; line-height: 1.5; transition: color 0.2s var(--ease); }
-.search__item small { display: block; font-size: 14px; color: #6b6a65; }
-.search__item a:hover, .search__item a.is-active { color: var(--green); }
-.search__empty { font-size: 18px; color: #6b6a65; }
+.search__group p { font-size: 16px; line-height: 1.5; color: var(--ink-soft); }
+.search__item { display: block; padding: 6px 0; font-size: 18px; line-height: 1.5; transition: color 0.2s var(--ease); }
+.search__item small { display: block; font-size: 14px; color: var(--ink-soft); }
+.search__item:hover, .search__item.is-active { color: var(--green); }
+.search__empty { font-size: 18px; color: var(--ink-soft); }
 
 /* ------------------------------------------------------------------ hero (Figma "Hero") */
 /* 650 px high at 1440 (since 2 Dec, 16:40 UTC; iPad 650 at 834), the circles 60 px above the bottom, the text 90 px
    above the circles (158 px from the bottom since the 8 px circles of 3 Dec). Not lower than 560 px (desktop) and 600 px (iPad layout), so the longest texts (German,
    Spanish) still fit on narrow screens. */
-.hero { position: relative; height: clamp(560px, 45.139vw, 760px); overflow: hidden; color: var(--white); background: #8f8c80; }
+.hero { position: relative; height: clamp(560px, 45.139vw, 760px); overflow: hidden; color: var(--white); background: #8f8c80; touch-action: pan-y; }
 /* a calm cross-fade between the pictures (1.8 s, 3 Dec); quicker when the visitor switches (circle, swipe) */
-.hero { touch-action: pan-y; }
 .hero__slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1.8s ease, visibility 0s linear 1.8s; }
 .hero__slide.is-active { opacity: 1; visibility: visible; transition: opacity 1.8s ease; z-index: 1; }
 .hero.is-quick .hero__slide { transition: opacity 0.7s ease, visibility 0s linear 0.7s; }
@@ -375,9 +366,6 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .intro__label--20 { font-size: 20px; margin-block: 0; } /* not trimmed in the file */
 .intro__body { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; } /* text to button 40 px (9 Dec; 30 before) */
 .intro__text { font-size: 22px; line-height: 1.5; font-weight: 300; }
-.intro__list { font-size: 18px; line-height: 1.5; padding-left: 27px; list-style: disc; }
-.intro__list a { transition: color 0.2s var(--ease); }
-@media (hover: hover) { .intro__list a:hover { color: var(--green); } }
 /* the Academy's 19 topics (Figma "Lehrplan", "Lehrplan Auflistung", 9 Dec, 23:47 UTC): in the text column, two columns
    of 290 px, 30 px apart (10 and 9 topics, numbered through); each topic under a hairline, 10 px from it to the
    capitals and from the baseline to the next hairline, which also closes each column; the number (16/24) in a 45 px
@@ -432,7 +420,6 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 @media (min-width: 1100px) {
   .cards--six { row-gap: 64px; } /* the frames are 4 px taller than the cards with a button */
 }
-.card--center { text-align: center; }
 .card__media { aspect-ratio: 397 / 281; }
 .card__text { font-size: 18px; line-height: 1.5; font-weight: 300; } /* light since 3 Dec */
 .card__list { font-size: 18px; line-height: 1.5; font-weight: 300; padding-left: 27px; list-style: disc; }
@@ -442,14 +429,16 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
    bottom (ink, clear at its top, 74 % at the edge) and the caption on it */
 .pic { position: relative; overflow: hidden; background: var(--tone, var(--tile)); aspect-ratio: 397 / 281; }
 .pic img { width: 100%; height: 100%; object-fit: cover; }
+/* both hidden until the pointer is on the picture; on phones and iPads while a finger is on it, or after a tap (main.ts) */
 .pic::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; pointer-events: none;
   background: linear-gradient(to bottom, rgba(53, 52, 47, 0), rgba(53, 52, 47, 0.74));
+  opacity: 0; transition: opacity 0.35s var(--ease);
 }
-.pic figcaption { position: absolute; z-index: 1; left: 10px; right: 10px; bottom: 10px; color: var(--white); font-size: 12px; line-height: 1.5; }
-/* hidden until the pointer is on the picture; on phones and iPads while a finger is on it, or after a tap (main.ts) */
-.pic::after { opacity: 0; transition: opacity 0.35s var(--ease); }
-.pic figcaption { opacity: 0; transform: translateY(8px); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
+.pic figcaption {
+  position: absolute; z-index: 1; left: 10px; right: 10px; bottom: 10px; color: var(--white); font-size: 12px; line-height: 1.5;
+  opacity: 0; transform: translateY(8px); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+}
 .pic.is-shown::after, .pic.is-shown figcaption { opacity: 1; transform: none; }
 @media (hover: hover) and (pointer: fine) {
   .pic:hover::after, .pic:hover figcaption { opacity: 1; transform: none; }
@@ -460,7 +449,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 /* generative illustrations in the service image slots */
 .illo { position: relative; aspect-ratio: 397 / 281; background: var(--grey); overflow: hidden; }
 .illo canvas { width: 100%; height: 100%; }
-.illo__tag { position: absolute; left: 10px; top: 8px; font-size: 12px; line-height: 1.6; color: #6b6a65; text-align: left; }
+.illo__tag { position: absolute; left: 10px; top: 8px; font-size: 12px; line-height: 1.6; color: var(--ink-soft); text-align: left; }
 
 /* ------------------------------------------------------------------ testimonials (Figma "Testimonials") */
 .quotes__viewport { overflow: hidden; }
@@ -477,7 +466,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 /* ------------------------------------------------------------------ client logos (Figma "Kunden"), auto-scrolling */
 .clients__rule { padding-inline: var(--wide); }
 .clients__strip { overflow: hidden; padding-top: 30px; margin-inline: var(--wide); } /* 30 px below the line (9 Dec; 42 before) */
-.clients__track { display: flex; width: max-content; padding-left: 0; animation: marquee var(--dur, 110s) linear infinite; }
+.clients__track { display: flex; width: max-content; animation: marquee var(--dur, 110s) linear infinite; }
 .clients__set { display: flex; align-items: center; gap: 60px; padding-right: 60px; }
 .clients__set img { height: calc(30px * var(--fit, 1)); width: auto; max-width: none; } /* 30 px since 2 Dec */
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(var(--shift, -50%)); } }
@@ -493,10 +482,9 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
    now, as each card of the file's reference (Swiss Re's news). The link is an empty layer over the card, named after
    what the button said (news: the post's title), so the card's title stays a plain heading. On hover the card's
    shadow deepens (the curriculum cards, which have none, get the event card's); the focus ring is drawn around it. */
-.card-link { position: relative; }
+.card-link { position: relative; transition: box-shadow 0.3s var(--ease); }
 .card-link__a { position: absolute; inset: 0; z-index: 2; }
 .card-link .pic::after { display: none; } /* no shade on their pictures: they have no caption */
-.card-link { transition: box-shadow 0.3s var(--ease); }
 @media (hover: hover) and (pointer: fine) {
   .card-link:hover { box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 8px 34px rgba(53, 52, 47, 0.18); }
   .course.card-link:hover { box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 5px 30px rgba(53, 52, 47, 0.1); }
@@ -568,8 +556,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .team-filter { display: flex; flex-direction: column; align-items: flex-start; max-width: 1346px; margin: -44px auto 30px; } /* no line box around the button */
 .team-filter[hidden], .team-filter__panel[hidden] { display: none; }
 .team-filter__toggle {
-  display: flex; align-items: center; gap: 30px; height: 14px; padding: 0; border: 0; background: none;
-  font: inherit; font-size: 16px; line-height: 1.5; font-weight: 400; color: var(--green); cursor: pointer;
+  display: flex; align-items: center; gap: 30px; height: 14px; font-size: 16px; line-height: 1.5; font-weight: 400; color: var(--green);
 }
 .team-filter__label { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 .team-filter__chevron { display: block; width: 13px; height: 8px; margin-inline: -1.5px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: square; transition: transform 0.2s var(--ease); }
@@ -582,8 +569,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   background: var(--white); cursor: pointer; transition: background-color 0.2s var(--ease);
 }
 .team-filter__choice input:checked {
-  background: var(--green) no-repeat center / 13px 13px
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.3l3.2 3.2L12 3.6' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E");
+  background: var(--green) var(--tick) no-repeat center / 13px 13px;
 }
 .team-filter__choice input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .team-filter__icon { display: block; flex: none; width: 19px; height: 19px; fill: none; stroke: var(--ink); stroke-width: 1; transition: stroke 0.2s var(--ease), fill 0.2s var(--ease); }
@@ -638,13 +624,13 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 
 /* ------------------------------------------------------------------ legal page (not in Figma) */
 .prose { max-width: 823px; }
-.prose h2 { margin-top: 60px; margin-bottom: 0; }
-.prose h2:first-child { margin-top: 0; }
+.prose :is(h2, h3) { margin-top: 60px; margin-bottom: 0; } /* not trimmed */
+.prose :is(h2, h3):first-child { margin-top: 0; }
 .prose p, .prose li { margin-top: 15px; font-size: 18px; line-height: 1.5; }
 .prose ol { list-style: decimal; padding-left: 24px; }
 .prose a { text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s var(--ease); }
 @media (hover: hover) { .prose a:hover { color: var(--green); } }
-.prose .note { color: #6b6a65; }
+.prose .note { color: var(--ink-soft); }
 
 /* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 9 Dec, 19:08 UTC) */
 /* Cards ("Aktuelles", 397 px at 1440; "Phone Aktuelles", 351 px): white, with a 0.6 px line and the event card's
@@ -681,12 +667,12 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 @media (hover: hover) { .news-prose a:hover { color: var(--green); } }
 .news-prose > :is(h2, h3):not(:first-child) { margin-top: calc(30px + (1cap - 1lh) / 2 + var(--trim-up, 0em)); }
 .news-prose h3 { font-family: var(--sans); font-size: 22px; line-height: 1.5; font-weight: 600; } /* "smaller subheading" */
-.news-file__meta { color: #6b6a65; }
+.news-file__meta { color: var(--ink-soft); }
 .news-photos { display: flex; flex-direction: column; align-items: center; gap: 40px; }
 .news-photo { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(100%, 610px); }
 .news-photo__pic { display: block; width: 100%; background: var(--tone, var(--tile)); overflow: hidden; }
 .news-photo__pic img { width: 100%; height: 100%; object-fit: cover; }
-.news-photo figcaption { align-self: stretch; color: #6b6a65; }
+.news-photo figcaption { align-self: stretch; color: var(--ink-soft); }
 .news-video { position: relative; width: min(100%, 610px); aspect-ratio: 16 / 9; background: var(--tile); }
 .news-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
@@ -733,7 +719,6 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   clip-path: inset(0 100% 0 0); visibility: hidden;
   transition: clip-path 0.45s var(--ease-out), visibility 0s linear 0.45s;
 }
-.event-banner[hidden] { display: none; }
 .event-banner.is-in { clip-path: inset(-10px); visibility: visible; transition: clip-path 0.9s var(--ease-out); }
 .event-banner__tab, .event-banner__body { opacity: 0; transition: opacity 0.2s linear; }
 .event-banner.is-in .event-banner__tab, .event-banner.is-in .event-banner__body { opacity: 1; transition: opacity 0.45s linear 0.35s; }
@@ -792,7 +777,6 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .trio .card .line { order: 1; width: auto; margin-inline: calc(30px - var(--gutter)); margin-bottom: 0; }
   .trio .card .illo { display: none; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cards--duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quotes { display: none; } /* the iPad frame has no testimonials (neither have the phone frames) */
   /* hairline and logos 30 px from the edges, the logos 30 px below the line (iPad, 2 Dec) */
   .clients__rule { padding-inline: 30px; }
@@ -803,12 +787,12 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .event { width: 454.2px; padding-inline: 28.6px; } /* Figma "iPad Veranstaltung" (9 Dec, 11:01 UTC) */
 
   /* offices one below the other; footer: the links, a hairline, the copyright (Figma "iPad Kontakt", "iPad Footer") */
-  .offices__grid { grid-template-columns: 1fr; gap: 80px; min-height: 0; } /* 80 px apart (9 Dec; 60 before) */
+  .offices__grid { grid-template-columns: 1fr; gap: 80px; } /* 80 px apart (9 Dec; 60 before) */
   .footer__row { flex-direction: column-reverse; align-items: stretch; gap: 0; padding: 0; }
-  .footer__links { flex-direction: column; align-items: flex-start; gap: 30px; padding: 30px var(--gutter); }
+  .footer__links { flex-direction: column; align-items: flex-start; padding: 30px var(--gutter); }
   .footer__links a:not(.footer__linkedin) { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); } /* trimmed: 30 px between the links */
   .footer__linkedin { translate: none; } /* 30 px below the last link */
-  .footer__copy { padding: calc(30px - (1lh - 1cap) / 2 + var(--trim-up, 0em)) var(--gutter) calc(30px - (1lh - 1cap) / 2 - var(--trim-up, 0em)); border-top: var(--hair); } /* 30 px (3 Dec) */ /* 10 px to the trimmed line */
+  .footer__copy { padding: calc(30px - (1lh - 1cap) / 2 + var(--trim-up, 0em)) var(--gutter) calc(30px - (1lh - 1cap) / 2 - var(--trim-up, 0em)); border-top: var(--hair); } /* 30 px (3 Dec) */
 }
 
 /* ================================================================== phone: < 640 px (phone frames, 390 px) */
@@ -826,7 +810,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .sp { padding-top: var(--sp-pt, var(--sp-tt, var(--sp-dt, 0px))); padding-bottom: var(--sp-pb, var(--sp-tb, var(--sp-db, 0px))); }
 
   /* the text sits 60 px above the circles, the circles 30 px above the bottom (2 Dec) */
-  .hero__text { left: 22px; right: 21px; top: auto; bottom: 98px; width: auto; }
+  .hero__text { left: 22px; right: 21px; bottom: 98px; width: auto; }
   .hero__title { font-size: 35px; line-height: 44px; } /* 35/44 (2 Dec, evening) */
   .tb .h1 { font-size: 35px; line-height: 44px; }
   .tb .b2 { font-size: 18px; }
@@ -834,14 +818,12 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .hero__dots { bottom: 22px; }
 
   .intro__row { display: flex; flex-direction: column; gap: 40px; width: auto; } /* 40 px (9 Dec; 30 before) */
-  .intro__body { gap: 40px; }
   .intro--tailored .intro__label, .intro__label--20 { font-size: 18px; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
-  .intro__list { font-size: 14px; padding-left: 21px; margin-block: 0; } /* 14 px, not trimmed */
   .title-block { padding-inline: 20px; }
   .title-block .h1 { font-size: 26px; line-height: 1.4; }
 
   .tb__grid { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 40px; } /* full width before the picture loads; 40 px (9 Dec) */
-  .tb__text { gap: 40px; padding-left: 0; }
+  .tb__text { padding-left: 0; }
   .photo { aspect-ratio: 350 / 249; }
 
   /* one below the other, 40 px apart (9 Dec, 12:49 UTC; 60 before, the courses too) */
@@ -863,7 +845,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .event__label { font-size: 20px; line-height: 1.4; }
 
   .team { padding-inline: 20px; }
-  .team__grid { grid-template-columns: 1fr; grid-auto-rows: auto; padding: 0; row-gap: 40px; }
+  .team__grid { grid-template-columns: 1fr; grid-auto-rows: auto; row-gap: 40px; }
 
   /* offices and footer in the sizes of desktop and iPad (4 Dec, 20:25 UTC: names 18/27, lines, links and copyright 16/24) */
   .offices__grid { display: flex; flex-direction: column; gap: 80px; } /* 80 px (9 Dec; 60 before) */
@@ -897,8 +879,7 @@ textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; paddi
   cursor: pointer; transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 .consent input:checked {
-  border-color: var(--green); background: var(--green) no-repeat center / 14px 14px
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.3l3.2 3.2L12 3.6' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E");
+  border-color: var(--green); background: var(--green) var(--tick) no-repeat center / 14px 14px;
 }
 .consent input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .consent.has-error input { border-color: var(--red); }

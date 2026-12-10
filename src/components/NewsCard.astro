@@ -7,7 +7,7 @@
 // post. The title is in the post's language.
 import CardImage from './CardImage.astro';
 import { getContent, formatDate, newsHref, type Locale } from '../i18n';
-import type { NewsPost } from '../data/news';
+import type { NewsPost } from '../cms/site';
 
 interface Props {
   post: NewsPost;

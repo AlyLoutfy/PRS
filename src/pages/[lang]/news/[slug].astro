@@ -4,18 +4,20 @@
 // below the other in a centred column of 610 px (phones the full width; Sanity: the pictures, galleries and videos
 // of the text, in their order), then the other posts as cards in a row that the two arrows move by one card. The
 // post is not translated: its title and text carry its own language (lang), the rest of the page the site's.
+import type { InferGetStaticPropsType } from 'astro';
 import Base from '../../../layouts/Base.astro';
 import NewsCard from '../../../components/NewsCard.astro';
 import Icon from '../../../components/Icon.astro';
 import { spaceStyle } from '../../../lib/space';
 import { getContent, newsHref, formatDate, locales, type Locale } from '../../../i18n';
-import { posts, type NewsPost } from '../../../data/news';
+import { posts } from '../../../data/news';
 
 export function getStaticPaths() {
   return locales.flatMap((lang) => posts.map((post) => ({ params: { lang, slug: post.slug }, props: { post } })));
 }
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const lang = Astro.params.lang as Locale;
-const { post } = Astro.props as { post: NewsPost };
+const { post } = Astro.props;
 const c = getContent(lang);
 const alternates = Object.fromEntries(locales.map((l) => [l, newsHref(l, post.slug)])) as Record<Locale, string>;
 // for search engines and shared links: the beginning of the text

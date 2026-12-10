@@ -24,7 +24,7 @@ const x = c.expertise;
   </Intro>
 
   <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 0] })} id="leistungen" aria-label={x.intro.label}>
-    <div class="cards">
+    <div class="cards" data-lines>
       {x.services.map((s, i) => (
         <article class="card">
           <span class="line"></span>
@@ -45,7 +45,7 @@ const x = c.expertise;
     <p class="intro__text">{x.approach.text}</p>
   </Intro>
   <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 0] })} aria-label={x.approach.title}>
-    <div class="cards cards--duo">
+    <div class="cards cards--duo" data-lines>
       <article class="card">
         <span class="line"></span>
         <h3 class="h4">{x.approach.practice.title}</h3>
@@ -65,7 +65,7 @@ const x = c.expertise;
     <p class="intro__text">{x.academy.text}</p>
   </Intro>
   <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 0] })} aria-label={x.academy.title}>
-    <div class="cards cards--solo">
+    <div class="cards cards--solo" data-lines>
       <article class="card">
         <span class="line"></span>
         <h3 class="h4">{x.academy.card.title}</h3>

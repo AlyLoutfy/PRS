@@ -11,6 +11,8 @@
 // Updated to the revision of 9 Dec, 11:01 UTC (see dec9bcheck.cjs): the card 462 px wide (iPad 454; content 397 px,
 // 32.6 px from the sides, iPad 28.6, phones 23.6), the home page's 60 / 90 px on iPads and 40 / 80 px on phones, the
 // testimonials' arrows 40 px below the quotes and the news post's arrows 50 px too.
+// Updated on 10 Dec: the home page shows the event in its news row (review3check.cjs), and the back-to-top button
+// waits 10 px above the event tab where the tab would reach it (phones).
 // usage: node dec9check.cjs <base url> [screenshot dir]
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -26,18 +28,19 @@ const sizes = [
 
 (async () => {
   const b = await chromium.launch();
-  const open = async (o, path) => {
+  // the event tab is hidden, except where a test needs it ("tab")
+  const open = async (o, path, tab = false) => {
     const ctx = await b.newContext(o);
     await ctx.addInitScript(() => sessionStorage.setItem('prs-intro', '1')); // no logo intro
     const p = await ctx.newPage();
     await p.goto(base + path, { waitUntil: 'networkidle' });
-    await p.addStyleTag({ content: '.event-banner { display: none !important; }' });
+    if (!tab) await p.addStyleTag({ content: '.event-banner { display: none !important; }' });
     return { ctx, p };
   };
 
-  // event card and its section, per page and size
+  // event card and its section, per page and size (the home page shows the event in its news row since 10 Dec:
+  // review3check.cjs)
   const spaces = {
-    '/de/': { desktop: [60, 90], iPad: [40, 90], phone: [40, 80] }, // iPad 40 above since 9 Dec, 19:08 UTC
     '/de/academy/': { desktop: [60, 60], iPad: [60, 60], phone: [40, 40] },
     '/de/curriculum/': { desktop: [150, 60], iPad: [150, 60], phone: [100, 40] },
   };
@@ -72,10 +75,10 @@ const sizes = [
         const np = name === 'phone' ? '120px' : '90px';
         check(r.nextPad === np, `curriculum (${name}): the last introduction ${np} below the card's section`, `${r.nextClass} ${r.nextPad}`);
       }
-      if (out && name !== 'iPad' && path === '/de/') {
+      if (out && name !== 'iPad' && path === '/de/academy/') {
         await p.evaluate(() => document.querySelector('.event-section').scrollIntoView({ behavior: 'instant', block: 'center' }));
         await p.waitForTimeout(300);
-        await (await p.$('.event-section')).screenshot({ path: `${out}/event-home-${name}.png` });
+        await (await p.$('.event-section')).screenshot({ path: `${out}/event-academy-${name}.png` });
       }
       await ctx.close();
     }
@@ -94,24 +97,29 @@ const sizes = [
     await ctx.close();
   }
 
-  // back-to-top: 50 px, 30 px from the right and bottom (iPad too; phones 20), chevron 11.9 × 6, line 1.6 px
+  // back-to-top: 50 px, 30 px from the right and bottom (iPad too; phones 20), chevron 11.9 × 6, line 1.6 px; where the
+  // event tab would reach it (phones, 10 Dec), it waits 10 px above the tab instead
   for (const [name, o] of sizes) {
-    const { ctx, p } = await open(o, '/de/');
+    const { ctx, p } = await open(o, '/de/', true);
     await p.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }));
-    await p.waitForTimeout(500);
+    await p.waitForTimeout(900);
     const t = await p.evaluate(() => {
       const el = document.querySelector('.to-top'), r = el.getBoundingClientRect(), path = el.querySelector('path'), pr = path.getBoundingClientRect();
       const r1 = (x) => Math.round(x * 100) / 100;
+      const tab = document.querySelector('.event-banner.is-in.is-crowded');
       return {
         on: el.classList.contains('is-on'), w: r1(r.width), h: r1(r.height),
         right: r1(document.documentElement.clientWidth - r.right), bottom: r1(window.innerHeight - r.bottom),
+        edge: parseFloat(getComputedStyle(el).bottom), clear: tab ? r1(tab.getBoundingClientRect().top - r.bottom) : null,
         shadow: getComputedStyle(el, '::before').boxShadow,
         chev: [r1(pr.left - r.left), r1(pr.top - r.top), r1(pr.width), r1(pr.height)],
         stroke: getComputedStyle(path).strokeWidth, ve: getComputedStyle(path).vectorEffect,
       };
     });
     const e = name === 'phone' ? 20 : 30;
-    check(t.on && t.w === 50 && t.h === 50 && near(t.right, e, 0.5) && near(t.bottom, e, 0.5), `back-to-top (${name}): 50 px, ${e} px from the right and bottom edges`, JSON.stringify({ w: t.w, h: t.h, right: t.right, bottom: t.bottom }));
+    check(t.on && t.w === 50 && t.h === 50 && near(t.right, e, 0.5) && (t.clear === null ? near(t.bottom, e, 0.5) : t.edge === e),
+      `back-to-top (${name}): 50 px, ${e} px from the right and bottom edges`, JSON.stringify({ w: t.w, h: t.h, right: t.right, bottom: t.bottom, edge: t.edge }));
+    if (t.clear !== null) check(t.clear >= 9.5 && t.clear < 11.5, `back-to-top (${name}): 10 px above the event tab that would reach it`, JSON.stringify({ clear: t.clear, bottom: t.bottom }));
     check(/rgba\(0, 0, 0, 0\.1\) 0px 0px 5px/.test(t.shadow), `back-to-top (${name}): shadow 0 0 5 px at 10 %`, t.shadow);
     check(near(t.chev[0], 19.05, 0.1) && near(t.chev[1], 21.43, 0.1) && near(t.chev[2], 11.9, 0.1) && near(t.chev[3], 5.95, 0.1) && t.stroke === '1.6px' && t.ve === 'non-scaling-stroke',
       `back-to-top (${name}): chevron as in the file (19.0 / 21.4, 11.9 × 6.0, 1.6 px)`, JSON.stringify({ chev: t.chev, stroke: t.stroke }));

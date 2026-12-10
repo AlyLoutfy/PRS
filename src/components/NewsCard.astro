@@ -3,8 +3,9 @@
 // line and a soft shadow, like the event card, holding the date, the picture (the grey box while there is none) and
 // the title, 40 px apart, 40 px from the top and bottom edges and 20 px from the sides (phones 30 and 20 px). No line,
 // text or button any more: the whole card opens the post, as the cards of the file's reference (Swiss Re's news, each
-// card a link); its link is named after the post's title. On the news page, and in the row of other posts under a
-// post. The title is in the post's language.
+// card a link); its link is named after the post's title. On the news page, in the row of other posts under a post
+// and on the home page (its title an h3 there, below "Aktuelles"; `spare`: the third post, hidden while the event takes
+// its place). The title is in the post's language.
 import CardImage from './CardImage.astro';
 import { getContent, formatDate, newsHref, type Locale } from '../i18n';
 import type { NewsPost } from '../cms/site';
@@ -12,14 +13,16 @@ import type { NewsPost } from '../cms/site';
 interface Props {
   post: NewsPost;
   lang: Locale;
+  level?: 'h2' | 'h3';
+  spare?: boolean;
 }
-const { post, lang } = Astro.props;
+const { post, lang, level: Title = 'h2', spare = false } = Astro.props;
 const c = getContent(lang);
 const url = newsHref(lang, post.slug);
 ---
-<article class="news-tile card-link">
+<article class="news-tile card-link" hidden={spare} data-event-spare={spare ? '' : undefined}>
   <p class="b4"><time datetime={post.date}>{formatDate(lang, post.date)}</time></p>
   <CardImage img={post.image} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 358px, (min-width: 1100px) calc(28.94vw - 59px), (min-width: 640px) calc(50vw - 114px), calc(100vw - 82px)" />
-  <h2 class="h4" lang={post.lang}>{post.title}</h2>
+  <Title class="h4" lang={post.lang}>{post.title}</Title>
   <a class="card-link__a" href={url} aria-label={post.title} lang={post.lang}></a>
 </article>

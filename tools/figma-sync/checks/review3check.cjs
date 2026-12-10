@@ -45,13 +45,32 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const afterRight = await active(p);
   check(afterLeft === 1 && afterRight === 0, 'hero: swipe left → next picture, right → previous', `${afterLeft}, ${afterRight}`);
 
-  // home: the event at the end; team: grey squares without a photo
-  const event = await p.evaluate(() => {
+  // home: "Aktuelles" at the end (proposal A2.1, 10 Dec): the event while it is on (its tile has the green label),
+  // then the newest posts, three in a row on desktops (iPads two in a row, phones two one below the other),
+  // "Aktuelles lesen" below; team: grey squares without a photo
+  const homeNews = (page) => page.evaluate(() => {
     const t = [...document.querySelectorAll('.title-block .h1')].pop();
-    const e = document.querySelector('.event');
-    return { title: t?.textContent.trim(), eventAfterTitle: !!(t && e && t.getBoundingClientRect().top < e.getBoundingClientRect().top), last: e?.closest('.sp')?.nextElementSibling === null || !!e };
+    const row = document.querySelector('.home-news');
+    const tiles = [...(row?.querySelectorAll('.news-grid > *') ?? [])].filter((x) => x.getClientRects().length);
+    return {
+      title: t?.textContent.trim(), rowAfterTitle: !!(t && row && t.getBoundingClientRect().top < row.getBoundingClientRect().top),
+      tiles: tiles.length, rows: new Set(tiles.map((x) => Math.round(x.getBoundingClientRect().top))).size,
+      event: tiles.findIndex((x) => x.querySelector('.news-tile__label')), button: row?.querySelector('.btn')?.textContent.trim(),
+    };
   });
-  check(event.title === 'Aktuelles' && event.eventAfterTitle, 'home: "Aktuelles" and the event card at the end', JSON.stringify(event));
+  {
+    const news = await homeNews(p);
+    check(news.title === 'Aktuelles' && news.rowAfterTitle && news.tiles === 2 && news.rows === 2 && news.event < 1 && news.button === 'Aktuelles lesen',
+      'home (phone): "Aktuelles" at the end: two tiles one below the other (the event first while it is on), "Aktuelles lesen" below', JSON.stringify(news));
+    const dctx = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const d = await dctx.newPage();
+    await d.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
+    await d.goto(base + '/de/', { waitUntil: 'networkidle' });
+    const dnews = await homeNews(d);
+    check(dnews.title === 'Aktuelles' && dnews.tiles === 3 && dnews.rows === 1 && dnews.event < 1 && dnews.button === 'Aktuelles lesen',
+      'home (desktop): three tiles in a row (the event first while it is on), "Aktuelles lesen" below', JSON.stringify(dnews));
+    await dctx.close();
+  }
   // painting captions on touch screens: hidden, shown after a tap
   await p.goto(base + '/de/about/', { waitUntil: 'networkidle' });
   const pic = p.locator('.pic').first();

@@ -3,6 +3,32 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**10 Dec: picks from the proposals page** (A1.2, A2.1, A3, A4.4, M1, M3, M4, M6, M7, M8, M13) **and the new logo**
+- Event: a small tab at the bottom left of every page (green dot, *Kommende Veranstaltung*, the dates in short on
+  iPads and desktops, a chevron). A click opens it into the card: the frame grows, then the date, the title and
+  *Mehr erfahren* fade in; another click or Escape folds it. Where the tab would reach the back-to-top button
+  (phones), the button waits 10 px above it, and while the card is open there it steps aside. The event leaves the
+  site at its end by itself: browsers hide it from then on, and the site is rebuilt every night (03:17 UTC). Studio:
+  new field *Start of the event* (for the short dates); the end may not lie before the start.
+- Home page: *Aktuelles* shows the event and the newest posts in one row (the event first; without one, three
+  posts), with *Aktuelles lesen* below; the event's own section at the end of the page is gone. PRS Academy and
+  Lehrplan keep their event cards.
+- *Unsere Arbeitsweise* (home): line drawings of cylinders in the two cards while they have no picture; they draw
+  themselves once on screen, and a green dot travels between the two cylinders while they are on screen.
+- Lehrplan: a bar above the topics with their number (*19 Themen*) and a switch between *Kacheln* and *Liste*: one
+  row per topic with its number, title, facts and an arrow (a new icon). The browser keeps the choice; a link to one
+  topic always shows the cards. New interface texts in `src/i18n` (EN *View*, *Grid*, *List*, *{n} topics*; ES
+  *Vista*, *Cuadrícula*, *Lista*, *{n} temas*).
+- Motion (README, *Design*): cards rise in; on the home and Expertise pages a card's hairline draws, then its texts
+  fade in (`?m7=vertical`: the card unrolls from its line); the figures roll; cards lift when pointed at or reached
+  with the keyboard; the drop-down links arrive one after another (phones and iPads: they only fade); soft changes
+  of page. Only with scripts and where the visitor's system allows motion.
+- Logo: the bar and the intro use the logo of the Figma component *PRS Logo* (the word slightly larger and lower;
+  the symbol unchanged).
+- A change of page whose fade the browser gives up no longer leaves an error in the console.
+- Checks: `motioncheck.cjs` (every page in four ways: with motion, reduced motion, no scripts, the vertical variant)
+  and `coursescheck.cjs` (the Lehrplan switch) are new; the event, home and Lehrplan checks follow the new design.
+
 **10 Dec: code review.** The pages look as before.
 - Search for screen readers: the field is a combobox. The results are a named list of options; the arrow keys move
   through them while the focus stays in the field; the number of results is announced. The "/" shortcut is gone, as

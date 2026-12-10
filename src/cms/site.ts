@@ -37,7 +37,21 @@ export interface Copy {
   meta: { description: string };
   buttons: Record<'more' | 'academy' | 'academyPrs' | 'team' | 'overview' | 'news' | 'academyFull' | 'reviews' | 'curriculum' | 'workshop' | 'seminar' | 'enquiry' | 'course', string>;
   testimonials: { quote: string; by: string }[];
-  event: { show: boolean; label: string; date: string; title: string; text: string; meta: string[]; image?: Img };
+  event: {
+    /** switched on in the Studio and not over yet */
+    show: boolean;
+    /** when it ends (ISO): from then on the browser hides it (main.ts) until the next build leaves it out */
+    end?: string;
+    label: string;
+    date: string;
+    /** the dates in short from the Studio's start and end ("27 Nov – 7 Dec", and with the year for the home page's
+        card); empty without a start */
+    short: { tab: string; card: string };
+    title: string;
+    text: string;
+    meta: string[];
+    image?: Img;
+  };
   home: {
     title: string;
     /** link: the page the slide's text opens (Studio: «Text links to»; none: no link) */
@@ -279,6 +293,19 @@ async function build(): Promise<Site> {
   const portraits = await Promise.all(members.map((m) => render(m.photo, assets, PORTRAIT)));
   const logos = await Promise.all((d.clients.items ?? []).map((c: Doc) => render(c.logo, assets, LOGO)));
 
+  // The event leaves the site when it ends: a build after its end leaves it out, and until then the browser hides it
+  // from that moment on (main.ts; the site is built again every night, .github/workflows/pages.yml). To look at an
+  // event that has ended, build with SHOW_ENDED_EVENT=1.
+  const keepEnded = import.meta.env.SHOW_ENDED_EVENT === '1';
+  const eventEnd = Date.parse(d.event.end ?? '');
+  const eventStart = Date.parse(d.event.start ?? '');
+  const eventOn = d.event.show !== false && (keepEnded || !(eventEnd <= Date.now()));
+  const eventDates = (lang: Locale, year: boolean) =>
+    eventStart <= eventEnd
+      ? new Intl.DateTimeFormat(intlLocale[lang], { day: 'numeric', month: 'short', ...(year && { year: 'numeric' }), timeZone: 'Europe/Zurich' })
+        .formatRange(eventStart, eventEnd)
+      : '';
+
   // A group of fields left empty in the Studio is missing in the data: its texts are then empty on the page (as any
   // empty text), hence the `?.` below.
   const copy = (lang: Locale): Copy => {
@@ -291,9 +318,11 @@ async function build(): Promise<Site> {
       buttons: L(d.settings.buttons),
       testimonials: (d.testimonials.items ?? []).map((t: Doc) => ({ quote: L(t.quote), by: L(t.by) })),
       event: {
-        show: d.event.show !== false,
+        show: eventOn,
+        end: eventOn && !keepEnded && eventEnd ? new Date(eventEnd).toISOString() : undefined,
         label: L(d.event.label),
         date: L(d.event.date),
+        short: { tab: eventDates(lang, false), card: eventDates(lang, true) },
         title: L(d.event.title),
         text: L(d.event.text),
         meta: L(d.event.meta ?? []),

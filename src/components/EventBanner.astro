@@ -1,10 +1,10 @@
 ---
-// Figma "Event Banner" (2 Dec): the upcoming event in a white card at the bottom left of every page (phones: across
-// the screen) — "Kommende Veranstaltung" with a close cross, the date, the title and "Mehr erfahren" (to the event on
-// the PRS Academy page). It unfolds once the visitor starts scrolling down and folds away while the offices band or
-// the footer is on screen (4 Dec: on phones it covered the whole footer). Shown while the event is switched on in
-// the Studio ("Upcoming event"); once closed it stays closed for this event (main.ts). Without JavaScript it stays
-// hidden, as it could not be closed. The site does not hide it when the event is over: the Studio's switch does.
+// The upcoming event at the bottom left of every page (proposal A1.2, picked 10 Dec; until then the Figma "Event
+// Banner" card, 2 Dec): a small tab with a green dot, "Kommende Veranstaltung", the dates in short and a chevron. A
+// click unfolds it into the card (M13): the frame grows, then the date, the title and "Mehr erfahren" (to the event on
+// the PRS Academy page) fade in. It appears once the visitor starts scrolling down and folds away while the offices
+// band or the footer is on screen (4 Dec). It leaves the site when the event ends (site.ts, main.ts). Without
+// JavaScript it stays hidden, as it could not be opened.
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 import { getContent, href, type Locale } from '../i18n';
@@ -14,17 +14,23 @@ const c = getContent(lang);
 const e = c.event;
 ---
 {e.show && (
-  <aside class="event-banner" data-event-banner data-event={`${e.title}|${e.date}`} aria-label={e.label} hidden>
-    <div class="event-banner__tab">
-      <p class="event-banner__label">{e.label}</p>
-      <button class="event-banner__close" type="button" data-event-close aria-label={c.ui.close}><Icon name="cross" /></button>
-    </div>
-    <div class="event-banner__body">
-      <div class="event-banner__head">
-        <p class="b4">{e.date}</p>
-        <p class="h4">{e.title}</p>
+  <aside class="event-banner" data-event-banner data-event-end={e.end} aria-label={e.label} hidden>
+    <button class="event-banner__tab" type="button" aria-expanded="false" aria-controls="event-banner-card" data-event-toggle>
+      <span class="event-banner__dot"></span>
+      <span class="event-banner__label">{e.label}</span>
+      {e.short.tab && <span class="event-banner__when b4">{e.short.tab}</span>}
+      <span class="event-banner__caret"><Icon name="caret-down" /></span>
+    </button>
+    <div class="event-banner__card" id="event-banner-card">
+      <div class="event-banner__clip">
+        <div class="event-banner__body">
+          <div class="event-banner__head">
+            <p class="b4">{e.date}</p>
+            <p class="h4">{e.title}</p>
+          </div>
+          <Button href={href(lang, 'academy', 'veranstaltung')} label={c.buttons.more} />
+        </div>
       </div>
-      <Button href={href(lang, 'academy', 'veranstaltung')} label={c.buttons.more} />
     </div>
   </aside>
 )}

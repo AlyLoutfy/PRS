@@ -1,6 +1,6 @@
 // The site's behaviour: menu and search panels, hero rotation, testimonial arrows, the row of other posts under a news post,
-// client-logo marquee, count-up figures, back-to-top button, the service illustrations and the event banner. (The two
-// home photos drift with the scroll in CSS: global.css, "photo".)
+// client-logo marquee, count-up figures, back-to-top button, the service illustrations and the event tab, which leaves
+// with the rest of the event when it ends. (The two home photos drift with the scroll in CSS: global.css, "photo".)
 import { esc } from '../lib/html';
 import { groupDigits } from '../lib/format';
 import type { SearchItem } from '../lib/search';
@@ -8,6 +8,18 @@ import type { SearchItem } from '../lib/search';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => Array.from(el.querySelectorAll<T>(s));
+
+/* ------------------------------------------------------------------ the event leaves the site when it ends */
+// A build after its end leaves it out (site.ts; the site is built every night); until then it goes from that moment
+// on: the tab, the event card (PRS Academy, Lehrplan), the home page's event tile, whose place the third post takes,
+// and the menu's "Veranstaltung", whose chevron on "Aktuelles" goes with it.
+const gone = $$('[data-event-end]').filter((el) => Date.now() >= Date.parse(el.dataset.eventEnd ?? ''));
+for (const el of gone) {
+  const before = el.previousElementSibling;
+  el.remove();
+  if (before?.matches('.menu__links li') && !before.nextElementSibling?.matches('.menu__sub')) $('.menu__caret', before)?.remove();
+}
+if (gone.length) $$('[data-event-spare]').forEach((el) => { el.hidden = false; });
 
 /* ------------------------------------------------------------------ menu + search */
 const header = $('[data-header]');
@@ -477,6 +489,84 @@ if (toTop) {
   });
 }
 
+/* ------------------------------------------------------------------ motion (proposals M1, M3, M7 and A3, 10 Dec) */
+// With "motion" (Base.astro: not for visitors who ask for less motion) things wait, hidden, until they are far enough
+// on screen; "motion-on" tells the page that this script runs (without it, "motion" goes after 3 s). Each gets
+// "is-in" once, and --n, its place among those coming in at the same moment, for the steps between them (global.css
+// "motion"): cards rise in (M1, 15 % on screen), card rows draw their hairlines (M7, 35 %), the home page's figures
+// roll into place (M3, 35 %), the cylinders draw themselves (A3, 35 %).
+const root = document.documentElement;
+if (root.classList.contains('motion')) {
+  root.classList.add('motion-on');
+  // "share": how much of a thing has to be on screen. A thing too tall for that (a long card on a phone held sideways)
+  // comes in once it fills that much of the window: hence the steps of 5 % below the share.
+  const reveal = (els: Element[], share: number, then?: (el: Element) => void) => {
+    if (!els.length) return;
+    const io = new IntersectionObserver((entries) => {
+      entries
+        .filter((en) => en.isIntersecting && (en.intersectionRatio > share - 0.01 || en.intersectionRect.height > share * (en.rootBounds?.height ?? innerHeight)))
+        .forEach((en, n) => {
+          (en.target as HTMLElement).style.setProperty('--n', String(n));
+          en.target.classList.add('is-in');
+          io.unobserve(en.target);
+          then?.(en.target);
+        });
+    }, { threshold: Array.from({ length: Math.round(share * 20) }, (_, i) => (i + 1) / 20) });
+    els.forEach((el) => io.observe(el));
+  };
+  reveal($$('[data-rise] > *'), 0.15);
+  reveal($$('[data-lines] > *'), 0.35);
+  // the figures: each digit a slot (sized by the digit, hidden) with a column of 0–9 over it; screen readers keep the
+  // figure, and it is plain text again once the last column has stopped (1.2 s, 90 ms more per digit)
+  const plain = new Map<Element, string>();
+  $$('[data-roll] .stat__num').forEach((num) => {
+    const text = num.textContent ?? '';
+    plain.set(num, text);
+    const roll = Object.assign(document.createElement('span'), { className: 'roll' });
+    roll.setAttribute('aria-hidden', 'true');
+    let i = 0;
+    for (const ch of text) {
+      if (!/\d/.test(ch)) { roll.append(ch); continue; }
+      const col = Object.assign(document.createElement('span'), { className: 'roll__col' });
+      col.style.cssText = `--d: ${ch}; --i: ${i++}`;
+      col.append(...[...'0123456789'].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
+      const slot = Object.assign(document.createElement('span'), { className: 'roll__digit' });
+      slot.append(Object.assign(document.createElement('span'), { className: 'roll__end', textContent: ch }), col);
+      roll.append(slot);
+    }
+    num.replaceChildren(Object.assign(document.createElement('span'), { className: 'sr-only', textContent: text }), roll);
+  });
+  reveal($$('[data-roll]'), 0.35, (band) => {
+    const nums = $$('.stat__num', band);
+    const digits = Math.max(0, ...nums.map((n) => $$('.roll__col', n).length));
+    setTimeout(() => nums.forEach((n) => { n.textContent = plain.get(n) ?? n.textContent; }), 1300 + 90 * digits);
+  });
+  // the cylinders: drawn once; then the dot passes while they are on screen
+  const onScreen = new IntersectionObserver((entries) => entries.forEach((en) => en.target.classList.toggle('is-on', en.isIntersecting)));
+  reveal($$('[data-cyl]'), 0.35, (el) => onScreen.observe(el));
+}
+
+/* ------------------------------------------------------------------ curriculum: cards or list (proposal A4.4) */
+// The switch appears with this script; the choice is kept for the next visit (where the browser allows). A link to
+// one topic shows the cards, which hold its text.
+const coursesEl = $('[data-courses]');
+if (coursesEl) {
+  const views = $$('[data-view]', coursesEl);
+  const show = (view: string, keep: boolean) => {
+    coursesEl.classList.toggle('is-list', view === 'list');
+    views.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    if (!keep) return;
+    try { localStorage.setItem('prs-courses', view); } catch { /* storage blocked */ }
+  };
+  const atTopic = () => !!location.hash && !!document.getElementById(decodeURIComponent(location.hash.slice(1)))?.matches('.course');
+  let saved = 'grid';
+  try { saved = localStorage.getItem('prs-courses') ?? 'grid'; } catch { /* storage blocked */ }
+  show(atTopic() ? 'grid' : saved, false);
+  ($('.courses__bar', coursesEl) as HTMLElement).hidden = false;
+  views.forEach((b) => b.addEventListener('click', () => show(b.dataset.view ?? 'grid', true)));
+  addEventListener('hashchange', () => { if (atTopic()) show('grid', false); });
+}
+
 /* ------------------------------------------------------------------ service illustrations (canvas) */
 const canvases = $$<HTMLCanvasElement>('canvas[data-illo]');
 if (canvases.length) {
@@ -487,46 +577,78 @@ if (canvases.length) {
 const form = $<HTMLFormElement>('[data-form]');
 if (form) import('./form').then(({ initForm }) => initForm(form));
 
-/* ------------------------------------------------------------------ event banner (Figma "Event Banner", 2 Dec) */
-// It stays folded until the visitor starts scrolling down, then unfolds from left to right; closing folds it back and
-// keeps it closed for this event (a new event shows again). Since 4 Dec it also folds away while the offices band or
-// the footer is on screen (on phones it covered the whole footer) and unfolds again above them.
+/* ------------------------------------------------------------------ event tab (proposals A1.2 and M13, 10 Dec) */
+// It unfolds from the left once the visitor starts scrolling down and folds away while the offices band or the footer
+// is on screen (4 Dec); the keyboard reaches it at the end of the page, where it shows while it has the focus. A click
+// on the tab opens the card (M13) and closes it again; Escape closes it too.
 const banner = $('[data-event-banner]');
-if (banner) {
-  const KEY = 'prs-event-closed';
-  let closed = false;
-  try { closed = localStorage.getItem(KEY) === banner.dataset.event; } catch { /* storage blocked: show it */ }
+const bannerTab = banner && $<HTMLButtonElement>('[data-event-toggle]', banner);
+if (banner && bannerTab) {
+  banner.hidden = false;
+  const toTopBtn = $('[data-to-top]');
   let started = false; // the visitor has scrolled down
   let atFoot = false; // the offices band or the footer is on screen
-  const update = () => banner.classList.toggle('is-in', started && !atFoot && !closed);
-  if (!closed) {
-    banner.hidden = false;
-    const start = window.scrollY;
-    const unfold = () => {
-      if (window.scrollY < start + 60 && window.scrollY < 120) return;
-      removeEventListener('scroll', unfold);
-      started = true;
-      update();
-    };
-    addEventListener('scroll', unfold, { passive: true });
-    if (start > 120) requestAnimationFrame(() => { started = true; update(); }); // the page opened further down
-    const foot = $$('.offices, .footer');
-    if (foot.length && 'IntersectionObserver' in window) {
-      const onScreen = new Set<Element>();
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((en) => (en.isIntersecting ? onScreen.add(en.target) : onScreen.delete(en.target)));
-        atFoot = onScreen.size > 0;
-        update();
-      });
-      foot.forEach((el) => io.observe(el));
-    }
-  }
-  $('[data-event-close]', banner)?.addEventListener('click', () => {
-    try { localStorage.setItem(KEY, banner.dataset.event ?? ''); } catch { /* storage blocked: closed for this page */ }
-    closed = true;
+  let open = false;
+  let tabW = 0;
+  // Where the tab would reach the back-to-top arrow (phones, in the longer languages), the arrow moves up above it,
+  // 10 px clear; while the card is open there, the arrow waits.
+  const crowd = () => {
+    if (!toTopBtn) return;
+    const w = Math.min(open ? Math.max(351, tabW) : tabW, document.documentElement.clientWidth - 30);
+    const crowded = banner.getBoundingClientRect().left + w + 10 > toTopBtn.getBoundingClientRect().left;
+    banner.classList.toggle('is-crowded', crowded);
+    // the tab's top edge (its frame included) above the bottom of the window, and 10 px more
+    const clear = innerHeight - banner.getBoundingClientRect().bottom + bannerTab.offsetHeight + 2 + 10;
+    const lift = crowded ? Math.max(0, Math.ceil(clear - parseFloat(getComputedStyle(toTopBtn).bottom))) : 0;
+    toTopBtn.style.setProperty('--tab-lift', `${-lift}px`);
+  };
+  const setOpen = (on: boolean) => {
+    open = on;
+    banner.classList.toggle('is-open', on);
+    bannerTab.setAttribute('aria-expanded', String(on));
+    crowd();
+  };
+  const update = () => {
+    const shown = started && !atFoot;
+    if (!shown && open && !banner.matches(':has(:focus-visible)')) setOpen(false); // it goes away closed
+    banner.classList.toggle('is-in', shown);
+  };
+  // folded, the frame is as wide as the tab's content (and its two lines); opened, at least the card's 351 px
+  const fit = () => {
+    bannerTab.style.width = 'max-content';
+    tabW = Math.ceil(bannerTab.getBoundingClientRect().width) + 2;
+    bannerTab.style.width = '';
+    banner.style.setProperty('--tab-w', `${tabW}px`);
+    crowd();
+  };
+  fit();
+  document.fonts.addEventListener('loadingdone', fit);
+  document.fonts.ready.then(fit);
+  let resizing = 0;
+  addEventListener('resize', () => { cancelAnimationFrame(resizing); resizing = requestAnimationFrame(fit); });
+  const start = window.scrollY;
+  const unfold = () => {
+    if (window.scrollY < start + 60 && window.scrollY < 120) return;
+    removeEventListener('scroll', unfold);
+    started = true;
     update();
-    // the focus was on the cross, which goes with the banner: it continues at the page's content
-    $('#main')?.focus({ preventScroll: true });
-    setTimeout(() => { banner.hidden = true; }, reduced ? 0 : 460);
+  };
+  addEventListener('scroll', unfold, { passive: true });
+  if (start > 120) requestAnimationFrame(() => { started = true; update(); }); // the page opened further down
+  const foot = $$('.offices, .footer');
+  if (foot.length) {
+    const onScreen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => (en.isIntersecting ? onScreen.add(en.target) : onScreen.delete(en.target)));
+      atFoot = onScreen.size > 0;
+      update();
+    });
+    foot.forEach((el) => io.observe(el));
+  }
+  bannerTab.addEventListener('click', () => setOpen(!open));
+  banner.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !open) return;
+    setOpen(false);
+    bannerTab.focus();
   });
 }

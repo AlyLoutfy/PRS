@@ -24,7 +24,7 @@ npm run check     # type check only
 ```text
 src/
 ├── pages/              /<lang>/… for de, en and es (/ opens /de/), the news posts, 404, search.json per language
-├── layouts/Base.astro  the page frame: head, fonts, first-visit intro, header, footer, event banner
+├── layouts/Base.astro  the page frame: head, fonts, first-visit intro, header, footer, event tab
 ├── components/         the Figma components (Header, Hero, Footer, EnquiryForm, NewsCard, …)
 ├── styles/global.css   all styles: tokens first, one block per component, the iPad and phone layouts last
 ├── scripts/            behaviour (main.ts), the enquiry form (form.ts), the service illustrations (illustrations.ts)
@@ -62,6 +62,11 @@ Posts are not translated: the same text appears on every language's site, marked
 in. A post's page shows its text, then its pictures, galleries and videos in their order. Don't change the web
 address of a published post: links to it would break.
 
+**The upcoming event** (Studio: *Upcoming event*) shows as a small tab at the bottom left of every page, which opens
+into a card, as the first card of the home page's news row, and as a card on the PRS Academy and Lehrplan pages,
+until its *End*: from then on visitors' browsers hide it, and the nightly build takes it off the pages. With a
+*Start*, the tab and the home page show the dates in short ("27 Nov – 7 Dec").
+
 **Changing the Studio** (fields, menu): `studio/schemaTypes/` and `studio/structure.ts`. Run it locally with
 `npm --prefix studio install`, then `npm --prefix studio run dev` (http://localhost:3333). Changes to `studio/` on
 `main` deploy it (`.github/workflows/studio.yml`). A new field also needs a line in `src/cms/site.ts` and in the page
@@ -80,8 +85,9 @@ that shows it.
 
 ## Deployment
 
-Every push to `main`, every publish in the Studio and a manual run (Actions → *Deploy preview to GitHub Pages* →
-*Run workflow*) build the site and publish it to GitHub Pages. Pictures already fetched are kept between runs.
+Every push to `main`, every publish in the Studio, every night (03:17 UTC, so that an event leaves the pages after
+its end) and a manual run (Actions → *Deploy preview to GitHub Pages* → *Run workflow*) build the site and publish it
+to GitHub Pages. Pictures already fetched are kept between runs.
 
 | Variable | Set in | Purpose |
 | --- | --- | --- |
@@ -90,6 +96,7 @@ Every push to `main`, every publish in the Studio and a manual run (Actions → 
 | `PUBLIC_LEAD_ENDPOINT` | repository variable | where the enquiry form sends to (see *Enquiry form*) |
 | `PRS_FONT_KEY` | repository secret | opens the licensed fonts (see *Fonts*) |
 | `SANITY_AUTH_TOKEN` | repository secret | deploys the Studio |
+| `SHOW_ENDED_EVENT` | local builds only | `1` keeps an event on the pages after its end, to look at it |
 
 Locally, and on a host that serves the site from the domain root, leave `BASE_PATH`, `SITE_URL` and
 `PUBLIC_NOINDEX` unset. **Production:** build at the domain root without `BASE_PATH` and `PUBLIC_NOINDEX`, with
@@ -135,9 +142,19 @@ each section's spacing per layout is set where the page uses it (`src/lib/space.
 Figma revision a value comes from; the revisions are listed in [CHANGELOG.md](CHANGELOG.md). The hourly Figma sync
 is described in `tools/figma-sync/README.md`.
 
+**Motion** (picked from the proposals on 10 Dec): cards rise in as they come on screen (news, About us, curriculum);
+on the home and Expertise pages a card's hairline draws first, then its texts fade in (`?m7=vertical` after an
+address shows the second way in that browser tab, the card unrolling from its line; `?m7=horizontal` goes back); the
+home page's figures roll into place; a card lifts when pointed at or reached with the keyboard; the desktop
+drop-down's links arrive one after another; the pages change with a soft fade where the browser can (Chrome, Edge,
+Safari). All of it only with JavaScript and where the visitor's system allows motion; otherwise everything is simply
+there. The Lehrplan page shows its topics as cards or as a list (the visitor's choice is remembered in the browser).
+
 **Where the design was open or inconsistent:**
 - Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations
-  (desktop home and the Expertise page; the iPad and phone home show the services without pictures, as designed).
+  (desktop home and the Expertise page; the iPad and phone home show the services without pictures, as designed),
+  and the two cards of *Unsere Arbeitsweise* on the home page, which show line drawings of cylinders (10 Dec) until
+  their pictures are added in the Studio.
 - Red text where the file has it: the Academy testimonials and the contact page introduction (2 Dec).
 - Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and two home photos next to the
   text by about 7 % (*Genau in der Methode* on desktop, *Für alle, die Risiken tragen* on phones). They are shown
@@ -176,8 +193,8 @@ own frame's proportions (350 × 249, since 7 Dec).
 6. **Legal:** the form's consent sentence should match the final privacy policy.
 7. **LinkedIn profiles:** in the Studio, *Team* → person → *LinkedIn profile*; until then the LinkedIn logo opens the
    PRS company page.
-8. **Pictures still missing in Figma:** the grey placeholders (Arbeitsweise, Academy formats, event card) and
-   Rebeca Juárez's portrait. Each can be added in the Studio.
+8. **Pictures still missing in Figma:** the placeholders (Arbeitsweise, shown as cylinder drawings; Academy formats;
+   event card) and Rebeca Juárez's portrait. Each can be added in the Studio.
 9. **Track record:** decide whether "Leistungsüberblick ansehen" gets its own page; it opens the Expertise page now.
 10. **Green and contrast:** the style-guide green `#5E8A68` reaches 3.95 : 1 against white, below the 4.5 : 1 that
     WCAG AA asks for small text (white labels on green, green text on white). A slightly darker green (for example

@@ -7,7 +7,7 @@
 interface Props {
   name:
     | 'search' | 'menu' | 'cross' | 'globe' | 'caret-down' | 'caret-right' | 'linkedin' | 'mail'
-    | 'chevron-left' | 'chevron-right' | 'chevron-up';
+    | 'chevron-left' | 'chevron-right' | 'chevron-up' | 'arrow-right';
   class?: string;
 }
 const { name, class: cls } = Astro.props;
@@ -58,6 +58,12 @@ const { name, class: cls } = Astro.props;
   <svg class={cls} overflow="visible" viewBox="0 0 17 14" width="17" height="14" fill="none" stroke="currentColor" aria-hidden="true">
     <rect x="0.5" y="0.5" width="16" height="13" />
     <path d="M0 2.63 8.5 8.75 17 2.63" />
+  </svg>
+)}
+{/* the arrow at the end of a row of the curriculum's list (14 × 10 px) */}
+{name === 'arrow-right' && (
+  <svg class={cls} overflow="visible" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+    <path d="M0 5h12.6M8.6 1l4 4-4 4" stroke="currentColor" stroke-width="1.2" />
   </svg>
 )}
 {name === 'chevron-left' && (

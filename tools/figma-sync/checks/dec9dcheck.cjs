@@ -182,8 +182,9 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       await ctx.close();
     }
 
-    // ---------------------------------------------------------------- the event card (home, academy, curriculum)
-    for (const path of ['/de/', '/de/academy/', '/de/curriculum/']) {
+    // ---------------------------------------------------------------- the event card (academy, curriculum; on the home
+    // page a tile among the news since 10 Dec: review3check)
+    for (const path of ['/de/academy/', '/de/curriculum/']) {
       const { ctx, p } = await open(o, path);
       const e = await p.evaluate(() => {
         const B = window.__box, W = window.__raw, ev = document.querySelector('.event');
@@ -241,18 +242,19 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       await ctx.close();
     }
 
-    // ---------------------------------------------------------------- the event pop-up's shadow
+    // ---------------------------------------------------------------- the event tab's shadow
     {
       const ctx = await b.newContext({ ...o, reducedMotion: 'reduce' });
       await ctx.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
       const p = await ctx.newPage();
       await p.goto(base + '/de/', { waitUntil: 'networkidle' });
       const sh = await p.evaluate(() => { const el = document.querySelector('.event-banner'); return el && getComputedStyle(el).boxShadow; });
-      check(sh === null || sh.includes('rgba(53, 52, 47, 0.1) 5px 5px 30px'), `event pop-up ${name}: shadow 5 5 30, 10 % ink`, String(sh));
+      check(sh === null || sh.includes('rgba(53, 52, 47, 0.1) 5px 5px 30px'), `event tab ${name}: shadow 5 5 30, 10 % ink`, String(sh));
       await ctx.close();
     }
 
-    // ---------------------------------------------------------------- home spacing (iPad and phone)
+    // ---------------------------------------------------------------- home spacing (iPad and phone; since 10 Dec the
+    // news row in the event section's place, with its spacing)
     if (!desk) {
       const { ctx, p } = await open(o, '/de/');
       const s = await p.evaluate(() => {
@@ -262,12 +264,12 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
         return {
           intro: pad(intros[0]), stats: pad(document.querySelector('main .stats')), titles: [...document.querySelectorAll('main .title-block')].map(pad),
           services: pad(intros[1]), method: pad(tbs[0]), trio: pad(cards[0]), duo: pad(cards[1]), audience: pad(tbs[1]),
-          clients: pad(document.querySelector('main .clients')), event: pad(document.querySelector('main .event-section')),
+          clients: pad(document.querySelector('main .clients')), news: pad(document.querySelector('main .home-news')),
         };
       });
       const want = name === 'iPad'
-        ? { intro: [120, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 90], event: [40, 90] }
-        : { intro: [100, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 80], event: [40, 80] };
+        ? { intro: [120, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 90], news: [40, 90] }
+        : { intro: [100, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 80], news: [40, 80] };
       const t = name === 'iPad' ? [60, 20] : [40, 20];
       const wrong = Object.entries(want).filter(([k, v]) => s[k][0] !== v[0] || s[k][1] !== v[1]).map(([k]) => `${k} ${s[k].join('/')}`);
       check(!wrong.length, `home ${name}: sections ${Object.entries(want).map(([k, v]) => `${k} ${v.join('/')}`).join(', ')}`, wrong.join('; '));

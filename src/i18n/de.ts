@@ -46,9 +46,10 @@ const de = {
     toTop: 'Nach oben',
     facts: 'PRS in Zahlen',
     news: 'Aktuelles',
-    close: 'Schliessen',
     countries: { ch: 'Schweiz', si: 'Slowenien', mx: 'Mexiko', pe: 'Peru', ec: 'Ecuador' },
     format: { workshop: 'Workshop', seminar: 'Seminar', hours: 'Stunden' },
+    /** the curriculum's switch between cards and a list (proposal A4.4, 10 Dec): the number of topics ({n}) */
+    view: { label: 'Ansicht', grid: 'Kacheln', list: 'Liste', count: '{n} Themen' },
     figure: 'Abb.',
     flow: ['Daten', 'Modell', 'Produkt', 'Bericht'],
     band: ['Toleranzband', 'Abweichung', 'korrigiert'],

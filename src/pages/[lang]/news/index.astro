@@ -23,7 +23,7 @@ const p = news.page[lang];
   </Intro>
 
   {posts.length ? (
-    <section class="news-grid gutter" aria-label={p.title}>
+    <section class="news-grid gutter" aria-label={p.title} data-rise>
       {posts.map((post) => <NewsCard post={post} lang={lang} />)}
     </section>
   ) : (

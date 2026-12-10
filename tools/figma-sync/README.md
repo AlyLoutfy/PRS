@@ -21,6 +21,7 @@ last applied state and the changes are built into the site, checked, committed a
   `gaps.cjs`: the vertical space between texts on each page against the Figma frames, measured between capitals and
   baselines as the file's vertical trim does; `dec…check.cjs`: what each revision changed beyond the text gaps, kept
   up to date with the later revisions, so the whole set passes against the current design — the newest,
-  `dec10check.cjs`, covers the header of 9 Dec, 23:47 UTC: bars, language menu, drop-downs).
+  `dec10check.cjs`, covers the header of 9 Dec, 23:47 UTC: bars, language menu, drop-downs; `motioncheck.cjs` and
+  `coursescheck.cjs`: the motion and the Lehrplan's cards / list switch picked on 10 Dec).
 
 The Figma token is not stored here: it is the environment's network secret for api.figma.com.

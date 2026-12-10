@@ -252,6 +252,22 @@ main:focus { outline: none; }
 .site-header.is-open .menu { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path 0.45s var(--ease-out); }
 .site-header.is-open .menu__col { opacity: 1; transition: opacity 0.25s linear 0.12s; }
 .site-header.is-open .menu__col + .menu__col { transition-delay: 0.18s; }
+/* the links arrive one after another (proposal M6, picked 10 Dec): 250 ms each, 40 ms apart from 120 ms; on desktop
+   they also come down 6 px, while on iPads and phones they only fade in (review of 7 Dec: the texts stay put there) */
+.menu__links li { opacity: 0; transition: opacity 0.2s linear; }
+.site-header.is-open .menu__links li { opacity: 1; transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1) calc(0.12s + var(--i, 0) * 0.04s); }
+@media (min-width: 1100px) {
+  .menu__links li { translate: 0 -6px; transition: opacity 0.2s linear, translate 0.2s linear; }
+  .site-header.is-open .menu__links li {
+    translate: 0 0;
+    transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1) calc(0.12s + var(--i, 0) * 0.04s), translate 0.35s cubic-bezier(0.16, 1, 0.3, 1) calc(0.12s + var(--i, 0) * 0.04s);
+  }
+  /* a section's column is only shown once its panel opens: without a style to start from, nothing would move */
+  @starting-style {
+    .site-header.is-open .menu__col, .site-header.is-open .menu__links li { opacity: 0; }
+    .site-header.is-open .menu__links li { translate: 0 -6px; }
+  }
+}
 .scrim.is-on { opacity: 1; visibility: visible; transition: opacity 0.3s linear; }
 
 /* ------------------------------------------------------------------ search (Figma "Search", "iPhone Search", 9 Dec, 23:47 UTC) */
@@ -344,7 +360,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--white); pointer-events: none;
   animation: intro-open 0.95s cubic-bezier(0.87, 0, 0.13, 1) 1.9s forwards;
 }
-.intro-screen__logo { position: relative; width: min(300px, 56vw); aspect-ratio: 4096 / 1474; animation: intro-lift 0.6s cubic-bezier(0.55, 0.085, 0.68, 0.53) 1.75s forwards; }
+.intro-screen__logo { position: relative; width: min(300px, 56vw); aspect-ratio: 4096 / 1470; animation: intro-lift 0.6s cubic-bezier(0.55, 0.085, 0.68, 0.53) 1.75s forwards; }
 .intro-screen__logo > span { position: absolute; inset: 0; background: var(--logo) center / 100% 100% no-repeat; }
 .intro-screen__a { clip-path: polygon(0% 0%, 36.162% 0%, -0.365% 100%); animation: intro-a 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
 .intro-screen__b { clip-path: polygon(36.162% 0%, 36.162% 100%, -0.365% 100%); animation: intro-b 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.21s both; }
@@ -451,6 +467,29 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .illo canvas { width: 100%; height: 100%; }
 .illo__tag { position: absolute; left: 10px; top: 8px; font-size: 12px; line-height: 1.6; color: var(--ink-soft); text-align: left; }
 
+/* ------------------------------------------------------------------ cylinders (proposal A3, 10 Dec) */
+/* The home page's "How we work" pictures while Sanity has none: the earlier design's drawing of cylinders on the
+   figures' grey, 100 px high in the middle of the box; ink lines of 1 px (0.64 of the drawing's units at that size),
+   the levels lighter (38 %), the passing dot green. With motion, the lines draw themselves one after the other (1.5 s
+   each, 0.12 s apart) once the box is in view; then the dot passes from the left cylinder to the right one every
+   2.55 s while the box is on screen (main.ts). */
+.cyl { display: grid; place-items: center; aspect-ratio: 397 / 281; background: var(--grey); overflow: hidden; }
+.cyl svg { display: block; width: auto; height: 100px; overflow: visible; }
+.cyl path { fill: none; stroke: var(--ink); stroke-width: 0.64; stroke-linecap: round; stroke-linejoin: round; }
+.cyl .cyl__soft { stroke-opacity: 0.38; }
+.cyl__dot { fill: var(--green); opacity: 0; }
+.motion .cyl path { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.5s cubic-bezier(0.87, 0, 0.13, 1) calc(0.5s + var(--i) * 0.12s); }
+.motion .cyl.is-in path { stroke-dashoffset: 0; }
+.motion .cyl.is-in .cyl__dot { animation: cyl-dot 2.55s linear 2.7s infinite paused; }
+.motion .cyl.is-in.is-on .cyl__dot { animation-play-state: running; }
+@keyframes cyl-dot {
+  0% { opacity: 0; transform: translateX(0); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  12% { opacity: 1; transform: translateX(4px); animation-timing-function: cubic-bezier(0.455, 0.03, 0.515, 0.955); }
+  47% { opacity: 1; }
+  55% { transform: translateX(28px); }
+  57%, 100% { opacity: 0; transform: translateX(28px); }
+}
+
 /* ------------------------------------------------------------------ testimonials (Figma "Testimonials") */
 .quotes__viewport { overflow: hidden; }
 .quotes__track { display: flex; gap: 30px; transition: transform 0.6s var(--ease-out); }
@@ -480,14 +519,25 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 /* ------------------------------------------------------------------ cards that open a page (9 Dec, 19:08 UTC) */
 /* The news cards, the event card and the curriculum cards lost their buttons in the file: the whole card is the link
    now, as each card of the file's reference (Swiss Re's news). The link is an empty layer over the card, named after
-   what the button said (news: the post's title), so the card's title stays a plain heading. On hover the card's
-   shadow deepens (the curriculum cards, which have none, get the event card's); the focus ring is drawn around it. */
-.card-link { position: relative; transition: box-shadow 0.3s var(--ease); }
+   what the button said (news: the post's title), so the card's title stays a plain heading; the focus ring is drawn
+   around it. Pointed at, or reached with the keyboard (proposal M4, picked 10 Dec), the card lifts 4 px, its shadow
+   deepens (0 12 34, 20 % ink; the curriculum cards have none before), its picture zooms 4 % and its title turns
+   green; 300 ms (the picture 500 ms). */
+.card-link {
+  --lift: cubic-bezier(0.2, 0.7, 0.2, 1);
+  position: relative; transition: box-shadow 0.3s var(--lift), translate 0.3s var(--lift);
+}
 .card-link__a { position: absolute; inset: 0; z-index: 2; }
 .card-link .pic::after { display: none; } /* no shade on their pictures: they have no caption */
+.card-link .pic img { transition: scale 0.5s var(--lift); }
+.card-link .h4:not(.event__label) { transition: color 0.3s var(--lift); }
+.card-link:has(.card-link__a:focus-visible) { translate: 0 -4px; box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 12px 34px rgba(53, 52, 47, 0.2); }
+.card-link:has(.card-link__a:focus-visible) .pic img { scale: 1.04; }
+.card-link:has(.card-link__a:focus-visible) .h4:not(.event__label) { color: var(--green); }
 @media (hover: hover) and (pointer: fine) {
-  .card-link:hover { box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 8px 34px rgba(53, 52, 47, 0.18); }
-  .course.card-link:hover { box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 5px 30px rgba(53, 52, 47, 0.1); }
+  .card-link:hover { translate: 0 -4px; box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 12px 34px rgba(53, 52, 47, 0.2); }
+  .card-link:hover .pic img { scale: 1.04; }
+  .card-link:hover .h4:not(.event__label) { color: var(--green); }
 }
 
 /* ------------------------------------------------------------------ curriculum cards (Figma "Workshop" / "Seminar") */
@@ -505,6 +555,31 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .course__meta { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 21px; font-weight: 600; }
 .course__meta i { font-style: normal; }
 .course:target .h4 { color: var(--green); }
+.course__go { display: none; }
+/* curriculum list (proposal A4.4, picked 10 Dec): above the cards, the number of topics (16/24) and at the right a
+   pill with "Kacheln" and "Liste" (14/21; the chosen one dark), 30 px above the cards. The list: the same cards as rows
+   between hairlines, all 19 on about one screen: the title (serif 20/28), the format and the hours (14/21 semibold) in
+   columns of 130 and 100 px, 30 px apart, and a green arrow; 22 px above and below. A row does not lift: pointed at,
+   its title turns green and its arrow moves 3 px. Phones: the format and the hours below the title. */
+.courses__bar { display: flex; align-items: center; justify-content: space-between; gap: 30px; margin-bottom: 30px; }
+.courses__bar[hidden] { display: none; }
+.courses__count { font-size: 16px; line-height: 1.5; }
+.courses__view { display: flex; padding: 3px; border-radius: 100px; box-shadow: inset 0 0 0 var(--line-w) var(--line-c); }
+.courses__view button { padding: 3px 16px; border-radius: 100px; font-size: 14px; line-height: 1.5; transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
+.courses__view [aria-pressed='true'] { background: var(--ink); color: var(--white); }
+@media (hover: hover) { .courses__view [aria-pressed='false']:hover { color: var(--green); } }
+.courses.is-list .cards { display: block; border-top: var(--hair); }
+.courses.is-list .course {
+  display: grid; grid-template-columns: minmax(0, 1fr) 130px 100px 14px; column-gap: 30px; align-items: center;
+  padding: 22px 0; background: none; box-shadow: none; border-bottom: var(--hair);
+}
+.courses.is-list :is(.course__head, .course__meta) { display: contents; }
+.courses.is-list :is(.course__meta i, .card__text) { display: none; }
+.courses.is-list .course .h4 { font-size: 20px; line-height: 1.4; }
+.courses.is-list .course__go { display: flex; color: var(--green); transition: translate 0.3s var(--lift); }
+.courses.is-list .card-link:is(:hover, :has(.card-link__a:focus-visible)) { translate: none; box-shadow: none; }
+.courses.is-list .card-link:has(.card-link__a:focus-visible) .course__go { translate: 3px 0; }
+@media (hover: hover) and (pointer: fine) { .courses.is-list .card-link:hover .course__go { translate: 3px 0; } }
 
 /* ------------------------------------------------------------------ upcoming event (Figma "Kommende Veranstaltung") */
 /* A white card with a soft shadow (0 5 px 30 px, phones 20 px, 10 % of the ink colour since 9 Dec, 19:08 UTC; black and
@@ -616,10 +691,10 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
    a softer shadow (0 0 5 px, 10 % black) */
 .to-top {
   position: fixed; z-index: 40; right: 30px; bottom: 30px; opacity: 0; visibility: hidden;
-  transform: translateY(8px); transition: opacity 0.25s linear, transform 0.25s var(--ease-out), visibility 0s linear 0.25s;
+  transform: translateY(8px); transition: opacity 0.25s linear, transform 0.25s var(--ease-out), translate 0.45s var(--ease-out), visibility 0s linear 0.25s;
 }
 .to-top::before { box-shadow: inset 0 0 0 1px var(--hair-green), 0 0 5px rgba(0, 0, 0, 0.1); }
-.to-top.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s linear, transform 0.25s var(--ease-out); }
+.to-top.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s linear, transform 0.25s var(--ease-out), translate 0.45s var(--ease-out); }
 @media (hover: hover) { .to-top:hover::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 5px rgba(0, 0, 0, 0.1); } }
 
 /* ------------------------------------------------------------------ legal page (not in Figma) */
@@ -648,6 +723,24 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 5px 30px rgba(53, 52, 47, 0.1);
 }
 .news-empty { grid-column: 2; }
+.news-tile[hidden] { display: none; }
+
+/* the home page's news (proposal A2.1, 10 Dec): the news page's cards, the upcoming event first, its label in green
+   before the dates; the button centred 60 px below them (iPads and phones 40). Side by side, the cards' parts share
+   rows, so that the pictures and titles line up when the event's label and dates take two lines. iPads and phones
+   show the first two cards. */
+.home-news { display: flex; flex-direction: column; align-items: center; gap: 60px; }
+.home-news .news-grid { align-self: stretch; padding-block: 0; }
+.news-tile__label { margin-right: 6px; color: var(--green); }
+.news-tile__dates { white-space: nowrap; }
+@media (min-width: 640px) {
+  .home-news .news-grid { row-gap: 0; }
+  .home-news .news-tile:not([hidden]) { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 40px; }
+}
+@media (max-width: 1099px) {
+  .home-news { gap: 40px; }
+  .home-news .news-tile:nth-child(n + 3 of :not([hidden])) { display: none; }
+}
 
 /* a post: the title centred (at most 722 px wide); the date as an introduction's label, the text 22/33 light in
    its column (iPads and phones 18/27), its paragraphs 30 px apart; the pictures and videos below, one below the
@@ -704,33 +797,47 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .news-more__nav { gap: 10px; padding: 60px 0 80px; }
 }
 
-/* ------------------------------------------------------------------ event banner (Figma "Event Banner", 2 Dec) */
-/* A white card, 351 px wide, 15 px from the left and bottom edges (the file's template), with a soft shadow (5 px
-   5 px 30 px, 10 % ink; black before 9 Dec, 19:08 UTC): the label and a close cross (16 px since 9 Dec, 23:47 UTC; 13
-   before) 20 px above a hairline (both 1 px further in than the rest since 9 Dec, 11:01 UTC: the hairline stops 1 px
-   short of the frame), then the date with the title 30 px below
-   it, and "Mehr erfahren" 40 px below the title (30 before); 30 px below the hairline and above the bottom edge, 15 px
-   from the sides. It stays folded until the visitor starts scrolling down, then unfolds from left to right (main.ts);
-   closed, it folds back and stays closed for this event. It also folds away while the offices band or the footer is
-   on screen (4 Dec). */
+/* ------------------------------------------------------------------ event tab (proposals A1.2 and M13, 10 Dec) */
+/* Folded: a tab 15 px from the left and bottom edges, 52 px high and as wide as its content (main.ts measures it as
+   --tab-w): a 7 px green dot, the label (18 px) 10 px after it, the dates in short (14 px semibold, grey) 12 px after
+   that and the chevron at least 20 px further on, 20 px from the sides; the frame and shadow of the Figma card (2 Dec;
+   5 5 30 px, 10 % ink). Opened (M13): over 450 ms the frame grows to the card's 351 px (or the tab's width, when that
+   is wider) and up, the chevron turns over and the short dates fade out; from 250 ms the card fades in below the
+   tab: a hairline 1 px short of the frame, then 30 px below it the date, the title 30 px below that and "Mehr
+   erfahren" 40 px below the title, 30 px above the bottom edge. It unfolds from the left once the visitor starts
+   scrolling down and folds away while the offices band or the footer is on screen (4 Dec). */
 .event-banner {
-  position: fixed; z-index: 45; left: 15px; bottom: 15px; width: 351px; max-width: calc(100% - 30px);
+  --open: cubic-bezier(0.16, 1, 0.3, 1);
+  position: fixed; z-index: 45; left: 15px; bottom: 15px; width: var(--tab-w, auto); max-width: calc(100% - 30px);
   background: var(--white); border: var(--hair); box-shadow: 5px 5px 30px rgba(53, 52, 47, 0.1);
-  clip-path: inset(0 100% 0 0); visibility: hidden;
-  transition: clip-path 0.45s var(--ease-out), visibility 0s linear 0.45s;
+  clip-path: inset(0 100% 0 0); transition: clip-path 0.45s var(--ease-out), width 0.45s var(--open);
 }
-.event-banner.is-in { clip-path: inset(-10px); visibility: visible; transition: clip-path 0.9s var(--ease-out); }
-.event-banner__tab, .event-banner__body { opacity: 0; transition: opacity 0.2s linear; }
-.event-banner.is-in .event-banner__tab, .event-banner.is-in .event-banner__body { opacity: 1; transition: opacity 0.45s linear 0.35s; }
-.event-banner__tab { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-inline: 1px; padding: 20px 15px; border-bottom: var(--hair); }
-.event-banner__label { font-size: 18px; line-height: 1.5; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
-.event-banner__close { width: 36px; height: 36px; margin: -10px; display: grid; place-items: center; color: var(--ink); transition: color 0.2s var(--ease); }
-@media (hover: hover) { .event-banner__close:hover { color: var(--green); } }
-.event-banner__body { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; padding: 30px 15px; }
+/* in view, or while the keyboard is in it (the tab is the page's last stop) */
+.event-banner:is(.is-in, :has(:focus-visible)) { clip-path: inset(-40px); transition: clip-path 0.9s var(--ease-out), width 0.45s var(--open); }
+.event-banner.is-open { width: max(351px, var(--tab-w, 0px)); }
+.event-banner__tab { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 12px 20px; text-align: left; opacity: 0; transition: opacity 0.2s linear; }
+.event-banner:is(.is-in, :has(:focus-visible)) .event-banner__tab { opacity: 1; transition: opacity 0.45s linear 0.35s; }
+.event-banner__dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.event-banner__label { font-size: 18px; line-height: 1.5; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); transition: color 0.2s var(--ease); }
+.event-banner__when { margin-left: 2px; color: var(--ink-soft); white-space: nowrap; transition: opacity 0.2s linear; }
+.event-banner.is-open .event-banner__when { opacity: 0; }
+.event-banner__caret { flex: none; display: flex; margin-left: auto; padding-left: 10px; }
+.event-banner__caret svg { rotate: 180deg; transition: rotate 0.45s var(--open); }
+.event-banner.is-open .event-banner__caret svg { rotate: 0deg; }
+@media (hover: hover) { .event-banner__tab:hover .event-banner__label { color: var(--green); } }
+.event-banner__tab:focus-visible { outline-offset: -6px; }
+.event-banner__card { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s var(--open); }
+.event-banner.is-open .event-banner__card { grid-template-rows: 1fr; }
+.event-banner__clip { min-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity 0.15s linear, visibility 0s linear 0.45s; }
+.event-banner.is-open .event-banner__clip { opacity: 1; visibility: visible; transition: opacity 0.3s linear 0.25s; }
+.event-banner__body { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; margin-inline: 1px; padding: 30px 19px; border-top: var(--hair); }
 .event-banner__head { display: flex; flex-direction: column; gap: 30px; align-self: stretch; }
 @media print { .event-banner { display: none; } }
-/* phones: the banner spans the screen; the back-to-top arrow waits until it is closed */
-@media (max-width: 639px) { body:has(.event-banner.is-in:not([hidden])) .to-top { visibility: hidden; } }
+/* phones: the tab leaves out the short dates. Where the tab would reach the back-to-top arrow, the arrow moves up
+   above it; while the card is open there, the arrow waits (main.ts). */
+@media (max-width: 639px) { .event-banner__when { display: none; } }
+body:has(.event-banner.is-in.is-crowded) .to-top { translate: 0 var(--tab-lift, 0px); }
+body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; opacity: 0; }
 
 /* ================================================================== tablet: 640–1099 px (iPad frame, 834 px) */
 @media (max-width: 1099px) {
@@ -840,6 +947,11 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .course__head { gap: 15px; }
   .course__meta { gap: 5px; height: 21px; margin-block: 0; }
   .course__meta i { font-weight: 400; }
+  /* the list: the title over the row of the phone's card (format | hours), the arrow at the right */
+  .courses.is-list .course { grid-template-columns: auto auto minmax(0, 1fr) 30px; column-gap: 5px; row-gap: 15px; padding: 20px 0; }
+  .courses.is-list .course .h4 { grid-column: 1 / 4; }
+  .courses.is-list .course__meta i { display: block; }
+  .courses.is-list .course__go { grid-column: 4; grid-row: 1 / 3; justify-self: end; }
 
   .event { width: 100%; padding: 30.6px 23.6px; box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 5px 20px rgba(53, 52, 47, 0.1); } /* a smaller shadow on phones (20 px; 9 Dec, 19:08 UTC) */
   .event__label { font-size: 20px; line-height: 1.4; }
@@ -897,12 +1009,64 @@ textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; paddi
   .form__fields, .form__row { grid-template-columns: 1fr; gap: 30px; } /* one box below the other (no phone frame yet) */
 }
 
+/* ------------------------------------------------------------------ motion (proposals M1, M3, M7, M8, picked 10 Dec) */
+/* Only under "motion" (Base.astro: scripts run and the visitor has not asked for less motion); main.ts adds "is-in"
+   once a thing is far enough on screen, and --n, its place among those coming in at the same moment. */
+/* M1: cards rise in (news, About us, curriculum): 15 % on screen, 600 ms, 80 ms apart */
+.motion [data-rise] > :not(.is-in) { opacity: 0; }
+.motion [data-rise] > .is-in { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--n, 0) * 80ms) backwards; }
+@keyframes rise { from { opacity: 0; translate: 0 24px; } }
+/* M3: the home page's figures roll into place: the band 35 % on screen, 1.2 s, the digits 90 ms apart. main.ts puts
+   each digit in a slot as wide as the digit (the font's figures differ in width), with a column of 0–9 centred on it
+   that rolls up from 0; wider figures passing by may reach past the slot, not above or below it. Once still, the
+   figure is plain text again. */
+.roll { display: inline-flex; vertical-align: top; user-select: none; }
+.roll__digit { position: relative; clip-path: inset(0 -0.5em); }
+.roll__end { visibility: hidden; }
+.roll__col { position: absolute; top: 0; left: 50%; display: flex; flex-direction: column; align-items: center; translate: -50% 0; }
+.roll__col > span { height: 1lh; }
+[data-roll].is-in .roll__col { translate: -50% calc(var(--d) * -1lh); transition: translate 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 90ms); }
+/* M7: the card rows of the home and Expertise pages: once a card is 35 % on screen its hairline draws from left to
+   right (700 ms, 120 ms apart), then its title fades in (300 ms, from 450 ms) and the rest (from 550 ms). The second
+   way (?m7=vertical): after the line, the card unrolls downwards from it (from 400 ms, 700 ms; on iPads and phones the
+   three service cards, whose line is below them, upwards). */
+.motion [data-lines] > :not(.is-in) > * { opacity: 0; }
+.motion [data-lines] > :not(.is-in) > .line { opacity: 1; scale: 0 1; }
+.motion [data-lines] > .is-in > .line { transform-origin: left; animation: draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--n, 0) * 120ms) backwards; }
+.motion [data-lines] > .is-in > .h4 { animation: fade 0.3s linear calc(450ms + var(--n, 0) * 120ms) backwards; }
+.motion [data-lines] > .is-in > :not(.line, .h4) { animation: fade 0.3s linear calc(550ms + var(--n, 0) * 120ms) backwards; }
+/* (the card waits as in the first way, not clipped: a browser does not count a clipped card as on screen) */
+.m7-vertical.motion [data-lines] > .is-in > :not(.line) { animation: none; }
+.m7-vertical.motion [data-lines] > .is-in { animation: card-unroll 0.7s cubic-bezier(0.65, 0, 0.35, 1) calc(400ms + var(--n, 0) * 120ms) backwards; }
+/* the hairlines may reach past the card (phones: across the screen), so the clip leaves the sides open */
+:root { --unroll-from: inset(0 -100vw calc(100% - 1px) -100vw); }
+@media (max-width: 1099px) { .trio { --unroll-from: inset(calc(100% - 1px) -100vw 0 -100vw); } }
+@keyframes draw { from { scale: 0 1; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes card-unroll { from { clip-path: var(--unroll-from); } to { clip-path: inset(0 -100vw 0 -100vw); } }
+/* M8: a soft change between the site's pages (where the browser can): the old page fades out (150 ms), the new one
+   rises 12 px into place (300 ms, from 80 ms); the bar stays */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+::view-transition-old(root) { animation: vt-out 0.15s ease both; }
+::view-transition-new(root) { animation: vt-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.08s both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; translate: 0 12px; } }
+@media print {
+  .motion [data-rise] > *, .motion [data-lines] > *, .motion [data-lines] > * > * { opacity: 1 !important; scale: none !important; clip-path: none !important; }
+  .roll__col { translate: -50% calc(var(--d) * -1lh) !important; }
+  .motion .cyl path { stroke-dashoffset: 0 !important; }
+}
+
 /* ------------------------------------------------------------------ reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
   .clients__strip { overflow-x: auto; }
   .clients__track { animation: none; }
   .intro-screen { display: none; }
   .js .hero__title, .js .hero__sub { opacity: 1; transform: none; }
+  /* the event tab shows its text with its frame, not 0.35 s later, and a menu all its links at once */
+  .event-banner__tab, .event-banner__clip, .menu__links li { transition-delay: 0s !important; }
 }

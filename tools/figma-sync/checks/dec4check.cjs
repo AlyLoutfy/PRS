@@ -92,7 +92,7 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   check(all(f.links, [31, 73, 115, 156]) && near(f.height, 273.4) && f.font === '16px/24px',
     'phone footer: as "Phone Footer"', JSON.stringify({ links: f.links, h: f.height, font: f.font }));
 
-  // 5. event card: folds away at the offices band / footer, comes back above them, stays closed once closed
+  // 5. event tab: folds away at the offices band / footer, comes back above them; opens and folds
   for (const [name, o] of [['phone', PHONE], ['desktop', DESK]]) {
     const c2 = await context(o);
     const q = await c2.newPage();
@@ -105,11 +105,17 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     await q.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2)); await q.waitForTimeout(900);
     const s3 = await st();
     check(s1.in && !s2.in && s3.in, `event card (${name}): out after scrolling, folded at the footer, back above it`, JSON.stringify([s1, s2, s3]));
-    await q.click('[data-event-close]'); await q.waitForTimeout(600);
-    await q.evaluate(() => window.scrollTo(0, 300)); await q.waitForTimeout(300);
-    await q.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2)); await q.waitForTimeout(900);
-    const s4 = await st();
-    check(!s4.in && s4.hidden, `event card (${name}): stays closed once closed`, JSON.stringify(s4));
+    // since 10 Dec a folded tab (proposal A1.2): no cross; a click unfolds the card, Escape folds it again
+    const tab = () => q.evaluate(() => {
+      const e = document.querySelector('.event-banner'), t = e.querySelector('[data-event-toggle]'), c = getComputedStyle(e.querySelector('.event-banner__clip'));
+      return { open: e.classList.contains('is-open'), expanded: t.getAttribute('aria-expanded'), shown: c.visibility === 'visible' && +c.opacity > 0.99, focus: document.activeElement === t };
+    });
+    await q.click('[data-event-toggle]'); await q.waitForTimeout(700);
+    const o1 = await tab();
+    await q.keyboard.press('Escape'); await q.waitForTimeout(700);
+    const o2 = await tab();
+    check(o1.open && o1.expanded === 'true' && o1.shown && !o2.open && o2.expanded === 'false' && !o2.shown && o2.focus,
+      `event tab (${name}): a click unfolds the card, Escape folds it and leaves the focus on the tab`, JSON.stringify([o1, o2]));
     await c2.close();
   }
 

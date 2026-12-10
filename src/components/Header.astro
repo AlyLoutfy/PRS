@@ -93,7 +93,7 @@ const searchData = jsonScript({
           <span class="line"></span>
           <ul class="menu__links">
             {linksOf(g).map((l, i, links) => (
-              <li class:list={[{ menu__sub: l.sub }]}>
+              <li class:list={[{ menu__sub: l.sub }]} style={`--i: ${i}`} data-event-end={l.event ? c.event.end : undefined}>
                 <a href={href(lang, l.page, l.hash)} aria-current={isCurrent(l) ? 'page' : undefined}>
                   {l.label}
                   {!l.sub && links[i + 1]?.sub && <Icon name="caret-down" class="menu__caret" />}

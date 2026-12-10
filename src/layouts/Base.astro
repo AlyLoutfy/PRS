@@ -60,7 +60,29 @@ const addressed = site && !notFound;
 <html lang={c.htmlLang}>
   <head>
     <meta charset="utf-8" />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    {/* "js": scripts run. "motion": things move in as they come into view (not for visitors who ask for less motion);
+        main.ts confirms it with "motion-on", and if it has not within 3 s (a script that failed or is very slow),
+        "motion" goes again, so that nothing stays hidden. "m7-vertical": the second way the card rows unfold, to
+        compare (?m7=vertical; ?m7=horizontal goes back; for this tab). */}
+    <script is:inline>
+      (function (h) {
+        h.classList.add('js');
+        // A change of page whose fade (M8) the browser gives up, as it may when the new page shows before the old
+        // one's picture arrives, would only leave an error in the console: the new page is shown as usual.
+        addEventListener('unhandledrejection', function (e) {
+          var r = e.reason;
+          if (r && r.name === 'InvalidStateError' && /transition/i.test(r.message)) e.preventDefault();
+        });
+        if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+        h.classList.add('motion');
+        setTimeout(function () { if (!h.classList.contains('motion-on')) h.classList.remove('motion'); }, 3000);
+        try {
+          var v = new URLSearchParams(location.search).get('m7');
+          if (v) sessionStorage.setItem('prs-m7', v);
+          if (sessionStorage.getItem('prs-m7') === 'vertical') h.classList.add('m7-vertical');
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />

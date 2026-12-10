@@ -1,0 +1,30 @@
+---
+// The pictures of "How we work" on the home page while Sanity has none (proposal A3, picked 10 Dec): the line drawing
+// of cylinders from the site's earlier design, after the client's sketch: one cylinder with its levels for "Expertise
+// in practice"; for "Expertise shared" two, with a dot passing from one to the other. The lines draw themselves when
+// the box comes into view, then the dot keeps passing while it is on screen (main.ts, global.css "cylinders").
+// Decoration: the card's title and text say what it is about.
+interface Props { kind: 'practice' | 'shared' }
+const { kind } = Astro.props;
+---
+<div class="cyl card__media" data-cyl aria-hidden="true">
+  {kind === 'practice' ? (
+    <svg viewBox="0 0 64 64" width="100" height="100">
+      <path d="M12 12a20 7 0 1 0 40 0a20 7 0 1 0-40 0" pathLength="1" style="--i: 0" />
+      <path d="M12 12v40c0 3.9 9 7 20 7s20-3.1 20-7V12" pathLength="1" style="--i: 1" />
+      <path class="cyl__soft" d="M12 25.3c0 3.9 9 7 20 7s20-3.1 20-7" pathLength="1" style="--i: 2" />
+      <path class="cyl__soft" d="M12 38.6c0 3.9 9 7 20 7s20-3.1 20-7" pathLength="1" style="--i: 3" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 132 64" width="206" height="100">
+      <path d="M10 12a16 6 0 1 0 32 0a16 6 0 1 0-32 0" pathLength="1" style="--i: 0" />
+      <path d="M10 12v40c0 3.3 7.2 6 16 6s16-2.7 16-6V12" pathLength="1" style="--i: 1" />
+      <path class="cyl__soft" d="M10 32c0 3.3 7.2 6 16 6s16-2.7 16-6" pathLength="1" style="--i: 2" />
+      <path d="M50 32h30M74 26l6 6-6 6" pathLength="1" style="--i: 3" />
+      <path d="M90 12a16 6 0 1 0 32 0a16 6 0 1 0-32 0" pathLength="1" style="--i: 4" />
+      <path d="M90 12v40c0 3.3 7.2 6 16 6s16-2.7 16-6V12" pathLength="1" style="--i: 5" />
+      <path class="cyl__soft" d="M90 32c0 3.3 7.2 6 16 6s16-2.7 16-6" pathLength="1" style="--i: 6" />
+      <circle class="cyl__dot" cx="50" cy="32" r="2.4" />
+    </svg>
+  )}
+</div>

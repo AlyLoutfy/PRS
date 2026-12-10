@@ -38,7 +38,8 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     const phone = w < 640, desk = w >= 1100;
     const side = phone ? 20 : desk ? Math.max(Math.min(Math.max(40, w * 0.06597), 95), (w - 1250) / 2) : Math.max(60, (w - 1250) / 2);
     const per = desk ? 3 : phone ? 1 : 2, tw = (w - 2 * side - (per - 1) * 30) / per;
-    const p = await b.newPage({ viewport: { width: w, height: h } });
+    // measured without motion: the cards rise in as they come on screen (M1, 10 Dec)
+    const p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
     await p.addInitScript(() => { try { sessionStorage.setItem('prs-intro', '1'); } catch {} });
     // page geometry in document coordinates; cap(): the trimmed box of a text (its capitals to its baseline)
     const geo = () => p.evaluate(() => {

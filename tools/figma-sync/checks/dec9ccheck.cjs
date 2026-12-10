@@ -6,8 +6,9 @@
 //   vertically, which puts the shorter left card 13.5 px lower: kept aligned);
 // - Expertise: a text 30 px above its list (20 until 9 Dec, 23:47 UTC);
 // - phone team page: "Filter" 140 px below the introduction's text, the portraits 40 px below it;
-// - phone Lehrplan: the first topic's card 140 px below the introduction's text, the event card 100 px below the last
-//   topic's card (its line and button until 9 Dec, 19:08 UTC).
+// - phone Lehrplan: the first topic's card 140 px below the introduction's text (since 10 Dec the Grid / List bar, the
+//   topics 30 px below it), the event card 100 px below the last topic's card (its line and button until 9 Dec,
+//   19:08 UTC).
 // usage: node dec9ccheck.cjs <base url>
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -101,11 +102,13 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
     const r = await p.evaluate(() => {
       const B = window.__box, W = window.__raw, R = window.__r;
       const text = B(document.querySelector('.intro .intro__text')), courses = [...document.querySelectorAll('.course')];
-      // the cards' own edges since 9 Dec, 19:08 UTC (the line above the title and the button below the text before)
-      const first = W(courses[0]), last = W(courses.at(-1)), ev = W(document.querySelector('.event'));
-      return { first: R(first.top - text.bottom), event: R(ev.top - last.bottom) };
+      // the cards' own edges since 9 Dec, 19:08 UTC (the line above the title and the button below the text before);
+      // since 10 Dec the Grid / List bar takes the first topic's place, the topics 30 px below it
+      const bar = W(document.querySelector('.courses__bar')), first = W(courses[0]), last = W(courses.at(-1)), ev = W(document.querySelector('.event'));
+      return { bar: R(bar.top - text.bottom), first: R(first.top - bar.bottom), event: R(ev.top - last.bottom) };
     });
-    check(near(r.first, 140) && near(r.event, 100), 'phone Lehrplan: the first topic 140 px below the introduction, the event card 100 px below the last topic', JSON.stringify(r));
+    check(near(r.bar, 140) && near(r.first, 30) && near(r.event, 100),
+      'phone Lehrplan: the Grid / List bar 140 px below the introduction, the first topic 30 px below it, the event card 100 px below the last topic', JSON.stringify(r));
     await ctx.close();
   }
 

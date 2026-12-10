@@ -30,10 +30,12 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   await p.mouse.move(ax, ay, { steps: 3 }); await p.waitForTimeout(150);
   s = await open(p);
   check(s.open && s.section === 'about', 'moving to Über uns switches at once', JSON.stringify(s));
-  // into the panel: the links stay, a hovered link only turns green
+  // into the panel: the links stay, a hovered link only turns green (measured once the links have arrived: they come
+  // in one after another, 6 px down, since 10 Dec)
   const link = p.locator('.menu__col[data-section="about"] .menu__links a').nth(1);
+  await p.waitForTimeout(700);
   const before = await link.boundingBox();
-  const lc = await link.boundingBox();
+  const lc = before;
   await p.mouse.move(ax, ay + 30, { steps: 3 });
   await p.mouse.move(lc.x + lc.width / 2, lc.y + lc.height / 2, { steps: 6 }); await p.waitForTimeout(400);
   s = await open(p);

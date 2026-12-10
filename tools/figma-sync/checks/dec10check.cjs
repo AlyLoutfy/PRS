@@ -122,16 +122,16 @@ const spansMatch = (got, want) => got.length === want.length && got.every((s, i)
     await ctx.close();
   }
 
-  // footer logo, the Lehrplan topics, the event pop-up's cross
+  // footer logo, the Lehrplan topics, the event tab's chevron (the pop-up's cross before 10 Dec)
   {
     const { ctx, p } = await open(DESK);
     const f = await p.evaluate(() => {
       const s = document.querySelector('.footer__linkedin svg'), r = s && s.getBoundingClientRect();
-      const x = document.querySelector('.event-banner__close svg'), xr = x && x.getBoundingClientRect();
-      return { logo: s && [r.width, r.height, !!document.querySelector('.footer__linkedin img')], cross: x && [xr.width, xr.height] };
+      const x = document.querySelector('.event-banner__caret svg'), xr = x && x.getBoundingClientRect();
+      return { logo: s && [r.width, r.height, !!document.querySelector('.footer__linkedin img')], caret: x && [xr.width, xr.height] };
     });
     check(f.logo && f.logo[0] === 14 && f.logo[1] === 14 && !f.logo[2], 'footer: the LinkedIn logo a 14 px vector', JSON.stringify(f.logo));
-    check(f.cross && f.cross[0] === 16 && f.cross[1] === 16, 'event pop-up: the cross 16 px', JSON.stringify(f.cross));
+    check(f.caret && f.caret[0] === 10 && f.caret[1] === 5, 'event tab: the chevron 10 × 5 px', JSON.stringify(f.caret));
     await p.goto(base + '/de/academy/', { waitUntil: 'networkidle' });
     const t = await p.evaluate(() => {
       const nos = [...document.querySelectorAll('.topics__no')], titles = [...document.querySelectorAll('.topics__title')];

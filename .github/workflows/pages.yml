@@ -2,6 +2,7 @@
 # (https://<owner>.github.io/<repo>/). The preview carries a noindex tag (PUBLIC_NOINDEX).
 # The content comes from Sanity at build time (src/cms/site.ts): publishing in the Studio sends a
 # "sanity-publish" event (a Sanity webhook, see README "Content (Sanity)"), which runs this workflow again.
+# It also runs every night, so that an event leaves the pages after its end (the browser hides it until then).
 name: Deploy preview to GitHub Pages
 
 on:
@@ -9,6 +10,8 @@ on:
     branches: [main]
   repository_dispatch:
     types: [sanity-publish]
+  schedule:
+    - cron: '17 3 * * *' # 03:17 UTC, every night
   workflow_dispatch:
 
 permissions:

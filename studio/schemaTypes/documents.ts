@@ -569,17 +569,31 @@ export const event = defineType({
       title: 'Show on the website',
       type: 'boolean',
       description:
-        'On: the event appears on the home page, the PRS Academy and Curriculum pages, and as a small banner at the bottom of every page.',
+        'On: the event appears on the home page, the PRS Academy and Curriculum pages, and as a small tab at the bottom of every page, until its end.',
       initialValue: true,
+    }),
+    defineField({
+      name: 'start',
+      title: 'Start of the event',
+      type: 'datetime',
+      description:
+        'With it, the small tab and the home page show the dates in short (e.g. “27 Nov – 7 Dec”).',
+      options: {dateFormat: 'DD.MM.YYYY', timeFormat: 'HH:mm'},
     }),
     defineField({
       name: 'end',
       title: 'End of the event',
       type: 'datetime',
       description:
-        'The website does not hide the event by itself: switch off “Show on the website” once the event is over.',
+        'At this time the event disappears from the website by itself (the pages are updated every night).',
       options: {dateFormat: 'DD.MM.YYYY', timeFormat: 'HH:mm'},
-      validation: (r) => r.required(),
+      validation: (r) =>
+        r.required().custom((end: string | undefined, ctx) => {
+          const start = (ctx.document as {start?: string} | undefined)?.start
+          return !start || !end || Date.parse(end) >= Date.parse(start)
+            ? true
+            : 'The end lies before the start.'
+        }),
     }),
     ls('label', 'Small title', {description: 'e.g. “Upcoming event”.'}),
     ls('date', 'Date (as shown)', {description: 'e.g. “27 November – 7 December 2026”.'}),

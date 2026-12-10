@@ -1,11 +1,12 @@
 // Revision of 9 Dec, 11:01 UTC: what the text gaps (gaps.cjs) do not cover.
 // - every button 50 px high with 30 px each side of its label, every round arrow 50 × 50 px (all pages, all sizes);
 // - (the upcoming event's card: dec9dcheck.cjs, since the cards without buttons of 9 Dec, 19:08 UTC);
-// - the event pop-up: 351 px wide (phones too), shadow 5 5 30 px at 10 % ink (black until 9 Dec, 19:08 UTC), the tab 1 px further in (the label 16 px
-//   inside the frame's line, the hairline 1 px short of it; both 21.5 px from the label since the 16 px cross of 9 Dec,
-//   23:47 UTC, 20 before), the date 30 px below the hairline, the title 30 px below
-//   the date, the button 40 px below the title and 30 px above the bottom edge (the frame's line: 0.6 px in the file,
-//   the site's hairline on the page);
+// - the event tab (folded tab of 10 Dec, proposals A1.2 and M13; the Figma pop-up before): 15 px from the left and
+//   bottom edges, 52 px high and as wide as its content (the 7 px dot 20 px inside the frame's line, the label 10 px
+//   after it, the short dates 12 px after that, the chevron 20 px further on and 20 px from the edge), shadow 5 5 30 px
+//   at 10 % ink; opened, 351 px wide (or the tab's width, when wider), the hairline 1 px short of the frame, the date
+//   30 px below the hairline, the title 30 px below the date, the button 40 px below the title and 30 px above the
+//   bottom edge;
 // - (news tiles and a post's arrows: newscheck.cjs, since the tiles of 9 Dec, 13:23 UTC);
 // - team: the name 20 px above the lines (the cards 9 px inside their rows until 12:49 UTC, now flush: dec9ccheck);
 // - (curriculum cards: dec9dcheck.cjs, since 9 Dec, 19:08 UTC);
@@ -75,26 +76,44 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
 
   // the upcoming event's card: dec9dcheck.cjs (cards without buttons, 9 Dec, 19:08 UTC)
 
-  // the event pop-up (desktop and phone)
+  // the event tab (desktop and phone): folded, then opened with a click
   for (const [name, o] of [sizes[0], sizes[2]]) {
     const { ctx, p } = await open(o, '/de/', true);
-    const r = await p.evaluate(() => {
-      const el = document.querySelector('.event-banner'); el.hidden = false; el.classList.add('is-in');
-      const B = window.__box, R = window.__r, cr = el.getBoundingClientRect(), cs = getComputedStyle(el);
-      const tab = el.querySelector('.event-banner__tab'), tr = tab.getBoundingClientRect();
-      const label = B(el.querySelector('.event-banner__label')), date = B(el.querySelector('.event-banner__head .b4'));
-      const title = B(el.querySelector('.event-banner__head .h4')), btn = el.querySelector('.btn').getBoundingClientRect();
-      const bw = parseFloat(cs.borderTopWidth), lw = parseFloat(getComputedStyle(tab).borderBottomWidth);
-      return { w: R(cr.width), shadow: cs.boxShadow, bw, labelX: R(label.left - cr.left - bw), lineL: R(tr.left - cr.left - bw), lineR: R(cr.right - bw - tr.right),
-        labelTop: R(label.top - scrollY - cr.top - bw), lineBelow: R(tr.bottom - lw - (label.bottom - scrollY)), dateTop: R(date.top - scrollY - tr.bottom),
-        dateTitle: R(title.top - date.bottom), titleBtn: R(btn.top + scrollY - title.bottom), btnH: btn.height, bottom: R(cr.bottom - bw - btn.bottom) };
+    await p.evaluate(() => window.scrollTo({ top: 1500, behavior: 'instant' }));
+    await p.waitForTimeout(400);
+    const f = await p.evaluate(() => {
+      const R = window.__r, el = document.querySelector('.event-banner'), cs = getComputedStyle(el), cr = el.getBoundingClientRect();
+      const bw = parseFloat(cs.borderTopWidth), at = (q) => el.querySelector(q)?.getBoundingClientRect();
+      const dot = at('.event-banner__dot'), label = at('.event-banner__label'), when = at('.event-banner__when'), caret = at('.event-banner__caret svg');
+      const before = when?.width ? when : label;
+      return { on: el.classList.contains('is-in'), left: R(cr.left), bottom: R(innerHeight - cr.bottom), w: R(cr.width), h: R(cr.height), shadow: cs.boxShadow,
+        dot: [R(dot.width), R(dot.height), R(dot.left - cr.left - bw)], label: R(label.left - dot.right), when: when?.width ? R(when.left - label.right) : null,
+        caret: R(caret.left - before.right), right: R(cr.right - bw - caret.right),
+        sizes: [getComputedStyle(el.querySelector('.event-banner__label')).fontSize, when?.width ? getComputedStyle(el.querySelector('.event-banner__when')).fontSize : null] };
     });
-    const w = 351;
-    check(near(r.w, w, 0.1) && /rgba\(53, 52, 47, 0\.1\) 5px 5px 30px/.test(r.shadow), `event pop-up (${name}): ${w} px wide, shadow 5 5 30 px at 10 % ink`, `${r.w} | ${r.shadow}`);
-    check(near(r.labelX, 16, 0.3) && near(r.lineL, 1, 0.1) && near(r.lineR, 1, 0.1) && near(r.labelTop, 21.5, 0.8) && near(r.lineBelow, 21.5, 0.8),
-      `event pop-up (${name}): the tab 1 px further in (label 16 px inside the frame's line, the hairline 1 px short of it)`, JSON.stringify(r));
-    check(near(r.dateTop, 30, 0.8) && near(r.dateTitle, 30) && near(r.titleBtn, 40) && r.btnH === 50 && near(r.bottom, 30, 0.3),
-      `event pop-up (${name}): date 30 px below the hairline, title 30, button 40 px below and 30 px above the bottom`, JSON.stringify({ dateTop: r.dateTop, dateTitle: r.dateTitle, titleBtn: r.titleBtn, btnH: r.btnH, bottom: r.bottom }));
+    check(f.on && near(f.left, 15, 0.1) && near(f.bottom, 15, 0.1) && near(f.h, 52, 0.1) && /rgba\(53, 52, 47, 0\.1\) 5px 5px 30px/.test(f.shadow),
+      `event tab (${name}): 15 px from the left and bottom edges, 52 px high, shadow 5 5 30 px at 10 % ink`, JSON.stringify({ on: f.on, left: f.left, bottom: f.bottom, h: f.h, shadow: f.shadow }));
+    const phone = name === 'phone';
+    check(f.dot[0] === 7 && f.dot[1] === 7 && near(f.dot[2], 20, 0.3) && near(f.label, 10, 0.3) && (phone ? f.when === null : near(f.when, 12, 0.3))
+      && f.caret >= 19.7 && f.caret <= 21.3 && near(f.right, 20, 0.3) && f.sizes[0] === '18px' && (phone || f.sizes[1] === '14px'),
+      `event tab (${name}): as wide as its content: the dot 20 px inside, the label 10 px after it${phone ? '' : ', the dates 12 px after that'}, the chevron 20 px further and 20 px from the edge`, JSON.stringify(f));
+    await p.click('[data-event-toggle]');
+    await p.waitForTimeout(300);
+    const r = await p.evaluate(() => {
+      const B = window.__box, R = window.__r, el = document.querySelector('.event-banner'), cs = getComputedStyle(el), cr = el.getBoundingClientRect();
+      const bw = parseFloat(cs.borderTopWidth), body = el.querySelector('.event-banner__body'), br = body.getBoundingClientRect();
+      const line = br.top + parseFloat(getComputedStyle(body).borderTopWidth);
+      const date = B(el.querySelector('.event-banner__head .b4')), title = B(el.querySelector('.event-banner__head .h4')), btn = el.querySelector('.btn').getBoundingClientRect();
+      return { open: el.querySelector('[data-event-toggle]').getAttribute('aria-expanded'), w: R(cr.width), lineL: R(br.left - cr.left - bw), lineR: R(cr.right - bw - br.right),
+        inset: R(btn.left - cr.left - bw), dateTop: R(date.top - scrollY - line), dateTitle: R(title.top - date.bottom), titleBtn: R(btn.top + scrollY - title.bottom),
+        btnH: btn.height, bottom: R(cr.bottom - bw - btn.bottom), toTop: getComputedStyle(document.querySelector('.to-top')).visibility,
+        crowded: el.classList.contains('is-crowded') };
+    });
+    const w = Math.max(351, f.w);
+    check(r.open === 'true' && near(r.w, w, 0.1), `event tab (${name}): a click opens it to ${w} px (351, or the folded tab's width when that is wider)`, JSON.stringify({ open: r.open, w: r.w }));
+    check(near(r.lineL, 1, 0.1) && near(r.lineR, 1, 0.1) && near(r.inset, 20, 0.3) && near(r.dateTop, 30, 0.8) && near(r.dateTitle, 30) && near(r.titleBtn, 40) && r.btnH === 50 && near(r.bottom, 30, 0.3),
+      `event tab (${name}): opened, the hairline 1 px short of the frame, the date 30 px below it, the title 30, the button 40 px below and 30 px above the bottom`, JSON.stringify(r));
+    if (r.crowded) check(r.toTop === 'hidden', `event tab (${name}): the back-to-top button waits while the card is open over it`, r.toTop);
     await ctx.close();
   }
 

@@ -59,8 +59,9 @@ const [one, many] = c.ui.view.count;
     </div>
   </section>
 
-  {/* the card 150 px below the topics and 60 px above the next section (phone 100 / 40; 125 / 5 before 9 Dec) */}
-  <EventCard lang={lang} space={{ d: [150, 60], p: [100, 40] }} />
+  {/* the card 150 px below the topics and 60 px above the next section; phones 100 and none, so 120 above the
+      enquiry as in Figma "Phone Lehrplan" (10 Dec, evening; 40 below before) */}
+  <EventCard lang={lang} space={{ d: [150, 60], p: [100, 0] }} />
 
   {/* 90 px above (150 before 9 Dec) and below on desktop and iPad (below: 60 before 8 Dec, evening) */}
   <Intro label={k.enquiry.label} largeLabel space={{ d: [90, 90], p: [120, 80] }}>

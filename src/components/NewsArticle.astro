@@ -22,11 +22,11 @@ const c = getContent(lang);
 const minutes = readingMinutes(post.text);
 ---
 <article class="news-post" data-arrive>
-  {/* phones: 40 px below the bar (9 Dec, 19:08 UTC; 100 before) */}
-  <div class="title-block news-post__head sp gutter" style={spaceStyle({ d: [120, 180], p: [40, 120] })}>
+  {/* phones: 100 px below the bar, 140 above the date (10 Dec, evening; 40 and 120 before) */}
+  <div class="title-block news-post__head sp gutter" style={spaceStyle({ d: [120, 180], p: [100, 140] })}>
     <h1 class="h1" lang={post.lang}>{post.title}</h1>
   </div>
-  <div class="intro sp gutter" style={spaceStyle({ d: [0, 150], p: [0, 120] })}>
+  <div class="intro sp gutter" style={spaceStyle({ d: [0, 150], p: [0, 80] })}>
     <div class="intro__row">
       <div class="news-post__when">
         <p class="intro__label"><time datetime={post.date}>{post.date && formatDate(lang, post.date)}</time></p>

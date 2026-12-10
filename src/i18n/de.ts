@@ -160,6 +160,9 @@ const de = {
   news: {
     more: 'Weitere Beiträge',
     categories: { news: 'Aktuelles', interviews: 'Interviews', publications: 'Publikationen', workshops: 'Workshops' },
+    /** a card's label (Figma "Aktuelles", 10 Dec, evening: "News"): the post's kind (Studio: News post › Categories),
+     *  "News" when it has no other */
+    kinds: { news: 'News', interviews: 'Interview', publications: 'Publikation', workshops: 'Workshop' },
     /** the chips above the posts (proposal 5.1.5, 10 Dec): the topics (src/cms/site.ts, NEWS_TOPICS) */
     topics: { label: 'Nach Thema filtern', all: 'Alle', company: 'Unternehmen', projects: 'Projekte', research: 'Forschung & Lehre' },
     count: ['1 Beitrag', '{n} Beiträge'],

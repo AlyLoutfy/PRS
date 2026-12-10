@@ -12,7 +12,8 @@
 // 32.6 px from the sides, iPad 28.6, phones 23.6), the home page's 60 / 90 px on iPads and 40 / 80 px on phones, the
 // testimonials' arrows 40 px below the quotes and the news post's arrows 50 px too.
 // Updated on 10 Dec: the back-to-top button waits 10 px above the event tab where the tab would reach it (phones);
-// that evening the event card of Figma "Kommende Veranstaltung" (below), on the home page too, under "Aktuelles".
+// that evening the event card of Figma "Kommende Veranstaltung" (below), on the home page too, under "Aktuelles";
+// later that evening, on phones, PRS Academy and Lehrplan put it 100 px below the topics and 120 above the enquiry.
 // usage: node dec9check.cjs <base url> [screenshot dir]
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -45,8 +46,9 @@ const sizes = [
   // (phones 40, 23 px from the sides), 30 px above the bottom edge; one link over the card, to the enquiry
   const spaces = {
     '/de/': { desktop: [60, 90], iPad: [40, 60], phone: [40, 60] },
-    '/de/academy/': { desktop: [60, 90], iPad: [60, 90], phone: [40, 40] },
-    '/de/curriculum/': { desktop: [150, 60], iPad: [150, 60], phone: [100, 40] },
+    // phones: 100 px below the topics and 120 above the enquiry, from the sections around the card (10 Dec, evening)
+    '/de/academy/': { desktop: [60, 90], iPad: [60, 90], phone: [0, 0] },
+    '/de/curriculum/': { desktop: [150, 60], iPad: [150, 60], phone: [100, 0] },
   };
   for (const [path, want] of Object.entries(spaces)) {
     for (const [name, o] of sizes) {
@@ -72,7 +74,7 @@ const sizes = [
           name: link?.getAttribute('aria-label'), href: link?.getAttribute('href'), extra: e.querySelectorAll('.btn, img, .event__media, .event__meta').length,
         };
       });
-      if (!r) { check(false, `event card on ${path} (${name})`, 'missing: build with an event (SHOW_ENDED_EVENT=1)'); await ctx.close(); continue; }
+      if (!r) { console.log(`SKIP  event card on ${path} (${name}): no event on this build (SHOW_ENDED_EVENT=1 keeps an ended one)`); await ctx.close(); continue; }
       const [t, bt] = want[name];
       const vw = o.viewport?.width ?? 390;
       const w = name === 'phone' ? vw - 40 : name === 'iPad' ? 342 : 396, gap = name === 'phone' ? 40 : 30, side = name === 'phone' ? 23 : 20.6;
@@ -90,6 +92,18 @@ const sizes = [
         const s2 = await p.evaluate(() => { const n = document.querySelector('.event-section').nextElementSibling; return n && `${n.className.split(' ')[0]} ${getComputedStyle(n).paddingTop}`; });
         const np = name === 'phone' ? '120px' : '90px';
         check(s2?.endsWith(np), `curriculum (${name}): the last introduction ${np} below the card's section`, s2);
+      }
+      if (name === 'phone' && path !== '/de/') {
+        // from the topics (their last card on Lehrplan) to the card, and from the card to the enquiry's label (trimmed)
+        const g = await p.evaluate(() => {
+          const e = document.querySelector('.event'), s = e.closest('section'), er = e.getBoundingClientRect();
+          const shown = (n, dir) => { while (n && getComputedStyle(n).display === 'none') n = n[dir]; return n; };
+          const prev = shown(s.previousElementSibling, 'previousElementSibling'), next = shown(s.nextElementSibling, 'nextElementSibling');
+          const last = Math.max(...[...prev.querySelectorAll('.course, .topics__list li')].map((x) => x.getBoundingClientRect().bottom));
+          const t = next.querySelector('.intro__label'), r1 = (x) => Math.round(x * 10) / 10;
+          return { above: r1(er.top - last), below: r1(t.getBoundingClientRect().top - parseFloat(getComputedStyle(t).marginTop) - er.bottom) };
+        });
+        check(near(g.above, 100) && near(g.below, 120), `event ${path} (phone): 100 px below the topics, 120 above the enquiry's label`, JSON.stringify(g));
       }
       if (out && name !== 'iPad' && path === '/de/academy/') {
         await p.evaluate(() => document.querySelector('.event-section').scrollIntoView({ behavior: 'instant', block: 'center' }));

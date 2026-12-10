@@ -3,7 +3,7 @@
 // legal pages, the 19 curriculum topics and the people — per language. Served as /<lang>/search.json (pages/[lang]/search.json.ts) and loaded by the search
 // (scripts/search.ts) the first time it opens, so the pages stay light. `t` is the result's title, `m` the small line under
 // it, `d` the text that is searched but not shown.
-import { getContent, href, formatDate, newsHref, type Locale } from '../i18n';
+import { getContent, href, formatCardDate, newsHref, type Locale } from '../i18n';
 import { courses } from '../data/courses';
 import { team, personTitle } from '../data/team';
 import { offices, EMAIL } from '../data/offices';
@@ -42,7 +42,7 @@ export function searchIndex(lang: Locale): SearchItem[] {
     ...offices.map((o) => page(o.name[lang], join(...(o.address ?? []), o.country?.[lang], o.phone, EMAIL), href(lang, 'contact'), c.contact.title)),
     page(news.page[lang].title, join(news.page[lang].intro.label, news.page[lang].intro.text), href(lang, 'news')),
     ...posts.map((p) => ({
-      g: 'news' as const, t: p.title, u: newsHref(lang, p.slug), m: formatDate(lang, p.date),
+      g: 'news' as const, t: p.title, u: newsHref(lang, p.slug), m: formatCardDate(lang, p.date),
       d: join(p.text, p.author, ...p.categories.map((k) => c.news.categories[k])),
     })),
     page(c.footer.imprint, c.legal.imprintText, href(lang, 'legal', 'impressum'), c.legal.title),

@@ -10,7 +10,8 @@
 //   20 px apart and 20 px inside it, in line with the section's name; a chevron 30 px after the link with sub-links
 //   (PRS Academy) only;
 // - footer: the LinkedIn logo as a 14 px vector; Lehrplan's topics numbered 01–19 in a 45 px column (16/24, the
-//   titles 18/27); the event tab's chevron 10 × 5 px (the pop-up's cross 16 px before 10 Dec).
+//   titles 18/27); the event tab's chevron 10 × 5 px (the pop-up's cross 16 px before 10 Dec; the open banner's
+//   cross of that late evening: dec9bcheck.cjs).
 // The event's tab is checked on a build that shows an event; on one without, its chevron is skipped.
 // usage: node dec10check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium, devices } = require('playwright');
@@ -123,7 +124,7 @@ const spansMatch = (got, want) => got.length === want.length && got.every((s, i)
     const { ctx, p } = await open(DESK);
     const f = await p.evaluate(() => {
       const s = document.querySelector('.footer__linkedin svg'), r = s && s.getBoundingClientRect();
-      const x = document.querySelector('.event-banner__caret svg'), xr = x && x.getBoundingClientRect();
+      const x = document.querySelector('.event-banner__caret'), xr = x && x.getBoundingClientRect();
       return { logo: s && [r.width, r.height, !!document.querySelector('.footer__linkedin img')], caret: x && [xr.width, xr.height], event: !!document.querySelector('.event-banner') };
     });
     check(f.logo && f.logo[0] === 14 && f.logo[1] === 14 && !f.logo[2], 'footer: the LinkedIn logo a 14 px vector', JSON.stringify(f.logo));

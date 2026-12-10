@@ -105,7 +105,8 @@ export const news = defineType({
       name: 'categories',
       title: 'Categories (optional)',
       type: 'array',
-      description: 'The old blog’s categories: the site’s search finds a post by them, in the visitor’s language.',
+      description:
+        'The old blog’s categories. The post’s card shows the first one other than News (News when there is none), and the site’s search finds a post by them, in the visitor’s language.',
       of: [defineArrayMember({type: 'string'})],
       options: {list: NEWS_CATEGORIES, layout: 'grid'},
     }),

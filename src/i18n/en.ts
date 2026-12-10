@@ -127,6 +127,7 @@ const en: Interface = {
   news: {
     more: 'More news',
     categories: { news: 'News', interviews: 'Interviews', publications: 'Publications', workshops: 'Workshops' },
+    kinds: { news: 'News', interviews: 'Interview', publications: 'Publication', workshops: 'Workshop' },
     topics: { label: 'Filter by topic', all: 'All', company: 'Company', projects: 'Projects', research: 'Research & teaching' },
     count: ['1 post', '{n} posts'],
     read: { time: '{n} min read', left: '{n} min left', done: 'Finished' },

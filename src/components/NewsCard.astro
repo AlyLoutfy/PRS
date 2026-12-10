@@ -1,12 +1,12 @@
 ---
-// A news post as a card (Figma "Aktuelles" and "Phone Aktuelles", 10 Dec, 11:00 UTC): a white card with a 0.6 px
-// line, holding the title, the date 20 px below it and the picture (the grey box while there is none) 40 px below
-// that; 30 px from the top and bottom edges and 20 px from the sides. No line, text or button: the whole card opens
-// the post, as the cards of the file's reference (Swiss Re's news, each card a link); its link is named after the
-// post's title. On the news page and in the row of other posts under a post. The title is in the post's language.
-// `data-key`: the post's topic, for the news page's chips (filters.ts).
+// A news post as a card (Figma "Aktuelles" and "Phone Aktuelles", 10 Dec, evening): a white card with a 0.6 px line,
+// the picture across its top (the grey box while there is none), below it the post's kind ("News", or Interview,
+// Publikation, Workshop: Studio, News post › Categories), the title and, at the foot of the card, the date. No line,
+// text or button: the whole card opens the post, as the cards of the file's reference (Swiss Re's news, each card a
+// link); its link is named after the post's title. On the news page and in the row of other posts under a post. The
+// title is in the post's language. `data-key`: the post's topic, for the news page's chips (filters.ts).
 import CardImage from './CardImage.astro';
-import { getContent, formatDate, newsHref, type Locale } from '../i18n';
+import { getContent, formatCardDate, newsHref, type Locale } from '../i18n';
 import type { NewsPost } from '../cms/site';
 
 interface Props {
@@ -16,12 +16,14 @@ interface Props {
 const { post, lang } = Astro.props;
 const c = getContent(lang);
 const url = newsHref(lang, post.slug);
+const kind = post.categories.find((k) => k !== 'news') ?? 'news';
 ---
 <article class="news-tile card-link" data-key={post.topic}>
-  <div class="news-tile__head">
+  <CardImage img={post.image} alt={post.imageAlt} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 397px, (min-width: 1100px) calc(28.94vw - 20px), (min-width: 640px) calc(50vw - 75px), calc(100vw - 40px)" />
+  <div class="news-tile__text">
+    <p class="b4">{c.news.kinds[kind]}</p>
     <h2 class="h4" lang={post.lang}>{post.title}</h2>
-    <p class="b4"><time datetime={post.date}>{formatDate(lang, post.date)}</time></p>
+    <div class="news-tile__foot"><p class="b4"><time datetime={post.date}>{formatCardDate(lang, post.date)}</time></p></div>
   </div>
-  <CardImage img={post.image} alt={post.imageAlt} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 358px, (min-width: 1100px) calc(28.94vw - 59px), (min-width: 640px) calc(50vw - 114px), calc(100vw - 82px)" />
   <a class="card-link__a" href={url} aria-label={post.title} lang={post.lang}></a>
 </article>

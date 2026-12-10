@@ -3,6 +3,26 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Revision of 10 Dec, late evening (Figma 20:40–22:17 UTC, and the client's new event banner)**
+- Event tab: it opens into the file's smaller *Event Banner* (the client: "I liked the option when it unfolded! I
+  just made it smaller now"): 314 px wide (351 before), the label and a cross 20 px from the top, a hairline across
+  it 20 px below them, then the date, the title and *Mehr erfahren*, 30 / 40 / 40 px apart (the title 30 before),
+  30 px above the bottom, 20 px from the sides; the file's softer shadow. Folded, it is still the tab with the green
+  dot, the label and the chevron; the chevron turns into the cross as it opens.
+- News cards (Figma "Aktuelles"): the picture across the top, edge to edge; below it, 30 px in (phones 20), the post's
+  kind (12/18 semibold; the file has "News" on every card), the title 30 px below it (phones 20) and the date 30 px
+  above the bottom edge, at least 217 px below the picture (phones 51 px below the title); the cards 528 px tall with
+  titles up to three lines. Rows 60 px apart (phones 40), the last 60 px above the offices band (phones 80; 90 and
+  100 before).
+- Dates on the cards and in the search results without the period: "07 Dezember 2026"; a post's own date keeps it,
+  as in the file.
+- News post: the row of other posts 180 px below the photos (120 before; phones 120); the file shows one row of three
+  again (two rows from 11:00 UTC), as the site has. Phones: the title 100 px below the bar (40 before), the date
+  140 px below it (120), the photos 80 px below the text (120), the arrows 40 px below the posts (60).
+- Phones, PRS Academy and Lehrplan, whose frames now hold the event card: the card 100 px below the topics and
+  120 px above the enquiry (140 / 160 and 100 / 160 before).
+- Studio: a post's *Categories* note says that the first one other than News labels its card.
+
 **Revision of 10 Dec, evening (Figma 13:41–20:40 UTC, and the client's messages): header, cards, paintings**
 - Header: the bar 60 px high on every size (50 before). Desktop: *Expertise* and *Über uns* each open a small white
   box under the bar, framed in the text colour, its links 16/24, 20 px apart and in line with the section's name (the

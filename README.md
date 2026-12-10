@@ -98,9 +98,10 @@ the Studio warns while neither is done. The hero pictures and team photos only d
 show), the paintings are described by their caption, the two home page photos by their own *Image description* fields.
 
 **The upcoming event** (Studio: *Upcoming event*) shows as a small tab at the bottom left of every page, which opens
-into a card, as the first card of the home page's news row, and as a card on the PRS Academy and Lehrplan pages,
-until its *End*: from then on visitors' browsers hide it, and the nightly build takes it off the pages. With a
-*Start*, the tab and the home page show the dates in short ("27 Nov – 7 Dec").
+into the file's *Event Banner* (its date, title and *Mehr erfahren*; a cross folds it again), and as a card on the
+home page under *Aktuelles* and on the PRS Academy and Lehrplan pages, until its *End*: from then on visitors'
+browsers hide it, and the nightly build takes it off the pages. With a *Start*, the folded tab shows the dates in
+short ("27 Nov – 7 Dec").
 
 **Changing the Studio** (fields, menu): `studio/schemaTypes/` and `studio/structure.ts`. Run it locally with
 `npm --prefix studio install`, then `npm --prefix studio run dev` (http://localhost:3333). Changes to `studio/` on
@@ -253,8 +254,11 @@ with the office's address.
   file (desktop has it in the bar).
 - Figures (10 Dec, evening): the file sets the first figure's label in 12/18 and the other two in 18/27; all three are
   18/27.
-- The phone frames of PRS Academy and Lehrplan hold empty copies of the old event card (10 Dec, 20:40 UTC); those
-  pages show the phone card of the home frame.
+- News cards (10 Dec, evening): the file labels every card "News"; each card shows its post's kind (Studio: the
+  post's *Categories*, the first one other than News: Interview, Publikation, Workshop; "News" otherwise). The file writes the cards'
+  dates without the period ("07 Dezember 2026") and a post's own date with it ("7. Dezember 2026"); the site does
+  the same (search results like the cards). On the phone card the file sets the date 30 px from the side, its label
+  and title 20 px; all three are 20 px.
 - 2 Dec: the iPad home frame lists "Standards & Regulierung" twice; the second service stays "Produkte & Prozesse".
   The new frame of hero picture 2 carries the text of picture A; the slide keeps its own text. The phone Academy
   figures use 16 px semibold for all three labels (the file has one at 18 px regular). The phone contact frame still
@@ -262,9 +266,6 @@ with the office's address.
   like the desktop. iPad buttons stay 44 px high (55 px in the file).
 - iPad home (1 Dec): "Mehr erfahren" under the introduction (→ Über uns) and under both cards of *Unsere
   Arbeitsweise* (→ Expertise, → Academy). The desktop and phone frames don't have them, so they show on iPads only.
-- News post (10 Dec, 11:00 UTC): since its cards were rebuilt, the file's row of other posts shows two rows of three
-  (the second three were hidden before). The post keeps one row that scrolls, with the arrows below it, as the frame
-  still has them.
 
 **Pictures** are the original files of the Figma file, uploaded to Sanity with the design's framing stored as each
 picture's crop and focus point, and a crop of their own per screen size where the design has one (hero: desktop,
@@ -292,8 +293,8 @@ AVIF looks the same (the site's pictures compared side by side, 10 Dec) and the 
 6. **Legal:** the form's consent sentence should match the final privacy policy.
 7. **LinkedIn profiles:** in the Studio, *Team* → person → *LinkedIn profile*; until then the LinkedIn logo opens the
    PRS company page.
-8. **Pictures still missing in Figma:** the placeholders (Academy formats; event card) and Rebeca Juárez's portrait.
-   Each can be added in the Studio.
+8. **Pictures still missing in Figma:** the Academy formats' placeholders and Rebeca Juárez's portrait. Each can be
+   added in the Studio.
 9. **Track record:** decide whether "Leistungsüberblick ansehen" gets its own page; it opens the Expertise page now.
 10. **Green and contrast:** the style-guide green `#5E8A68` reaches 3.95 : 1 against white, below the 4.5 : 1 that
     WCAG AA asks for small text (white labels on green, green text on white). A slightly darker green (for example

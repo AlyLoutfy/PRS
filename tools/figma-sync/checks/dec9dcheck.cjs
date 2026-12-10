@@ -1,14 +1,10 @@
 // Revision of 9 Dec, 13:37–19:08 UTC: the cards without buttons, the team cards, the iPad and phone spacing.
-// - news page: white cards (0.6 px line; since 10 Dec, 11:00 UTC no shadow, the title, the date 20 px below it and the
-//   picture 40 px below that, 30 px from the top and bottom; before: the 0 5 30 shadow, the date, picture and title
-//   40 px apart, 40 px from the top and bottom, phones 30), 20 px from the sides; three / two / one per row, 30 px
-//   apart, the rows 60 px apart, the pictures of a row on one line;
-//   phones: the first card 160 px below the introduction's text (since 10 Dec the topic chips there, the cards 40 px
-//   below them), 100 px above the offices band (90 on desktop / iPad);
-//   no line, text or button: one link over the whole card, named after the post's title;
-// - a post: the row of other posts keeps room for a lifted card's shadow (the scrolling window reaches 40 px beyond
-//   the column, phones 20 px, the screen's edge); the arrows 40 px below the cards (phones 60); phones: the title 40 px
-//   below the bar, the date on the left; no sideways scrolling of the page;
+// - news page and posts: their cards and spacing are checked in newscheck.cjs since the cards of 10 Dec, evening
+//   (before: the title, the date 20 px below it and the picture 40 px below that, 30 px from the top and bottom, rows
+//   60 px apart, the last card 90 px above the offices band, phones 100); here what it leaves: on desktop a card
+//   lifts when pointed at; a post's row of other posts keeps room for a lifted card (the scrolling window reaches
+//   40 px beyond the column, phones 20 px, the screen's edge), its cards equally tall; phones: the post's date on the
+//   left; neither page scrolls sideways;
 // - curriculum cards: white with a line, no shadow, line or button; 30 / 20 px inside; since 10 Dec, evening, the title,
 //   the text and the row 40 px apart on every size, the row at the bottom (12/18 semibold, 5 px apart, semibold
 //   separators; before: the row 20 px below the title (phones 15), 14/21, 10 px apart); one link over the card;
@@ -20,7 +16,8 @@
 // - home on the iPad and phones: the new section spacing; the titles 60 / 20 (iPad) and 40 / 20 (phones);
 // - phones: page introductions' labels on the left (the bar's DE EN ES became the language menu on 9 Dec, 23:47 UTC);
 // - the shadows: 10 % of the ink colour (black before), 0 5 30 (phones 0 5 20); the event pop-up 5 5 30, 10 % ink
-//   (the news cards' shadow went on 10 Dec, 11:00 UTC);
+//   (the news cards' shadow went on 10 Dec, 11:00 UTC; the event banner's soft shadows of 10 Dec, late evening, are
+//   checked in dec9bcheck.cjs);
 // - desktop: hovering a card lifts it 4 px (since 10 Dec; until the client's review of 10 Dec its shadow deepened too);
 //   no page scrolls sideways.
 // usage: node dec9dcheck.cjs <base url>
@@ -56,56 +53,13 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
 
   for (const [name, o] of sizes) {
     const phone = name === 'phone', desk = name === 'desktop';
-    const inX = phone ? 20.6 : 19.6, inY = 30.6;
 
     // ---------------------------------------------------------------- news page
     {
       const { ctx, p } = await open(o, '/de/news/');
-      const g = await p.evaluate(() => {
-        const B = window.__box, W = window.__raw, R = window.__r;
-        const tiles = [...document.querySelectorAll('.news-grid > .news-tile')].map((t) => {
-          const box = W(t), cs = getComputedStyle(t), a = [...t.querySelectorAll('a')];
-          const link = t.querySelector(':scope > .card-link__a');
-          return {
-            box, date: B(t.querySelector('.b4')), pic: W(t.querySelector('.news-tile__pic')), title: B(t.querySelector('.h4')),
-            titleText: t.querySelector('.h4').textContent.trim(), bg: cs.backgroundColor, shadow: cs.boxShadow,
-            links: a.length, label: link?.getAttribute('aria-label'), cover: link ? JSON.stringify(W(link)) === JSON.stringify(box) : false,
-            extra: t.querySelectorAll('.btn, .line, .news-tile__text').length,
-          };
-        });
-        const intro = B(document.querySelector('.intro .intro__text')), band = W(document.querySelector('.offices'));
-        // the chips themselves (on phones their row has room above and below for the focus ring)
-        const c = [...document.querySelectorAll('.news-list__chips .chip')].map(W), chips = { top: Math.min(...c.map((x) => x.top)), bottom: Math.max(...c.map((x) => x.bottom)) };
-        return { tiles, intro, band, chips, n: tiles.length };
-      });
-      const t = g.tiles, perRow = desk ? 3 : name === 'iPad' ? 2 : 1;
-      const w = desk ? (1250 - 60) / 3 : name === 'iPad' ? (834 - 120 - 30) / 2 : 390 - 40;
-      check(t.length > 3 && t.every((x) => near(x.box.w, w, 0.6)), `news ${name}: ${perRow} per row, ${w.toFixed(1)} px wide`, t.slice(0, 3).map((x) => x.box.w.toFixed(1)).join(' '));
-      check(t.every((x) => x.bg === 'rgb(255, 255, 255)' && /inset/.test(x.shadow) && x.shadow.match(/px/g).length === 4), `news ${name}: white cards with a line and no shadow`, t[0].shadow);
-      check(t.every((x) => near(x.title.top - x.box.top, inY, 0.8) && near(x.title.left - x.box.left, inX, 0.6) && near(x.pic.left - x.box.left, inX, 0.6)
-        && near(x.box.right - x.pic.right, inX, 0.6) && near(x.date.top - x.title.bottom, 20) && x.pic.top - x.date.bottom > 39 && near(x.box.bottom - x.pic.bottom, inY, 0.8)),
-        `news ${name}: the title ${inY} px from the top, the date 20 px below it, the picture 40 px or more below that and ${inY} px from the bottom, ${inX} px from the sides`,
-        JSON.stringify({ top: (t[0].title.top - t[0].box.top).toFixed(1), left: (t[0].title.left - t[0].box.left).toFixed(1), titleDate: (t[0].date.top - t[0].title.bottom).toFixed(1), datePic: (t[0].pic.top - t[0].date.bottom).toFixed(1), bottom: (t[0].box.bottom - t[0].pic.bottom).toFixed(1) }));
-      const rows = [];
-      t.forEach((x, i) => { (rows[Math.floor(i / perRow)] ??= []).push(x); });
-      const full = rows.filter((r) => r.length === perRow);
-      check(full.every((r) => r.every((x) => near(x.box.h, r[0].box.h, 0.5) && near(x.box.top, r[0].box.top, 0.5) && near(x.pic.top, r[0].pic.top, 0.5)))
-        && full.every((r) => near(Math.min(...r.map((x) => x.pic.top - x.date.bottom)), 40)),
-        `news ${name}: the cards of a row as tall as the tallest, their pictures on one line, 40 px below the lowest date`);
-      check(rows.every((r) => r.every((x, i) => !i || near(x.box.left - r[i - 1].box.right, 30, 0.6)))
-        && rows.every((r, i) => !i || near(r[0].box.top - rows[i - 1][0].box.bottom, 60, 0.6)),
-        `news ${name}: 30 px between the cards, 60 px between the rows`,
-        rows.length > 1 ? (rows[1][0].box.top - rows[0][0].box.bottom).toFixed(1) : '');
-      // (the topic chips, proposal 5.1.5 of 10 Dec, where the cards began; the cards 40 px below them)
-      const last = t.at(-1).box.bottom, first = t[0].box.top;
-      check(near(g.band.top - last, phone ? 100 : 90, 0.6) && near(g.chips.top - g.intro.bottom, phone ? 160 : 180, 1) && near(first - g.chips.bottom, 40, 1),
-        `news ${name}: the topic chips ${phone ? 160 : 180} px below the introduction's text, the first card 40 px below them, the last ${phone ? 100 : 90} px above the offices band`,
-        JSON.stringify({ chips: (g.chips.top - g.intro.bottom).toFixed(1), first: (first - g.chips.bottom).toFixed(1), last: (g.band.top - last).toFixed(1) }));
-      check(t.every((x) => x.links === 1 && x.cover && x.label === x.titleText && !x.extra),
-        `news ${name}: no line, text or button; one link over the whole card, named after the title`);
       if (desk) {
         // since 10 Dec (M4) the card lifts 4 px; since the client's review of 10 Dec its frame (no shadow) and title stay
-        const tile = () => p.evaluate(() => { const t = document.querySelectorAll('.news-grid > .news-tile')[1], cs = getComputedStyle(t); return [cs.boxShadow, cs.translate, getComputedStyle(t.querySelector('.h4')).color]; });
+        const tile = () => p.evaluate(() => { const t = document.querySelectorAll('.news-grid > .news-tile')[1], cs = getComputedStyle(t); return [cs.boxShadow + ' | ' + getComputedStyle(t, '::after').boxShadow, cs.translate, getComputedStyle(t.querySelector('.h4')).color]; });
         const rest = await tile();
         await p.hover('.news-grid > .news-tile >> nth=1');
         await p.waitForTimeout(450);
@@ -120,16 +74,12 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
     {
       const { ctx, p } = await open(o, '/de/news/frank-is-65/');
       const g = await p.evaluate(() => {
-        const B = window.__box, W = window.__raw;
+        const W = window.__raw;
         const track = document.querySelector('.news-more__track'), cs = getComputedStyle(track);
-        const cards = [...track.querySelectorAll('.news-tile')].map((t) => W(t));
-        const arrow = W(document.querySelector('.news-more__nav .arrow')), band = W(document.querySelector('.offices'));
-        const head = document.querySelector('.site-header, header');
         return {
-          title: B(document.querySelector('.news-post__head .h1')), bar: W(document.querySelector('.bar') ?? head),
           align: getComputedStyle(document.querySelector('.news-post .intro__label')).textAlign,
           pad: [cs.paddingTop, cs.paddingLeft, cs.paddingBottom, cs.paddingRight].map(parseFloat),
-          vp: W(track), cards, arrow, band, col: W(document.querySelector('.news-more')),
+          vp: W(track), cards: [...track.querySelectorAll('.news-tile')].map((t) => W(t)),
           gutter: parseFloat(getComputedStyle(document.querySelector('.news-more')).paddingLeft),
         };
       });
@@ -139,14 +89,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
         `post ${name}: the row's window reaches 40 px above and below the cards and ${px} px beside the column, the first card on the column's edge`,
         JSON.stringify({ pad: g.pad, card: g.cards[0].left, gutter: g.gutter }));
       check(g.cards.every((c) => near(c.h, g.cards[0].h, 0.5)), `post ${name}: the row's cards equally tall`);
-      const cardsBottom = Math.max(...g.cards.map((c) => c.bottom));
-      check(near(g.arrow.top - cardsBottom, phone ? 60 : 40, 0.6) && near(g.band.top - g.arrow.bottom, phone ? 80 : 90, 0.6),
-        `post ${name}: the arrows ${phone ? 60 : 40} px below the cards, ${phone ? 80 : 90} px above the offices band`,
-        JSON.stringify({ above: (g.arrow.top - cardsBottom).toFixed(1), below: (g.band.top - g.arrow.bottom).toFixed(1) }));
-      if (phone) {
-        check(near(g.title.top - g.bar.bottom, 40, 1), 'post phone: the title 40 px below the bar', (g.title.top - g.bar.bottom).toFixed(1));
-        check(/^(start|left)$/.test(g.align), 'post phone: the date on the left', g.align);
-      }
+      if (phone) check(/^(start|left)$/.test(g.align), 'post phone: the date on the left', g.align);
       check((await wide(p)) <= 0, `post ${name}: no sideways scrolling`);
       await ctx.close();
     }
@@ -224,17 +167,6 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
         `team ${name}: the title 20 px below the name, the country 12 px below the title`,
         JSON.stringify({ a: (m.lines[0].top - m.name.bottom).toFixed(1), b: (m.lines[1].top - m.lines[0].bottom).toFixed(1) }));
       if (desk) check(g.every((x) => near(x.box.h, 440, 1)), 'team desktop: cards 440 px tall (414 until 9 Dec, 23:47 UTC)', m.box.h.toFixed(1));
-      await ctx.close();
-    }
-
-    // ---------------------------------------------------------------- the event tab's shadow
-    {
-      const ctx = await b.newContext({ ...o, reducedMotion: 'reduce' });
-      await ctx.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
-      const p = await ctx.newPage();
-      await p.goto(base + '/de/', { waitUntil: 'networkidle' });
-      const sh = await p.evaluate(() => { const el = document.querySelector('.event-banner'); return el && getComputedStyle(el).boxShadow; });
-      check(sh === null || sh.includes('rgba(53, 52, 47, 0.1) 5px 5px 30px'), `event tab ${name}: shadow 5 5 30, 10 % ink`, String(sh));
       await ctx.close();
     }
 

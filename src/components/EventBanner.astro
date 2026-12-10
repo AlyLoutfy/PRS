@@ -1,10 +1,11 @@
 ---
-// The upcoming event at the bottom left of every page (proposal A1.2, picked 10 Dec; until then the Figma "Event
-// Banner" card, 2 Dec): a small tab with a green dot, "Kommende Veranstaltung", the dates in short and a chevron. A
-// click unfolds it into the card (M13): the frame grows, then the date, the title and "Mehr erfahren" (to the event on
-// the PRS Academy page) fade in. It appears once the visitor starts scrolling down and folds away while the offices
-// band or the footer is on screen (4 Dec). It leaves the site when the event ends (site.ts, event.ts). Without
-// JavaScript it stays hidden, as it could not be opened.
+// The upcoming event at the bottom left of every page: a small tab (proposal A1.2, picked 10 Dec) with a green dot,
+// "Kommende Veranstaltung", the dates in short and a chevron. A click unfolds it (M13) into the Figma "Event Banner"
+// (10 Dec, 21:24 UTC, the client: "I liked the option when it unfolded! I just made it smaller now"): the frame grows
+// to 314 px, the dot gives way so the label stands 20 px in, a cross takes the chevron's place, and the date, the title
+// and "Mehr erfahren" (to the event on the PRS Academy page) fade in below a hairline. It appears once the visitor
+// starts scrolling down and folds away while the offices band or the footer is on screen (4 Dec). It leaves the site
+// when the event ends (site.ts, event.ts). Without JavaScript it stays hidden, as it could not be opened.
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 import { getContent, href, type Locale } from '../i18n';
@@ -19,7 +20,7 @@ const e = c.event;
       <span class="event-banner__dot"></span>
       <span class="event-banner__label">{e.label}</span>
       {e.short && <span class="event-banner__when b4">{e.short}</span>}
-      <span class="event-banner__caret"><Icon name="caret-down" /></span>
+      <span class="event-banner__icon"><Icon name="caret-down" class="event-banner__caret" /><Icon name="cross" class="event-banner__cross" /></span>
     </button>
     <div class="event-banner__card" id="event-banner-card">
       <div class="event-banner__clip">

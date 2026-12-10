@@ -797,23 +797,22 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 @media (hover: hover) { .prose a:hover { color: var(--green); } }
 .prose .note { color: var(--ink-soft); }
 
-/* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 10 Dec, 11:00 UTC) */
-/* Cards ("Aktuelles", 396 px at 1440; "Phone Aktuelles", 351 px): white, with a 0.6 px line and no shadow (the event
-   card's soft shadow until 10 Dec, 11:00 UTC); the title, the date 20 px below it, the picture 40 px below that, 30 px
-   from the top and bottom edges and 20 px from the sides, the line included (the date, picture and title, 40 px apart,
-   before). No line, text or button: the whole card opens the post (see "cards that open a page"). The news page:
-   three per row in the content column (95 px from the sides at 1440; iPads two, phones one), 30 px apart, the rows
-   60 px apart, straight below the introduction (phones 20 px more), 90 px (phones 100 px) above the offices band. The
-   cards of a row are as tall as the tallest and their pictures sit at the bottom, so frames and pictures line up when
-   a title takes more lines than the others (the file's titles all take one); the room this leaves stays above the
-   picture. */
-.news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 60px 30px; padding-bottom: 90px; }
-.news-tile {
-  display: flex; flex-direction: column; gap: 40px; min-width: 0; padding: 30.6px 19.6px; background: var(--white);
-  box-shadow: inset 0 0 0 var(--line-w) var(--line-c);
-}
-.news-tile__head { display: flex; flex-direction: column; gap: 20px; }
-.news-tile__pic { margin-top: auto; }
+/* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 10 Dec, evening) */
+/* Cards ("Aktuelles", 396 × 528 px at 1440; "Phone Aktuelles", 350 px): white, with a 0.6 px line drawn over the
+   picture's edges and no shadow; the picture across the top (396 × 281), 30 px below it the post's kind (12/18
+   semibold), the title 30 px below that (phones 20) and the date at the foot, 30 px above the bottom edge; the texts
+   30 px from the sides (phones 20; the file's phone date stands 30 px in, out of line with the title above it, so it
+   keeps the texts' 20). The file's texts take a fixed 217 px below the picture with the date at its foot: so does the
+   site (at least 40 px between the title and the date when the title takes more lines than the file's three), and the
+   cards of a row are as tall as the tallest, their dates in line. Phones: the date 51 px below the title. No line,
+   text or button: the whole card opens the post (see "cards that open a page"). The news page: three per row in the
+   content column (95 px from the sides at 1440; iPads two, phones one), 30 px apart, the rows 60 px apart (phones
+   40), straight below the introduction (phones 20 px more), 60 px (phones 80 px) above the offices band. */
+.news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 60px 30px; padding-bottom: 60px; }
+.news-tile { display: flex; flex-direction: column; min-width: 0; padding-bottom: 30px; background: var(--white); }
+.news-tile::after { content: ''; position: absolute; inset: 0; z-index: 1; box-shadow: inset 0 0 0 var(--line-w) var(--line-c); pointer-events: none; }
+.news-tile__text { flex: 1 0 auto; display: flex; flex-direction: column; gap: 30px; min-height: 217px; padding: 30px 30px 0; }
+.news-tile__foot { display: flex; margin-top: auto; padding-top: 10px; } /* with the gap: at least 40 px below the title */
 .news-empty { grid-column: 2; }
 
 /* a post: the title centred (at most 722 px wide); the date as an introduction's label, the text 22/33 light in
@@ -860,12 +859,12 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .news-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
 /* the other posts under a post: one row of cards ("Aktuelles Blog"), three in view (iPads two, phones one), in the
-   content column as on the news page, 30 px apart; it scrolls sideways (snapping to the cards; no scroll bar) and the
-   two arrows below ("Left and Right": 15 px apart, 40 px below the cards, 90 px above the offices band; phones 10,
-   60 and 80 px) move it by one card. The cards of the row are as tall as the tallest, so the arrows stay put while it
-   moves. The scrolling window reaches 40 px beyond the column on every side (phones 20 px, the screen's edge), so it
+   content column as on the news page, 30 px apart, 180 px below the post's photos (phones 120; 120 before 10 Dec,
+   evening); it scrolls sideways (snapping to the cards; no scroll bar) and the two arrows below ("Left and Right":
+   15 px apart, 40 px below the cards, 90 px above the offices band; phones 10, 40 and 80 px) move it by one card.
+   The cards of the row are as tall as the tallest, so the arrows stay put while it moves. The scrolling window reaches 40 px beyond the column on every side (phones 20 px, the screen's edge), so it
    does not cut off a lifted card or its focus ring; the cards still snap to the column's edge. */
-.news-more { padding-inline: var(--gutter); }
+.news-more { padding: 60px var(--gutter) 0; }
 .news-more__track {
   --pad-x: 40px;
   display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 60px) / 3); column-gap: 30px;
@@ -883,47 +882,61 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 @media (max-width: 639px) {
   /* the topic chips, or the cards, 160 px below the introduction's text */
   .news-list { padding-top: 20px; }
-  .news-grid { grid-template-columns: minmax(0, 1fr); padding-bottom: 100px; }
-  .news-tile { padding-inline: 20.6px; }
+  .news-grid { grid-template-columns: minmax(0, 1fr); row-gap: 40px; padding-bottom: 80px; }
+  .news-tile__text { gap: 20px; min-height: 0; padding-inline: 20px; }
+  .news-tile__foot { padding-top: 31px; }
+  .news-more { padding-top: 0; }
   .news-more__track { --pad-x: 20px; grid-auto-columns: 100%; }
-  .news-more__nav { gap: 10px; padding: 60px 0 80px; }
+  .news-more__nav { gap: 10px; padding: 40px 0 80px; }
 }
 
 /* ------------------------------------------------------------------ event tab (proposals A1.2 and M13, 10 Dec) */
 /* Folded: a tab 15 px from the left and bottom edges, 52 px high and as wide as its content (event.ts measures it as
    --tab-w): a 7 px green dot, the label (18 px) 10 px after it, the dates in short (12 px semibold, grey) 12 px after
-   that and the chevron at least 20 px further on, 20 px from the sides; the frame and shadow of the Figma card (2 Dec;
-   5 5 30 px, 10 % ink). Opened (M13): over 450 ms the frame grows to the card's 351 px (or the tab's width, when that
-   is wider) and up, the chevron turns over and the short dates fade out; from 250 ms the card fades in below the
-   tab: a hairline 1 px short of the frame, then 30 px below it the date, the title 30 px below that and "Mehr
-   erfahren" 40 px below the title, 30 px above the bottom edge. It unfolds from the left once the visitor starts
-   scrolling down and folds away while the offices band or the footer is on screen (4 Dec). */
+   that and the chevron at least 20 px further on, 20 px from the sides. Opened (M13), the Figma "Event Banner" of
+   10 Dec, 21:24 UTC: over 450 ms the frame grows to 314 px and up, the dot and the short dates give way so the label
+   stands 20 px in, and a 16 px cross turns in where the chevron was, 20 px from the side; the row stands 20 px below
+   the top edge and 20 px above a hairline across the frame. From 250 ms the card fades in below it: 30 px below the
+   hairline the date, the title 40 px below that and "Mehr erfahren" 40 px below the title, 30 px above the bottom
+   edge, all 20 px from the sides. The frame (0.6 px, in the text colour) and its three soft shadows are the file's.
+   It unfolds from the left once the visitor starts scrolling down and folds away while the offices band or the
+   footer is on screen (4 Dec). */
 .event-banner {
   --open: cubic-bezier(0.16, 1, 0.3, 1);
   position: fixed; z-index: 45; left: 15px; bottom: 15px; width: var(--tab-w, auto); max-width: calc(100% - 30px);
-  background: var(--white); border: var(--hair); box-shadow: 5px 5px 30px rgba(53, 52, 47, 0.1);
+  background: var(--white); border: var(--hair);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15), 0 3px 7.5px rgba(0, 0, 0, 0.04), 0 0 20px rgba(0, 0, 0, 0.05);
   clip-path: inset(0 100% 0 0); transition: clip-path 0.45s var(--ease-out), width 0.45s var(--open);
 }
 /* in view, or while the keyboard is in it (the tab is the page's last stop) */
 .event-banner:is(.is-in, :has(:focus-visible)) { clip-path: inset(-40px); transition: clip-path 0.9s var(--ease-out), width 0.45s var(--open); }
-.event-banner.is-open { width: max(351px, var(--tab-w, 0px)); }
-.event-banner__tab { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 12px 20px; text-align: left; opacity: 0; transition: opacity 0.2s linear; }
-.event-banner:is(.is-in, :has(:focus-visible)) .event-banner__tab { opacity: 1; transition: opacity 0.45s linear 0.35s; }
-.event-banner__dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.event-banner.is-open { width: 314px; }
+.event-banner__tab {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 17px 20px; text-align: left; opacity: 0;
+  transition: opacity 0.2s linear, padding 0.45s var(--open);
+}
+.event-banner.is-open .event-banner__tab { padding-block: 20px; }
+.event-banner:is(.is-in, :has(:focus-visible)) .event-banner__tab { opacity: 1; transition: opacity 0.45s linear 0.35s, padding 0.45s var(--open); }
+.event-banner__dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--green); transition: width 0.45s var(--open), margin 0.45s var(--open), opacity 0.2s linear; }
+.event-banner.is-open .event-banner__dot { width: 0; margin-right: -10px; opacity: 0; }
 .event-banner__label { font-size: 18px; line-height: 1.5; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); transition: color 0.2s var(--ease); }
-.event-banner__when { margin-left: 2px; color: var(--ink-soft); white-space: nowrap; transition: opacity 0.2s linear; }
-.event-banner.is-open .event-banner__when { opacity: 0; }
-.event-banner__caret { flex: none; display: flex; margin-left: auto; padding-left: 10px; }
-.event-banner__caret svg { rotate: 180deg; transition: rotate 0.45s var(--open); }
-.event-banner.is-open .event-banner__caret svg { rotate: 0deg; }
+.event-banner__when { flex: none; max-width: 240px; margin-left: 2px; overflow: hidden; color: var(--ink-soft); white-space: nowrap; transition: opacity 0.2s linear, max-width 0.45s var(--open), margin 0.45s var(--open); }
+.event-banner.is-open .event-banner__when { max-width: 0; margin-left: -10px; opacity: 0; }
+/* the chevron (folded, pointing up) and the cross (opened) share a 16 px box at the row's end */
+.event-banner__icon { flex: none; display: grid; justify-items: end; align-items: center; width: 16px; height: 16px; margin-left: auto; box-sizing: content-box; padding-left: 4px; }
+.event-banner__icon > svg { grid-area: 1 / 1; }
+.event-banner__caret { rotate: 180deg; transition: rotate 0.45s var(--open), opacity 0.2s linear; }
+.event-banner__cross { opacity: 0; rotate: -90deg; transition: rotate 0.45s var(--open), opacity 0.2s linear; }
+.event-banner.is-open .event-banner__caret { rotate: 0deg; opacity: 0; }
+.event-banner.is-open .event-banner__cross { rotate: 0deg; opacity: 1; transition: rotate 0.45s var(--open), opacity 0.3s linear 0.1s; }
 @media (hover: hover) { .event-banner__tab:hover .event-banner__label { color: var(--green); } }
 .event-banner__tab:focus-visible { outline-offset: -6px; }
 .event-banner__card { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s var(--open); }
 .event-banner.is-open .event-banner__card { grid-template-rows: 1fr; }
 .event-banner__clip { min-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity 0.15s linear, visibility 0s linear 0.45s; }
 .event-banner.is-open .event-banner__clip { opacity: 1; visibility: visible; transition: opacity 0.3s linear 0.25s; }
-.event-banner__body { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; margin-inline: 1px; padding: 30px 19px; border-top: var(--hair); }
-.event-banner__head { display: flex; flex-direction: column; gap: 30px; align-self: stretch; }
+.event-banner__body { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; padding: 30px 20px; border-top: var(--hair); }
+.event-banner__head { display: flex; flex-direction: column; gap: 40px; align-self: stretch; }
 @media print { .event-banner { display: none; } }
 /* phones: the tab leaves out the short dates. Where the tab would reach the back-to-top arrow, the arrow moves up
    above it; while the card is open there, the arrow waits (event.ts). */
@@ -1219,5 +1232,5 @@ input.field__input[type='number']::-webkit-inner-spin-button, input.field__input
   .intro-screen { display: none; }
   .js .hero__title, .js .hero__sub { opacity: 1; translate: none; transition-delay: 0s !important; }
   /* the event tab shows its text with its frame, not 0.35 s later, and a menu all its links at once */
-  .event-banner__tab, .event-banner__clip, .links > li, .menu__group { transition-delay: 0s !important; }
+  .event-banner__tab, .event-banner__clip, .event-banner__cross, .links > li, .menu__group { transition-delay: 0s !important; }
 }

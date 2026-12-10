@@ -5,7 +5,8 @@
 // measures the page.)
 // The tab unfolds from the left once the visitor starts scrolling down and folds away while the offices band or the
 // footer is on screen (4 Dec); the keyboard reaches it at the end of the page, where it shows while it has the focus.
-// A click on the tab opens the card (M13) and closes it again; Escape closes it too.
+// A click on the tab opens the card (M13; the Figma "Event Banner" of 10 Dec, evening) and closes it again (the cross);
+// Escape closes it too.
 import { $, $$ } from './dom';
 
 $$('[data-event-end]').filter((el) => Date.now() >= Date.parse(el.dataset.eventEnd ?? '')).forEach((el) => el.remove());
@@ -19,11 +20,12 @@ if (banner && tab) {
   let atFoot = false; // the offices band or the footer is on screen
   let open = false;
   let tabW = 0;
+  const OPEN_W = 314;
   // Where the tab would reach the back-to-top arrow (phones, in the longer languages), the arrow moves up above it,
   // 10 px clear; while the card is open there, the arrow waits.
   const crowd = () => {
     if (!toTop) return;
-    const w = Math.min(open ? Math.max(351, tabW) : tabW, document.documentElement.clientWidth - 30);
+    const w = Math.min(open ? OPEN_W : tabW, document.documentElement.clientWidth - 30);
     const crowded = banner.getBoundingClientRect().left + w + 10 > toTop.getBoundingClientRect().left;
     banner.classList.toggle('is-crowded', crowded);
     // the tab's top edge (its frame included) above the bottom of the window, and 10 px more
@@ -42,7 +44,7 @@ if (banner && tab) {
     if (!shown && open && !banner.matches(':has(:focus-visible)')) setOpen(false); // it goes away closed
     banner.classList.toggle('is-in', shown);
   };
-  // folded, the frame is as wide as the tab's content (and its two lines); opened, at least the card's 351 px
+  // folded, the frame is as wide as the tab's content (and its two lines); opened, 314 px (global.css)
   const fit = () => {
     tab.style.width = 'max-content';
     tabW = Math.ceil(tab.getBoundingClientRect().width) + 2;

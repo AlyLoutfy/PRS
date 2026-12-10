@@ -99,6 +99,11 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     const c2 = await context(o);
     const q = await c2.newPage();
     await q.goto(base + '/de/', { waitUntil: 'networkidle' });
+    if (!(await q.$('.event-banner'))) {
+      console.log(`SKIP  event tab (${name}): no event on this build (SHOW_ENDED_EVENT=1 keeps an ended one)`);
+      await c2.close();
+      continue;
+    }
     const st = () => q.evaluate(() => { const e = document.querySelector('.event-banner'); return { in: e.classList.contains('is-in'), hidden: e.hidden }; });
     await q.mouse.wheel(0, 600); await q.waitForTimeout(900);
     const s1 = await st();

@@ -195,28 +195,31 @@ each section's spacing per layout is set where the page uses it (`src/lib/space.
 Figma revision a value comes from; the revisions are listed in [CHANGELOG.md](CHANGELOG.md). The hourly Figma sync
 is described in `tools/figma-sync/README.md`.
 
-**Motion** (picked from the proposals on 10 Dec): the hero changes as on swissre.com/institute: the new picture
-fades in over the old one, then its title rises as one block and its text follows; cards rise in as they come on
-screen (news, About us, curriculum); on the home and Expertise pages a card's hairline draws first, then its texts fade
-in (`?m7=vertical` after an address shows the second way in that browser tab, the card unrolling from its line;
-`?m7=horizontal` goes back); the figures count up while a hairline draws under each, and count again when pointed at;
-pictures settle as they come on screen (they fade in and shrink from 105 %); a card lifts when pointed at or reached
-with the keyboard; arrows move on when pointed at; the desktop drop-down's links arrive one after another; the team's
-portraits, the curriculum's topics and the news posts glide to their new places when sorted or filtered; the pages
-change with a soft fade where the browser can (Chrome, Edge, Safari), and the new page's heading and first lines rise
-into place. All of it only with JavaScript and where the visitor's system allows motion; otherwise everything is
-simply there. The Lehrplan page shows its topics as cards or as a list (the visitor's choice is remembered in the
-browser).
+**Motion** (picked from the proposals on 10 Dec, adjusted in the client's review the same day): on arrival, the
+hero's first title and text are there on the slide's colour and its picture appears on that colour right after; each
+next slide comes in as its colour over the one before, its picture appears on it, then its title rises into place and
+its text follows a moment later. Cards rise in, slowly and one after another, as they come on screen (news, About us,
+curriculum); on the home and Expertise pages a card's hairline is there from the start and its texts fade in
+(`?m7=vertical` after an address shows the second way in that browser tab, the card unrolling from its line;
+`?m7=horizontal` goes back); the figures roll up digit by digit from 0, like a counter, their hairline still; the home
+page's big titles and its two big photos, and a news post's picture, rise a little into place as they come on screen
+(a picture's frame moves; the picture in it never zooms); a card lifts when pointed at or reached with the keyboard,
+and nothing else about it changes; arrows move on when pointed at; the desktop drop-down's links arrive one after
+another; the team's portraits, the curriculum's topics and the news posts glide to their new places when sorted or
+filtered; the pages change with a soft fade where the browser can (Chrome, Edge, Safari), and the new page's heading
+and first lines rise into place. Lines next to titles never move. All of it only with JavaScript and where the
+visitor's system allows motion; otherwise everything is simply there. The Lehrplan page shows its topics as cards or
+as a list (the visitor's choice is remembered in the browser).
 
-**Header, search, reading** (10 Dec): the bar stays at the top of the window (the client's wish); its hairline fills
-with green as the page is read, and on a news post a small label under it says how many minutes are left. The search
-opens as a palette in the middle of the screen, from the magnifier or with Ctrl K / ⌘ K. On phones the menu rises from
-the bottom as a sheet, with *Kontakt* as its last row. A page starts loading while the pointer rests on a link to it,
-or the link has the keyboard's focus (not on slow connections or with data saving on; `astro.config.mjs`).
+**Header, search, reading** (10 Dec): the bar stays at the top of the window (the client's wish), without a line under
+it; on a news post a small label under the bar says how many minutes are left. The search opens as a palette in the
+middle of the screen, from the magnifier or with Ctrl K / ⌘ K. On phones the menu rises from the bottom as a sheet,
+with *Kontakt* as its last row. A page starts loading while the pointer rests on a link to it, or the link has the
+keyboard's focus (not on slow connections or with data saving on; `astro.config.mjs`).
 
 **Map** (contact page, 10 Dec): beside the form (below it on iPads and phones), a drawing of the streets around the
-Zug office from OpenStreetMap data in the site's colours (`public/map/`, made with `node tools/map/office-map.mjs`;
-credited "© OpenStreetMap contributors"). Nothing is loaded from Google until it is clicked; then Google Maps opens
+Zug office from OpenStreetMap data in the site's colours, the lake in blue (`public/map/`, made with
+`node tools/map/office-map.mjs`; credited "© OpenStreetMap contributors"). Nothing is loaded from Google until it is clicked; then Google Maps opens
 with the office's address.
 
 **Where the design was open or inconsistent:**

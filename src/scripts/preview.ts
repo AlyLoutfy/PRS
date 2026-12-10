@@ -67,7 +67,7 @@ function show(post: Post) {
   const body = post.body ?? [];
   const minutes = readingMinutes(portableTextToPlain(body as Block[]));
   const date = post.date && !Number.isNaN(Date.parse(post.date)) ? post.date : '';
-  const media = newsMedia(body.filter((b) => MEDIA.has(b._type)), picture, { settle: false });
+  const media = newsMedia(body.filter((b) => MEDIA.has(b._type)), picture, { appear: false });
   if (title) { title.textContent = post.title ?? ''; title.lang = lang; }
   if (time) { time.dateTime = date; time.textContent = date && formatDate(texts.lang, date); }
   if (minutesLabel) minutesLabel.textContent = texts.time.replace('{n}', String(minutes));

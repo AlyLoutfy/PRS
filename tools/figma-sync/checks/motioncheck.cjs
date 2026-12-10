@@ -1,13 +1,15 @@
-// Motion (proposals M1, M4, M6, M7 with its vertical variant, M8 and the drawings of A3; picked 10 Dec; the figures of
-// 3.1.1, second round).
+// Motion (proposals M1, M3, M4, M6, M7 with its vertical variant, M8 and the drawings of A3; picked 10 Dec; the
+// client's review of 10 Dec).
 // - whatever moves ends where the page shows it without motion: each page below is scrolled through with motion, with
 //   reduced motion, without JavaScript and with M7's vertical variant (?m7=vertical), at 1440 and 390 px; then no
-//   card, line, text or drawing may be left hidden, scaled, clipped or moved, no figure short of its value, and no
+//   card, text, title, picture or drawing may be left hidden, scaled, clipped or moved, no figure left rolling, and no
 //   script may fail;
-// - before they come on screen the cards wait (M1: hidden; M7: the line not drawn yet, the texts hidden);
-// - the figures (3.1.1) wait at their start, then count up while their hairlines draw, and count again when pointed
-//   at; screen readers read the plain figure all along;
-// - a card lifts 4 px when pointed at and when reached with the keyboard (M4);
+// - before they come on screen the cards wait (M1: hidden; M7: the texts hidden, their line already in place: lines do
+//   not move), and so do the home page's big titles and pictures, which then rise into place as a whole (no zoom);
+// - the cards of "Über uns" come one after another, slowly (0.9 s fade, 1.2 s rise, 150 ms apart);
+// - the figures (M3) wait at 0, then each digit rolls up into place while their hairline stays still; screen readers
+//   read the plain figure all along, which is plain text again at the end, the band as high as before;
+// - a card lifts 4 px when pointed at and when reached with the keyboard (M4); its shadow, picture and title stay;
 // - the desktop drop-down's links arrive one after another (M6);
 // - the drawings of "So arbeiten wir" (A3) draw themselves once on screen, and their dot moves only while on screen
 //   (they stand in while the Studio has no pictures for those two cards; with pictures, the cards show them);
@@ -18,7 +20,7 @@ const base = process.argv[2];
 let bad = 0;
 const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${info ? ` (${info})` : ''}`); };
 // all pages with motion; the other ways on the German pages (the vertical variant only changes the rows of lines)
-const DE = ['/de/', '/de/expertise/', '/de/about/', '/de/news/', '/de/curriculum/'];
+const DE = ['/de/', '/de/expertise/', '/de/about/', '/de/academy/', '/de/news/', '/de/curriculum/'];
 const PAGES = { motion: [...DE, '/en/', '/es/'], reduced: DE, 'no script': DE, vertical: ['/de/', '/de/expertise/', '/en/'] };
 const DESK = { width: 1440, height: 900 };
 
@@ -32,7 +34,7 @@ const leftovers = (p) => p.evaluate(() => {
   const out = [];
   const opacity = (el) => { let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
   const name = (el) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
-  document.querySelectorAll('[data-rise] > *, [data-lines] > *, [data-lines] > * > *').forEach((el) => {
+  document.querySelectorAll('[data-rise] > *, [data-lines] > *, [data-lines] > * > *, [data-appear]').forEach((el) => {
     if (!el.getClientRects().length) return; // not shown (a spare news card)
     const cs = getComputedStyle(el);
     if (opacity(el) < 0.99) out.push(`hidden ${name(el)} ${opacity(el).toFixed(2)}`);
@@ -41,9 +43,9 @@ const leftovers = (p) => p.evaluate(() => {
     if (cs.translate !== 'none' && cs.translate !== '0px') out.push(`moved ${name(el)} ${cs.translate}`);
   });
   document.querySelectorAll('.stat__num').forEach((n) => {
-    if (n.querySelector('[data-count]')?.textContent !== n.querySelector('.sr-only')?.textContent) out.push(`a figure not counted up: ${n.textContent}`);
-    const line = getComputedStyle(n.parentElement.querySelector('.stat__line')).scale;
-    if (line !== 'none' && line !== '1' && line !== '1 1') out.push(`a figure's hairline not drawn ${line}`);
+    if (n.children.length) out.push(`a figure still rolling: ${n.textContent}`);
+    const line = getComputedStyle(n.parentElement.querySelector('.stat__line'));
+    if (line.scale !== 'none' || line.animationName !== 'none') out.push(`a figure's hairline moves ${line.scale} ${line.animationName}`);
   });
   document.querySelectorAll('.cyl path').forEach((el) => { if (parseFloat(getComputedStyle(el).strokeDashoffset) > 0.001) out.push('a drawing not drawn'); });
   return out;
@@ -51,6 +53,13 @@ const leftovers = (p) => p.evaluate(() => {
 
 (async () => {
   const b = await chromium.launch();
+  {
+    const p = await b.newPage();
+    await p.goto(base + '/de/news/', { waitUntil: 'domcontentloaded' });
+    const post = new URL(await p.getAttribute('.news-grid .card-link__a', 'href'), base + '/').pathname.replace(/^\/PRS/, '');
+    PAGES.motion.push(post); PAGES.reduced.push(post);
+    await p.close();
+  }
 
   // everything ends visible, in each way of showing the page
   for (const mode of ['motion', 'reduced', 'no script', 'vertical']) {
@@ -86,51 +95,75 @@ const leftovers = (p) => p.evaluate(() => {
     await p.goto(base + '/de/', { waitUntil: 'load' });
     await p.waitForTimeout(300);
     const wait = await p.evaluate(() => {
-      const row = [...document.querySelectorAll('[data-lines]')].find((r) => r.getBoundingClientRect().top > innerHeight);
-      const card = row?.firstElementChild, line = card?.querySelector('.line'), title = card?.querySelector('.h4');
-      const rise = [...document.querySelectorAll('[data-rise] > :not([hidden])')].find((c) => c.getBoundingClientRect().top > innerHeight);
-      return { line: line && getComputedStyle(line).scale, title: title && getComputedStyle(title).opacity, rise: rise && getComputedStyle(rise).opacity };
+      const below = (sel) => [...document.querySelectorAll(sel)].find((el) => el.getClientRects().length && el.getBoundingClientRect().top > innerHeight);
+      const card = below('[data-lines]')?.firstElementChild, line = card?.querySelector('.line'), title = card?.querySelector('.h4');
+      const rise = below('[data-rise] > :not([hidden])'), h1 = below('.h1[data-appear]'), pic = below('[data-appear]:has(img)');
+      return {
+        line: line && `${getComputedStyle(line).scale} ${getComputedStyle(line).opacity} ${Math.round(line.getBoundingClientRect().width)}`, title: title && getComputedStyle(title).opacity,
+        rise: rise && getComputedStyle(rise).opacity, h1: h1 && getComputedStyle(h1).opacity, pic: pic && getComputedStyle(pic).opacity,
+      };
     });
-    check(wait.line === '0 1' && wait.title === '0', 'M7: below the screen, a card waits with its line not drawn and its title hidden', JSON.stringify(wait));
+    check(/^none 1 [1-9]/.test(wait.line) && wait.title === '0', 'M7: below the screen, a card waits with its texts hidden and its line already in place', JSON.stringify(wait));
     check(wait.rise === '0', 'M1: below the screen, a news card waits hidden', JSON.stringify(wait));
+    check(wait.h1 === '0' && wait.pic === '0', "below the screen, the home page's big titles and pictures wait hidden", JSON.stringify(wait));
 
-    // 3.1.1: the figures as the page has them, for screen readers all along; the part that counts is hidden from them,
-    // waits at its start (0, or the hundred below a year) with its hairline not drawn, then counts up to the figure
+    // M3: the figures as the page has them, for screen readers all along; the digits, hidden from them, wait at 0 and
+    // roll up into place once the band is on screen; the hairline stays still; at the end the figures are plain text
+    // again and the band as high as before
     const plain = await p.evaluate(async () => {
       const doc = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
-      return [...doc.querySelectorAll('.stat__num [data-count]')].map((n) => n.textContent);
+      return [...doc.querySelectorAll('.stat__num')].map((n) => n.textContent.trim());
     });
-    const figs = () => p.evaluate(() => [...document.querySelectorAll('.stat__num')].map((n) => ({
-      read: n.querySelector('.sr-only')?.textContent, hidden: n.querySelector('[data-count]')?.getAttribute('aria-hidden'),
-      shown: n.querySelector('[data-count]')?.textContent, from: n.querySelector('[data-count]')?.dataset.from,
-      line: getComputedStyle(n.parentElement.querySelector('.stat__line')).scale,
-    })));
-    const digits = (s) => Number(String(s).replace(/\D/g, ''));
+    const figs = () => p.evaluate(() => ({
+      band: Math.round(document.querySelector('[data-figures]').getBoundingClientRect().height * 10) / 10,
+      nums: [...document.querySelectorAll('.stat__num')].map((n) => {
+        const line = n.parentElement.querySelector('.stat__line');
+        return {
+          read: n.querySelector('.sr-only')?.textContent ?? n.textContent, hidden: n.querySelector('.roll')?.getAttribute('aria-hidden') ?? null, rolls: n.children.length > 0,
+          // how far each digit has rolled (0 at the start, its own value at the end)
+          at: [...n.querySelectorAll('.roll__col')].map((c) => +(-parseFloat(getComputedStyle(c).translate.split(' ')[1] ?? '0') / parseFloat(getComputedStyle(c).lineHeight)).toFixed(2)),
+          to: [...n.querySelectorAll('.roll__col')].map((c) => +c.style.getPropertyValue('--d')),
+          text: n.textContent, w: Math.round(n.getBoundingClientRect().width), line: `${getComputedStyle(line).scale} ${Math.round(line.getBoundingClientRect().width)}`,
+        };
+      }),
+    }));
     const before = await figs();
-    check(plain.length === 3 && before.every((x, i) => x.read === plain[i] && x.hidden === 'true' && digits(x.shown) === Number(x.from) && x.line === '0 1'),
-      '3.1.1: below the screen, each figure waits at its start with its hairline not drawn; screen readers read the figure', JSON.stringify({ plain, before }));
+    check(plain.length === 3 && before.nums.every((x, i) => x.read === plain[i] && x.hidden === 'true' && x.at.length && x.at.every((a) => a === 0) && /^none [1-9]/.test(x.line)),
+      'M3: below the screen, each figure waits at 0 with its hairline in place; screen readers read the figure', JSON.stringify({ plain, before }));
     await p.evaluate(() => document.querySelector('[data-figures]').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await p.waitForTimeout(500);
     const mid = await figs();
-    await p.waitForTimeout(1300 + 2 * 140 + 1000);
+    await p.waitForTimeout(1300 + 6 * 90 + 600);
     const after = await figs();
-    check(mid.every((x, i) => digits(x.shown) >= Number(x.from) && digits(x.shown) < digits(plain[i])) && after.every((x, i) => x.shown === plain[i] && x.read === plain[i] && ['1', '1 1'].includes(x.line)),
-      '3.1.1: on screen, the figures count up to the figure while their hairlines draw', JSON.stringify({ mid: mid.map((x) => x.shown), after: after.map((x) => [x.shown, x.line]) }));
-    // pointed at, a figure counts again
-    await p.hover('.stat:nth-child(2) .stat__num');
-    await p.waitForTimeout(250);
-    const again = (await figs())[1].shown;
-    await p.waitForTimeout(1500);
-    const done = (await figs())[1].shown;
-    check(digits(again) < digits(plain[1]) && done === plain[1], '3.1.1: pointed at, a figure counts again', JSON.stringify({ again, done }));
+    check(mid.nums.some((x) => x.at.some((a, j) => a > 0 && a < x.to[j])) && mid.nums.every((x, i) => x.read === plain[i] && x.at.every((a, j) => a >= 0 && a <= x.to[j] + 0.01) && x.line === before.nums[i].line),
+      'M3: on screen, the digits roll up while the hairlines stay still', JSON.stringify(mid.nums.map((x) => [x.at, x.line])));
+    check(after.nums.every((x, i) => !x.rolls && x.text === plain[i] && x.line === before.nums[i].line && Math.abs(x.w - before.nums[i].w) <= 1) && Math.abs(after.band - before.band) <= 0.5,
+      'M3: then the figures are plain text again, as wide as while rolling, the band as high as before', JSON.stringify({ after, before: before.band }));
 
-    // M4: pointed at and reached with the keyboard
+    // on screen, a big title (16 px) and a big picture (32 px, once arrived) rise into place as a whole
+    for (const [sel, rise, what] of [['.h1[data-appear]', 16, 'a big title'], ['[data-appear]:has(img)', 32, 'a big picture']]) {
+      const i = await p.evaluate((sel) => [...document.querySelectorAll(sel)].findIndex((el) => el.getBoundingClientRect().top > innerHeight), sel);
+      await p.evaluate(([sel, i]) => document.querySelectorAll(sel)[i].scrollIntoView({ block: 'center', behavior: 'instant' }), [sel, i]);
+      await p.waitForFunction(([sel, i]) => document.querySelectorAll(sel)[i].classList.contains('is-in'), [sel, i]);
+      await p.waitForTimeout(250);
+      const st = () => p.evaluate(([sel, i]) => {
+        const el = document.querySelectorAll(sel)[i], img = el.querySelector('img');
+        return { op: +(+getComputedStyle(el).opacity).toFixed(2), y: parseFloat(getComputedStyle(el).translate.split(' ')[1] ?? '0') || 0, img: img && `${getComputedStyle(img).scale} ${getComputedStyle(img).transform} ${getComputedStyle(img).opacity}` };
+      }, [sel, i]);
+      const mid = await st();
+      await p.waitForTimeout(1500);
+      const end = await st();
+      check(mid.op > 0 && mid.op < 1 && mid.y > 0 && mid.y < rise && end.op === 1 && end.y === 0 && (!mid.img || (mid.img === end.img && mid.img === 'none none 1')),
+        `on screen, ${what} rises ${rise} px into place as a whole${mid.img ? ' (the picture inside does not zoom)' : ''}`, JSON.stringify({ mid, end }));
+    }
+
+    // M4: pointed at and reached with the keyboard, the card lifts; its frame, shadow, picture and title stay
     const lift = () => p.evaluate(() => {
-      const c = document.querySelector('.home-news .card-link'), cs = getComputedStyle(c);
-      return { translate: cs.translate, deep: cs.boxShadow.includes('rgba(53, 52, 47, 0.2) 0px 12px 34px'), title: getComputedStyle(c.querySelector('.h4')).color };
+      const c = document.querySelector('.home-news .card-link'), cs = getComputedStyle(c), img = c.querySelector('img');
+      return { translate: cs.translate, shadow: cs.boxShadow, title: getComputedStyle(c.querySelector('.h4')).color, pic: img && `${getComputedStyle(img).scale} ${getComputedStyle(img).transform}` };
     });
     await p.evaluate(() => document.querySelector('.home-news').scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await p.waitForTimeout(1200);
+    await p.waitForTimeout(1600);
     const rest = await lift();
     await p.hover('.home-news .card-link');
     await p.waitForTimeout(450);
@@ -140,8 +173,9 @@ const leftovers = (p) => p.evaluate(() => {
     await p.evaluate(() => document.querySelector('.home-news .card-link__a').focus());
     await p.waitForTimeout(450);
     const key = await lift();
-    check(rest.translate === 'none' && !rest.deep && hover.translate === '0px -4px' && hover.deep && key.translate === '0px -4px' && key.deep,
-      'M4: a card lifts 4 px with a deeper shadow, pointed at or reached with the keyboard', JSON.stringify({ rest, hover, key }));
+    const same = (x) => x.shadow === rest.shadow && x.title === rest.title && x.pic === rest.pic;
+    check(rest.translate === 'none' && hover.translate === '0px -4px' && key.translate === '0px -4px' && same(hover) && same(key),
+      'M4: a card lifts 4 px, pointed at or reached with the keyboard; its shadow, picture and title stay as they are', JSON.stringify({ rest, hover, key }));
 
     // A3: the drawings, and their dot only while on screen (the drawing with the dot: two cylinders and an arrow). They
     // stand in for the pictures of "So arbeiten wir" while the Studio has none; with pictures (the paintings of the
@@ -180,6 +214,23 @@ const leftovers = (p) => p.evaluate(() => {
     });
     check(vt.some(([m, t]) => m === '' && /navigation: auto/.test(t)) && vt.some(([m, t]) => /reduce/.test(m) && /navigation: none/.test(t)),
       'M8: the change of page fades, except for visitors who ask for less motion', JSON.stringify(vt));
+    await ctx.close();
+  }
+
+  // the cards of "Über uns" one after another, slowly (the client, 10 Dec)
+  {
+    const ctx = await b.newContext({ viewport: DESK, reducedMotion: 'no-preference' });
+    await ctx.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
+    const p = await ctx.newPage();
+    await p.goto(base + '/de/about/', { waitUntil: 'load' });
+    await p.evaluate(() => document.querySelector('.cards--six').scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await p.waitForFunction(() => document.querySelector('.cards--six > *').classList.contains('is-in'));
+    const a = await p.evaluate(() => [...document.querySelectorAll('.cards--six > .is-in')].map((c) => {
+      const cs = getComputedStyle(c);
+      return `${cs.animationName} ${cs.animationDuration} ${cs.animationDelay}`;
+    }));
+    const ok = a.length >= 3 && a.every((x, i) => x === `fade, rise 0.9s, 1.2s ${(i * 0.15).toFixed(2).replace(/\.?0+$/, '')}s, ${(i * 0.15).toFixed(2).replace(/\.?0+$/, '')}s`);
+    check(ok, '"Über uns": the cards come one after another, slowly (0.9 s fade, 1.2 s rise, 150 ms apart)', JSON.stringify(a.slice(0, 4)));
     await ctx.close();
   }
 

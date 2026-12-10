@@ -142,8 +142,6 @@ const addressed = site && !notFound && !preview;
             if (seen || reduced || location.hash.length > 1) { el.remove(); return; }
             try { sessionStorage.setItem('prs-intro', '1'); } catch (e) {}
             document.documentElement.classList.add('is-intro');
-            // the hero's first picture settles as the intro opens (global.css "hero")
-            document.documentElement.style.setProperty('--intro-wait', '2.2s');
             el.addEventListener('animationend', function (e) {
               if (e.target === el) { el.remove(); document.documentElement.classList.remove('is-intro'); }
             });

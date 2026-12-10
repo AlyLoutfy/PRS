@@ -2,7 +2,7 @@
 // 140 px since 9 Dec, 12:49 UTC; the bar 44/52 px above the portraits, which are where they are without it; open: one
 // row of 19 px boxes, 78/73 px apart,
 // the icon 10 px right of the box, the row 30/20 px below the bar's text and 30/40 px above the portraits),
-// the three orders, re-shuffle, keyboard. usage: node filtercheck.cjs <base> <outdir>
+// the three orders, re-shuffle, keyboard. usage: node filtercheck.cjs <base> [screenshot dir]
 const { chromium } = require('playwright');
 const base = process.argv[2], out = process.argv[3];
 let bad = 0;
@@ -49,8 +49,8 @@ const AZ = ['Lucas Arceo Adaui', 'José Borrego', 'Moja Buholzer', 'Oscar Cerdá
     check(Math.abs(pitch - (phone ? 73 : 78)) < 0.6 && a.inputs.every((x) => x[2] === 19 && x[3] === 19 && Math.abs(x[1] - a.inputs[0][1]) < 0.1) && a.inputs[0][0] === Math.round(a.tgLeft), `${w}: boxes 19 px in one row, ${phone ? 25 : 30} px between the choices`, `pitch ${pitch}`);
     check(a.icons.every((ic, i) => ic[0] - a.inputs[i][0] === 29 && Math.abs(ic[1] - a.inputs[i][1]) < 0.6), `${w}: icons 10 px right of the boxes`, JSON.stringify(a.icons[0]));
     check(Math.abs(a.gridTop - a.tgTop - (phone ? 91 : 93)) < 1, `${w}: portraits pushed down by the row (${phone ? 40 : 30} px below it)`, (a.gridTop - a.tgTop).toFixed(1));
-    if (w === 1440) await p.screenshot({ path: `${out}/open-1440.png`, clip: { x: 0, y: Math.max(0, a.tgTop - 80), width: 1440, height: 300 } });
-    if (w === 390) await p.screenshot({ path: `${out}/open-390.png`, clip: { x: 0, y: Math.max(0, a.tgTop - 60), width: 390, height: 260 } });
+    if (out && w === 1440) await p.screenshot({ path: `${out}/open-1440.png`, clip: { x: 0, y: Math.max(0, a.tgTop - 80), width: 1440, height: 300 } });
+    if (out && w === 390) await p.screenshot({ path: `${out}/open-390.png`, clip: { x: 0, y: Math.max(0, a.tgTop - 60), width: 390, height: 260 } });
     // orders
     await p.click('.team-filter__choice:nth-of-type(2)');
     a = await m();

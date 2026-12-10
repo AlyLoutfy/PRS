@@ -16,22 +16,35 @@ export const phone = matchMedia('(max-width: 639px)');
 export const SETTLE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 /**
- * Gives each element "is-in" once enough of it is on screen ("share", 0–1), and --n, its place among those coming in
- * at the same moment (for the steps between them, global.css "motion"); then calls `then` with it. An element too tall
- * for that share (a long card on a phone held sideways) comes in once it fills that much of the window: hence the
- * steps of 5 % below the share.
+ * Gives each element "is-in" once enough of it is on screen ("share", 0–1), and --n, its place in the line of those
+ * coming in (for the steps of about 150 ms between them, global.css "motion"): those arriving while others are still
+ * waiting for their turn go on after them (a second row arriving just after the first comes after it, not with it).
+ * Then calls `then` with it. With `wait`, an element comes in once what it waits for is done as well (a picture: once
+ * it has arrived). An element too tall for that share (a long card on a phone held sideways) comes in once it fills
+ * that much of the window: hence the steps of 5 % below the share.
  */
-export function reveal(els: Element[], share: number, then?: (el: HTMLElement) => void) {
+export function reveal(
+  els: Element[],
+  share: number,
+  { then, wait }: { then?: (el: HTMLElement) => void; wait?: (el: HTMLElement) => Promise<unknown> } = {},
+) {
   if (!els.length) return;
+  let last = { at: -Infinity, n: -1 };
   const io = new IntersectionObserver((entries) => {
+    const now = performance.now();
+    let n = Math.max(0, Math.ceil(last.n + 1 - (now - last.at) / 150));
     entries
       .filter((en) => en.isIntersecting && (en.intersectionRatio > share - 0.01 || en.intersectionRect.height > share * (en.rootBounds?.height ?? innerHeight)))
-      .forEach((en, n) => {
-        const el = en.target as HTMLElement;
-        el.style.setProperty('--n', String(n));
-        el.classList.add('is-in');
+      .forEach((en) => {
+        const el = en.target as HTMLElement, k = n++;
         io.unobserve(el);
-        then?.(el);
+        last = { at: now, n: k };
+        const show = () => {
+          el.style.setProperty('--n', String(k));
+          el.classList.add('is-in');
+          then?.(el);
+        };
+        if (wait) wait(el).then(show, show); else show();
       });
   }, { threshold: Array.from({ length: Math.round(share * 20) }, (_, i) => (i + 1) / 20) });
   els.forEach((el) => io.observe(el));

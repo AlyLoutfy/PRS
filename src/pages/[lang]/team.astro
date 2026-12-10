@@ -1,8 +1,7 @@
 ---
 // Team — Figma 03_Web Design / "Team" and "Phone Team". The order of the people is random on every load, so
-// no one is listed first (no hierarchy). The portraits settle as they come into view, as every picture of the site
-// (pictures.ts). Beside the name, on the right: the LinkedIn logo; below it the title, the country and an envelope
-// (e-mail) (Figma "Team Member", 9 Dec, 23:47 UTC).
+// no one is listed first (no hierarchy). Beside the name, on the right: the LinkedIn logo; below it the title, the
+// country and an envelope (e-mail) (Figma "Team Member", 9 Dec, 23:47 UTC).
 // Above the portraits (Figma "Filter" and "Filter Container", 8 Dec): "Filter ▾" opens three choices — random order
 // (the default, shuffled again when chosen again), A–Z by surname, and by country (in the order of the Figma frame,
 // then A–Z); the portraits glide to their new places (proposal 4.4.5, 10 Dec; filters.ts). The choices are icons;
@@ -68,7 +67,7 @@ const choices = [
     <ul class="team__grid" data-team-grid>
       {team.map((p) => (
         <li class="member" data-name={sortName(p.name)} data-country={countryRank(p.country)}>
-          <div class="member__photo" data-settle={p.photo ? '' : undefined}>
+          <div class="member__photo">
             {p.photo ? (
               <Picture
                 img={p.photo}

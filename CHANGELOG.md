@@ -3,6 +3,34 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**The client's review of 10 Dec, afternoon: motion, header, news cards, map**
+- Hero: on arrival, the first slide's title and text are there at once on the slide's colour, and its picture
+  appears on that colour right after (1.6 s). Each next slide comes in as its colour over the one before (0.9 s), its
+  picture appears on it, then its title rises into place and its text follows 150 ms later (before: the picture
+  faded in over the old one and settled from 105 %, then the title rose from behind its frame and the text came
+  1.5 s later).
+- Figures (home, Academy): each digit rolls up from 0 into place, like a counter (proposal M3), and the hairline under
+  each figure stays still (it drew from the left while the figures counted up, and they counted again when pointed
+  at). Screen readers read the figure all along; it is plain text again when the digits stop.
+- Lines next to titles never move: in the card rows of the home and Expertise pages the hairline is there from the
+  start and the card's texts fade in (the hairline drew first before).
+- Pictures: none zooms inside its frame any more (they settled from 105 % as they came on screen). The home page's two
+  big photos and a news post's picture rise 32 px into place as a whole once loaded; pictures in cards come with their
+  card; portraits and the Academy's pictures are simply there.
+- Home page: the big titles rise 16 px into place, softly, once wholly on screen.
+- Header: no line under the bar (it filled with green as the page was read); a news post keeps its minutes-left label.
+- Cards that open a page (news, event, curriculum): pointed at or reached with the keyboard, a card only lifts 4 px:
+  no deeper shadow, no zoom, the title stays dark. The Lehrplan list keeps its green title and moving arrow.
+- Cards rising in (news, About us, curriculum): slower and smoother, still one after another (0.9 s fade, 1.2 s rise
+  over 32 px, 150 ms apart; were 0.6 s, 24 px, 80 ms). A row that arrives while the one above is still coming in
+  follows it instead of starting with it.
+- Contact map: the lake in blue (#c4dbea; was the pale green #dbe6de).
+- Checks: `motioncheck.cjs` follows the new motion (lines still, the figures' roll, titles and pictures rising, the
+  slower cards of *Über uns*, the lift alone) and also scrolls through the Academy page and a news post;
+  `review3check.cjs` and `dec2check.cjs` the hero; `dec9dcheck.cjs` the news cards' hover; `dec7check.cjs` lets the
+  home photos arrive before measuring how they move with the scrolling; `filtercheck.cjs` saves its screenshots only
+  when given a folder.
+
 **Revision of 10 Dec, midday (11:00–13:41 UTC): pictures**
 - Every picture on the site checked against the file: all are the file's own files (same SHA-1) except one.
   Expertise, *Shared Expertise*: Jacob Jordaens, *The Feast of the Bean King* (c. 1640–1645, Kunsthistorisches

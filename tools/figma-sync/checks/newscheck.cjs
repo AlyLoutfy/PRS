@@ -132,7 +132,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     if (w === 1440 || w === 390) check(near(a1.l, w === 1440 ? 662.5 : 140) && near(a2.l, w === 1440 ? 727.5 : 200), `${w}: arrows centred where the file has them (${w === 1440 ? '662.5, 727.5' : '140, 200'})`, `${a1.l} ${a2.l}`);
     const more = g.tiles.length > per;
     check(g.prev === true && g.next === !more, `${w}: at the start the left arrow grey, the right one ${more ? 'green' : 'grey'}`);
-    // the focus ring (2 px, 3 px around the card) and the lifted card's shadow (0 12 34) stay inside the scrolling window
+    // the focus ring (2 px, 3 px around the card) of the lifted card stays inside the scrolling window
     // back and forth with the keyboard, so the browser shows the ring
     await p.focus('.news-more .news-tile .card-link__a');
     await p.keyboard.press('Shift+Tab');
@@ -142,7 +142,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
       const v = document.querySelector('[data-news-more-viewport]').getBoundingClientRect(), x = document.activeElement.getBoundingClientRect(), cs = getComputedStyle(document.activeElement);
       return { left: x.left - v.left, top: x.top - v.top, bottom: v.bottom - x.bottom, ring: `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineOffset}` };
     });
-    check(ring.left >= Math.min(px, 30) && ring.top >= 25 && ring.bottom >= 35 && ring.ring === 'solid 2px 3px', `${w}: the first card's focus ring and shadow not cut off by the row's window`, JSON.stringify(ring));
+    check(ring.left >= Math.min(px, 30) && ring.top >= 25 && ring.bottom >= 35 && ring.ring === 'solid 2px 3px', `${w}: the first card's focus ring not cut off by the row's window`, JSON.stringify(ring));
     await p.evaluate(() => document.activeElement.blur());
     await noBanner(p);
     if (more) {

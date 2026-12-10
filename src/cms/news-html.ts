@@ -19,10 +19,10 @@ const SIZES = '(min-width: 700px) 610px, calc(100vw - 40px)';
 
 /**
  * A post's pictures (a gallery's one below the other) and videos as HTML, in their order (global.css, "news").
- * `picture`: the picture to show for a picture of the text (none: left out). `settle`: pictures settle as they reach
- * the screen (pictures.ts); not in the preview, which writes them again as the post changes.
+ * `picture`: the picture to show for a picture of the text (none: left out). `appear`: pictures rise into place as they
+ * reach the screen (motion.ts); not in the preview, which writes them again as the post changes.
  */
-export function newsMedia(parts: Part[], picture: (img: Part) => PostPicture | undefined, { settle = true } = {}): string {
+export function newsMedia(parts: Part[], picture: (img: Part) => PostPicture | undefined, { appear = true } = {}): string {
   const figure = (img: Part) => {
     const p = picture(img);
     if (!p) return '';
@@ -30,7 +30,7 @@ export function newsMedia(parts: Part[], picture: (img: Part) => PostPicture | u
     // as components/Picture.astro: AVIF where the browser shows it, else WebP
     const avif = p.avif ? `<source type="image/avif" srcset="${p.avif}" sizes="${SIZES}" />` : '';
     const box = `--tone:${p.tone};aspect-ratio:${p.width} / ${p.height};max-width:min(${Math.min(p.width, 610)}px, calc(85svh * ${(p.width / p.height).toFixed(4)}))`;
-    return `<figure class="news-photo"><span class="news-photo__pic"${settle ? ' data-settle' : ''} style="${box}"><picture>${avif}<img src="${p.src}" srcset="${p.srcset}" sizes="${SIZES}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="lazy" decoding="async" /></picture></span>${caption}</figure>`;
+    return `<figure class="news-photo"${appear ? ' data-appear' : ''}><span class="news-photo__pic" style="${box}"><picture>${avif}<img src="${p.src}" srcset="${p.srcset}" sizes="${SIZES}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="lazy" decoding="async" /></picture></span>${caption}</figure>`;
   };
   return parts
     .map((b) => {

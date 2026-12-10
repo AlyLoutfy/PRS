@@ -6,7 +6,7 @@ import type { Painting } from '../cms/site';
 interface Props { painting: Painting }
 const { painting: p } = Astro.props;
 ---
-<figure class="pic card__media" style={`--tone:${p.img.tone}`} data-settle>
+<figure class="pic card__media" style={`--tone:${p.img.tone}`}>
   <Picture img={p.img} sizes="(min-width: 1440px) 397px, (min-width: 1100px) 28vw, (min-width: 640px) 46vw, 100vw" alt={p.caption} loading="lazy" decoding="async" />
   <figcaption aria-hidden="true">{p.caption}</figcaption>
 </figure>

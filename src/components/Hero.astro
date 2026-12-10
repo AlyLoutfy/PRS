@@ -4,8 +4,8 @@
 // Each slide has the photograph cropped as in the design for desktop, iPad and phone (Sanity: Startseite →
 // "Wechselnde Bilder"; the iPad and phone crops are the slide's own or follow the desktop photo's focus point).
 // Since 4 Dec the text of each slide can lead to a page (Sanity «Text führt zu»: 1 PRS Academy, 2 Expertise,
-// 3 Über uns): title and subtitle form one link (4 Dec, evening: cleaner than the title alone).
-// The title sits in a frame it rises from, all its lines at once (proposal 1.2.1, 10 Dec; hero.ts).
+// 3 Über uns): title and subtitle form one link (4 Dec, evening: cleaner than the title alone). The first slide's
+// texts are in place from the start; its picture appears on its colour (hero.ts).
 import Picture from './Picture.astro';
 import { getContent, href, type Locale } from '../i18n';
 
@@ -21,7 +21,7 @@ const slides = c.home.slides;
     const Title = i === 0 ? 'h1' : 'p';
     return (
       <div
-        class:list={['hero__slide', { 'is-active': i === 0 }]}
+        class:list={['hero__slide', { 'is-active is-in': i === 0 }]}
         id={`hero-slide-${i + 1}`}
         data-slide
         role="group"
@@ -43,7 +43,7 @@ const slides = c.home.slides;
           decoding="async"
         />
         <Text class="hero__text" href={s.link ? href(lang, s.link) : undefined}>
-          <div class="hero__rise"><Title class="h1 hero__title">{s.title}</Title></div>
+          <Title class="h1 hero__title">{s.title}</Title>
           <p class="b2 hero__sub">{s.sub}</p>
         </Text>
       </div>

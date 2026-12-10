@@ -19,7 +19,8 @@ const MAPS = [
   { file: 'zug-wide.svg', w: 1080, h: 720, m: 0.7 }, // iPads and phones: below the form, 3 : 2
 ];
 const SERVERS = ['https://overpass.osm.ch/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-const COLORS = { land: '#f2f2f2', green: '#e7ece7', water: '#dbe6de', building: '#e1e1de', street: '#ffffff', rail: '#a3a29d' };
+/** the water blue since the client's review of 10 Dec (a green-grey before, which made the lake look green) */
+const COLORS = { land: '#f2f2f2', green: '#e7ece7', water: '#c4dbea', building: '#e1e1de', street: '#ffffff', rail: '#a3a29d' };
 /** street widths in metres, by OpenStreetMap highway class */
 const WIDTHS = {
   motorway: 16, trunk: 15, primary: 13, secondary: 11, tertiary: 10, unclassified: 7.5, residential: 7.5,

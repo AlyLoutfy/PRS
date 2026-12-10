@@ -1,11 +1,12 @@
 ---
 // Figma "Titel" / "Unsere Leistungen": centred section title, 47 px (iPad and phone 26 px), in a 218 px band on desktop
 // (the trimmed title 128 px below its top and 48 px above its end; iPad 60 / 20 and phone 40 / 20 since 9 Dec,
-// 19:08 UTC: 120 / 40 and 100 / 40 before; 133 / 43, 120 / 30 and 100 / 20 before 9 Dec, 11:01 UTC).
+// 19:08 UTC: 120 / 40 and 100 / 40 before; 133 / 43, 120 / 30 and 100 / 20 before 9 Dec, 11:01 UTC). With motion the
+// title rises a little into place as it reaches the screen (data-appear, motion.ts; the client, 10 Dec).
 import { spaceStyle } from '../lib/space';
 interface Props { title: string; id?: string }
 const { title, id } = Astro.props;
 ---
 <div class="title-block sp gutter" style={spaceStyle({ d: [128, 48], t: [60, 20], p: [40, 20] })} id={id}>
-  <h2 class="h1">{title}</h2>
+  <h2 class="h1" data-appear>{title}</h2>
 </div>

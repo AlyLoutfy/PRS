@@ -21,7 +21,8 @@
 // - phones: page introductions' labels on the left (the bar's DE EN ES became the language menu on 9 Dec, 23:47 UTC);
 // - the shadows: 10 % of the ink colour (black before), 0 5 30 (phones 0 5 20); the event pop-up 5 5 30, 10 % ink
 //   (the news cards' shadow went on 10 Dec, 11:00 UTC);
-// - desktop: hovering a card deepens its shadow (and lifts it 4 px since 10 Dec); no page scrolls sideways.
+// - desktop: hovering a card lifts it 4 px (since 10 Dec; until the client's review of 10 Dec its shadow deepened too);
+//   no page scrolls sideways.
 // usage: node dec9dcheck.cjs <base url>
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -103,11 +104,13 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       check(t.every((x) => x.links === 1 && x.cover && x.label === x.titleText && !x.extra),
         `news ${name}: no line, text or button; one link over the whole card, named after the title`);
       if (desk) {
+        // since 10 Dec (M4) the card lifts 4 px; since the client's review of 10 Dec its frame (no shadow) and title stay
+        const tile = () => p.evaluate(() => { const t = document.querySelectorAll('.news-grid > .news-tile')[1], cs = getComputedStyle(t); return [cs.boxShadow, cs.translate, getComputedStyle(t.querySelector('.h4')).color]; });
+        const rest = await tile();
         await p.hover('.news-grid > .news-tile >> nth=1');
         await p.waitForTimeout(450);
-        // since 10 Dec (M4) the card also lifts 4 px, and the shadow is 0 12 34 at 20 % ink
-        const hov = await p.evaluate(() => { const cs = getComputedStyle(document.querySelectorAll('.news-grid > .news-tile')[1]); return `${cs.boxShadow} | ${cs.translate}`; });
-        check(/rgba\(53, 52, 47, 0\.2\) 0px 12px 34px/.test(hov) && /\| 0px -4px$/.test(hov), 'news desktop: hovering a card lifts it 4 px and deepens its shadow', hov);
+        const hov = await tile();
+        check(hov[0] === rest[0] && rest[1] === 'none' && hov[1] === '0px -4px' && hov[2] === rest[2], 'news desktop: hovering a card lifts it 4 px; its frame and title stay', JSON.stringify({ rest, hov }));
       }
       check((await wide(p)) <= 0, `news ${name}: no sideways scrolling`);
       await ctx.close();

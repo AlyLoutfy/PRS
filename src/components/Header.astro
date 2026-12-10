@@ -1,7 +1,8 @@
 ---
 // Figma "Navigation", "iPad Navigation" and "Phone" (the bars), "Drop-down Expertise", "Drop-down Über uns" and "Phone
 // Drop-down" (the menu), "Search" and "iPhone Search" (9 Dec, 23:47 UTC). The bar stays at the top of the window (the
-// client, 10 Dec); its hairline fills with green as the page is read (proposal 2.3.1; reading.ts).
+// client, 10 Dec; its hairline filled with green as the page was read, proposal 2.3.1, until the client's review the
+// same day).
 // Desktop bar: logo · Expertise, Über uns · Kontakt, language, search. Expertise and Über uns each open their own
 // panel (header.ts; without JavaScript they lead to their pages): the section's title and a link to its page on the
 // left, its links on the right. iPad bar: logo · DE EN ES, search, menu; phone bar: logo · language, search, menu.
@@ -95,7 +96,6 @@ const [keyMove, keyOpen, keyClose] = c.ui.searchKeys;
         <Icon name="menu" />
       </button>
     </div>
-    <span class="bar__read" data-read-line aria-hidden="true"></span>
   </div>
 
   <div class="menu" id="menu" data-menu>

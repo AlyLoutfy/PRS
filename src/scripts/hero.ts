@@ -1,10 +1,11 @@
-// The home page's hero: three slides that change every 8 s (3 Dec, review).
-// As on swissre.com/institute (10 Dec): the new picture fades in over the old one (1.25 s; 0.6 s when the visitor
-// switches), which stays until it is covered; the old text fades at once, and once the picture is in, the title rises
-// and its text follows (proposal 1.2.1; global.css "hero"). The first slide arrives on its own: its picture settles
-// (CSS), then its title rises — after the logo intro on a first visit. The circles at the bottom show the current
-// slide and switch on click. The rotation stops while the pointer is over the hero (and while the keyboard is in it);
-// on touch screens a swipe to the left or right changes the slide.
+// The home page's hero: three slides that change every 8 s (3 Dec, review). How they come (the client, 10 Dec;
+// global.css "hero"):
+// - on arrival the first slide shows its colour (its picture's main colour) with its texts in place, and its picture
+//   appears on the colour (after the logo intro on a first visit);
+// - a change: the next slide comes in as its colour over the one before, which stays below until covered; its picture
+//   appears on the colour, then its title and, right after it, its text. Quicker when the visitor switches.
+// The circles at the bottom show the current slide and switch on click. The rotation stops while the pointer is over
+// the hero (and while the keyboard is in it); on touch screens a swipe to the left or right changes the slide.
 import { $, $$, reduced } from './dom';
 
 const hero = $('[data-hero]');
@@ -15,8 +16,18 @@ if (hero) {
   const intro = document.documentElement.classList.contains('is-intro');
   let current = 0;
   let timer = 0;
+  let pictureTimer = 0;
   let textTimer = 0;
   let paused = false;
+  /** the slide's picture appears once `delay` has passed and the picture has arrived */
+  const pictureIn = (slide: HTMLElement, delay: number) => {
+    clearTimeout(pictureTimer);
+    pictureTimer = window.setTimeout(() => {
+      const img = $<HTMLImageElement>('img', slide);
+      const arrived = img && !img.complete ? img.decode().catch(() => undefined) : Promise.resolve();
+      arrived.then(() => { if (slide === slides[current]) slide.classList.add('is-lit'); });
+    }, reduced ? 0 : delay);
+  };
   const textIn = (k: number, delay: number) => {
     clearTimeout(textTimer);
     textTimer = window.setTimeout(() => slides.forEach((s, j) => s.classList.toggle('is-in', j === k)), reduced ? 0 : delay);
@@ -26,10 +37,11 @@ if (hero) {
     if (next === current) return;
     const prev = slides[current];
     const cur = slides[next];
-    // a change while the last one runs: the picture coming in is complete at once, and covers the one before
+    hero.classList.toggle('is-quick', quick);
+    // a change while the last one runs: the slide coming in is complete at once, and covers the one before
     prev.getAnimations().forEach((a) => a.finish());
-    slides.forEach((s) => s.classList.remove('is-leaving'));
-    prev.classList.remove('is-in', 'is-active');
+    slides.forEach((s) => { if (s !== prev) s.classList.remove('is-leaving', 'is-lit'); });
+    prev.classList.remove('is-active', 'is-in'); // its texts fade at once
     prev.classList.add('is-leaving');
     cur.classList.add('is-active');
     current = next;
@@ -37,10 +49,11 @@ if (hero) {
       if (k === current) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
     });
     dots.forEach((d, k) => d.setAttribute('aria-current', String(k === current)));
-    const done = () => { if (prev !== slides[current]) prev.classList.remove('is-leaving'); };
-    if (reduced) done();
-    else cur.animate({ opacity: [0, 1] }, { duration: quick ? 600 : 1250, easing: 'cubic-bezier(0.645, 0.045, 0.355, 1)' }).finished.then(done, () => {});
-    textIn(current, quick ? 450 : 1000);
+    const covered = () => { if (prev !== slides[current]) prev.classList.remove('is-leaving', 'is-lit'); };
+    if (reduced) covered();
+    else cur.animate({ opacity: [0, 1] }, { duration: quick ? 400 : 900, easing: 'ease' }).finished.then(covered, () => {});
+    pictureIn(cur, quick ? 150 : 400);
+    textIn(current, quick ? 600 : 1500);
   };
   const schedule = () => {
     clearTimeout(timer);
@@ -70,6 +83,7 @@ if (hero) {
     const dy = e.changedTouches[0].clientY - startY;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { show(current + (dx < 0 ? 1 : -1), true); schedule(); }
   }, { passive: true });
-  textIn(0, intro ? 2250 : 350);
+  // the first slide's texts are in place (Hero.astro); its picture comes once the page (or the intro) has opened
+  pictureIn(slides[0], intro ? 2400 : 300);
   window.setTimeout(schedule, intro ? 2250 : 0);
 }

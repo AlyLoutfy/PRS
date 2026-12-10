@@ -5,7 +5,8 @@
 // Review of 7 Dec: the two "Text + Bild" photos of the home page show exactly the crops of their Figma frames (the
 // picture fills its frame, no zoom; each size served at its frame's proportions); on desktop and iPad the whole frame
 // moves while the page scrolls (at most 30 px, at its place when the section is in the middle of the screen) and the
-// text beside it stays; phones and reduced motion show it still.
+// text beside it stays; phones and reduced motion show it still. (With motion the frame first rises into place as it
+// arrives, the client's review of 10 Dec: the photo is measured once that is over.)
 // usage: node dec7check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -66,6 +67,12 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     await p.goto(base + '/de/', { waitUntil: 'networkidle' });
     const n = await p.locator('figure.photo').count();
     for (let i = 0; i < n; i++) {
+      // the frame's arrival (a 32 px rise as a whole, once its picture is there) is over before the measuring
+      await p.evaluate((i) => document.querySelectorAll('figure.photo')[i].scrollIntoView({ block: 'center', behavior: 'instant' }), i);
+      await p.waitForFunction((i) => {
+        const w = document.querySelectorAll('figure.photo')[i].parentElement;
+        return !document.documentElement.classList.contains('motion-on') || (w.classList.contains('is-in') && !w.getAnimations().length);
+      }, i);
       const at = []; // the frame and the text against their section, the section's centre at 3/4, 1/2 and 1/4 of the window
       for (const y of [0.75, 0.5, 0.25]) {
         // an instant jump (the site scrolls smoothly, which would still be under way when measured)

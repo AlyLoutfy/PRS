@@ -2,7 +2,9 @@
 // Figma "Text + Bild": statement and text on the left (indented 90 px), photograph on the right (580 × 440).
 // iPad: portrait photograph (298 × 420); phone: photograph on top (350 × 249). Crops: Sanity (the photo's crop and
 // focus point, and an optional own portrait crop for the iPad layout), each size rendered at its frame's proportions
-// so the frame shows exactly that crop (7 Dec).
+// so the frame shows exactly that crop (7 Dec). With motion the title rises a little into place, and the photograph's
+// frame too, as they reach the screen (data-appear, motion.ts; the client, 10 Dec); while the page scrolls, the frame
+// also drifts a little (data-drift, global.css "Text + Bild"): two motions, hence the frame's holder.
 import Picture from './Picture.astro';
 import type { PhotoImg } from '../cms/site';
 import { spaceStyle, type Space } from '../lib/space';
@@ -18,21 +20,23 @@ const { title, text, image, alt, space = { d: [60, 60], p: [40, 40] } } = Astro.
 <section class="tb sp gutter" style={spaceStyle(space)}>
   <div class="tb__grid">
     <div class="tb__text">
-      <h2 class="h1">{title}</h2>
+      <h2 class="h1" data-appear>{title}</h2>
       <p class="b2">{text}</p>
     </div>
-    <figure class="photo" data-drift data-settle style={`--tone:${image.landscape.tone}`}>
-      <Picture
-        img={image.landscape}
-        sizes="(min-width: 1440px) 580px, (min-width: 1100px) 41vw, 100vw"
-        art={[
-          { media: '(max-width: 639px)', img: image.phone, sizes: '100vw' },
-          { media: '(min-width: 640px) and (max-width: 1099px)', img: image.portrait, sizes: '33vw' },
-        ]}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-      />
-    </figure>
+    <div data-appear>
+      <figure class="photo" data-drift style={`--tone:${image.landscape.tone}`}>
+        <Picture
+          img={image.landscape}
+          sizes="(min-width: 1440px) 580px, (min-width: 1100px) 41vw, 100vw"
+          art={[
+            { media: '(max-width: 639px)', img: image.phone, sizes: '100vw' },
+            { media: '(min-width: 640px) and (max-width: 1099px)', img: image.portrait, sizes: '33vw' },
+          ]}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+    </div>
   </div>
 </section>

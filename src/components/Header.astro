@@ -1,14 +1,16 @@
 ---
-// Figma "Navigation" + "Drop-down Expertise" / "Drop-down Über uns" (desktop) / "Phone Drop-down" (3 Dec). Desktop
-// bar: logo · Expertise, Über uns · Kontakt, DE EN ES, search; Expertise and Über uns each open their own links
-// (main.ts; without JavaScript they lead to their pages). iPad and phone bars: logo · languages (phone: only the
-// other two), search, menu; the menu shows both sections, each titled, with a hairline under the title. Sub-links
-// (PRS Academy › kennenlernen / Lehrplan, Aktuelles › Veranstaltung) are indented and smaller. "Aktuelles" opens
-// the news page (since 8 Dec; before, the PRS LinkedIn page). The panel unrolls
-// downwards out of the bar.
-// The search (Figma "Search" / "iPhone Search", 3 Dec, evening) unrolls a slim bar under it: magnifier, "Website
-// durchsuchen …" and a cross that closes it; the results appear below. On iPads and phones the bar's search and menu
-// buttons give way to a cross meanwhile, as when the menu is open.
+// Figma "Navigation", "iPad Navigation" and "Phone" (the bars), "Drop-down Expertise", "Drop-down Über uns" and "Phone
+// Drop-down" (the menu), "Search" and "iPhone Search" (9 Dec, 23:47 UTC).
+// Desktop bar: logo · Expertise, Über uns · Kontakt, language, search. Expertise and Über uns each open their own
+// panel (main.ts; without JavaScript they lead to their pages): the section's title and a link to its page on the
+// left, its links on the right. iPad bar: logo · DE EN ES, search, menu; phone bar: logo · language, search, menu.
+// The menu button opens both sections, each title over a hairline and leading to the section's page. Sub-links
+// (PRS Academy › kennenlernen / Lehrplan, Aktuelles › Veranstaltung) are indented and smaller, with a chevron beside
+// the link above them. The language switch of desktop and phones is a globe, the current language and a chevron that
+// open the list of the three languages under the bar.
+// The search unrolls a slim bar under the header: magnifier, "Website durchsuchen …" and a cross that closes it; the
+// results appear below. On iPads and phones the bar's search and menu buttons give way to a cross meanwhile, as when
+// the menu is open.
 import Icon from './Icon.astro';
 import { getContent, href, locales, type Locale, type PageSlug } from '../i18n';
 import { withBase } from '../lib/url';
@@ -21,18 +23,17 @@ interface Props {
 }
 const { lang, page, alternates } = Astro.props;
 const c = getContent(lang);
-// the link of the page you are on, for screen readers (aria-current; no visible mark since 7 Dec: the links do not
-// move and the Figma frames show none); a link followed by a sub-link to the same page ("PRS Academy" ›
-// "PRS Academy kennenlernen") leaves the mark to the sub-link
-type NavLink = { page?: string; hash?: string; sub?: boolean; event?: boolean; phoneOnly?: boolean; label: string };
-const isCurrent = (links: NavLink[], i: number) => {
-  const l = links[i];
-  if (l.hash || l.page !== page) return false;
-  const next = links[i + 1];
-  return !(!l.sub && next?.sub && next.page === l.page);
-};
+
+type NavLink = { label: string; page: string; hash?: string; sub?: boolean; event?: boolean };
 // "Veranstaltung" only while the event is shown (it leads to the event at the end of the home page)
 const linksOf = (g: (typeof c.nav.groups)[number]) => (g.links as NavLink[]).filter((l) => !l.event || c.event.show);
+// the link of the page you are on, for screen readers (aria-current; no visible mark: the links do not move and the
+// Figma frames show none)
+const isCurrent = (l: NavLink) => !l.hash && l.page === page;
+// the bar's sections: "page" on the section's own page, "true" on the pages under it
+const sectionCurrent = (section: PageSlug, under: PageSlug[]) =>
+  page === section ? 'page' : under.includes(page) ? 'true' : undefined;
+const languages = locales.map((l) => ({ code: l, name: getContent(l).name, href: alternates?.[l] ?? href(l, page) }));
 
 // search: the labels and the address of the index, which the search loads when it first opens (src/lib/search.ts)
 const searchData = JSON.stringify({ groups: c.ui.groups, empty: c.ui.searchEmpty, src: withBase(`/${lang}/search.json`) });
@@ -44,23 +45,30 @@ const searchData = JSON.stringify({ groups: c.ui.groups, empty: c.ui.searchEmpty
     </a>
 
     <nav class="bar__nav" aria-label={c.ui.menu}>
-      <a href={href(lang, 'expertise')} data-section-toggle="expertise" aria-current={['expertise', 'academy', 'curriculum'].includes(page) ? 'page' : undefined}>{c.nav.expertise}</a>
-      <a href={href(lang, 'about')} data-section-toggle="about" aria-current={['about', 'team', 'news'].includes(page) ? 'page' : undefined}>{c.nav.about}</a>
+      <a href={href(lang, 'expertise')} data-section-toggle="expertise" aria-current={sectionCurrent('expertise', ['academy', 'curriculum'])}>{c.nav.expertise}</a>
+      <a href={href(lang, 'about')} data-section-toggle="about" aria-current={sectionCurrent('about', ['team', 'news'])}>{c.nav.about}</a>
     </nav>
 
     <div class="bar__tools">
       <a class="bar__contact" href={href(lang, 'contact')} aria-current={page === 'contact' ? 'page' : undefined}>{c.nav.contact}</a>
       <nav class="lang" aria-label={c.ui.language}>
-        {locales.map((l) => (
-          <a
-            class:list={[{ 'is-current': l === lang }]}
-            href={alternates?.[l] ?? href(l, page)}
-            hreflang={l}
-            lang={l}
-            aria-current={l === lang ? 'true' : undefined}
-            title={getContent(l).name}
-          >{l.toUpperCase()}</a>
-        ))}
+        <ul class="lang__row only-tablet">
+          {languages.map((l) => (
+            <li><a href={l.href} hreflang={l.code} lang={l.code} title={l.name} aria-current={l.code === lang ? 'true' : undefined}>{l.code.toUpperCase()}</a></li>
+          ))}
+        </ul>
+        <details class="lang__menu not-tablet" data-lang-menu>
+          <summary class="lang__toggle">
+            <Icon name="globe" />
+            <span class="lang__label"><span class="sr-only">{c.ui.language}: </span>{lang.toUpperCase()}</span>
+            <Icon name="caret-down" class="lang__caret" />
+          </summary>
+          <ul class="lang__list">
+            {languages.map((l) => (
+              <li><a href={l.href} hreflang={l.code} lang={l.code} aria-current={l.code === lang ? 'true' : undefined}>{l.name}</a></li>
+            ))}
+          </ul>
+        </details>
       </nav>
       <button class="icon-btn icon-search" type="button" data-search-toggle aria-expanded="false" aria-controls="search" aria-label={c.ui.searchOpen} data-label-open={c.ui.searchOpen} data-label-close={c.ui.searchClose}>
         <Icon name="search" />
@@ -75,12 +83,18 @@ const searchData = JSON.stringify({ groups: c.ui.groups, empty: c.ui.searchEmpty
     <nav class="menu__cols" aria-label={c.ui.menu}>
       {c.nav.groups.map((g) => (
         <div class="menu__col" data-section={g.page}>
-          <p class="menu__title"><a href={href(lang, g.page as PageSlug)}>{g.title}</a></p>
+          <div class="menu__head">
+            <p class="menu__title"><a href={href(lang, g.page as PageSlug)}>{g.title}</a></p>
+            <a class="menu__overview" href={href(lang, g.page as PageSlug)}><span>{c.nav.overview}</span><Icon name="caret-right" /></a>
+          </div>
           <span class="line"></span>
           <ul class="menu__links">
             {linksOf(g).map((l, i, links) => (
-              <li class:list={[{ 'phone-only': l.phoneOnly, 'menu__sub': l.sub }]}>
-                <a href={href(lang, l.page as PageSlug, l.hash)} aria-current={isCurrent(links, i) ? 'page' : undefined}>{l.label}</a>
+              <li class:list={[{ menu__sub: l.sub }]}>
+                <a href={href(lang, l.page as PageSlug, l.hash)} aria-current={isCurrent(l) ? 'page' : undefined}>
+                  {l.label}
+                  {!l.sub && links[i + 1]?.sub && <Icon name="caret-down" class="menu__caret" />}
+                </a>
               </li>
             ))}
           </ul>

@@ -18,6 +18,7 @@ let panel: 'menu' | 'search' | null = null;
 const desk = matchMedia('(min-width: 1100px)');
 const sectionLinks = $$<HTMLAnchorElement>('[data-section-toggle]');
 const menuPanel = $('[data-menu]');
+const langMenu = $<HTMLDetailsElement>('[data-lang-menu]');
 let lastPointer = '';
 document.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; }, true);
 let byHover = false;
@@ -26,6 +27,7 @@ let closeTimer = 0;
 
 function setPanel(next: 'menu' | 'search' | null) {
   if (!header) return;
+  if (next) closeLang();
   if (next !== 'menu') byHover = false;
   panel = next;
   header.classList.toggle('is-open', next === 'menu');
@@ -100,7 +102,25 @@ searchBtn?.addEventListener('click', () => setPanel(panel === 'search' ? null : 
 // the cross at the end of the search bar
 $('[data-search-close]')?.addEventListener('click', () => { setPanel(null); searchBtn?.focus(); });
 scrim?.addEventListener('click', () => setPanel(null));
+
+/* the language list of desktop and phones (a <details>, so it opens without JavaScript too): one thing open at a time;
+   a click elsewhere, Escape or the focus leaving it closes it */
+function closeLang(focus = false) {
+  if (!langMenu?.open) return;
+  langMenu.open = false;
+  if (focus) langMenu.querySelector('summary')?.focus();
+}
+if (langMenu) {
+  langMenu.addEventListener('toggle', () => { if (langMenu.open && panel) setPanel(null); });
+  langMenu.addEventListener('focusout', (e) => { if (!langMenu.contains(e.relatedTarget as Node | null)) closeLang(); });
+  document.addEventListener('click', (e) => { if (!langMenu.contains(e.target as Node)) closeLang(); });
+}
+
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && langMenu?.open) {
+    closeLang(true);
+    return;
+  }
   if (e.key === 'Escape' && panel) {
     const was = panel;
     setPanel(null);

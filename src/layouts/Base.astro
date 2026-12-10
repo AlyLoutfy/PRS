@@ -25,8 +25,9 @@ const FONTS = [
 const fontCss = licensedFonts
   ? FONTS.map(([family, weight, file]) => `@font-face{font-family:'${family}';font-style:normal;font-weight:${weight};font-display:swap;src:url(${withBase(`/fonts/${file}.woff2`)}) format('woff2')}`).join('') +
     // the stacks without the stand-ins, so the browser never fetches them as well; --trim-up: global.css, vertical trim
-    "html:root{--sans:'Suisse Intl','Helvetica Neue',Arial,sans-serif;--serif:'SangBleu Republic',Georgia,'Times New Roman',serif;--trim-up:0.0535em}" +
-    '.h1,.h2,.h4{--trim-up:0.0245em}'
+    // (--trim-serif for serif texts outside .h1, .h2, .h4)
+    "html:root{--sans:'Suisse Intl','Helvetica Neue',Arial,sans-serif;--serif:'SangBleu Republic',Georgia,'Times New Roman',serif;--trim-up:0.0535em;--trim-serif:0.0245em}" +
+    '.h1,.h2,.h4{--trim-up:var(--trim-serif)}'
   : '';
 
 interface Props {

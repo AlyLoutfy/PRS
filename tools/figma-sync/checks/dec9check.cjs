@@ -3,7 +3,8 @@
 //   phones 23), its 0.6 px line inside, shadow 0 5 px 30 px at 10 % black; it sits 60 / 90 px from its neighbours on
 //   the home page (iPad 60 / 120, phone 40 / 40), 60 / 60 on PRS Academy (phone 40 / 40) and 150 / 60 on Lehrplan
 //   (phone 100 / 40), whose last introduction now starts 90 px lower than the card's section (150 before);
-// - the desktop footer row is 30 px from each hairline (80 px high);
+// - the desktop footer row is 30 px from each hairline (75 px high with the 14 px LinkedIn logo of 9 Dec, 23:47 UTC;
+//   80 px with the 19 px picture before);
 // - the back-to-top button is 50 px, 30 px from the right and bottom edges (iPad too; phones 20), shadow 0 0 5 px
 //   at 10 %, its chevron 11.9 × 6 px with a 1.6 px line;
 // - the testimonials' arrows are 50 px (15 px apart, 30 px below the quotes); the news post's stay 42 px.
@@ -84,12 +85,12 @@ const sizes = [
   {
     const { ctx, p } = await open(sizes[0][1], '/de/');
     const f = await p.evaluate(() => {
-      const row = document.querySelector('.footer__row'), li = row.querySelector('.footer__linkedin img');
+      const row = document.querySelector('.footer__row'), li = row.querySelector('.footer__linkedin svg');
       const rr = row.getBoundingClientRect(), lr = li.getBoundingClientRect();
       const bt = parseFloat(getComputedStyle(row).borderTopWidth), bb = parseFloat(getComputedStyle(row).borderBottomWidth);
       return { h: rr.height, above: lr.top - rr.top - bt, below: rr.bottom - bb - lr.bottom, logo: lr.height };
     });
-    check(near(f.h, 80, 0.6) && near(f.above, 29.5, 0.8) && near(f.below, 29.5, 0.8), 'desktop footer: 80 px, the row (LinkedIn logo) 30 px from each hairline', JSON.stringify(f));
+    check(near(f.h, 75, 0.6) && near(f.above, 29.5, 0.8) && near(f.below, 29.5, 0.8) && f.logo === 14, 'desktop footer: 75 px, the row (LinkedIn logo, 14 px) 30 px from each hairline', JSON.stringify(f));
     await ctx.close();
   }
 

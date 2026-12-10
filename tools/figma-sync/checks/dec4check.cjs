@@ -62,8 +62,8 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   await ctx.close();
 
   // 4. phone offices band and footer as "Phone Kontakt" (832:5041) and "Phone Footer" (832:5074), 4 Dec, 20:25 UTC: office
-  // names 18/27, lines 16/24 (30 px within an office, 60 px between them); footer links 30 px apart from the top line,
-  // LinkedIn, line, copyright, line, all 16/24
+  // names 18/27, lines 16/24 (30 px within an office, 80 px between them since 9 Dec); footer links 30 px apart from the
+  // top line, LinkedIn (14 px since 9 Dec, 23:47 UTC), line, copyright, line, all 16/24
   ctx = await context(PHONE);
   p = await ctx.newPage();
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
@@ -84,12 +84,12 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     };
   });
   // Figma (cap tops from the top line; the lines are 1 px here, 0.6 px there, and Figma rounds each trimmed text box up
-  // by up to 0.4 px): offices names 30, 266, 382, lines 74, 310, 426, height 468; footer links 30, 72, 114, LinkedIn 156, height 277.6
+  // by up to 0.4 px): offices names 30, 286, 422, lines 74, 330, 466, height 508; footer links 30, 72, 114, LinkedIn 156, height 272.6
   const near = (x, y) => Math.abs(x - y) <= 2.5;
   const all = (xs, ys) => xs.length === ys.length && xs.every((x, i) => near(x, ys[i]));
-  check(all(f.names, [31, 266.4, 382.4]) && all(f.lines, [74.4, 310.4, 426.4]) && near(f.officesHeight, 468.4) && f.officeFonts === '18px/27px 16px/24px',
+  check(all(f.names, [31, 286.4, 422.4]) && all(f.lines, [74.4, 330.4, 466.4]) && near(f.officesHeight, 508.4) && f.officeFonts === '18px/27px 16px/24px',
     'phone offices band: as "Phone Kontakt"', JSON.stringify({ names: f.names, lines: f.lines, h: f.officesHeight, fonts: f.officeFonts }));
-  check(all(f.links, [31, 73, 115, 157]) && near(f.height, 278.4) && f.font === '16px/24px',
+  check(all(f.links, [31, 73, 115, 156]) && near(f.height, 273.4) && f.font === '16px/24px',
     'phone footer: as "Phone Footer"', JSON.stringify({ links: f.links, h: f.height, font: f.font }));
 
   // 5. event card: folds away at the offices band / footer, comes back above them, stays closed once closed

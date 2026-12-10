@@ -43,10 +43,12 @@ const de = {
     expertise: 'Expertise',
     about: 'Über uns',
     contact: 'Kontakt',
-    // Figma "Drop-down Expertise", "Drop-down Über uns" and "Phone Drop-down" (3 Dec); "Aktuelles" leads to the news
-    // page (since 8 Dec; until then the PRS LinkedIn page). `sub`: indented, smaller (16 px) under the link before it;
-    // "Veranstaltung" leads to the event at the end of the home page (only while the event is shown). Since 4 Dec
-    // "PRS Academy" leads to the Academy section of the Expertise page, "PRS Academy kennenlernen" to the Academy page.
+    // the link to a section's own page beside its title in the desktop drop-down (Figma, 9 Dec, 23:47 UTC)
+    overview: 'Übersicht',
+    // Figma "Drop-down Expertise", "Drop-down Über uns" and "Phone Drop-down": each section's title leads to its page.
+    // `sub`: indented, smaller (16 px) under the link before it, which shows a chevron; "Veranstaltung" leads to the
+    // event at the end of the home page (only while the event is shown). "PRS Academy" leads to the Academy section of
+    // the Expertise page, "PRS Academy kennenlernen" to the Academy page.
     groups: [
       {
         title: 'Expertise',
@@ -64,7 +66,6 @@ const de = {
         title: 'Über uns',
         page: 'about',
         links: [
-          { label: 'Über uns', page: 'about' },
           { label: 'Unser Team', page: 'team' },
           { label: 'Aktuelles', page: 'news' },
           { label: 'Veranstaltung', page: '', hash: 'aktuelles', sub: true, event: true },

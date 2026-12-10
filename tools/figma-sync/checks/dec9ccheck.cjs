@@ -4,7 +4,7 @@
 //   title;
 // - the cards of a row start on one line (desktop; the file centres the Expertise services and Workshop / Seminar
 //   vertically, which puts the shorter left card 13.5 px lower: kept aligned);
-// - Expertise: a text 20 px above its list;
+// - Expertise: a text 30 px above its list (20 until 9 Dec, 23:47 UTC);
 // - phone team page: "Filter" 140 px below the introduction's text, the portraits 40 px below it;
 // - phone Lehrplan: the first topic's card 140 px below the introduction's text, the event card 100 px below the last
 //   topic's card (its line and button until 9 Dec, 19:08 UTC).
@@ -79,7 +79,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       if (r.trio.length) check(r.trio.every((g) => near(g, 40)), `${what}: the services' hairlines 40 px below a text and above the next title`, JSON.stringify(r.trio));
       if (name === 'phone' && r.apart.length) check(r.apart.every((g) => near(g, 40)), `${what}: the cards 40 px apart`, JSON.stringify(r.apart));
       if (r.rows.length) check(r.rows.every((g) => g < 0.5), `${what}: the cards of a row start on one line`, JSON.stringify(r.rows));
-      if (r.list.length) check(r.list.every((g) => near(g, 20)), `${what}: a text 20 px above its list`, JSON.stringify(r.list));
+      if (r.list.length) check(r.list.every((g) => near(g, 30)), `${what}: a text 30 px above its list`, JSON.stringify(r.list));
       await ctx.close();
     }
   }

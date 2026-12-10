@@ -2,13 +2,15 @@
 // - every button 50 px high with 30 px each side of its label, every round arrow 50 × 50 px (all pages, all sizes);
 // - (the upcoming event's card: dec9dcheck.cjs, since the cards without buttons of 9 Dec, 19:08 UTC);
 // - the event pop-up: 351 px wide (phones too), shadow 5 5 30 px at 10 % ink (black until 9 Dec, 19:08 UTC), the tab 1 px further in (the label 16 px
-//   inside the frame's line, the hairline 1 px short of it), the date 30 px below the hairline, the title 30 px below
+//   inside the frame's line, the hairline 1 px short of it; both 21.5 px from the label since the 16 px cross of 9 Dec,
+//   23:47 UTC, 20 before), the date 30 px below the hairline, the title 30 px below
 //   the date, the button 40 px below the title and 30 px above the bottom edge (the frame's line: 0.6 px in the file,
 //   the site's hairline on the page);
 // - (news tiles and a post's arrows: newscheck.cjs, since the tiles of 9 Dec, 13:23 UTC);
 // - team: the name 20 px above the lines (the cards 9 px inside their rows until 12:49 UTC, now flush: dec9ccheck);
 // - (curriculum cards: dec9dcheck.cjs, since 9 Dec, 19:08 UTC);
-// - phone menu: the sections 80 px apart, the hairline 20 px below a section's title, the links 40 px below it;
+// - phone menu: the sections 80 px apart, the hairline 20 px below a section's title, the links 30 px below it (40 until
+//   9 Dec, 23:47 UTC);
 // - contact form: the boxes 40 px apart, the consent box 40 px below the last, the button 40 px below that.
 // usage: node dec9bcheck.cjs <base url>
 const { chromium, devices } = require('playwright');
@@ -89,7 +91,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
     });
     const w = 351;
     check(near(r.w, w, 0.1) && /rgba\(53, 52, 47, 0\.1\) 5px 5px 30px/.test(r.shadow), `event pop-up (${name}): ${w} px wide, shadow 5 5 30 px at 10 % ink`, `${r.w} | ${r.shadow}`);
-    check(near(r.labelX, 16, 0.3) && near(r.lineL, 1, 0.1) && near(r.lineR, 1, 0.1) && near(r.labelTop, 20, 0.8) && near(r.lineBelow, 20, 0.8),
+    check(near(r.labelX, 16, 0.3) && near(r.lineL, 1, 0.1) && near(r.lineR, 1, 0.1) && near(r.labelTop, 21.5, 0.8) && near(r.lineBelow, 21.5, 0.8),
       `event pop-up (${name}): the tab 1 px further in (label 16 px inside the frame's line, the hairline 1 px short of it)`, JSON.stringify(r));
     check(near(r.dateTop, 30, 0.8) && near(r.dateTitle, 30) && near(r.titleBtn, 40) && r.btnH === 50 && near(r.bottom, 30, 0.3),
       `event pop-up (${name}): date 30 px below the hairline, title 30, button 40 px below and 30 px above the bottom`, JSON.stringify({ dateTop: r.dateTop, dateTitle: r.dateTitle, titleBtn: r.titleBtn, btnH: r.btnH, bottom: r.bottom }));
@@ -125,8 +127,8 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
         return { titleLine: R(l.top + scrollY - t.bottom), lineLinks: R(first.top - (l.bottom + scrollY)), apart: prev ? R(t.top - B(prev).bottom) : null };
       });
     });
-    check(r.length === 2 && r.every((c) => near(c.titleLine, 20, 1) && near(c.lineLinks, 40, 1)) && near(r[1].apart, 80, 1),
-      'phone menu: the sections 80 px apart, the hairline 20 px below the title, the links 40 px below it', JSON.stringify(r));
+    check(r.length === 2 && r.every((c) => near(c.titleLine, 20, 1) && near(c.lineLinks, 30, 1)) && near(r[1].apart, 80, 1),
+      'phone menu: the sections 80 px apart, the hairline 20 px below the title, the links 30 px below it', JSON.stringify(r));
     await ctx.close();
   }
 

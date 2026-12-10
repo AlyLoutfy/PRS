@@ -3,6 +3,29 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Revision of 9 Dec, evening (20:28–23:47 UTC): header, language menu, icons**
+- Languages (desktop and phones): a menu in the bar, the globe, the current language and a caret (10 and 5 px
+  apart). It opens the three languages under the bar, the current one green; Escape, a click elsewhere, the menu or
+  the search close it. The file shows it closed only; the list follows the drop-downs (white, hairline, unrolling).
+  iPads keep DE EN ES, as their frame.
+- Bars: desktop Kontakt, 30 px, the languages, 30 px, the magnifier; phones the languages, the magnifier and the
+  menu, 30 px apart; iPads DE EN ES, the magnifier and the menu, 10 px apart. Magnifier and cross 16 px, the menu
+  22 × 14 px (three lines; open, a cross, and on phones and iPads the magnifier gives way).
+- Desktop drop-downs: the section's title in serif (26/36.4) and, 40 px below it, *Übersicht* (EN *Overview*, ES
+  *Vista general*) in green with a caret 30 px after it; the links from 599 px. *Über uns* is no longer a link in its
+  own list (the title and *Übersicht* lead there).
+- Phone menu: the links 30 px below the hairline (was 40); carets only after *PRS Academy* and *Aktuelles*, which
+  have sub-links.
+- Search bar 56 px high (was 53), the text at 93 px (phones 56).
+- Icons as vectors from the file: magnifier, menu, cross, globe, carets, envelope and the LinkedIn logo (14 px; the
+  picture `linkedin.png` is gone). The footer is 75 px high (the row 30 px from each hairline).
+- Team cards: the LinkedIn logo right of the name; title, country and envelope 12 px apart; 440 px tall.
+- PRS Academy: the topics numbered 01–19 (16/24 in a 45 px column, the titles 18/27).
+- Expertise: a service's text 30 px above its list (was 20), every size. The event pop-up's cross 16 px.
+- Checks: `tools/figma-sync/checks/dec10check.cjs` (new: bars, language menu, drop-downs, footer logo, topics,
+  cross); the earlier revision checks follow the current design again and all pass (`dec4measure.cjs`, a one-off
+  measurement of 1 Dec, removed). The file's comments could not be read (403).
+
 **10 Dec: one site.** The repository holds only the site (until now `v3/`), at its root; the earlier versions v1, v2
 and v4, their packages and the one-off content import scripts are removed. The pages are unchanged. The build now
 type-checks the code first (`astro check`).

@@ -91,12 +91,12 @@ const ok = (cond, msg) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     await page.goto(base + '/de/team/', { waitUntil: 'domcontentloaded' });
-    const links = await page.$$eval('.member', (ms) => ms.map((m) => [...m.querySelectorAll('.member__links a')].map((a) => a.getAttribute('href'))));
+    const links = await page.$$eval('.member', (ms) => ms.map((m) => [...m.querySelectorAll('a.member__link')].map((a) => a.getAttribute('href'))));
     const mails = links.map((l) => l.find((h) => h.startsWith('mailto:'))); const cvs = links.map((l) => l.find((h) => h.includes('linkedin')));
     ok(links.length > 0 && mails.every((h) => /^mailto:solutions@prs-zug\.com\?subject=/.test(h)), `${links.length} members, e-mail → solutions@prs-zug.com (e.g. ${decodeURIComponent(mails[0])})`);
     ok(cvs.every((h) => h.replace(/\/$/, '') === 'https://www.linkedin.com/company/prs-prime-re-solutions'), `LinkedIn logo → company LinkedIn (${[...new Set(cvs)].join(', ')})`);
-    const iconInside = await page.$$eval('.member__links a[href*="linkedin"]', (as) => as.every((a) => !!a.querySelector('img') && !!a.getAttribute('aria-label')));
-    ok(iconInside, 'each LinkedIn link shows the LinkedIn logo and has a name');
+    const iconInside = await page.$$eval('a.member__link', (as) => as.every((a) => !!a.querySelector('svg') && !!a.getAttribute('aria-label')));
+    ok(iconInside, 'each LinkedIn and e-mail link shows its icon and has a name');
     await page.close();
   }
   await browser.close();

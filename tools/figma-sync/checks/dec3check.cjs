@@ -1,6 +1,7 @@
 // Figma state of 3 Dec, 17:08: menu sub-links, smaller bar texts, the Academy's curriculum section, the new
 // buttons (About card, Expertise clients), team envelope and names, card titles, home photos, curriculum label.
-// 19:24: the search bar ("Search", "iPhone Search") and the topics under hairlines ("Lehrplan", "Phone Lehrplan").
+// 19:24: the search bar ("Search", "iPhone Search"; 56 px with 16 px icons since 9 Dec, 23:47 UTC) and the topics under
+// hairlines ("Lehrplan", "Phone Lehrplan"). The button "Kundenrezensionen lesen" since 9 Dec, 11:01 UTC.
 // usage: node dec3check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
 const base = process.argv[2];
@@ -59,12 +60,12 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
 
   await p.goto(base + '/de/expertise/', { waitUntil: 'networkidle' });
   const rev = await p.evaluate(() => { const a = document.querySelector('#kunden .btn'); return a && [a.textContent.trim(), a.getAttribute('href'), a.checkVisibility()]; });
-  check(rev && rev[0] === 'Kundenrezensionen ansehen' && /\/de\/#kunden$/.test(rev[1]) && rev[2], 'Expertise: "Kundenrezensionen ansehen" → the client quotes on the home page', JSON.stringify(rev));
+  check(rev && rev[0] === 'Kundenrezensionen lesen' && /\/de\/#kunden$/.test(rev[1]) && rev[2], 'Expertise: "Kundenrezensionen lesen" → the client quotes on the home page', JSON.stringify(rev));
 
   await p.goto(base + '/de/team/', { waitUntil: 'networkidle' });
   const team = await p.evaluate(() => [...document.querySelectorAll('.member')].map((m) => ({
     name: getComputedStyle(m.querySelector('.h4')).fontSize,
-    mail: !!m.querySelector('.member__mail a[href^="mailto:"][aria-label] svg'),
+    mail: !!m.querySelector('.member__lines a[href^="mailto:"][aria-label] svg'),
     word: /E-Mail/.test(m.querySelector('.member__lines').textContent),
   })));
   check(team.length === 12 && team.every((t) => t.name === '18px' && t.mail && !t.word), 'team: names 18 px, an envelope instead of the word "E-Mail"', JSON.stringify(team[0]));
@@ -73,7 +74,7 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const lbl = await p.evaluate(() => getComputedStyle(document.querySelector('.intro__label')).fontSize);
   check(lbl === '18px', 'Lehrplan: "Unser Lehrplan" 18 px', lbl);
 
-  // search bar (Figma "Search"): 53 px under the bar, magnifier at 47, text at 90, the cross at 1380 closes it
+  // search bar (Figma "Search"): 56 px under the bar, magnifier at 47, text at 93, the cross at 1377 closes it
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
   await p.click('[data-search-toggle]');
   await p.waitForTimeout(700);
@@ -83,15 +84,15 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     return { h: r('.search__bar').height, top: r('.search__bar').top, icon: Math.round(r('.search__field svg').left), text: Math.round(r('.search input').left),
       x: Math.round(r('.search__close svg').left), ph: i.placeholder, size: getComputedStyle(i).fontSize, focus: document.activeElement === i };
   });
-  check(sb.h === 53 && sb.top === 50 && sb.icon === 47 && sb.text === 90 && sb.x === 1380 && sb.ph === 'Website durchsuchen …' && sb.size === '16px' && sb.focus,
-    'search: the bar of the design (53 px; magnifier 47, "Website durchsuchen …" 16 px at 90, cross at 1380)', JSON.stringify(sb));
+  check(sb.h === 56 && sb.top === 50 && sb.icon === 47 && sb.text === 93 && sb.x === 1377 && sb.ph === 'Website durchsuchen …' && sb.size === '16px' && sb.focus,
+    'search: the bar of the design (56 px; magnifier 47, "Website durchsuchen …" 16 px at 93, cross at 1377)', JSON.stringify(sb));
   await p.fill('[data-search-input]', 'Solvency');
   await p.waitForTimeout(600);
   const hitsLeft = await p.evaluate(() => [...document.querySelectorAll('.search__results a')].map((a) => Math.round(a.getBoundingClientRect().left)));
   await p.click('[data-search-close]');
   await p.waitForTimeout(600);
   const closed = await p.evaluate(() => !document.querySelector('[data-header]').classList.contains('is-search'));
-  check(hitsLeft.length > 0 && hitsLeft.every((x) => x === 90) && closed, 'search: results in line with the text; the cross closes the bar', JSON.stringify({ hitsLeft, closed }));
+  check(hitsLeft.length > 0 && hitsLeft.every((x) => x === 93) && closed, 'search: results in line with the text; the cross closes the bar', JSON.stringify({ hitsLeft, closed }));
   await p.close();
 
   // phone
@@ -118,8 +119,8 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   await p.click('[data-menu-toggle]');
   await p.waitForTimeout(600);
   const pClosed = await p.evaluate(() => { const h = document.querySelector('[data-header]'); return !h.classList.contains('is-search') && !h.classList.contains('is-open'); });
-  check(!ps.searchIcon && ps.cross && !ps.lines && ps.label === 'Suche schliessen' && ps.icon === 20 && ps.text === 53 && ps.x === 357 && pClosed,
-    'phone search: header cross instead of search and menu, bar at 20 / 53 / 357; the cross closes it', JSON.stringify({ ...ps, pClosed }));
+  check(!ps.searchIcon && ps.cross && !ps.lines && ps.label === 'Suche schliessen' && ps.icon === 20 && ps.text === 56 && ps.x === 354 && pClosed,
+    'phone search: header cross instead of search and menu, bar at 20 / 56 / 354; the cross closes it', JSON.stringify({ ...ps, pClosed }));
   await p.goto(base + '/de/academy/', { waitUntil: 'networkidle' });
   const pa = await p.evaluate(() => ({
     introBtn: [...document.querySelector('.intro').querySelectorAll('.btn')].filter((e) => e.checkVisibility()).length,

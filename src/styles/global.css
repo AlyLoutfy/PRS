@@ -84,7 +84,8 @@ main:focus { outline: none; }
    separators, buttons and picture captions keep their full line height. Trimmed texts sit in flex or grid
    containers, where these margins do not collapse. */
 .h1, .h2, .h4, .b2, .b3, .b4, .intro__label, .intro__text, .intro__list, .card__text, .card__list, .quote__text, .quote__by,
-.member__lines > p, .office__lines, .menu__links li, .event__meta, .course__meta { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
+.member__lines > p, .office__lines, .menu__title, .menu__links li, .menu__overview span, .lang__label, .lang__list li,
+.search input, .topics__no, .topics__title, .event__meta, .course__meta { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 .hyphens { hyphens: auto; -webkit-hyphens: auto; }
 /* long words break with a hyphen where the line is too short (3 Dec, review; especially the titles), in the
    page's language; only words of 10 letters or more, at least 4 letters on each side of the break */
@@ -149,7 +150,7 @@ main:focus { outline: none; }
 /* ------------------------------------------------------------------ layout */
 .gutter { padding-inline: var(--gutter); }
 
-/* ------------------------------------------------------------------ header (Figma "Navigation") */
+/* ------------------------------------------------------------------ header (Figma "Navigation", "iPad Navigation", "Phone") */
 .site-header { position: relative; z-index: 60; background: var(--white); }
 .bar {
   height: var(--bar-h); padding: 10px 47px; border-bottom: var(--hair); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
@@ -159,30 +160,60 @@ main:focus { outline: none; }
 .bar__logo img { width: 83px; height: 30px; }
 .bar__nav { display: flex; gap: 30px; font-size: 18px; line-height: 1.5; }
 .bar__nav a { display: block; transition: color 0.2s var(--ease); }
-.bar__nav a[aria-current='page'] { color: var(--ink); }
 @media (hover: hover) { .bar__nav a:hover { color: var(--green); } }
-.bar__tools { justify-self: end; display: flex; align-items: center; gap: 10px; }
-.bar__contact { display: block; font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); } /* desktop bar: 16/24 (3 Dec) */
+/* desktop: Expertise and Über uns open their own drop-down; the open one is green */
+.bar__nav a[aria-expanded='true'] { color: var(--green); }
+/* desktop: Kontakt, the language and the search 30 px apart (9 Dec, 23:47 UTC; 10 before); iPads 10, phones 30 */
+.bar__tools { justify-self: end; display: flex; align-items: center; gap: 30px; }
+.bar__contact { display: block; font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); }
 @media (hover: hover) { .bar__contact:hover { color: var(--green); } }
-.lang { display: flex; gap: 10px; font-size: 16px; line-height: 1.5; } /* 16/24 on every size (3 Dec) */
-.lang a { display: block; transition: color 0.2s var(--ease); }
-@media (hover: hover) { .lang a:hover { color: var(--green); } }
-.icon-btn { display: grid; place-items: center; color: var(--ink); transition: color 0.2s var(--ease); -webkit-tap-highlight-color: transparent; }
+/* the icons 16 px (9 Dec, 23:47 UTC; 13 before), the menu's lines 22 × 14 px; each button reaches 8 px around its icon
+   for the finger, without taking more room */
+.icon-btn {
+  display: grid; place-items: center; color: var(--ink); transition: color 0.2s var(--ease); -webkit-tap-highlight-color: transparent;
+  box-sizing: content-box; padding: 8px; margin: -8px;
+}
 @media (hover: hover) { .icon-btn:hover { color: var(--green); } }
-.icon-btn svg { overflow: visible; }
-.icon-search { width: 13px; height: 13px; }
-.icon-menu { display: none; width: 22px; height: 13px; } /* iPads and phones; the desktop bar has none (2 Dec) */
+.icon-search { width: 16px; height: 16px; }
+.icon-menu { display: none; width: 22px; height: 14px; } /* iPads and phones */
 .icon-menu .x { display: none; }
 .site-header.is-open .icon-menu .lines { display: none; }
 .site-header.is-open .icon-menu .x { display: block; }
-/* desktop: Expertise and Über uns open their own drop-down; the open one is green */
-.bar__nav a[aria-expanded='true'] { color: var(--green); }
 
-/* ------------------------------------------------------------------ menu (Figma "Drop-down") */
-/* The panel unrolls downwards out of the bar (clip from the top edge) while its columns fade in, the way the
-   Swiss Re flyout does; the page behind is dimmed. Desktop (2 Dec): "Expertise" and "Über uns" in the bar each open
-   their own links (on hover with a mouse, main.ts): a centred column, 20 px apart, 30 px below the bar and 30 px above
-   the panel's end (no close row since 2 Dec, evening). iPads and phones: the menu button opens both sections. */
+/* ------------------------------------------------------------------ language (Figma "Navigation", "Phone", 9 Dec, 23:47 UTC) */
+/* Desktop and phones: a globe, the current language 10 px after it and a chevron 5 px after that open the list of the
+   three languages under the bar's hairline, their text in line with the globe, the current one green. It is a
+   <details>, so it opens without JavaScript too; main.ts closes it on a click elsewhere, with Escape and when the menu
+   or the search opens. iPads ("iPad Navigation"): DE EN ES side by side, 10 px apart. */
+.lang { font-size: 16px; line-height: 1.5; }
+.lang a { display: block; transition: color 0.2s var(--ease); }
+.lang__row { display: flex; gap: 10px; }
+.lang__menu { position: relative; }
+.lang__toggle {
+  display: flex; align-items: center; padding-block: 6px; margin-block: -6px; /* a taller target, the same layout */
+  list-style: none; cursor: pointer; transition: color 0.2s var(--ease); -webkit-tap-highlight-color: transparent;
+}
+.lang__toggle::-webkit-details-marker { display: none; }
+.lang__label { margin-inline: 10px 5px; }
+.lang__caret { transition: transform 0.2s var(--ease); }
+.lang__menu[open] .lang__toggle { color: var(--green); }
+.lang__menu[open] .lang__caret { transform: rotate(180deg); }
+/* The toggle sits in the middle of the bar, so the bar ends half its height (and the hairline) below the toggle's middle. */
+.lang__list {
+  position: absolute; top: calc(50% + (var(--bar-h) + var(--line-w)) / 2); left: -20px;
+  display: flex; flex-direction: column; gap: 20px; padding: 20px; white-space: nowrap;
+  background: var(--white); border: var(--hair); border-top: 0;
+  animation: unroll 0.3s var(--ease-out);
+}
+.lang__list a[aria-current] { color: var(--green); }
+@media (hover: hover) { .lang a:hover, .lang__toggle:hover { color: var(--green); } }
+@keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+
+/* ------------------------------------------------------------------ menu (Figma "Drop-down", "Phone Drop-down", 9 Dec, 23:47 UTC) */
+/* The panel unrolls downwards out of the bar (clip from the top edge) while its columns fade in; the page behind is
+   dimmed. iPads and phones: the menu button opens both sections, each title 20 px above a hairline, 30 px from it to
+   the links (40 before 9 Dec, 23:47 UTC). Desktop: "Expertise" and "Über uns" in the bar each open their own panel (on
+   hover with a mouse, main.ts), below. The texts stay where they are: the columns only fade in. */
 .menu {
   position: absolute; left: 0; right: 0; top: 100%; z-index: 1; background: var(--white);
   padding: 30px var(--side);
@@ -190,34 +221,38 @@ main:focus { outline: none; }
   transition: clip-path 0.45s var(--ease-out), visibility 0s linear 0.45s;
 }
 .menu__cols { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 120px; justify-content: center; }
-/* the texts stay where they are: the columns only fade in while the panel unrolls (no slide; review of 7 Dec) */
-.menu__col { display: flex; flex-direction: column; gap: 40px; opacity: 0; transition: opacity 0.2s linear; }
-/* under the section title, 20 px below it, 40 px above the links (Figma "Phone Drop-down", 9 Dec, 11:01 UTC; 15 and
-   30 px before; iPads as phones) */
-.menu__col > .line { margin-top: -20px; }
-.menu__title { font-size: 18px; line-height: 1.5; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
-.menu__title a { transition: color 0.2s var(--ease); }
+.menu__col { display: flex; flex-direction: column; gap: 30px; opacity: 0; transition: opacity 0.2s linear; }
+.menu__col > .line { margin-top: -10px; }
+.menu__title { font-size: 18px; line-height: 1.5; }
+.menu__overview { display: none; }
 .menu__links { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; font-size: 18px; line-height: 1.5; }
 .menu__links li { display: flex; } /* one line box per link, trimmed (an inline link would add a line box around it) */
-.menu__links li.menu__sub { padding-left: 30px; font-size: 16px; } /* sub-links: 16/24, 30 px in (3 Dec) */
-.menu__links a { display: inline-flex; align-items: center; transition: color 0.2s var(--ease); }
+.menu__links li.menu__sub { padding-left: 30px; font-size: 16px; } /* sub-links: 16/24, 30 px in */
+.menu__links a { display: inline-flex; align-items: center; gap: 30px; }
+.menu a { transition: color 0.2s var(--ease); }
+/* the chevron 30 px after a link with sub-links, on the middle of its capitals */
+.menu__caret { translate: 0 calc(-1 * var(--trim-up, 0em)); }
+/* the links only turn green under the pointer: no dash and no slide, also not for the current page */
+@media (hover: hover) { .menu a:hover { color: var(--green); } }
 @media (min-width: 1100px) {
-  .menu { padding: 30px 0; }
+  /* each section's own panel: 49 px in, its title (26/36.4) and 40 px below it "Übersicht" (16/24, green) with a
+     chevron 30 px after it, both leading to the section's page; the links 30 px right of that 520 px column; 30 px above
+     and below (9 Dec, 23:47 UTC; before: the links alone, centred) */
+  .menu { padding: 30px 49px; }
   .menu__cols { display: block; }
-  .menu__col { display: none; align-items: center; }
+  .menu__col { display: none; grid-template-columns: 520px minmax(0, 1fr); column-gap: 30px; align-items: start; }
   .site-header[data-section='expertise'] .menu__col[data-section='expertise'],
-  .site-header[data-section='about'] .menu__col[data-section='about'] { display: flex; }
-  .menu__col > .menu__title, .menu__col > .line { display: none; }
-  /* the columns of the frames (3 Dec): 254 and 166 px wide, centred (left edge at 593 / 637 px on 1440) */
-  .menu__col[data-section='expertise'] .menu__links { min-width: 254px; }
-  .menu__col[data-section='about'] .menu__links { min-width: 166px; }
+  .site-header[data-section='about'] .menu__col[data-section='about'] { display: grid; }
+  .menu__head { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; }
+  .menu__title { font-family: var(--serif); font-weight: 450; font-size: 26px; line-height: 1.4; --trim-up: var(--trim-serif, 0em); }
+  .menu__overview { display: inline-flex; align-items: center; gap: 30px; font-size: 16px; line-height: 1.5; color: var(--green); }
+  .menu__overview svg { transition: translate 0.2s var(--ease); }
+  .menu__col > .line { display: none; }
 }
-/* the links only turn green under the pointer: no dash and no slide, also not for the current page (desktop since
-   2 Dec, evening, as on enSoie; iPads and phones since 7 Dec; the Figma frames show none) */
-@media (hover: hover) {
-  .menu__title a:hover, .menu__links a:hover { color: var(--green); }
+@media (hover: hover) and (min-width: 1100px) {
+  .menu__overview:hover { color: var(--green); }
+  .menu__overview:hover svg { translate: 3px 0; }
 }
-.menu__links li.phone-only { display: none; }
 .scrim {
   position: fixed; inset: 0; z-index: 55; background: rgba(53, 52, 47, 0.28); opacity: 0; visibility: hidden;
   transition: opacity 0.3s linear, visibility 0s linear 0.3s;
@@ -227,10 +262,10 @@ main:focus { outline: none; }
 .site-header.is-open .menu__col + .menu__col { transition-delay: 0.18s; }
 .scrim.is-on { opacity: 1; visibility: visible; transition: opacity 0.3s linear; }
 
-/* ------------------------------------------------------------------ search (Figma "Search", "iPhone Search", 3 Dec, evening) */
-/* A bar unrolls under the header: 53 px with a hairline, the row 20 px from its top; at the bar's edges (47 px as the
-   header; iPad 30, phone 20) the magnifier, 30 px (phone 20) on "Website durchsuchen …" (16/24, its baseline on the
-   magnifier's foot) and the cross that closes it. Results appear under the hairline, in line with the text. */
+/* ------------------------------------------------------------------ search (Figma "Search", "iPhone Search", 9 Dec, 23:47 UTC) */
+/* A bar unrolls under the header: 56 px with a hairline, the row 20 px from its top; at the bar's edges (47 px as the
+   header; iPad 30, phone 20) the magnifier (16 px), 30 px (phone 20) on "Website durchsuchen …" (16/24, on the
+   magnifier's middle) and the cross that closes it (16 px). Results appear under the hairline, in line with the text. */
 .search {
   --search-side: 47px; --search-gap: 30px;
   position: absolute; left: 0; right: 0; top: 100%; z-index: 1; background: var(--white);
@@ -238,23 +273,22 @@ main:focus { outline: none; }
 }
 .site-header.is-search .search { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path 0.45s var(--ease-out); }
 .search__bar {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--search-gap); height: 53px;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--search-gap); height: 56px;
   padding: 0 var(--search-side); border-bottom: var(--hair);
 }
-.search__field { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: var(--search-gap); }
-.search__field svg { width: 13px; height: 13px; flex: none; }
+.search__field { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--search-gap); }
+.search__field svg { width: 16px; height: 16px; flex: none; }
 .search input {
   flex: 1; min-width: 0; height: 1lh; border: 0; outline: 0; border-radius: 0; background: none; color: var(--ink); font: inherit;
   font-size: 16px; line-height: 1.5; padding: 0;
-  margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em));
 }
 .search input::placeholder { color: var(--ink); opacity: 1; } /* as dark as the text in the file */
 .search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-.search__close { flex: none; width: 33px; height: 33px; margin: -10px; }
-.search__close svg { width: 13px; height: 13px; }
+.search__close { flex: none; width: 16px; height: 16px; }
+.search__close svg { width: 16px; height: 16px; }
 .search__results {
   max-height: min(60vh, 520px); overflow: auto;
-  padding: 0 var(--search-side) 0 calc(var(--search-side) + 13px + var(--search-gap));
+  padding: 0 var(--search-side) 0 calc(var(--search-side) + 16px + var(--search-gap));
 }
 .search__results:not(:empty) { padding-block: 30px; }
 .search__group { margin-top: 18px; }
@@ -344,16 +378,19 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .intro__list { font-size: 18px; line-height: 1.5; padding-left: 27px; list-style: disc; }
 .intro__list a { transition: color 0.2s var(--ease); }
 @media (hover: hover) { .intro__list a:hover { color: var(--green); } }
-/* the Academy's 19 topics (Figma "Lehrplan", 3 Dec, evening): in the text column, two columns of 290 px, 30 px apart;
-   each topic under a hairline, 10 px from it to the capitals and from the baseline to the next hairline, which also
-   closes each column. Phones: one column ("Phone Lehrplan"). */
+/* the Academy's 19 topics (Figma "Lehrplan", "Lehrplan Auflistung", 9 Dec, 23:47 UTC): in the text column, two columns
+   of 290 px, 30 px apart (10 and 9 topics, numbered through); each topic under a hairline, 10 px from it to the
+   capitals and from the baseline to the next hairline, which also closes each column; the number (16/24) in a 45 px
+   column before the title (18/27), their capitals level. iPads and phones: one column ("Phone Lehrplan"). */
 .topics__cols { grid-column: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 290px)); column-gap: 30px; align-items: start; }
-.topics__list { position: relative; font-size: 18px; line-height: 1.5; }
-.topics__list li { position: relative; display: flex; padding-block: 10px; }
+.topics__list { position: relative; }
+.topics__list li { position: relative; display: flex; }
 .topics__list li::before, .topics__list::after { content: ''; position: absolute; left: 0; right: 0; border-top: var(--hair); }
 .topics__list li::before { top: 0; }
 .topics__list::after { bottom: 0; }
-.topics__list a { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); transition: color 0.2s var(--ease); }
+.topics__list a { flex: 1; display: flex; align-items: flex-start; padding-block: 10px; transition: color 0.2s var(--ease); }
+.topics__no { flex: none; width: 45px; font-size: 16px; line-height: 1.5; }
+.topics__title { min-width: 0; font-size: 18px; line-height: 1.5; }
 @media (hover: hover) { .topics__list a:hover { color: var(--green); } }
 
 /* ------------------------------------------------------------------ "Titel": centred section title */
@@ -386,11 +423,12 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .cards--solo { grid-template-columns: minmax(0, 397px); justify-content: center; }
 /* Since 9 Dec, 12:49 UTC on every card and at every size: the line 30 px above the title, then 40 px between the
    title, picture, text and button (40 px from the line before, except on the home page's three services, the About
-   page's first row and the iPad home cards; phones 30 px inside before); a text and its list 20 px apart (Expertise;
-   30 before). Where the iPad and phone stack the home page's services, the line is a separator below each (below). */
+   page's first row and the iPad home cards; phones 30 px inside before); a text and its list 30 px apart (Expertise;
+   20 from 9 Dec, 12:49 to 23:47 UTC). Where the iPad and phone stack the home page's services, the line is a separator
+   below each (below). */
 .card { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
 .card > .line { margin-bottom: -10px; }
-.card__body { display: flex; flex-direction: column; gap: 20px; }
+.card__body { display: flex; flex-direction: column; gap: 30px; }
 @media (min-width: 1100px) {
   .cards--six { row-gap: 64px; } /* the frames are 4 px taller than the cards with a button */
 }
@@ -507,15 +545,15 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .member__photo { position: relative; aspect-ratio: 1; background: var(--grey); overflow: hidden; } /* #f2f2f2 as in the file */
 .member__photo img { width: 100%; height: 100%; object-fit: cover; }
 .member__info { margin-top: 30px; display: flex; flex-direction: column; gap: 20px; }
+/* the name (18/27) and at its right LinkedIn's "in" (14 px); below, 12 px apart, the title, the country and an
+   envelope for e-mail (17 × 14 px; beside the logo until 9 Dec, 23:47 UTC) */
 .member__head { display: flex; align-items: center; gap: 10px; }
 .member__head .h4 { flex: 1; min-width: 0; }
-.member__lines { display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.5; font-weight: 300; } /* 3 Dec */
-.member .h4 { font-size: 18px; line-height: 1.5; } /* names 18/27 (3 Dec, all sizes) */
-.member__links { flex: none; display: flex; align-items: center; gap: 10px; }
-.member__links a { display: block; transition: color 0.2s var(--ease), opacity 0.2s var(--ease); }
-.member__in img { display: block; width: 15px; height: 14px; object-fit: cover; } /* the LinkedIn logo, 15 × 14 px */
-.member__mail svg { display: block; width: 17px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1; } /* envelope, 17 × 14 px (1 px lines) */
-@media (hover: hover) { .member__in:hover { opacity: 0.7; } .member__mail:hover { color: var(--green); } }
+.member .h4 { font-size: 18px; line-height: 1.5; }
+.member__lines { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font-size: 16px; line-height: 1.5; font-weight: 300; }
+/* each icon reaches 5 px around it for the finger, without taking more room */
+.member__link { flex: none; padding: 5px; margin: -5px; transition: color 0.2s var(--ease); }
+@media (hover: hover) { .member__link:hover { color: var(--green); } }
 
 /* ------------------------------------------------------------------ team filter (Figma "Filter", "Filter Container", 8 Dec) */
 /* "Filter ▾" (16 px, green; the arrow 10 × 5 px, 1.6 px, 30 px to its right) on the portraits' left edge. Since
@@ -574,19 +612,18 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 /* one row between two full-width hairlines (desktop); links above the copyright line on iPads and phones */
 .footer__row {
   display: flex; justify-content: space-between; align-items: center; gap: 30px; font-size: 16px; line-height: 1.5;
-  /* 16 px text (3 Dec, afternoon), centred on the 19 px LinkedIn logo; since 9 Dec, 00:17 UTC the row is 30 px from
-     each hairline (15 before; the footer 80 px high): 33 px from the top hairline to the capitals (including the 1 px
-     line) and 34 px from the baseline to the bottom one */
-  padding: calc(32px - (1lh - 1cap) / 2 + var(--trim-up, 0em)) var(--gutter) calc(34px - (1lh - 1cap) / 2 - var(--trim-up, 0em));
+  /* the row (the 14 px LinkedIn logo, the 16 px text on its middle) 30 px from each hairline (9 Dec, 23:47 UTC; the
+     footer 75 px high, 80 before): 31 px from the top of the top hairline to the capitals, as from the baseline to
+     the bottom one */
+  padding: calc(30px - (1lh - 1cap) / 2 + var(--trim-up, 0em)) var(--gutter) calc(31px - (1lh - 1cap) / 2 - var(--trim-up, 0em));
   border-top: var(--hair); border-bottom: var(--hair);
 }
 .footer__copy { font-size: 16px; line-height: 1.5; font-weight: 300; }
 .footer__links { display: flex; align-items: center; gap: 30px; font-size: 16px; line-height: 1.5; font-weight: 300; }
 .footer__links a { transition: color 0.2s var(--ease); }
 @media (hover: hover) { .footer__links a:hover { color: var(--green); } }
-/* LinkedIn's own black logo (3 Dec), 21 × 19 px; it keeps its colour, so it only fades a little on hover */
-.footer__linkedin img { display: block; width: 21px; height: 19px; object-fit: cover; transition: opacity 0.2s var(--ease); }
-@media (hover: hover) { .footer__linkedin:hover img { opacity: 0.7; } }
+/* LinkedIn's "in", 14 × 14 px in the text colour (Figma "LinkedIn Vector", 9 Dec, 23:47 UTC), on the capitals' middle */
+.footer__linkedin { display: block; translate: 0 calc(-1 * var(--trim-up, 0em)); }
 
 /* ------------------------------------------------------------------ back to top (Figma "Moving Up") */
 /* Since 9 Dec, 00:17 UTC: 50 px, 30 px from the right and bottom edges (47 and 14 before; iPad the same, phones 20),
@@ -683,8 +720,9 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 
 /* ------------------------------------------------------------------ event banner (Figma "Event Banner", 2 Dec) */
 /* A white card, 351 px wide, 15 px from the left and bottom edges (the file's template), with a soft shadow (5 px
-   5 px 30 px, 10 % ink; black before 9 Dec, 19:08 UTC): the label and a small close cross 20 px above a hairline (both 1 px further in than the
-   rest since 9 Dec, 11:01 UTC: the hairline stops 1 px short of the frame), then the date with the title 30 px below
+   5 px 30 px, 10 % ink; black before 9 Dec, 19:08 UTC): the label and a close cross (16 px since 9 Dec, 23:47 UTC; 13
+   before) 20 px above a hairline (both 1 px further in than the rest since 9 Dec, 11:01 UTC: the hairline stops 1 px
+   short of the frame), then the date with the title 30 px below
    it, and "Mehr erfahren" 40 px below the title (30 before); 30 px below the hairline and above the bottom edge, 15 px
    from the sides. It stays folded until the visitor starts scrolling down, then unfolds from left to right (main.ts);
    closed, it folds back and stays closed for this event. It also folds away while the offices band or the footer is
@@ -701,8 +739,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .event-banner.is-in .event-banner__tab, .event-banner.is-in .event-banner__body { opacity: 1; transition: opacity 0.45s linear 0.35s; }
 .event-banner__tab { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-inline: 1px; padding: 20px 15px; border-bottom: var(--hair); }
 .event-banner__label { font-size: 18px; line-height: 1.5; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
-.event-banner__close { width: 33px; height: 33px; margin: -10px; display: grid; place-items: center; color: var(--ink); transition: color 0.2s var(--ease); }
-.event-banner__close svg { width: 13px; height: 13px; }
+.event-banner__close { width: 36px; height: 36px; margin: -10px; display: grid; place-items: center; color: var(--ink); transition: color 0.2s var(--ease); }
 @media (hover: hover) { .event-banner__close:hover { color: var(--green); } }
 .event-banner__body { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; padding: 30px 15px; }
 .event-banner__head { display: flex; flex-direction: column; gap: 30px; align-self: stretch; }
@@ -716,18 +753,18 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .bar { padding: 10px 30px; grid-template-columns: 1fr auto; }
   .bar__nav { display: none; }
   .bar__contact { display: none; }
+  .bar__tools { gap: 10px; } /* DE EN ES, search and menu 10 px apart (Figma "iPad Navigation") */
   .icon-menu { display: grid; }
-  .site-header.is-open .icon-search { display: none; } /* open menu: languages and the close cross */
-  .site-header.is-open .lang { margin-right: 0; }
-  /* open search: the same (Figma "iPhone Search"); the cross closes the search */
-  .site-header.is-search .icon-search { display: none; }
+  /* open menu or search (Figma "Phone Drop-down", "iPhone Search"): the language and the cross that closes it, the
+     cross (16 px, at the right end of the menu button's 22) as far from the language as the icons are apart */
+  .site-header:is(.is-open, .is-search) .icon-search { display: none; }
   .site-header.is-search .icon-menu .lines { display: none; }
   .site-header.is-search .icon-menu .x { display: block; }
+  .site-header:is(.is-open, .is-search) .lang { margin-right: -6px; }
   .search { --search-side: 30px; }
   /* the Academy topics in one column (two would be too narrow in the iPad's text column; no iPad frame) */
   .topics__cols { grid-template-columns: minmax(0, 1fr); }
   .topics__list:first-child::after { display: none; } /* no second hairline where the halves meet */
-  .menu__links li.phone-only { display: flex; }
 
   .sp { padding-top: var(--sp-tt, var(--sp-dt, 0px)); padding-bottom: var(--sp-tb, var(--sp-db, 0px)); }
 
@@ -770,13 +807,15 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   .footer__row { flex-direction: column-reverse; align-items: stretch; gap: 0; padding: 0; }
   .footer__links { flex-direction: column; align-items: flex-start; gap: 30px; padding: 30px var(--gutter); }
   .footer__links a:not(.footer__linkedin) { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); } /* trimmed: 30 px between the links */
+  .footer__linkedin { translate: none; } /* 30 px below the last link */
   .footer__copy { padding: calc(30px - (1lh - 1cap) / 2 + var(--trim-up, 0em)) var(--gutter) calc(30px - (1lh - 1cap) / 2 - var(--trim-up, 0em)); border-top: var(--hair); } /* 30 px (3 Dec) */ /* 10 px to the trimmed line */
 }
 
 /* ================================================================== phone: < 640 px (phone frames, 390 px) */
 @media (max-width: 639px) {
   :root { --side: 20px; }
-  .bar { padding: 10px 20px; } /* DE EN ES as on desktop: the current language shows too (9 Dec, 19:08 UTC; hidden before) */
+  .bar { padding: 10px 20px; }
+  .bar__tools { gap: 30px; } /* the language, search and menu 30 px apart (Figma "Phone", 9 Dec, 23:47 UTC) */
   .menu { position: fixed; top: var(--bar-h); bottom: 0; overflow-y: auto; padding: 30px var(--side); overscroll-behavior: contain; }
   .menu__cols { grid-template-columns: 1fr; row-gap: 80px; } /* Figma "Phone Drop-down": Expertise first, 80 px apart (9 Dec; 90 before) */
   .search { --search-side: 20px; --search-gap: 20px; position: fixed; top: var(--bar-h); max-height: calc(100dvh - var(--bar-h)); overflow-y: auto; overscroll-behavior: contain; }

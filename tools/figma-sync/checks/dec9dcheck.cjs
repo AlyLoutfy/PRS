@@ -10,10 +10,12 @@
 //   row (14/21 semibold, 10 px apart; phones 5 px apart on regular separators, 21 px high), 40 px, the text; one link
 //   over the card;
 // - the event card: no button, one link over it; the label 20/28 on every size; the facts 10 px apart (phones too);
-// - team: the LinkedIn logo (15 × 14) and the envelope (17 × 14) on the name's right, 10 px apart, centred on its
-//   capitals; the title and the country 20 px below, 12 px apart (phones too); desktop cards 414 px tall;
+// - team: the title and the country 20 px below the name, 12 px apart (phones too). Since 9 Dec, 23:47 UTC the
+//   LinkedIn logo (14 × 14) on the name's right, flush with the card and centred on the name's capitals, and the
+//   envelope (17 × 14) 12 px below the country, the cards 440 px tall (before: both on the name's right, the logo
+//   15 × 14, 414 px);
 // - home on the iPad and phones: the new section spacing; the titles 60 / 20 (iPad) and 40 / 20 (phones);
-// - phones: DE EN ES in the bar; page introductions' labels on the left;
+// - phones: page introductions' labels on the left (the bar's DE EN ES became the language menu on 9 Dec, 23:47 UTC);
 // - the shadows: 10 % of the ink colour (black before), 0 5 30 (phones 0 5 20; the phones' news cards black); the
 //   event pop-up 5 5 30, 10 % ink;
 // - desktop: hovering a card deepens its shadow; no page scrolls sideways.
@@ -214,26 +216,28 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       const g = await p.evaluate(() => {
         const B = window.__box, W = window.__raw;
         return [...document.querySelectorAll('.team__grid .member')].slice(0, 4).map((m) => {
-          const name = B(m.querySelector('.member__head .h4')), links = [...m.querySelectorAll('.member__links a')];
-          const icons = links.map((a) => W(a.querySelector('img, svg')));
+          const name = B(m.querySelector('.member__head .h4'));
+          const links = [m.querySelector('.member__head a.member__link'), m.querySelector('.member__lines a.member__link')];
           const lines = [...m.querySelectorAll('.member__lines > p')].map((l) => B(l));
           return {
-            box: W(m), info: W(m.querySelector('.member__info')), name, icons, kinds: links.map((a) => a.className),
-            lines, n: lines.length, labels: links.map((a) => a.getAttribute('aria-label')),
+            box: W(m), name, lines, n: lines.length,
+            icons: links.map((a) => a && W(a.querySelector('svg'))),
+            kinds: links.map((a) => a && a.getAttribute('href').replace(/^mailto:.*/, 'mailto').replace(/^https:\/\/www\.linkedin\.com\/.*/, 'linkedin')),
+            labels: links.map((a) => a && a.getAttribute('aria-label')),
           };
         });
       });
       const m = g[0], c = (r) => (r.top + r.bottom) / 2;
-      check(g.every((x) => x.kinds.join() === 'member__in,member__mail' && x.labels.every(Boolean)), `team ${name}: the LinkedIn logo, then the envelope`, m.kinds.join());
-      check(g.every((x) => near(x.icons[0].w, 15, 0.2) && near(x.icons[0].h, 14, 0.2) && near(x.icons[1].w, 17, 0.2) && near(x.icons[1].h, 14, 0.2)
-        && near(x.icons[1].left - x.icons[0].right, 10, 0.3) && near(x.icons[1].right, x.box.right, 0.5)
-        && x.icons.every((i) => near(c(i), c(x.name), 0.7))),
-        `team ${name}: logo 15 × 14 and envelope 17 × 14, 10 px apart, on the right of the name and centred on it`,
-        JSON.stringify({ sizes: m.icons.map((i) => `${i.w.toFixed(1)}x${i.h.toFixed(1)}`), apart: (m.icons[1].left - m.icons[0].right).toFixed(1), right: (m.box.right - m.icons[1].right).toFixed(1), centre: (c(m.icons[0]) - c(m.name)).toFixed(2) }));
+      check(g.every((x) => x.kinds.join() === 'linkedin,mailto' && x.labels.every(Boolean)), `team ${name}: the LinkedIn logo by the name, the envelope under the country`, m.kinds.join());
+      check(g.every((x) => near(x.icons[0].w, 14, 0.2) && near(x.icons[0].h, 14, 0.2) && near(x.icons[1].w, 17, 0.2) && near(x.icons[1].h, 14, 0.2)
+        && near(x.icons[0].right, x.box.right, 0.5) && near(c(x.icons[0]), c(x.name), 0.7)
+        && near(x.icons[1].left, x.box.left, 0.5) && near(x.icons[1].top - x.lines[1].bottom, 12, 0.6)),
+        `team ${name}: logo 14 × 14 on the right of the name and centred on it; envelope 17 × 14, 12 px below the country`,
+        JSON.stringify({ sizes: m.icons.map((i) => `${i.w.toFixed(1)}x${i.h.toFixed(1)}`), right: (m.box.right - m.icons[0].right).toFixed(1), centre: (c(m.icons[0]) - c(m.name)).toFixed(2), below: (m.icons[1].top - m.lines[1].bottom).toFixed(1) }));
       check(g.every((x) => x.n === 2 && near(x.lines[0].top - x.name.bottom, 20, 0.6) && near(x.lines[1].top - x.lines[0].bottom, 12, 0.6)),
         `team ${name}: the title 20 px below the name, the country 12 px below the title`,
         JSON.stringify({ a: (m.lines[0].top - m.name.bottom).toFixed(1), b: (m.lines[1].top - m.lines[0].bottom).toFixed(1) }));
-      if (desk) check(g.every((x) => near(x.box.h, 414, 1)), 'team desktop: cards 414 px tall', m.box.h.toFixed(1));
+      if (desk) check(g.every((x) => near(x.box.h, 440, 1)), 'team desktop: cards 440 px tall (414 until 9 Dec, 23:47 UTC)', m.box.h.toFixed(1));
       await ctx.close();
     }
 
@@ -271,14 +275,8 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       await ctx.close();
     }
 
-    // ---------------------------------------------------------------- phone: the bar's languages, the labels
+    // ---------------------------------------------------------------- phone: the labels
     if (phone) {
-      const { ctx, p } = await open(o, '/de/');
-      const l = await p.evaluate(() => [...document.querySelectorAll('.bar .lang a')].filter((a) => a.offsetParent && a.getBoundingClientRect().width > 0).map((a) => {
-        const r = a.getBoundingClientRect(); return { t: a.textContent.trim(), l: r.left, r: r.right };
-      }));
-      check(l.map((x) => x.t).join(' ') === 'DE EN ES' && l.every((x, i) => !i || near(x.l - l[i - 1].r, 10, 0.6)), 'phone: DE EN ES in the bar, 10 px apart', l.map((x) => x.t).join(' '));
-      await ctx.close();
       const off = [];
       for (const path of ['/de/', '/de/about/', '/de/expertise/', '/de/team/', '/de/academy/', '/de/curriculum/', '/de/contact/', '/de/news/']) {
         const { ctx: c2, p: q } = await open(o, path);

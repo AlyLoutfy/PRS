@@ -41,6 +41,7 @@ const en: Interface = {
     expertise: 'Expertise',
     about: 'About us',
     contact: 'Contact',
+    overview: 'Overview',
     groups: [
       {
         title: 'Expertise',
@@ -58,7 +59,6 @@ const en: Interface = {
         title: 'About us',
         page: 'about',
         links: [
-          { label: 'About us', page: 'about' },
           { label: 'Our team', page: 'team' },
           { label: 'News', page: 'news' },
           { label: 'Event', page: '', hash: 'aktuelles', sub: true, event: true },

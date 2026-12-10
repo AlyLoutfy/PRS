@@ -1,6 +1,6 @@
 // Revision of 7 Dec: the desktop team grid of Figma "Team" (824:8369) has rows of equal height, 60 px apart
-// (since 9 Dec, 12:49 UTC as high as their 464 px cards; 482 px with the cards 9 px inside since 11:01 UTC, 474 px with
-// 4 px before); the iPad follows the desktop grid,
+// (as high as their cards: 440 px since 9 Dec, 23:47 UTC, 464 px from 12:49 UTC; 482 px with the cards 9 px inside since
+// 11:01 UTC, 474 px with 4 px before); the iPad follows the desktop grid,
 // the phone frame ("Phone Team") keeps rows as high as their cards, 40 px apart.
 // Review of 7 Dec: the two "Text + Bild" photos of the home page show exactly the crops of their Figma frames (the
 // picture fills its frame, no zoom; each size served at its frame's proportions); on desktop and iPad the whole frame
@@ -36,11 +36,11 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     return r;
   };
 
-  // desktop: Figma (from the grid top) photos at 0, 524, 1048, the offices band at 1602; the site's trimmed texts are
+  // desktop: Figma (from the grid top) photos at 0, 500, 1000, the offices band at 1530; the site's trimmed texts are
   // up to 1.1 px lower per card than Figma's rounded text boxes, so the rows come out up to 1.1 px shorter each
   const d = await measure({ viewport: { width: 1440, height: 900 } });
   const near = (x, y, t = 2.5) => Math.abs(x - y) <= t;
-  check(d.rows.length === 1 && d.pad === '0px' && d.photos.length === 3 && [0, 524, 1048].every((y, i) => near(d.photos[i], y)) && near(d.offices, 1602, 4),
+  check(d.rows.length === 1 && d.pad === '0px' && d.photos.length === 3 && [0, 500, 1000].every((y, i) => near(d.photos[i], y)) && near(d.offices, 1530, 4),
     'desktop team grid: rows of equal height, as high as the cards and 60 px apart, as Figma "Team"', JSON.stringify(d));
 
   // iPad: the desktop grid in two columns

@@ -18,6 +18,8 @@ last applied state and the changes are built into the site, checked, committed a
   accessibility with axe-core; links in `dist/`; screenshots; measurements at 1440, 834 and 390 px, among them the
   team filter and the news pages (`filtercheck.cjs`, `newscheck.cjs`, `newspages.cjs`);
   `gaps.cjs`: the vertical space between texts on each page against the Figma frames, measured between capitals and
-  baselines as the file's vertical trim does).
+  baselines as the file's vertical trim does; `dec…check.cjs`: what each revision changed beyond the text gaps, kept
+  up to date with the later revisions, so the whole set passes against the current design — the newest,
+  `dec10check.cjs`, covers the header of 9 Dec, 23:47 UTC: bars, language menu, drop-downs).
 
 The Figma token is not stored here: it is the environment's network secret for api.figma.com.

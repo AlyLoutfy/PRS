@@ -1,0 +1,26 @@
+---
+// The Studio's preview of a news post (proposal 7.4.1, 10 Dec): a post's page without a post, which the Studio's
+// "Preview" tab shows beside the post being edited and fills in with it, unpublished changes included, as they are
+// made (scripts/preview.ts; studio/preview/NewsPreview.tsx). In the post's language; for no search engine, and
+// linked from nowhere. Until a post arrives it says what it is for.
+import Base from '../../layouts/Base.astro';
+import NewsArticle from '../../components/NewsArticle.astro';
+import { getContent, locales, staticLangPaths, type Locale } from '../../i18n';
+import { esc, jsonScript } from '../../lib/html';
+import { withBase } from '../../lib/url';
+
+export function getStaticPaths() {
+  return staticLangPaths();
+}
+const lang = Astro.params.lang as Locale;
+const c = getContent(lang);
+const { title, text } = c.news.preview;
+const alternates = Object.fromEntries(locales.map((l) => [l, withBase(`/${l}/preview/`)])) as Record<Locale, string>;
+---
+<Base lang={lang} page="news" title={title} alternates={alternates} preview>
+  <NewsArticle lang={lang} post={{ title, lang, html: `<p>${esc(text)}</p>`, media: '', text }} />
+  <script type="application/json" data-preview-texts set:html={jsonScript({ lang, time: c.news.read.time })} />
+  <script>
+    import '../../scripts/preview';
+  </script>
+</Base>

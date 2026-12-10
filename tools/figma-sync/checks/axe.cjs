@@ -13,7 +13,8 @@ const known = [['color-contrast', '.team-filter__label']];
   const summary = {};
   const knownSeen = {};
   for (const [w, h] of [[1440, 900], [390, 844]]) {
-    const p = await b.newPage({ viewport: { width: w, height: h } });
+    // without motion: the pages as they end up (with it, a text still fading in would be measured half-transparent)
+    const p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
     for (const u of pages) {
       await p.goto(base + u, { waitUntil: 'networkidle' });
       await p.addScriptTag({ content: axe });

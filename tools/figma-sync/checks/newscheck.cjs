@@ -2,9 +2,10 @@
 // 19:08 UTC): white cards with a line and a soft shadow (0 5 30, 10 % ink; phones 0 5 20, 10 % black; 397 px at 1440, in the content column 95 px from the sides,
 // 30 px apart; iPads two per row, phones one, 20 px from the sides): the date, the picture and the title 40 px apart,
 // 40 px from the top (phones 30) and 20 px from the sides; no line, text or button: one link over the card, named
-// after the title; the pictures of a row on one line; rows 60 px apart; straight below the introduction (180 px below
-// its text, phones 160), 90/100 px above the offices band. A post: the title centred 120/40 px below the bar, the
-// date level with the text (phones: 40 px above it), photos 610/350 px centred 40 px apart, the row of other posts
+// after the title; the pictures of a row on one line; rows 60 px apart; below the introduction (180 px below its text,
+// phones 160) the topic chips (proposal 5.1.5, 10 Dec), the cards 40 px below them; 90/100 px above the offices band.
+// A post: the title centred 120/40 px below the bar, the date level with the text (phones: its reading time 15 px
+// below it, the text 40 px below that), photos 610/350 px centred 40 px apart, the row of other posts
 // 120 px below them in the content column, the 50 px arrows 40/60 px below it (its tallest card), 15/10 px apart,
 // 90/80 px above the offices band; the arrows move the row by one card and the space after it; the cards' shadows and
 // focus ring are not cut off by the row's window.
@@ -55,6 +56,9 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
       return {
         main: r(q('#main')), offices: r(q('.offices')), tiles,
         intro: q('.news-grid') ? { text: cap(q('.intro__text')), color: getComputedStyle(q('.intro__text')).color } : null,
+        // the chips themselves (on phones their row has room above and below for the focus ring)
+        chips: q('.news-list__chips') && (() => { const c = [...document.querySelectorAll('.news-list__chips .chip')].map(r); return { t: Math.min(...c.map((x) => x.t)), b: Math.max(...c.map((x) => x.b)), h: c[0]?.h }; })(),
+        time: q('.news-post__time') && cap(q('.news-post__time')),
         h1: q('.news-post__head .h1') && { ...cap(q('.news-post__head .h1')), size: getComputedStyle(q('.news-post__head .h1')).fontSize, align: getComputedStyle(q('.news-post__head .h1')).textAlign },
         date: q('.news-post .intro__label') && cap(q('.news-post .intro__label')),
         paras: [...document.querySelectorAll('.news-prose > p')].map(cap),
@@ -75,7 +79,8 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     let g = await geo();
     const t0 = g.tiles[0];
     check(g.intro.color === 'rgb(191, 71, 44)', `${w}: introduction text red`, g.intro.color);
-    check(g.tiles.length > 0 && near(t0.box.t - g.intro.text.b, phone ? 160 : 180, 1), `${w}: the first cards ${phone ? 160 : 180} px below the introduction's text`, (t0.box.t - g.intro.text.b).toFixed(1));
+    check(g.tiles.length > 0 && g.chips?.h > 0 && near(g.chips.t - g.intro.text.b, phone ? 160 : 180, 1) && near(t0.box.t - g.chips.b, 40, 1),
+      `${w}: the topic chips ${phone ? 160 : 180} px below the introduction's text, the first cards 40 px below them`, g.chips && `${(g.chips.t - g.intro.text.b).toFixed(1)} / ${(t0.box.t - g.chips.b).toFixed(1)}`);
     check(g.tiles.slice(0, per).every((t, i) => near(t.box.w, tw, 1) && near(t.box.l, side + i * (tw + 30), 1)), `${w}: ${per} tile${per > 1 ? 's' : ''} per row, ${tw.toFixed(1)} px${per > 1 ? ', 30 px apart' : ''}, ${side.toFixed(1)} px from the sides`, g.tiles.slice(0, per).map((t) => `${t.box.w.toFixed(1)}@${t.box.l.toFixed(1)}`).join(', '));
     check(inner(g.tiles), `${w}: every card white with a line and the ${phone ? '0 5 20 shadow (10 % black)' : '0 5 30 shadow (10 % ink)'}: the date ${inY} px from the top and ${inX} px from the side, the picture and the title 40 px apart`,
       JSON.stringify({ top: (t0.date.t - t0.box.t).toFixed(1), side: (t0.date.l - t0.box.l).toFixed(1), datePic: (t0.pic.t - t0.date.b).toFixed(1), picTitle: (t0.title.t - t0.pic.b).toFixed(1), frame: t0.frame }));
@@ -100,7 +105,8 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     g = await geo();
     check(g.h1.size === (desk ? '55px' : '26px') && g.h1.align === 'center' && near(g.h1.l + g.h1.w / 2, w / 2, 1) && g.h1.w <= (phone ? 350 : 722) + 0.5, `${w}: title ${desk ? 55 : 26} px, centred, at most ${phone ? 350 : 722} px wide`, `${g.h1.size} ${g.h1.align} ${g.h1.w}`);
     check(near(g.h1.t - g.main.t, phone ? 40 : 120, 1), `${w}: title ${phone ? 40 : 120} px below the bar`, (g.h1.t - g.main.t).toFixed(1));
-    if (phone) check(near(g.paras[0].t - g.date.b, 40) && near(g.date.t - g.h1.b, 120, 1), `${w}: date 120 px below the title, the text 40 px below it`, `${(g.date.t - g.h1.b).toFixed(1)} / ${(g.paras[0].t - g.date.b).toFixed(1)}`);
+    if (phone) check(near(g.date.t - g.h1.b, 120, 1) && near(g.time.t - g.date.b, 15) && near(g.paras[0].t - g.time.b, 40), `${w}: date 120 px below the title, its reading time 15 px below it, the text 40 px below that`,
+      `${(g.date.t - g.h1.b).toFixed(1)} / ${(g.time.t - g.date.b).toFixed(1)} / ${(g.paras[0].t - g.time.b).toFixed(1)}`);
     else check(near(g.date.t, g.paras[0].t) && near(g.date.t - g.h1.b, 180, 1), `${w}: date level with the text, 180 px below the title`, `${g.date.t.toFixed(1)} / ${g.paras[0].t.toFixed(1)} / ${(g.date.t - g.h1.b).toFixed(1)}`);
     if (desk) check(near(g.paras[0].l, 415) && near(g.paras[0].w, 823), `${w}: text in the 823 px column at 415 px`, `${g.paras[0].l} ${g.paras[0].w}`);
     const lastPara = g.paras[g.paras.length - 1], pw = phone ? 350 : 610;

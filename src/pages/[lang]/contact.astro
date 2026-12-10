@@ -2,10 +2,12 @@
 // Kontakt — Figma 03_Web Design / "Kontakt" (2 Dec, 16:16 UTC): the label "Kontakt" and the introduction in red,
 // then the enquiry form in the text column (#anfrage; every "anfragen" button of the site leads here with the subject
 // filled in), then the offices band and the footer as on every page. The phone frame still shows the earlier design
-// (a "Kontakt aufnehmen" button and the offices on white); phones get the form one box below the other.
+// (a "Kontakt aufnehmen" button and the offices on white); phones get the form one box below the other. Beside the form
+// on desktop, below it on iPads and phones: the map of the Zug office, which opens Google Maps (the client, 10 Dec).
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
+import OfficeMap from '../../components/OfficeMap.astro';
 import { getContent, staticLangPaths, type Locale } from '../../i18n';
 import { spaceStyle } from '../../lib/space';
 
@@ -22,6 +24,7 @@ const c = getContent(lang);
   <div class="contact-form sp gutter" style={spaceStyle({ d: [0, 90], p: [0, 60] })}>
     <div class="intro__row">
       <EnquiryForm lang={lang} />
+      <OfficeMap lang={lang} />
     </div>
   </div>
 </Base>

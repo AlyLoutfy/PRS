@@ -13,7 +13,15 @@ export default defineConfig({
   base: base || '/',
   trailingSlash: 'ignore',
   devToolbar: { enabled: false },
-  // pictures come from Sanity's image CDN and are saved with the site at build time
-  image: { domains: ['cdn.sanity.io'] },
+  // pictures come from Sanity's image CDN and are saved with the site at build time, as WebP and AVIF
+  // (src/cms/site.ts). AVIF at effort 3 of 9 (sharp's default, 4, takes about five times as long for the same size)
+  // and with colour at half resolution, as photographs are usually stored.
+  image: {
+    domains: ['cdn.sanity.io'],
+    service: { entrypoint: 'astro/assets/services/sharp', config: { avif: { effort: 3, chromaSubsampling: '4:2:0' } } },
+  },
+  // a page starts loading while the pointer rests on a link to it, or the link has the keyboard's focus (7.1.1, 10 Dec;
+  // not on slow connections or with data saving on)
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   vite: { define: { __LICENSED_FONTS__: JSON.stringify(licensedFonts) } },
 });

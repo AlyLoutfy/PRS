@@ -3,6 +3,40 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**10 Dec: second round of picks from the proposals page** (README, *Design*, *Content*, *Visitor numbers*)
+- Hero as on swissre.com/institute: the new picture fades in over the old one, then its title rises as one block and
+  its text follows (1.2.1). The first slide arrives the same way (its picture settles, then its title rises, after
+  the logo intro on a first visit) instead of being there at once.
+- Header: the bar stays at the top of the window (the client). Its hairline fills with green as the page is read
+  (2.3.1); on a news post a label under it gives the minutes left while scrolling (5.2.1), and the reading time
+  stands under the date.
+- Search as a palette in the middle of the screen, in the elements of the Figma search, also with Ctrl K / ⌘ K
+  (2.1.1). Phones: the menu rises from the bottom as a sheet; each section opens with a tap on its name (the current
+  page's is open), *Kontakt* ends the list, the handle or a drag down closes it (2.2.5).
+- Motion: the figures count up while a hairline draws under each, and count again when pointed at (3.1.1); pictures
+  settle as they reach the screen (fade in, 105 % → 100 %); the arrows of the curriculum list, the menu's *Übersicht*
+  and the map move on when pointed at (6.1.6); after a change of page the heading and first lines rise into place
+  (2.4.2).
+- Lists: topic chips on the curriculum (the areas) and the news page (the posts' topics), the cards gliding to their
+  places (4.1.2, 5.1.5); the team's portraits glide when sorted (4.4.5). Studio: new fields *Area* (curriculum topics)
+  and *Topic* (news), filled in for the existing entries (to be checked: the areas are a first assignment).
+- Contact: the form asks first what the enquiry is about (*Expertise*, *PRS Academy*, *Etwas anderes*) and then only
+  what that choice needs; a link from an Academy page chooses PRS Academy and its topic (5.4.3). Beside it (below it
+  on iPads and phones), a drawing of the streets around the Zug office from OpenStreetMap data; a click opens Google
+  Maps (nothing is loaded from Google before).
+- Speed: pages start loading when a link is pointed at (7.1.1); pictures also as AVIF, a third lighter (7.1.2).
+- Pictures: *Image description* or *Only decorates* for the pictures that carry meaning, with a warning in the Studio
+  while neither is set (7.3.4); every picture on the site has an alt text (empty where it only decorates).
+- Studio: news posts have a *Preview* tab, at a phone's, an iPad's or the desktop's width, unpublished changes
+  included (7.4.1). A post dated in the future appears within the hour after its date (7.4.2; `news-schedule.yml`).
+- Visitor numbers: prepared for Plausible (no cookies, no banner), off until `PUBLIC_ANALYTICS_SCRIPT` is set (7.4.4).
+- Client logos: the keyboard reaches the row, which stops it as the pointer does; with reduced motion it stands
+  still, each logo once, and the arrows scroll it (it was out of the keyboard's reach before).
+- Checks follow the picks: the phone sheet (`menucheck`, `dec3check`, `dec9bcheck`), the hero (`review3check`), the
+  figures (`motioncheck`), the palette (`dec3check`), the chips and arrows (`coursescheck`, `newscheck`, `dec9ccheck`,
+  `dec9dcheck`), the topic-first form (`dec9bcheck`), the bar that stays (`dec4check`); `axe` looks at the pages
+  without motion, as they end up.
+
 **10 Dec: picks from the proposals page** (A1.2, A2.1, A3, A4.4, M1, M3, M4, M6, M7, M8, M13) **and the new logo**
 - Event: a small tab at the bottom left of every page (green dot, *Kommende Veranstaltung*, the dates in short on
   iPads and desktops, a chevron). A click opens it into the card: the frame grows, then the date, the title and

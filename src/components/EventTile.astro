@@ -2,7 +2,7 @@
 // The upcoming event as the first card of the home page's news (proposal A2.1, picked 10 Dec): a news card with
 // "Kommende Veranstaltung" in green before the dates (in short from the Studio's start and end, else as written
 // there), the event's picture (the grey box while there is none) and its title. The whole card leads to the event on
-// the PRS Academy page, where its text and facts are. It leaves the site when the event ends (main.ts).
+// the PRS Academy page, where its text and facts are. It leaves the site when the event ends (event.ts).
 import CardImage from './CardImage.astro';
 import { getContent, href, type Locale } from '../i18n';
 interface Props { lang: Locale }
@@ -12,7 +12,7 @@ const e = c.event;
 ---
 <article class="news-tile card-link" data-event-end={e.end}>
   <p class="b4"><span class="news-tile__label">{e.label}</span> <span class="news-tile__dates">{e.short.card || e.date}</span></p>
-  <CardImage img={e.image} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 358px, (min-width: 1100px) calc(28.94vw - 59px), (min-width: 640px) calc(50vw - 114px), calc(100vw - 82px)" />
+  <CardImage img={e.image} alt={e.alt} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 358px, (min-width: 1100px) calc(28.94vw - 59px), (min-width: 640px) calc(50vw - 114px), calc(100vw - 82px)" />
   <h3 class="h4">{e.title}</h3>
   <a class="card-link__a" href={href(lang, 'academy', 'veranstaltung')} aria-label={`${e.label}: ${e.title}`}></a>
 </article>

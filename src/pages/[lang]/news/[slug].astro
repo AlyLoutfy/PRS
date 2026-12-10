@@ -1,15 +1,12 @@
 ---
-// A news post — Figma "Aktuelles Bericht" and its phone frame (8 Dec): the title centred ("Aktuelles Titel", H1,
-// phones H2), the date on the left of the text (as a page introduction's label and text), the pictures and videos one
-// below the other in a centred column of 610 px (phones the full width; Sanity: the pictures, galleries and videos
-// of the text, in their order), then the other posts as cards in a row that the two arrows move by one card. The
-// post is not translated: its title and text carry its own language (lang), the rest of the page the site's.
+// A news post's page: the post (components/NewsArticle.astro), then the other posts as cards in a row that the two
+// arrows move by one card.
 import type { InferGetStaticPropsType } from 'astro';
 import Base from '../../../layouts/Base.astro';
+import NewsArticle from '../../../components/NewsArticle.astro';
 import NewsCard from '../../../components/NewsCard.astro';
 import Icon from '../../../components/Icon.astro';
-import { spaceStyle } from '../../../lib/space';
-import { getContent, newsHref, formatDate, locales, type Locale } from '../../../i18n';
+import { getContent, newsHref, locales, type Locale } from '../../../i18n';
 import { posts } from '../../../data/news';
 
 export function getStaticPaths() {
@@ -25,19 +22,7 @@ const description = post.text.length > 160 ? `${post.text.slice(0, 157).replace(
 const more = posts.filter((p) => p.slug !== post.slug);
 ---
 <Base lang={lang} page="news" title={post.title} description={description} alternates={alternates} image={post.image?.src}>
-  <article class="news-post">
-    {/* phones: 40 px below the bar (9 Dec, 19:08 UTC; 100 before) */}
-    <div class="title-block news-post__head sp gutter" style={spaceStyle({ d: [120, 180], p: [40, 120] })}>
-      <h1 class="h1" lang={post.lang}>{post.title}</h1>
-    </div>
-    <div class="intro sp gutter" style={spaceStyle({ d: [0, 150], p: [0, 120] })}>
-      <div class="intro__row">
-        <p class="intro__label"><time datetime={post.date}>{formatDate(lang, post.date)}</time></p>
-        <div class="intro__body news-prose" lang={post.lang} set:html={post.html} />
-      </div>
-    </div>
-    {post.media && <div class="news-photos sp gutter" style={spaceStyle({ d: [0, 120], p: [0, 120] })} lang={post.lang} set:html={post.media} />}
-  </article>
+  <NewsArticle lang={lang} post={post} />
 
   {more.length > 0 && (
     <section class="news-more" aria-roledescription="carousel" aria-label={c.news.more} data-news-more>

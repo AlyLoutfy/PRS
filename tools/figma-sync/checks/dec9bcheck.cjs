@@ -134,33 +134,45 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
 
   // curriculum cards: dec9dcheck.cjs (9 Dec, 19:08 UTC)
 
-  // phone menu
+  // phone menu (a sheet from the bottom since 10 Dec, proposal 2.2.5, instead of the file's drop-down): a tap on a
+  // section's row opens its links below it, "Übersicht" first in green, the sub-links 20 px further in; another tap
+  // closes them
   {
     const { ctx, p } = await open(sizes[2][1], '/de/');
     await p.click('[data-menu-toggle]'); await p.waitForTimeout(800);
+    const acc = p.locator('.menu__col[data-section="about"] .menu__acc');
+    await acc.click(); await p.waitForTimeout(600);
     const r = await p.evaluate(() => {
-      const B = window.__box, R = window.__r, cols = [...document.querySelectorAll('.menu__col')];
-      return cols.map((c, i) => {
-        const t = B(c.querySelector('.menu__title')), l = c.querySelector('.line').getBoundingClientRect(), first = B(c.querySelector('.menu__links li'));
-        const prev = i ? [...cols[i - 1].querySelectorAll('.menu__links li')].pop() : null;
-        return { titleLine: R(l.top + scrollY - t.bottom), lineLinks: R(first.top - (l.bottom + scrollY)), apart: prev ? R(t.top - B(prev).bottom) : null };
-      });
+      const c = document.querySelector('.menu__col[data-section="about"]'), row = c.querySelector('.menu__acc').getBoundingClientRect();
+      const ov = c.querySelector('.menu__overview'), links = [...c.querySelectorAll('.menu__links li')];
+      const left = (li) => Math.round(li.querySelector('a').getBoundingClientRect().left);
+      return { open: c.querySelector('.menu__acc').getAttribute('aria-expanded'), below: ov.getBoundingClientRect().top >= row.bottom - 0.5,
+        first: !!(ov.compareDocumentPosition(links[0]) & Node.DOCUMENT_POSITION_FOLLOWING), green: getComputedStyle(ov).color,
+        main: [...new Set(links.filter((l) => !l.matches('.menu__sub')).map(left))], sub: [...new Set(links.filter((l) => l.matches('.menu__sub')).map(left))] };
     });
-    check(r.length === 2 && r.every((c) => near(c.titleLine, 20, 1) && near(c.lineLinks, 30, 1)) && near(r[1].apart, 80, 1),
-      'phone menu: the sections 80 px apart, the hairline 20 px below the title, the links 30 px below it', JSON.stringify(r));
+    await acc.click(); await p.waitForTimeout(600);
+    const closed = await p.evaluate(() => {
+      const c = document.querySelector('.menu__col[data-section="about"]');
+      return [c.querySelector('.menu__acc').getAttribute('aria-expanded'), c.querySelector('.menu__links').checkVisibility({ visibilityProperty: true })];
+    });
+    check(r.open === 'true' && r.below && r.first && r.green === 'rgb(94, 138, 104)' && r.main.length === 1 && r.sub.length > 0 && r.sub.every((x) => x === r.main[0] + 20) && closed[0] === 'false' && !closed[1],
+      'phone menu: a tap on a row opens its links below it ("Übersicht" first, green; sub-links 20 px in), another closes them', JSON.stringify({ ...r, closed }));
     await ctx.close();
   }
 
   // contact form (desktop)
   {
     const { ctx, p } = await open(sizes[0][1], '/de/contact/');
+    // (the boxes shown: those of the choices are folded away until one is chosen)
     const r = await p.evaluate(() => {
-      const R = window.__r, f = [...document.querySelectorAll('.field__input')].map((x) => x.getBoundingClientRect());
+      const R = window.__r, B = window.__box, f = [...document.querySelectorAll('.field__input')].filter((x) => x.checkVisibility({ visibilityProperty: true })).map((x) => x.getBoundingClientRect());
       const box = document.querySelector('.consent input').getBoundingClientRect(), btn = document.querySelector('.form .btn').getBoundingClientRect();
       const rows = [...new Set(f.map((x) => x.top))].map((t) => f.find((x) => x.top === t));
-      return { apart: rows.slice(1).map((x, i) => R(x.top - rows[i].bottom)), consent: R(box.top - rows.at(-1).bottom), btn: R(btn.top - box.bottom) };
+      const q = B(document.getElementById('f-about')), pill = document.querySelector('.form .chip').getBoundingClientRect();
+      return { topic: [R(pill.top + scrollY - q.bottom), R(rows[0].top - pill.bottom)], apart: rows.slice(1).map((x, i) => R(x.top - rows[i].bottom)), consent: R(box.top - rows.at(-1).bottom), btn: R(btn.top - box.bottom) };
     });
-    check(r.apart.every((g) => near(g, 40, 0.1)) && near(r.consent, 40, 0.1) && near(r.btn, 40, 0.1), 'contact form: boxes 40 px apart, consent 40 px below, button 40 px below that', JSON.stringify(r));
+    check(near(r.topic[0], 20, 1) && near(r.topic[1], 40, 0.1) && r.apart.length >= 3 && r.apart.every((g) => near(g, 40, 0.1)) && near(r.consent, 40, 0.1) && near(r.btn, 40, 0.1),
+      'contact form: the topic\'s pills 20 px below its question and 40 px above the boxes; boxes 40 px apart, consent 40 px below, button 40 px below that', JSON.stringify(r));
     await ctx.close();
   }
 

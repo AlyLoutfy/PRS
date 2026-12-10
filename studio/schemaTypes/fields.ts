@@ -1,6 +1,6 @@
 // Building blocks for the PRS content model: texts in German, English and Spanish side by side, pictures with
 // a crop and focus point, and paintings with their museum label. The Studio itself is in English.
-import {defineArrayMember, defineField, defineType, type Rule} from 'sanity'
+import {defineArrayMember, defineField, defineType, type ImageRule, type Rule} from 'sanity'
 
 export const LANGUAGES = [
   {id: 'de', title: 'German'},
@@ -83,6 +83,41 @@ interface FieldOptions {
   fieldset?: string
 }
 
+/**
+ * What a picture shows, for screen readers and search engines (proposal 7.3.4, 10 Dec): a short description, or the
+ * tick that the picture only decorates (the website then leaves it undescribed, so screen readers pass over it). In
+ * German, English and Spanish for the pages' pictures; in the post's language for a news post's.
+ */
+export const pictureWords = (localized: boolean) => {
+  const alt = {
+    name: 'alt',
+    title: 'Image description',
+    description: 'For screen readers and search engines: what does the picture show? One short sentence.',
+    hidden: ({parent}: {parent?: {decorative?: boolean}}) => parent?.decorative === true,
+  } as const
+  return [
+    localized
+      ? defineField({...alt, type: 'localeString', validation: localizedRules(false)})
+      : defineField({...alt, type: 'string'}),
+    defineField({
+      name: 'decorative',
+      title: 'Only decorates',
+      type: 'boolean',
+      description: 'Tick if the picture adds nothing to the text around it: it then needs no description.',
+      initialValue: false,
+    }),
+  ]
+}
+
+/** a picture with neither a description nor the tick gets a warning; it can still be published */
+export const describedRule = (rule: ImageRule) =>
+  rule
+    .custom((v: {asset?: unknown; alt?: unknown; decorative?: boolean} | undefined) => {
+      const alt = v?.alt && typeof v.alt === 'object' ? (v.alt as Localized)?.de : v?.alt
+      return !v?.asset || v.decorative || filled(alt) ? true : 'Describe the picture, or tick “Only decorates”.'
+    })
+    .warning()
+
 /** single-line text in DE / EN / ES */
 export const ls = (name: string, title: string, o: FieldOptions = {}) =>
   defineField({
@@ -119,8 +154,8 @@ export const lb = (name: string, title: string, o: FieldOptions = {}) =>
     validation: localizedRules(o.required ?? false),
   })
 
-/** picture with crop and focus point ("hotspot") */
-export const picture = (name: string, title: string, o: FieldOptions = {}) =>
+/** picture with crop and focus point ("hotspot"); `describe`: with its description (pictureWords) */
+export const picture = (name: string, title: string, o: FieldOptions & {describe?: boolean} = {}) =>
   defineField({
     name,
     title,
@@ -129,7 +164,8 @@ export const picture = (name: string, title: string, o: FieldOptions = {}) =>
     description: o.description,
     group: o.group,
     fieldset: o.fieldset,
-    validation: o.required ? (r) => r.required().assetRequired() : undefined,
+    fields: o.describe ? pictureWords(true) : undefined,
+    validation: (r) => [...(o.required ? [r.required().assetRequired()] : []), ...(o.describe ? [describedRule(r)] : [])],
   })
 
 /** a section heading with its text: the "introduction" pattern of the design (small title, large text) */

@@ -2,7 +2,8 @@
 # (https://<owner>.github.io/<repo>/). The preview carries a noindex tag (PUBLIC_NOINDEX).
 # The content comes from Sanity at build time (src/cms/site.ts): publishing in the Studio sends a
 # "sanity-publish" event (a Sanity webhook, see README "Content (Sanity)"), which runs this workflow again.
-# It also runs every night, so that an event leaves the pages after its end (the browser hides it until then).
+# It also runs every night, so that an event leaves the pages after its end (the browser hides it until then), and
+# when the date of a news post dated in the future has come (news-schedule.yml).
 name: Deploy preview to GitHub Pages
 
 on:
@@ -51,6 +52,9 @@ jobs:
           # PUBLIC_LEAD_ENDPOINT (Settings → Secrets and variables → Actions → Variables). Empty: the visitor's
           # e-mail app opens with the enquiry instead.
           PUBLIC_LEAD_ENDPOINT: ${{ vars.PUBLIC_LEAD_ENDPOINT }}
+          # visitor numbers (Plausible, no cookies): the site's script address from Plausible
+          # (https://plausible.io/js/pa-….js), the repository variable PUBLIC_ANALYTICS_SCRIPT. Empty: none.
+          PUBLIC_ANALYTICS_SCRIPT: ${{ vars.PUBLIC_ANALYTICS_SCRIPT }}
           # opens the licensed fonts (tools/fonts/licensed-fonts.enc): the repository secret
           # PRS_FONT_KEY (Settings → Secrets and variables → Actions → Secrets). Not set: the stand-in fonts.
           PRS_FONT_KEY: ${{ secrets.PRS_FONT_KEY }}

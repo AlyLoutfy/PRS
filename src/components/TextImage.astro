@@ -3,6 +3,7 @@
 // iPad: portrait photograph (298 × 420); phone: photograph on top (350 × 249). Crops: Sanity (the photo's crop and
 // focus point, and an optional own portrait crop for the iPad layout), each size rendered at its frame's proportions
 // so the frame shows exactly that crop (7 Dec).
+import Picture from './Picture.astro';
 import type { PhotoImg } from '../cms/site';
 import { spaceStyle, type Space } from '../lib/space';
 interface Props {
@@ -20,12 +21,18 @@ const { title, text, image, alt, space = { d: [60, 60], p: [40, 40] } } = Astro.
       <h2 class="h1">{title}</h2>
       <p class="b2">{text}</p>
     </div>
-    <figure class="photo" data-drift style={`--tone:${image.landscape.tone}`}>
-      <picture>
-        <source media="(max-width: 639px)" srcset={image.phone.srcset} sizes="100vw" />
-        <source media="(min-width: 640px) and (max-width: 1099px)" srcset={image.portrait.srcset} sizes="33vw" />
-        <img src={image.landscape.src} srcset={image.landscape.srcset} sizes="(min-width: 1440px) 580px, (min-width: 1100px) 41vw, 100vw" alt={alt} width={image.landscape.width} height={image.landscape.height} loading="lazy" decoding="async" />
-      </picture>
+    <figure class="photo" data-drift data-settle style={`--tone:${image.landscape.tone}`}>
+      <Picture
+        img={image.landscape}
+        sizes="(min-width: 1440px) 580px, (min-width: 1100px) 41vw, 100vw"
+        art={[
+          { media: '(max-width: 639px)', img: image.phone, sizes: '100vw' },
+          { media: '(min-width: 640px) and (max-width: 1099px)', img: image.portrait, sizes: '33vw' },
+        ]}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+      />
     </figure>
   </div>
 </section>

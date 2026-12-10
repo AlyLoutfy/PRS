@@ -3,7 +3,7 @@ import {defineConfig, isDev} from 'sanity'
 import {structureTool} from 'sanity/structure'
 import {visionTool} from '@sanity/vision'
 import {schemaTypes, SINGLETONS} from './schemaTypes'
-import {structure} from './structure'
+import {defaultDocumentNode, structure} from './structure'
 
 // A page can be edited and published, but not deleted or duplicated.
 const SINGLETON_ACTIONS = new Set(['publish', 'discardChanges', 'restore'])
@@ -17,7 +17,7 @@ export default defineConfig({
 
   plugins: [
     // The Studio is in English (Sanity's own language, no locale plugin); the content stays in DE / EN / ES.
-    structureTool({structure, title: 'Content'}),
+    structureTool({structure, defaultDocumentNode, title: 'Content'}),
     // GROQ playground for developers, only in the local Studio (npm run dev)
     ...(isDev ? [visionTool()] : []),
   ],

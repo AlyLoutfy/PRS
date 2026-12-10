@@ -34,9 +34,9 @@ const first = h.slides[0].image;
   page=""
   title={h.title}
   preload={[
-    { srcset: first.phone.srcset, sizes: '100vw', media: '(max-width: 639px)' },
-    { srcset: first.ipad.srcset, sizes: '100vw', media: '(min-width: 640px) and (max-width: 1099px)' },
-    { srcset: first.desktop.srcset, sizes: '100vw', media: '(min-width: 1100px)' },
+    { srcset: first.phone.avif, sizes: '100vw', media: '(max-width: 639px)', type: 'image/avif' },
+    { srcset: first.ipad.avif, sizes: '100vw', media: '(min-width: 640px) and (max-width: 1099px)', type: 'image/avif' },
+    { srcset: first.desktop.avif, sizes: '100vw', media: '(min-width: 1100px)', type: 'image/avif' },
   ]}
 >
   <Hero lang={lang} />
@@ -47,7 +47,7 @@ const first = h.slides[0].image;
     <Button class="only-tablet" href={href(lang, 'about')} label={c.buttons.more} />
   </Intro>
 
-  <Stats items={h.stats} label={c.ui.facts} space={{ d: [120, 30], t: [80, 80], p: [80, 80] }} roll /> {/* iPad 80 / 80 (120 / 90 before) */}
+  <Stats items={h.stats} label={c.ui.facts} space={{ d: [120, 30], t: [80, 80], p: [80, 80] }} /> {/* iPad 80 / 80 (120 / 90 before) */}
 
   <TitleBlock title={h.services.title} id="leistungen" />
   {/* iPad: the sections below the titles 40 px apart (9 Dec, 19:08 UTC; 60 before), as on phones */}
@@ -77,13 +77,13 @@ const first = h.slides[0].image;
       <article class="card">
         <span class="line"></span>
         <h3 class="h4">{h.approach.practice.title}</h3>
-        {h.approach.practice.image ? <CardImage img={h.approach.practice.image} label={c.ui.placeholder} /> : <Cylinders kind="practice" />}
+        {h.approach.practice.image ? <CardImage img={h.approach.practice.image} alt={h.approach.practice.alt} label={c.ui.placeholder} /> : <Cylinders kind="practice" />}
         <p class="card__text">{h.approach.practice.text}</p>
       </article>
       <article class="card">
         <span class="line"></span>
         <h3 class="h4">{h.approach.shared.title}</h3>
-        {h.approach.shared.image ? <CardImage img={h.approach.shared.image} label={c.ui.placeholder} /> : <Cylinders kind="shared" />}
+        {h.approach.shared.image ? <CardImage img={h.approach.shared.image} alt={h.approach.shared.alt} label={c.ui.placeholder} /> : <Cylinders kind="shared" />}
         <p class="card__text">{h.approach.shared.text}</p>
         <Button class="card__cta" href={href(lang, 'academy')} label={c.buttons.academy} />
       </article>

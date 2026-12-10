@@ -1,0 +1,32 @@
+# News posts dated in the future (proposal 7.4.2): a post stays off the site until its date (src/cms/site.ts,
+# buildNews). Every hour this asks Sanity whether the date of a published post has come in the last two hours and, if
+# so, builds the site again (pages.yml), so that the post appears within about an hour of its date. Two hours, not one:
+# GitHub may start a scheduled run late, or skip one; a post is then built twice at most.
+# GitHub pauses the schedules of a repository that has had no changes for 60 days (README, "Publishing on a date").
+name: Publish dated news
+
+on:
+  schedule:
+    - cron: '47 * * * *' # every hour, at minute 47
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - id: due
+        name: Ask Sanity for posts whose date has come
+        run: |
+          query='count(*[_type == "news" && defined(slug.current) && dateTime(date) <= dateTime(now()) && dateTime(date) > dateTime(now()) - 60*60*2])'
+          count=$(curl -fsS --get "https://d4iofbqd.api.sanity.io/v2025-02-19/data/query/production" \
+            --data-urlencode "query=$query" --data-urlencode 'perspective=published' | jq '.result')
+          echo "Posts whose date came in the last two hours: $count"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+      - name: Build the site again
+        if: steps.due.outputs.count != '0'
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/dispatches" -f ref=main
+        env:
+          GH_TOKEN: ${{ github.token }}

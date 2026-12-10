@@ -1,7 +1,8 @@
 // Figma state of 3 Dec, 17:08: menu sub-links, smaller bar texts, the Academy's curriculum section, the new
 // buttons (About card, Expertise clients), team envelope and names, card titles, home photos, curriculum label.
-// 19:24: the search bar ("Search", "iPhone Search"; 56 px with 16 px icons since 9 Dec, 23:47 UTC) and the topics under
-// hairlines ("Lehrplan", "Phone Lehrplan"). The button "Kundenrezensionen lesen" since 9 Dec, 11:01 UTC.
+// 19:24: the search bar ("Search", "iPhone Search"; 56 px with 16 px icons since 9 Dec, 23:47 UTC; a palette on desktops
+// and iPads since 10 Dec) and the topics under hairlines ("Lehrplan", "Phone Lehrplan"). The button "Kundenrezensionen lesen"
+// since 9 Dec, 11:01 UTC. The phone menu as a sheet from the bottom since 10 Dec.
 // usage: node dec3check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
 const base = process.argv[2];
@@ -74,25 +75,27 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const lbl = await p.evaluate(() => getComputedStyle(document.querySelector('.intro__label')).fontSize);
   check(lbl === '18px', 'Lehrplan: "Unser Lehrplan" 18 px', lbl);
 
-  // search bar (Figma "Search"): 56 px under the bar, magnifier at 47, text at 93, the cross at 1377 closes it
+  // search (Figma "Search"; a palette since 10 Dec, proposal 2.1.1): a panel 680 px wide in the middle of the window,
+  // 10 % of its height below the bar (90 px at 900); its row 56 px high, the magnifier 30 px in (410), the text 30 px
+  // after it (456), the cross 30 px from the right (1014) closes it
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
   await p.click('[data-search-toggle]');
   await p.waitForTimeout(700);
   const sb = await p.evaluate(() => {
     const r = (s) => document.querySelector(s).getBoundingClientRect();
     const i = document.querySelector('.search input');
-    return { h: r('.search__bar').height, top: r('.search__bar').top, icon: Math.round(r('.search__field svg').left), text: Math.round(r('.search input').left),
-      x: Math.round(r('.search__close svg').left), ph: i.placeholder, size: getComputedStyle(i).fontSize, focus: document.activeElement === i };
+    return { w: r('.search').width, left: r('.search').left, h: r('.search__bar').height, top: r('.search__bar').top, icon: Math.round(r('.search__field svg').left),
+      text: Math.round(r('.search input').left), x: Math.round(r('.search__close svg').left), ph: i.placeholder, size: getComputedStyle(i).fontSize, focus: document.activeElement === i };
   });
-  check(sb.h === 56 && sb.top === 50 && sb.icon === 47 && sb.text === 93 && sb.x === 1377 && sb.ph === 'Website durchsuchen …' && sb.size === '16px' && sb.focus,
-    'search: the bar of the design (56 px; magnifier 47, "Website durchsuchen …" 16 px at 93, cross at 1377)', JSON.stringify(sb));
+  check(sb.w === 680 && sb.left === 380 && sb.h === 56 && sb.top === 140 && sb.icon === 410 && sb.text === 456 && sb.x === 1014 && sb.ph === 'Website durchsuchen …' && sb.size === '16px' && sb.focus,
+    'search: the palette in the middle (680 px; row 56 px; magnifier at 410, "Website durchsuchen …" 16 px at 456, cross at 1014)', JSON.stringify(sb));
   await p.fill('[data-search-input]', 'Solvency');
   await p.waitForTimeout(600);
   const hitsLeft = await p.evaluate(() => [...document.querySelectorAll('.search__results a')].map((a) => Math.round(a.getBoundingClientRect().left)));
   await p.click('[data-search-close]');
   await p.waitForTimeout(600);
   const closed = await p.evaluate(() => !document.querySelector('[data-header]').classList.contains('is-search'));
-  check(hitsLeft.length > 0 && hitsLeft.every((x) => x === 93) && closed, 'search: results in line with the text; the cross closes the bar', JSON.stringify({ hitsLeft, closed }));
+  check(hitsLeft.length > 0 && hitsLeft.every((x) => x === 456) && closed, 'search: results in line with the text; the cross closes the palette', JSON.stringify({ hitsLeft, closed }));
   await p.close();
 
   // phone
@@ -100,12 +103,13 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
   await p.click('[data-menu-toggle]');
   await p.waitForTimeout(800);
+  // the sheet (proposal 2.2.5, 10 Dec): each section a row of its name, 18 px sans, with a hairline under it
   const pm = await p.evaluate(() => [...document.querySelectorAll('.menu__col')].map((c) => {
-    const t = c.querySelector('.menu__title'), l = c.querySelector('.line'), first = c.querySelector('.menu__links li');
-    const tr = t.getBoundingClientRect(), lr = l.getBoundingClientRect(), fr = first.getBoundingClientRect();
-    return { title: [t.textContent.trim(), getComputedStyle(t).fontSize, getComputedStyle(t).fontFamily.split(',')[0]], line: l.checkVisibility(), order: tr.bottom < lr.top && lr.bottom < fr.top };
+    const t = c.querySelector('.menu__acc'), cs = getComputedStyle(c);
+    return { title: [t.textContent.trim(), getComputedStyle(t).fontSize, getComputedStyle(t).fontFamily.split(',')[0]], shown: t.checkVisibility(),
+      line: cs.borderBottomStyle === 'solid' && parseFloat(cs.borderBottomWidth) > 0 };
   }));
-  check(pm.length === 2 && pm.every((c) => c.title[1] === '18px' && !/SangBleu|Source Serif/.test(c.title[2]) && c.line && c.order), 'phone menu: section titles 18 px sans with a hairline under them', JSON.stringify(pm));
+  check(pm.length === 2 && pm.every((c) => c.title[1] === '18px' && !/SangBleu|Source Serif/.test(c.title[2]) && c.shown && c.line), 'phone menu: a row per section, its name 18 px sans with a hairline under it', JSON.stringify(pm));
   // phone search (Figma "iPhone Search"): the bar's search and menu buttons give way to a cross that closes it
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
   await p.click('[data-search-toggle]');

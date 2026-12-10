@@ -1,0 +1,17 @@
+---
+// Visitor numbers without a cookie banner (proposal 7.4.4, 10 Dec): Plausible (plausible.io), hosted in the EU, which
+// counts the pages read without cookies and without personal data, so that no consent banner is needed; whether it
+// also counts downloads and links to other sites is set in Plausible (Site settings › Optional measurements). Off until
+// the build has PUBLIC_ANALYTICS_SCRIPT, the site's own script address from Plausible (Site settings › Site
+// installation: https://plausible.io/js/pa-….js; README, "Visitor numbers"). The snippet is Plausible's own.
+const script = import.meta.env.PUBLIC_ANALYTICS_SCRIPT as string | undefined;
+---
+{script && (
+  <>
+    <script is:inline async src={script}></script>
+    <script is:inline>
+      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+      plausible.init()
+    </script>
+  </>
+)}

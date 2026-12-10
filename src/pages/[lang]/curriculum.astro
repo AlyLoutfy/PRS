@@ -1,9 +1,10 @@
 ---
 // Lehrplan — Figma 03_Web Design / "Lehrplan" and "Phone Lehrplan": the 19 topics as cards in three columns. Each
 // card opens the enquiry about its topic (its "Anfrage" button until 9 Dec, 19:08 UTC; the link is named after it).
-// Above them (proposal A4.4, picked 10 Dec) the number of topics and a switch to a list of all of them on one screen:
-// the same cards in rows of title, format, hours and an arrow (global.css "curriculum list"); main.ts shows the switch
-// and remembers the choice.
+// Above them, once the page's script runs (filters.ts): chips with the areas of the topics (proposal 4.1.2, 10 Dec;
+// Studio: Curriculum › Topics, each topic's Area), each with its number of topics, and on the right the switch between
+// the cards and a list of all of them on one screen (A4.4): the same cards in rows of title, format, hours and an arrow
+// (global.css "curriculum list").
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Button from '../../components/Button.astro';
@@ -12,6 +13,7 @@ import EventCard from '../../components/EventCard.astro';
 import { spaceStyle } from '../../lib/space';
 import { getContent, enquiry, staticLangPaths, type Locale } from '../../i18n';
 import { courses } from '../../data/courses';
+import { COURSE_AREAS } from '../../cms/site';
 
 export function getStaticPaths() {
   return staticLangPaths();
@@ -19,30 +21,41 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 const k = c.curriculum;
+// the areas that have topics, in their order; the chips only when there are two or more
+const areas = COURSE_AREAS.map((a) => ({ key: a, label: c.ui.areas[a], n: courses.filter((x) => x.area === a).length })).filter((a) => a.n > 0);
+const [one, many] = c.ui.view.count;
 ---
 <Base lang={lang} page="curriculum" title={k.title} description={k.text}>
   <Intro label={k.label} labelTag="h1">
     <p class="intro__text">{k.text}</p>
   </Intro>
 
-  <section class="courses sp gutter" style={spaceStyle({ d: [0, 0] })} aria-label={k.label} data-courses>
-    <div class="courses__bar" hidden>
-      <p class="courses__count">{c.ui.view.count.replace('{n}', String(courses.length))}</p>
+  <section class="courses sp gutter" style={spaceStyle({ d: [0, 0] })} aria-label={k.label} data-courses data-filter>
+    <div class="courses__bar" data-courses-bar hidden>
+      {areas.length > 1 && (
+        <div class="chips" role="group" aria-label={c.ui.areas.label} data-chips hidden>
+          <button class="chip" type="button" aria-pressed="true" data-chip="">{c.ui.areas.all}<small>{courses.length}</small></button>
+          {areas.map((a) => (
+            <button class="chip" type="button" aria-pressed="false" data-chip={a.key}>{a.label}<small>{a.n}</small></button>
+          ))}
+        </div>
+      )}
       <div class="courses__view" role="group" aria-label={c.ui.view.label}>
         <button type="button" aria-pressed="true" data-view="grid">{c.ui.view.grid}</button>
         <button type="button" aria-pressed="false" data-view="list">{c.ui.view.list}</button>
       </div>
     </div>
+    <p class="sr-only" role="status" data-filter-status data-one={one} data-many={many}></p>
     <div class="cards" data-rise>
       {courses.map((course) => (
-        <article class="course card-link" id={course.id}>
+        <article class="course card-link" id={course.id} data-key={course.area}>
           <div class="course__head">
             <h2 class="h4">{course.title[lang]}</h2>
             <p class="course__meta"><span>{c.ui.format[course.format]}</span><i aria-hidden="true">|</i><span>{course.hours} {c.ui.format.hours}</span></p>
           </div>
           <p class="card__text">{course.text[lang]}</p>
-          <span class="course__go"><Icon name="arrow-right" /></span>
-          <a class="card-link__a" href={enquiry(lang, course.title[lang])} aria-label={`${c.buttons.course}: ${course.title[lang]}`}></a>
+          <span class="course__go move-on"><Icon name="arrow-right" /><Icon name="arrow-right" /></span>
+          <a class="card-link__a" href={enquiry(lang, course.title[lang], 'academy')} aria-label={`${c.buttons.course}: ${course.title[lang]}`}></a>
         </article>
       ))}
     </div>
@@ -54,6 +67,6 @@ const k = c.curriculum;
   {/* 90 px above (150 before 9 Dec) and below on desktop and iPad (below: 60 before 8 Dec, evening) */}
   <Intro label={k.enquiry.label} largeLabel space={{ d: [90, 90], p: [120, 80] }}>
     <p class="intro__text">{k.enquiry.text}</p>
-    <Button href={enquiry(lang, c.curriculum.title)} label={c.buttons.enquiry} />
+    <Button href={enquiry(lang, c.curriculum.title, 'academy')} label={c.buttons.enquiry} />
   </Intro>
 </Base>

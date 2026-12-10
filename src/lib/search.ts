@@ -1,7 +1,7 @@
 // The search index (review of 3 Dec: "basic" words found nothing): every page and section with its whole text, the
 // About cards, the Academy formats, the upcoming event, the offices, the news page and every news post (8 Dec), the
 // legal pages, the 19 curriculum topics and the people — per language. Served as /<lang>/search.json (pages/[lang]/search.json.ts) and loaded by the search
-// (main.ts) the first time it opens, so the pages stay light. `t` is the result's title, `m` the small line under
+// (scripts/search.ts) the first time it opens, so the pages stay light. `t` is the result's title, `m` the small line under
 // it, `d` the text that is searched but not shown.
 import { getContent, href, formatDate, newsHref, type Locale } from '../i18n';
 import { courses } from '../data/courses';

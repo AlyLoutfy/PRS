@@ -8,6 +8,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import EventBanner from '../components/EventBanner.astro';
 import Icon from '../components/Icon.astro';
+import Analytics from '../components/Analytics.astro';
 import { defaultLocale, getContent, href, locales, type Locale, type PageSlug } from '../i18n';
 import { withBase } from '../lib/url';
 
@@ -37,33 +38,38 @@ interface Props {
   description?: string;
   /** the grey offices band above the footer (every page since 2 Dec, 16:16 UTC) */
   offices?: boolean;
-  /** the page's largest picture, fetched first (home: the first hero slide) */
-  preload?: { srcset: string; sizes: string; media?: string }[];
+  /** the page's largest picture, fetched first (home: the first hero slide, as AVIF: a browser that cannot show it skips it) */
+  preload?: { srcset: string; sizes: string; media?: string; type?: string }[];
   /** the page's address in each language, when it is not just the page (a news post: /<lang>/news/<post>/) */
   alternates?: Record<Locale, string>;
   /** the picture shown when a link to the page is shared (default: public/og.jpg) */
   image?: string;
   /** the 404 page: served at any missing address, so it names no address of its own or in other languages */
   notFound?: boolean;
+  /** the Studio's preview of a news post (pages/[lang]/preview.astro): for no search engine, with no address of its
+      own, not counted (Analytics), and without the first visit's intro and the event */
+  preview?: boolean;
 }
-const { lang, page, title, description, offices = true, preload = [], alternates, image, notFound = false } = Astro.props;
+const { lang, page, title, description, offices = true, preload = [], alternates, image, notFound = false, preview = false } = Astro.props;
 const pageHref = (l: Locale) => alternates?.[l] ?? href(l, page);
 const c = getContent(lang);
 const fullTitle = page === '' ? `${c.meta.siteName} — ${title}` : `${title} — ${c.meta.siteName}`;
 const desc = description ?? c.meta.description;
 const site = Astro.site;
 const abs = (path: string) => (site ? new URL(path, site).href : undefined);
-// the page's own address and its other languages (not on the 404 page)
-const addressed = site && !notFound;
+// the page's own address and its other languages (not on the 404 page and the preview)
+const addressed = site && !notFound && !preview;
 ---
 <!doctype html>
 <html lang={c.htmlLang}>
   <head>
     <meta charset="utf-8" />
     {/* "js": scripts run. "motion": things move in as they come into view (not for visitors who ask for less motion);
-        main.ts confirms it with "motion-on", and if it has not within 3 s (a script that failed or is very slow),
-        "motion" goes again, so that nothing stays hidden. "m7-vertical": the second way the card rows unfold, to
-        compare (?m7=vertical; ?m7=horizontal goes back; for this tab). */}
+        motion.ts confirms it with "motion-on", and if it has not within 3 s (a script that failed or is very slow),
+        "motion" goes again, so that nothing stays hidden. "arrive": the page was reached with the soft change between
+        pages (M8), and its heading and first lines rise into place (proposal 2.4.2; global.css "motion"); it goes once
+        they have. "m7-vertical": the second way the card rows unfold, to compare (?m7=vertical; ?m7=horizontal goes
+        back; for this tab). */}
     <script is:inline>
       (function (h) {
         h.classList.add('js');
@@ -76,6 +82,11 @@ const addressed = site && !notFound;
         if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
         h.classList.add('motion');
         setTimeout(function () { if (!h.classList.contains('motion-on')) h.classList.remove('motion'); }, 3000);
+        addEventListener('pagereveal', function (e) {
+          if (!e.viewTransition) return;
+          h.classList.add('arrive');
+          setTimeout(function () { h.classList.remove('arrive'); }, 2000);
+        });
         try {
           var v = new URLSearchParams(location.search).get('m7');
           if (v) sessionStorage.setItem('prs-m7', v);
@@ -88,10 +99,10 @@ const addressed = site && !notFound;
     <meta name="description" content={desc} />
     <meta name="theme-color" content="#ffffff" />
     <meta name="format-detection" content="telephone=no" />
-    {import.meta.env.PUBLIC_NOINDEX === 'true' && <meta name="robots" content="noindex, nofollow" />}
+    {(import.meta.env.PUBLIC_NOINDEX === 'true' || preview) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/png" sizes="64x64" href={withBase('/favicon-64.png')} />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
-    {preload.map((p) => <link rel="preload" as="image" imagesrcset={p.srcset} imagesizes={p.sizes} media={p.media} fetchpriority="high" />)}
+    {preload.map((p) => <link rel="preload" as="image" imagesrcset={p.srcset} imagesizes={p.sizes} media={p.media} type={p.type} fetchpriority="high" />)}
     {licensedFonts ? (
       <>
         <link rel="preload" as="font" type="font/woff2" href={withBase('/fonts/SuisseIntl-Regular.woff2')} crossorigin />
@@ -114,32 +125,39 @@ const addressed = site && !notFound;
     {addressed && <link rel="canonical" href={abs(pageHref(lang))} />}
     {addressed && locales.map((l) => <link rel="alternate" hreflang={l} href={abs(pageHref(l))} />)}
     {addressed && <link rel="alternate" hreflang="x-default" href={abs(pageHref(defaultLocale))} />}
+    {!preview && <Analytics />}
   </head>
   <body>
-    <div class="intro-screen" data-intro aria-hidden="true" style={`--logo:url(${withBase('/brand/prs-logo-intro.png')})`}>
-      <span class="intro-screen__logo"><span class="intro-screen__a"></span><span class="intro-screen__b"></span><span class="intro-screen__word"></span></span>
-    </div>
-    <script is:inline>
-      // First visit only: skipped on later pages of the visit, with reduced motion and at anchors.
-      (function () {
-        var el = document.currentScript.previousElementSibling, seen = false;
-        try { seen = sessionStorage.getItem('prs-intro') === '1'; } catch (e) {}
-        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (seen || reduced || location.hash.length > 1) { el.remove(); return; }
-        try { sessionStorage.setItem('prs-intro', '1'); } catch (e) {}
-        document.documentElement.classList.add('is-intro');
-        el.addEventListener('animationend', function (e) {
-          if (e.target === el) { el.remove(); document.documentElement.classList.remove('is-intro'); }
-        });
-      })();
-    </script>
+    {!preview && (
+      <>
+        <div class="intro-screen" data-intro aria-hidden="true" style={`--logo:url(${withBase('/brand/prs-logo-intro.png')})`}>
+          <span class="intro-screen__logo"><span class="intro-screen__a"></span><span class="intro-screen__b"></span><span class="intro-screen__word"></span></span>
+        </div>
+        <script is:inline>
+          // First visit only: skipped on later pages of the visit, with reduced motion and at anchors.
+          (function () {
+            var el = document.currentScript.previousElementSibling, seen = false;
+            try { seen = sessionStorage.getItem('prs-intro') === '1'; } catch (e) {}
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (seen || reduced || location.hash.length > 1) { el.remove(); return; }
+            try { sessionStorage.setItem('prs-intro', '1'); } catch (e) {}
+            document.documentElement.classList.add('is-intro');
+            // the hero's first picture settles as the intro opens (global.css "hero")
+            document.documentElement.style.setProperty('--intro-wait', '2.2s');
+            el.addEventListener('animationend', function (e) {
+              if (e.target === el) { el.remove(); document.documentElement.classList.remove('is-intro'); }
+            });
+          })();
+        </script>
+      </>
+    )}
     <a class="skip-link" href="#main">{c.ui.skip}</a>
     <Header lang={lang} page={page} alternates={alternates} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer lang={lang} offices={offices} />
-    <EventBanner lang={lang} />
+    {!preview && <EventBanner lang={lang} />}
     <button class="arrow to-top" type="button" data-to-top aria-label={c.ui.toTop}><Icon name="chevron-up" /></button>
     <script>
       import '../scripts/main';

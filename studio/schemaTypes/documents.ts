@@ -207,10 +207,10 @@ export const home = defineType({
       fields: [
         ls('title', 'Title'),
         titleText('practice', 'Left card', {}, [
-          picture('image', 'Picture (optional)', {description: 'Landscape format, 610 × 433. Empty: a grey area.'}),
+          picture('image', 'Picture (optional)', {description: 'Landscape format, 610 × 433. Empty: a grey area.', describe: true}),
         ]),
         titleText('shared', 'Right card', {}, [
-          picture('image', 'Picture (optional)', {description: 'Landscape format, 610 × 433. Empty: a grey area.'}),
+          picture('image', 'Picture (optional)', {description: 'Landscape format, 610 × 433. Empty: a grey area.', describe: true}),
         ]),
       ],
     }),
@@ -418,7 +418,7 @@ export const team = defineType({
 
 const format = (name: string, title: string) =>
   titleText(name, title, {}, [
-    picture('image', 'Picture (optional)', {description: 'Landscape format, 610 × 433. Empty: a grey area.'}),
+    picture('image', 'Picture (optional)', {description: 'Landscape format, 610 × 433. Empty: a grey area.', describe: true}),
   ])
 
 export const academy = defineType({
@@ -467,6 +467,15 @@ export const academy = defineType({
   preview: {prepare: () => ({title: 'PRS Academy'})},
 })
 
+/** the areas of the curriculum's topics (the website names them in each language) */
+export const COURSE_AREAS = [
+  {title: 'Risk models', value: 'models'},
+  {title: 'Calibration', value: 'calibration'},
+  {title: 'Solvency', value: 'solvency'},
+  {title: 'Reserving', value: 'reserving'},
+  {title: 'Reinsurance', value: 'reinsurance'},
+]
+
 export const curriculum = defineType({
   name: 'curriculum',
   title: 'Curriculum',
@@ -506,6 +515,14 @@ export const curriculum = defineType({
             }),
             defineField({name: 'hours', title: 'Hours', type: 'number', validation: (r) => r.required().min(1)}),
             defineField({
+              name: 'area',
+              title: 'Area',
+              type: 'string',
+              description:
+                'The buttons above the topics on the curriculum page show the topics of one area. Without an area, the topic shows only under “All”.',
+              options: {list: COURSE_AREAS, layout: 'radio'},
+            }),
+            defineField({
               name: 'anchor',
               title: 'Anchor',
               type: 'slug',
@@ -516,10 +533,14 @@ export const curriculum = defineType({
             }),
           ],
           preview: {
-            select: {title: 'title.de', format: 'format', hours: 'hours'},
-            prepare: ({title, format: f, hours}) => ({
+            select: {title: 'title.de', format: 'format', hours: 'hours', area: 'area'},
+            prepare: ({title, format: f, hours, area}) => ({
               title,
-              subtitle: `${f === 'seminar' ? 'Seminar' : 'Workshop'} · ${hours ?? '?'} hours`,
+              subtitle: [
+                f === 'seminar' ? 'Seminar' : 'Workshop',
+                `${hours ?? '?'} hours`,
+                COURSE_AREAS.find((x) => x.value === area)?.title ?? 'no area',
+              ].join(' · '),
             }),
           },
         }),
@@ -606,7 +627,7 @@ export const event = defineType({
       description: 'e.g. “15 hours”, “5 sessions”, “In Spanish”.',
       of: [defineArrayMember({type: 'localeString'})],
     }),
-    picture('image', 'Picture (optional)', {description: 'Empty: a grey area.'}),
+    picture('image', 'Picture (optional)', {description: 'Empty: a grey area.', describe: true}),
   ],
   preview: {select: {title: 'title.de', subtitle: 'date.de'}},
 })

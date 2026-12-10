@@ -2,25 +2,29 @@
 //
 // The site never loads anything from Sanity in the visitor's browser: texts are written into the pages at build
 // time, and every picture is fetched in the sizes the design needs and saved with the site (Astro's image
-// pipeline, files under /_astro/). Publishing in the Studio starts a new build (.github/workflows/pages.yml).
+// pipeline, files under /_astro/). Publishing in the Studio starts a new build (.github/workflows/pages.yml). (Only
+// the Studio's preview of a post being written shows pictures from Sanity's CDN: scripts/preview.ts.)
 //
 // Only published content is read, without a token (the dataset is public). A failed request stops the build, so
 // a deployment never goes out with missing content; the previous one stays online.
 import { getImage } from 'astro:assets';
 import { renderPortableText, portableTextToPlain, type Block } from './portable-text';
-import { esc, safeHref } from '../lib/html';
+import { MEDIA, newsMedia, newsFileLink } from './news-html';
+import { PROJECT_ID, DATASET } from './project';
+import { safeHref } from '../lib/html';
 import { isLocale, intlLocale, type Locale } from '../i18n/config';
 
-const PROJECT_ID = 'd4iofbqd';
-const DATASET = 'production';
 const API = `https://${PROJECT_ID}.api.sanity.io/v2025-02-19/data/query/${DATASET}`;
 const DOCUMENTS = ['settings', 'home', 'expertise', 'about', 'team', 'academy', 'curriculum', 'contact', 'legal', 'event', 'testimonials', 'clients', 'offices'] as const;
 
 type Localized<T = string> = Record<Locale, T>;
 
 /* ------------------------------------------------------------------------------------------- output types */
-/** a picture in the sizes the design uses: `srcset` for <img>/<source>, `src` the largest file */
-export interface Img { src: string; srcset: string; width: number; height: number; tone: string }
+/**
+ * a picture in the sizes the design uses: `srcset` (WebP) for <img>/<source>, `src` its largest file, `avif` the same
+ * sizes as AVIF (empty for the clients' logos); components/Picture.astro offers both
+ */
+export interface Img { src: string; srcset: string; avif: string; width: number; height: number; tone: string }
 /** hero picture: the design's crop for desktop, iPad and phone */
 export interface HeroImg { desktop: Img; ipad: Img; phone: Img }
 export const SLIDE_LINKS = ['academy', 'expertise', 'about', 'team', 'curriculum', 'contact'] as const;
@@ -40,7 +44,7 @@ export interface Copy {
   event: {
     /** switched on in the Studio and not over yet */
     show: boolean;
-    /** when it ends (ISO): from then on the browser hides it (main.ts) until the next build leaves it out */
+    /** when it ends (ISO): from then on the browser hides it (event.ts) until the next build leaves it out */
     end?: string;
     label: string;
     date: string;
@@ -51,6 +55,8 @@ export interface Copy {
     text: string;
     meta: string[];
     image?: Img;
+    /** what the picture shows (altOf) */
+    alt: string;
   };
   home: {
     title: string;
@@ -61,7 +67,7 @@ export interface Copy {
     services: { title: string; label: string; text: string };
     method: { title: string; text: string; alt: string; image: PhotoImg };
     trio: { key: 'models' | 'products' | 'standards'; title: string; text: string }[];
-    approach: { title: string; practice: { title: string; text: string; image?: Img }; shared: { title: string; text: string; image?: Img } };
+    approach: { title: string; practice: { title: string; text: string; image?: Img; alt: string }; shared: { title: string; text: string; image?: Img; alt: string } };
     audience: { title: string; text: string; alt: string; image: PhotoImg };
     clients: { title: string };
   };
@@ -84,7 +90,7 @@ export interface Copy {
     intro: { label: string; text: string };
     stats: { value: number; suffix: string; label: string }[];
     offer: string;
-    formats: { key: 'workshop' | 'seminar'; title: string; text: string; image?: Img }[];
+    formats: { key: 'workshop' | 'seminar'; title: string; text: string; image?: Img; alt: string }[];
     curriculum: { title: string; text: string };
     enquiry: { label: string; text: string };
   };
@@ -97,7 +103,11 @@ export interface Copy {
 
 export type CountryKey = 'ch' | 'si' | 'mx' | 'pe' | 'ec';
 export interface Person { name: string; title: Localized; country: CountryKey; photo?: Img; email: string; linkedin?: string }
-export interface Course { id: string; format: 'workshop' | 'seminar'; hours: number; title: Localized; text: Localized }
+/** the areas the curriculum's topics are grouped in, for the chips above them (Studio: Curriculum › Topic › Area; the
+ *  names are the site's, src/i18n: ui.areas) */
+export const COURSE_AREAS = ['models', 'calibration', 'solvency', 'reserving', 'reinsurance'] as const;
+export type CourseArea = (typeof COURSE_AREAS)[number];
+export interface Course { id: string; format: 'workshop' | 'seminar'; hours: number; area?: CourseArea; title: Localized; text: Localized }
 export interface Office { name: Localized; address?: string[]; country?: Localized; phone?: string }
 export interface Client { name: string; logo: Img; scale: number }
 
@@ -163,7 +173,7 @@ function localize(v: any, lang: Locale): any {
 const each = <T = string>(v: any): Localized<T> => ({ de: localize(v, 'de'), en: localize(v, 'en'), es: localize(v, 'es') });
 
 /* --------------------------------------------------------------------------------------------- pictures */
-interface Spec { aspect?: number; widths: number[]; quality: number; fit?: 'height'; /** colour under transparent parts (hex without #) */ bg?: string }
+interface Spec { aspect?: number; widths: number[]; /** WebP's (AVIF: avifQuality) */ quality: number; fit?: 'height'; /** colour under transparent parts (hex without #) */ bg?: string }
 const HERO = {
   desktop: { aspect: 1440 / 650, widths: [960, 1520], quality: 78 },
   ipad: { aspect: 834 / 650, widths: [834, 1520], quality: 78 },
@@ -179,6 +189,23 @@ const CARD_WIDE = { aspect: 397 / 281, widths: [610, 1220], quality: 80 } satisf
 // team photos: the cut-out portraits of the Figma file on its light grey (3 Dec)
 const PORTRAIT = { aspect: 1, widths: [360, 720], quality: 80, bg: 'f2f2f2' } satisfies Spec;
 const LOGO = { widths: [96], quality: 100, fit: 'height' } satisfies Spec;
+
+/**
+ * What a picture shows, for screen readers (Studio: its description, proposal 7.3.4): in the page's language (a news
+ * post's pictures: in the post's), or nothing when it only decorates or has no description, so that screen readers
+ * pass over it.
+ */
+function altOf(img: Doc | undefined, lang?: Locale): string {
+  if (!img || img.decorative) return '';
+  const alt = lang ? localize(img.alt, lang) : img.alt;
+  return typeof alt === 'string' ? alt.trim() : '';
+}
+
+/**
+ * AVIF looks the same as WebP at a quality about 22 lower (the site's pictures compared side by side, 10 Dec; encoder
+ * settings: astro.config.mjs), and is then much lighter (README, "Pictures").
+ */
+const avifQuality = (webp: number) => webp - 22;
 
 /**
  * The area of the source picture to show at the given aspect ratio: the editor's crop, narrowed to the aspect ratio
@@ -205,7 +232,7 @@ async function render(img: Doc | undefined, assets: Map<string, Asset>, spec: Sp
   if (!asset) return undefined;
   const { width: W, height: H } = asset.metadata.dimensions;
   const tone = spec.bg ? `#${spec.bg}` : asset.metadata.palette?.dominant?.background ?? '#ebebea';
-  const files: { url: string; w: number; h: number }[] = [];
+  const files: { url: string; avif?: string; w: number; h: number }[] = [];
   for (const target of spec.widths) {
     let w: number, h: number, params: string;
     if (spec.fit === 'height') {
@@ -220,12 +247,16 @@ async function render(img: Doc | undefined, assets: Map<string, Asset>, spec: Sp
       h = Math.round(w / aspect);
       params = `rect=${l},${t},${rw},${rh}&w=${w}&h=${h}&fit=crop&fm=jpg&q=92${spec.bg ? `&bg=${spec.bg}` : ''}`;
     }
-    const out = await getImage({ src: `${asset.url}?${params}`, width: w, height: h, format: 'webp', quality: spec.quality });
-    files.push({ url: out.src, w, h });
+    const src = `${asset.url}?${params}`;
+    const webp = await getImage({ src, width: w, height: h, format: 'webp', quality: spec.quality });
+    // the logos are small, and drawn: WebP only
+    const avif = spec.fit === 'height' ? undefined : await getImage({ src, width: w, height: h, format: 'avif', quality: avifQuality(spec.quality) });
+    files.push({ url: webp.src, avif: avif?.src, w, h });
   }
   const big = files[files.length - 1];
-  const srcset = spec.fit === 'height' ? big.url : files.map((f) => `${f.url} ${f.w}w`).join(', ');
-  return { src: big.url, srcset, width: big.w, height: big.h, tone };
+  if (spec.fit === 'height') return { src: big.url, srcset: big.url, avif: '', width: big.w, height: big.h, tone };
+  const set = (url: (f: (typeof files)[number]) => string | undefined) => files.map((f) => `${url(f)} ${f.w}w`).join(', ');
+  return { src: big.url, srcset: set((f) => f.url), avif: set((f) => f.avif), width: big.w, height: big.h, tone };
 }
 
 /** hero picture: the slide's own iPad and phone crops, or else the desktop picture re-framed around its focus point */
@@ -294,7 +325,7 @@ async function build(): Promise<Site> {
   const logos = await Promise.all((d.clients.items ?? []).map((c: Doc) => render(c.logo, assets, LOGO)));
 
   // The event leaves the site when it ends: a build after its end leaves it out, and until then the browser hides it
-  // from that moment on (main.ts; the site is built again every night, .github/workflows/pages.yml). To look at an
+  // from that moment on (event.ts; the site is built again every night, .github/workflows/pages.yml). To look at an
   // event that has ended, build with SHOW_ENDED_EVENT=1.
   const keepEnded = import.meta.env.SHOW_ENDED_EVENT === '1';
   const eventEnd = Date.parse(d.event.end ?? '');
@@ -327,6 +358,7 @@ async function build(): Promise<Site> {
         text: L(d.event.text),
         meta: L(d.event.meta ?? []),
         image: eventImg,
+        alt: altOf(d.event.image, lang),
       },
       home: {
         title: L(h.title),
@@ -341,8 +373,8 @@ async function build(): Promise<Site> {
         trio: (['models', 'products', 'standards'] as const).map((key) => ({ key, title: L(h.trio?.[key]?.title), text: L(h.trio?.[key]?.text) })),
         approach: {
           title: L(h.approach?.title),
-          practice: { title: L(h.approach?.practice?.title), text: L(h.approach?.practice?.text), image: practiceImg },
-          shared: { title: L(h.approach?.shared?.title), text: L(h.approach?.shared?.text), image: sharedImg },
+          practice: { title: L(h.approach?.practice?.title), text: L(h.approach?.practice?.text), image: practiceImg, alt: altOf(h.approach?.practice?.image, lang) },
+          shared: { title: L(h.approach?.shared?.title), text: L(h.approach?.shared?.text), image: sharedImg, alt: altOf(h.approach?.shared?.image, lang) },
         },
         audience: { title: L(h.audience?.title), text: L(h.audience?.text), alt: L(h.audience?.alt), image: audience },
         clients: L(h.clients),
@@ -382,8 +414,8 @@ async function build(): Promise<Site> {
         stats: (d.academy.stats ?? []).map((s: Doc) => ({ value: s.value, suffix: s.suffix ?? '', label: L(s.label) })),
         offer: L(d.academy.offer),
         formats: [
-          { key: 'workshop' as const, title: L(d.academy.formats?.workshop?.title), text: L(d.academy.formats?.workshop?.text), image: workshopImg },
-          { key: 'seminar' as const, title: L(d.academy.formats?.seminar?.title), text: L(d.academy.formats?.seminar?.text), image: seminarImg },
+          { key: 'workshop' as const, title: L(d.academy.formats?.workshop?.title), text: L(d.academy.formats?.workshop?.text), image: workshopImg, alt: altOf(d.academy.formats?.workshop?.image, lang) },
+          { key: 'seminar' as const, title: L(d.academy.formats?.seminar?.title), text: L(d.academy.formats?.seminar?.text), image: seminarImg, alt: altOf(d.academy.formats?.seminar?.image, lang) },
         ],
         curriculum: L(d.academy.curriculum),
         enquiry: L(d.academy.enquiry),
@@ -414,7 +446,7 @@ async function build(): Promise<Site> {
       email: m.email || d.settings.email, linkedin: safeHref(m.linkedin),
     })),
     courses: (d.curriculum.courses ?? []).map((k: Doc) => ({
-      id: k.anchor?.current || k._key, format: k.format, hours: k.hours, title: each(k.title), text: each(k.text),
+      id: k.anchor?.current || k._key, format: k.format, hours: k.hours, area: oneOf(COURSE_AREAS, k.area), title: each(k.title), text: each(k.text),
     })),
     offices: (d.offices.items ?? []).map((o: Doc) => ({
       name: each(o.name), address: o.address?.length ? o.address : undefined, country: o.country ? each(o.country) : undefined, phone: o.phone || undefined,
@@ -434,6 +466,9 @@ export const loadSite = (): Promise<Site> => (site ??= build());
 
 export const NEWS_CATEGORIES = ['news', 'interviews', 'publications', 'workshops'] as const;
 export type NewsCategory = (typeof NEWS_CATEGORIES)[number];
+/** the topics the news page's chips show (Studio: News post › Topic; the names are the site's, src/i18n: news.topics) */
+export const NEWS_TOPICS = ['company', 'projects', 'research'] as const;
+export type NewsTopic = (typeof NEWS_TOPICS)[number];
 export interface NewsPost {
   slug: string;
   title: string;
@@ -442,8 +477,11 @@ export interface NewsPost {
   author?: string;
   lang: Locale;
   categories: NewsCategory[];
+  topic?: NewsTopic;
   /** main picture, 397 × 281 (the tiles of the news page and under a post); none: the grey placeholder */
   image?: Img;
+  /** what it shows (altOf) */
+  imageAlt: string;
   /** the text as HTML: paragraphs, lists, subheadings and files (the text column of the post page) */
   html: string;
   /** the pictures (a gallery's one below the other) and videos as HTML, in their order: below the text (Figma
@@ -473,54 +511,24 @@ function naturalSpec(img: Doc, asset: Asset): Spec {
   return { aspect: w / h, widths, quality: 82 };
 }
 
-const YOUTUBE = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{6,})/;
-
-/** what goes below a post's text: pictures, galleries and videos */
-const MEDIA = new Set(['image', 'gallery', 'video']);
-
-/** a post's pictures (a gallery's one below the other) and videos as HTML, in their order (global.css, "news") */
-function newsMedia(blocks: Doc[], rendered: Map<Doc, Img>): string {
-  const figure = (img: Doc) => {
-    const r = rendered.get(img);
-    if (!r) return '';
-    const alt = esc(img.alt ?? '');
-    const caption = img.caption ? `<figcaption class="b6">${esc(img.caption)}</figcaption>` : '';
-    return `<figure class="news-photo"><span class="news-photo__pic" style="--tone:${r.tone};aspect-ratio:${r.width} / ${r.height};max-width:min(${Math.min(r.width, 610)}px, calc(85svh * ${(r.width / r.height).toFixed(4)}))"><img src="${r.src}" srcset="${r.srcset}" sizes="(min-width: 700px) 610px, calc(100vw - 40px)" width="${r.width}" height="${r.height}" alt="${alt}" loading="lazy" decoding="async" /></span>${caption}</figure>`;
-  };
-  return blocks
-    .map((b) => {
-      if (b._type === 'image') return figure(b);
-      if (b._type === 'gallery') return ((b.images ?? []) as Doc[]).map(figure).join('');
-      if (b._type === 'video') {
-        const id = String(b.url ?? '').match(YOUTUBE)?.[1];
-        if (!id) return '';
-        const title = esc(b.title || 'YouTube');
-        return `<div class="news-video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${title}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
-      }
-      return '';
-    })
-    .join('');
-}
-
 /** the files to download, in the text (global.css, "news") */
 function newsFiles(lang: Locale, files: Map<string, FileAsset>) {
   return (b: Block): string | undefined => {
     if (b._type !== 'download') return undefined;
     const f = files.get((b as Doc).file?.asset?._ref);
     if (!f) return '';
-    const label = esc((b as Doc).title || f.originalFilename || 'Download');
     const size = f.size ? ` (${f.extension?.toUpperCase() ?? ''}${f.extension ? ', ' : ''}${(f.size / 1e6).toLocaleString(intlLocale[lang], { maximumFractionDigits: 1 })} MB)` : '';
-    // the file is on Sanity's CDN, another site, where browsers ignore the download attribute: a bare ?dl= makes the CDN
-    // send it as a download under its original name (a name given there would reach the browser still URL-encoded)
-    return `<p class="news-file"><a href="${esc(`${f.url}?dl=`)}" download>${label}</a><span class="news-file__meta">${esc(size)}</span></p>`;
+    return newsFileLink(f.url, (b as Doc).title || f.originalFilename || 'Download', size);
   };
 }
 
 interface FileAsset { _id: string; url: string; originalFilename?: string; size?: number; extension?: string }
 
 async function buildNews(): Promise<News> {
+  // A post dated in the future stays off the site until then (proposal 7.4.2): the first build after its date takes
+  // it in, and .github/workflows/news-schedule.yml starts one within the hour after it.
   const [docs, pageDoc] = await Promise.all([
-    query<Doc[]>('*[_type == "news" && defined(slug.current) && defined(date)] | order(date desc)'),
+    query<Doc[]>('*[_type == "news" && defined(slug.current) && dateTime(date) <= dateTime(now())] | order(date desc)'),
     query<Doc | null>('*[_id == "newsPage"][0]'),
   ]);
   if (!pageDoc) throw new Error('Not published in Sanity yet: newsPage (Studio: "News page")');
@@ -552,9 +560,14 @@ async function buildNews(): Promise<News> {
       author: d.author || undefined,
       lang,
       categories: ((d.categories ?? []) as string[]).filter((c): c is NewsCategory => (NEWS_CATEGORIES as readonly string[]).includes(c)),
+      topic: oneOf(NEWS_TOPICS, d.topic),
       image: await render(d.mainImage, assets, CARD),
+      imageAlt: altOf(d.mainImage),
       html: renderPortableText(body.filter((b) => !MEDIA.has(b._type)) as Block[], { custom: newsFiles(lang, files) }),
-      media: newsMedia(body.filter((b) => MEDIA.has(b._type)), rendered),
+      media: newsMedia(body.filter((b) => MEDIA.has(b._type)), (img) => {
+        const r = rendered.get(img);
+        return r && { ...r, alt: altOf(img) };
+      }),
       text,
     });
   }

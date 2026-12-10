@@ -57,8 +57,9 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   await p.waitForTimeout(600);
   await Promise.all([p.waitForURL('**/expertise/#academy'), p.locator('.menu a', { hasText: /^PRS Academy$/ }).click()]);
   await p.waitForTimeout(2200); // the page scrolls there smoothly
-  const land = await p.evaluate(() => ({ top: Math.round(document.getElementById('academy').getBoundingClientRect().top), label: document.querySelector('#academy .intro__label').textContent.trim() }));
-  check(Math.abs(land.top) <= 2 && land.label === 'PRS Academy', 'menu: lands on the Academy section of the Expertise page', JSON.stringify(land));
+  // just below the bar, which stays at the top of the window (10 Dec)
+  const land = await p.evaluate(() => ({ top: Math.round(document.getElementById('academy').getBoundingClientRect().top), bar: Math.round(document.querySelector('.bar').getBoundingClientRect().bottom), label: document.querySelector('#academy .intro__label').textContent.trim() }));
+  check(land.bar === 50 && Math.abs(land.top - land.bar) <= 2 && land.label === 'PRS Academy', 'menu: lands on the Academy section of the Expertise page, just below the bar', JSON.stringify(land));
   await ctx.close();
 
   // 4. phone offices band and footer as "Phone Kontakt" (832:5041) and "Phone Footer" (832:5074), 4 Dec, 20:25 UTC: office

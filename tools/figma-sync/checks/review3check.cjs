@@ -1,6 +1,6 @@
-// Review of 3 Dec: hero (calmer change, stops on hover, swipe on touch screens), contact form button (grey until
-// the * fields are filled), search (basic words), the event at the end of the home page, team photos (grey square
-// without a photo), hyphenation, painting captions on touch screens.
+// Review of 3 Dec: hero (calmer change, as on swissre.com/institute since 10 Dec; stops on hover, swipe on touch
+// screens), contact form button (grey until the * fields are filled), search (basic words), the event at the end of
+// the home page, team photos (grey square without a photo), hyphenation, painting captions on touch screens.
 // usage: node review3check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
 const base = process.argv[2];
@@ -16,14 +16,30 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   let p = await ctx.newPage();
   await p.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
-  const fade = await p.evaluate(() => getComputedStyle(document.querySelector('.hero__slide')).transitionDuration);
-  check(fade.startsWith('1.8s'), 'hero: calmer cross-fade', fade);
   await p.mouse.move(700, 300);
   await p.waitForTimeout(9000);
   check(await active(p) === 0, 'hero: no change while the mouse is over it (9 s)', `slide ${await active(p)}`);
   await p.mouse.move(700, 850);
   await p.waitForTimeout(8600);
   check(await active(p) === 1, 'hero: goes on 8 s after the mouse leaves', `slide ${await active(p)}`);
+  // as on swissre.com/institute (10 Dec): the new picture fades in over the old one (1.25 s), then its title rises as
+  // one block and its text follows (proposal 1.2.1)
+  const text = () => p.evaluate(() => {
+    const s = document.querySelector('.hero__slide.is-active');
+    return [s.querySelector('.hero__title'), s.querySelector('.hero__sub')].map((el) => +(+getComputedStyle(el).opacity).toFixed(2));
+  });
+  const fade = await p.evaluate(() => {
+    const a = document.querySelector('.hero__slide.is-active').getAnimations().find((x) => x.effect.getKeyframes().some((k) => 'opacity' in k));
+    return { duration: a?.effect.getTiming().duration, state: a?.playState, under: document.querySelectorAll('.hero__slide.is-leaving').length };
+  });
+  const during = await text();
+  await p.waitForTimeout(700);
+  const title = await text();
+  await p.waitForTimeout(2500);
+  const both = await text();
+  check(fade.duration === 1250 && fade.state === 'running' && fade.under === 1, 'hero: the new picture fades in over the old one (1.25 s)', JSON.stringify(fade));
+  check(during[0] === 0 && title[0] === 1 && title[1] < 0.2 && both[1] === 1, 'hero: then the title arrives, and its text after it',
+    JSON.stringify({ during, title, both }));
   await ctx.close();
 
   // hero: swipe on a phone

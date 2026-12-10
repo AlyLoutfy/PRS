@@ -1,10 +1,12 @@
-// Motion (proposals M1, M3, M4, M6, M7 with its vertical variant, M8 and the drawings of A3; picked 10 Dec).
+// Motion (proposals M1, M4, M6, M7 with its vertical variant, M8 and the drawings of A3; picked 10 Dec; the figures of
+// 3.1.1, second round).
 // - whatever moves ends where the page shows it without motion: each page below is scrolled through with motion, with
 //   reduced motion, without JavaScript and with M7's vertical variant (?m7=vertical), at 1440 and 390 px; then no
-//   card, line, text or drawing may be left hidden, scaled, clipped or moved, no figure left rolling, and no script
-//   may fail;
+//   card, line, text or drawing may be left hidden, scaled, clipped or moved, no figure short of its value, and no
+//   script may fail;
 // - before they come on screen the cards wait (M1: hidden; M7: the line not drawn yet, the texts hidden);
-// - the figures (M3) roll while a screen reader reads the plain figure, and are plain text again once still;
+// - the figures (3.1.1) wait at their start, then count up while their hairlines draw, and count again when pointed
+//   at; screen readers read the plain figure all along;
 // - a card lifts 4 px when pointed at and when reached with the keyboard (M4);
 // - the desktop drop-down's links arrive one after another (M6);
 // - the drawings of "So arbeiten wir" (A3) draw themselves once on screen, and their dot moves only while on screen;
@@ -37,7 +39,11 @@ const leftovers = (p) => p.evaluate(() => {
     if (cs.clipPath !== 'none' && !cs.clipPath.includes('-100vw')) out.push(`clipped ${name(el)} ${cs.clipPath}`);
     if (cs.translate !== 'none' && cs.translate !== '0px') out.push(`moved ${name(el)} ${cs.translate}`);
   });
-  if (document.querySelector('.roll')) out.push('a figure still rolling');
+  document.querySelectorAll('.stat__num').forEach((n) => {
+    if (n.querySelector('[data-count]')?.textContent !== n.querySelector('.sr-only')?.textContent) out.push(`a figure not counted up: ${n.textContent}`);
+    const line = getComputedStyle(n.parentElement.querySelector('.stat__line')).scale;
+    if (line !== 'none' && line !== '1' && line !== '1 1') out.push(`a figure's hairline not drawn ${line}`);
+  });
   document.querySelectorAll('.cyl path').forEach((el) => { if (parseFloat(getComputedStyle(el).strokeDashoffset) > 0.001) out.push('a drawing not drawn'); });
   return out;
 });
@@ -87,21 +93,35 @@ const leftovers = (p) => p.evaluate(() => {
     check(wait.line === '0 1' && wait.title === '0', 'M7: below the screen, a card waits with its line not drawn and its title hidden', JSON.stringify(wait));
     check(wait.rise === '0', 'M1: below the screen, a news card waits hidden', JSON.stringify(wait));
 
-    // M3: the plain figures as the page has them, for the screen reader while they roll and once still
+    // 3.1.1: the figures as the page has them, for screen readers all along; the part that counts is hidden from them,
+    // waits at its start (0, or the hundred below a year) with its hairline not drawn, then counts up to the figure
     const plain = await p.evaluate(async () => {
       const doc = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
-      return [...doc.querySelectorAll('.stat__num')].map((n) => n.textContent);
+      return [...doc.querySelectorAll('.stat__num [data-count]')].map((n) => n.textContent);
     });
-    const before = await p.evaluate(() => [...document.querySelectorAll('.stat__num')].map((n) => ({
-      read: n.querySelector('.sr-only')?.textContent, hidden: n.querySelector('.roll')?.getAttribute('aria-hidden'), digits: n.querySelectorAll('.roll__col').length,
+    const figs = () => p.evaluate(() => [...document.querySelectorAll('.stat__num')].map((n) => ({
+      read: n.querySelector('.sr-only')?.textContent, hidden: n.querySelector('[data-count]')?.getAttribute('aria-hidden'),
+      shown: n.querySelector('[data-count]')?.textContent, from: n.querySelector('[data-count]')?.dataset.from,
+      line: getComputedStyle(n.parentElement.querySelector('.stat__line')).scale,
     })));
-    check(plain.length > 0 && before.every((x, i) => x.read === plain[i] && x.hidden === 'true' && x.digits > 0),
-      'M3: each figure rolls in a part hidden from screen readers, which read the plain figure', JSON.stringify({ plain, before }));
-    await p.evaluate(() => document.querySelector('[data-roll]').scrollIntoView({ block: 'center', behavior: 'instant' }));
-    const digits = Math.max(...before.map((x) => x.digits));
-    await p.waitForTimeout(1300 + 90 * digits + 400);
-    const after = await p.evaluate(() => [...document.querySelectorAll('.stat__num')].map((n) => [n.textContent, n.children.length]));
-    check(after.every(([t, kids], i) => t === plain[i] && kids === 0), 'M3: once still, the figures are plain text again', JSON.stringify(after));
+    const digits = (s) => Number(String(s).replace(/\D/g, ''));
+    const before = await figs();
+    check(plain.length === 3 && before.every((x, i) => x.read === plain[i] && x.hidden === 'true' && digits(x.shown) === Number(x.from) && x.line === '0 1'),
+      '3.1.1: below the screen, each figure waits at its start with its hairline not drawn; screen readers read the figure', JSON.stringify({ plain, before }));
+    await p.evaluate(() => document.querySelector('[data-figures]').scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await p.waitForTimeout(500);
+    const mid = await figs();
+    await p.waitForTimeout(1300 + 2 * 140 + 1000);
+    const after = await figs();
+    check(mid.every((x, i) => digits(x.shown) >= Number(x.from) && digits(x.shown) < digits(plain[i])) && after.every((x, i) => x.shown === plain[i] && x.read === plain[i] && ['1', '1 1'].includes(x.line)),
+      '3.1.1: on screen, the figures count up to the figure while their hairlines draw', JSON.stringify({ mid: mid.map((x) => x.shown), after: after.map((x) => [x.shown, x.line]) }));
+    // pointed at, a figure counts again
+    await p.hover('.stat:nth-child(2) .stat__num');
+    await p.waitForTimeout(250);
+    const again = (await figs())[1].shown;
+    await p.waitForTimeout(1500);
+    const done = (await figs())[1].shown;
+    check(digits(again) < digits(plain[1]) && done === plain[1], '3.1.1: pointed at, a figure counts again', JSON.stringify({ again, done }));
 
     // M4: pointed at and reached with the keyboard
     const lift = () => p.evaluate(() => {

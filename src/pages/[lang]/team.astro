@@ -1,14 +1,17 @@
 ---
 // Team — Figma 03_Web Design / "Team" and "Phone Team". The order of the people is random on every load, so
-// no one is listed first (no hierarchy). Pictures load as they are: no zoom or fade. Beside the name, on the right:
-// the LinkedIn logo; below it the title, the country and an envelope (e-mail) (Figma "Team Member", 9 Dec, 23:47 UTC).
+// no one is listed first (no hierarchy). The portraits settle as they come into view, as every picture of the site
+// (pictures.ts). Beside the name, on the right: the LinkedIn logo; below it the title, the country and an envelope
+// (e-mail) (Figma "Team Member", 9 Dec, 23:47 UTC).
 // Above the portraits (Figma "Filter" and "Filter Container", 8 Dec): "Filter ▾" opens three choices — random order
 // (the default, shuffled again when chosen again), A–Z by surname, and by country (in the order of the Figma frame,
-// then A–Z). The choices are icons; their names are for screen readers and tooltips. Without JavaScript the filter
-// is not shown and the people keep the Studio's order.
+// then A–Z); the portraits glide to their new places (proposal 4.4.5, 10 Dec; filters.ts). The choices are icons;
+// their names are for screen readers and tooltips. Without JavaScript the filter is not shown and the people keep
+// the Studio's order.
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Icon from '../../components/Icon.astro';
+import Picture from '../../components/Picture.astro';
 import { spaceStyle } from '../../lib/space';
 import { getContent, staticLangPaths, type Locale } from '../../i18n';
 import { team, personTitle, COMPANY_LINKEDIN, COUNTRY_ORDER, sortName } from '../../data/team';
@@ -41,7 +44,7 @@ const choices = [
         <span class="team-filter__label">{t.filter}</span>
         <svg class="team-filter__chevron" viewBox="0 0 13 8" width="13" height="8" aria-hidden="true"><path d="M11.8 1.2 6.5 6.5 1.2 1.2" /></svg>
       </button>
-      <fieldset class="team-filter__panel" id="team-order" hidden>
+      <fieldset class="team-filter__panel" id="team-order" data-team-order hidden>
         <legend class="sr-only">{t.order}</legend>
         {choices.map((o) => (
           <label class="team-filter__choice" title={o.label}>
@@ -65,14 +68,11 @@ const choices = [
     <ul class="team__grid" data-team-grid>
       {team.map((p) => (
         <li class="member" data-name={sortName(p.name)} data-country={countryRank(p.country)}>
-          <div class="member__photo">
+          <div class="member__photo" data-settle={p.photo ? '' : undefined}>
             {p.photo ? (
-              <img
-                src={p.photo.src}
-                srcset={p.photo.srcset}
+              <Picture
+                img={p.photo}
                 sizes="(min-width: 1440px) 314px, (min-width: 1100px) 22vw, (min-width: 640px) 45vw, 100vw"
-                width={p.photo.width}
-                height={p.photo.height}
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -94,49 +94,16 @@ const choices = [
       ))}
     </ul>
     <script is:inline>
-      // New random order on every load (Fisher–Yates), before the grid is painted; then the filter: A–Z by surname,
-      // by country (then A–Z), or random again.
+      // a new random order on every load (Fisher–Yates), before the grid is painted; the filter is in filters.ts
       (function () {
         var grid = document.querySelector('[data-team-grid]');
         if (!grid) return;
-        var items = Array.prototype.slice.call(grid.children);
-        var lang = document.documentElement.lang;
-        var place = function (list) { list.forEach(function (el) { grid.appendChild(el); }); };
-        var byName = function (a, b) { return a.dataset.name.localeCompare(b.dataset.name, lang, { sensitivity: 'base' }); };
-        var shuffle = function () {
-          var list = items.slice();
-          for (var i = list.length - 1; i > 0; i--) {
-            var j = Math.floor(Math.random() * (i + 1));
-            var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
-          }
-          place(list);
-        };
-        var order = function (mode) {
-          if (mode === 'az') place(items.slice().sort(byName));
-          else if (mode === 'country') place(items.slice().sort(function (a, b) { return a.dataset.country - b.dataset.country || byName(a, b); }));
-          else shuffle();
-        };
-        shuffle();
-
-        var filter = document.querySelector('[data-team-filter]');
-        if (!filter) return;
-        var toggle = filter.querySelector('[data-team-filter-toggle]');
-        var panel = document.getElementById(toggle.getAttribute('aria-controls'));
-        var mode = 'random';
-        filter.hidden = false;
-        toggle.addEventListener('click', function () {
-          var open = toggle.getAttribute('aria-expanded') !== 'true';
-          toggle.setAttribute('aria-expanded', String(open));
-          panel.hidden = !open;
-        });
-        // a click on the choice that is already ticked changes nothing, except "random": a new order
-        panel.addEventListener('click', function (e) {
-          if (e.target.name === 'team-order' && e.target.value === mode && mode === 'random') shuffle();
-        });
-        panel.addEventListener('change', function (e) {
-          mode = e.target.value;
-          order(mode);
-        });
+        var list = Array.prototype.slice.call(grid.children);
+        for (var i = list.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+        }
+        list.forEach(function (el) { grid.appendChild(el); });
       })();
     </script>
   </section>

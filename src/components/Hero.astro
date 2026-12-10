@@ -5,6 +5,8 @@
 // "Wechselnde Bilder"; the iPad and phone crops are the slide's own or follow the desktop photo's focus point).
 // Since 4 Dec the text of each slide can lead to a page (Sanity «Text führt zu»: 1 PRS Academy, 2 Expertise,
 // 3 Über uns): title and subtitle form one link (4 Dec, evening: cleaner than the title alone).
+// The title sits in a frame it rises from, all its lines at once (proposal 1.2.1, 10 Dec; hero.ts).
+import Picture from './Picture.astro';
 import { getContent, href, type Locale } from '../i18n';
 
 interface Props { lang: Locale }
@@ -28,23 +30,20 @@ const slides = c.home.slides;
         aria-hidden={i === 0 ? undefined : 'true'}
         style={`background:${img.desktop.tone}`}
       >
-        <picture>
-          <source media="(max-width: 639px)" srcset={img.phone.srcset} sizes="100vw" />
-          <source media="(max-width: 1099px)" srcset={img.ipad.srcset} sizes="100vw" />
-          <img
-            src={img.desktop.src}
-            srcset={img.desktop.srcset}
-            sizes="100vw"
-            alt=""
-            width={img.desktop.width}
-            height={img.desktop.height}
-            loading="eager"
-            fetchpriority={i === 0 ? 'high' : 'low'}
-            decoding="async"
-          />
-        </picture>
+        <Picture
+          img={img.desktop}
+          sizes="100vw"
+          art={[
+            { media: '(max-width: 639px)', img: img.phone, sizes: '100vw' },
+            { media: '(max-width: 1099px)', img: img.ipad, sizes: '100vw' },
+          ]}
+          alt=""
+          loading="eager"
+          fetchpriority={i === 0 ? 'high' : 'low'}
+          decoding="async"
+        />
         <Text class="hero__text" href={s.link ? href(lang, s.link) : undefined}>
-          <Title class="h1 hero__title">{s.title}</Title>
+          <div class="hero__rise"><Title class="h1 hero__title">{s.title}</Title></div>
           <p class="b2 hero__sub">{s.sub}</p>
         </Text>
       </div>

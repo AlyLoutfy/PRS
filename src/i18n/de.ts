@@ -39,6 +39,9 @@ const de = {
     /** quotation marks around a search term */
     quotes: ['«', '»'],
     groups: { pages: 'Seiten', news: 'Aktuelles', courses: 'Lehrplan', people: 'Team' },
+    searchSuggest: 'Vorschläge',
+    /** the search's keys, shown to mouse and trackpad users: ↑↓ move, ↵ open, Esc close */
+    searchKeys: ['auswählen', 'öffnen', 'schliessen'],
     prev: 'Zurück',
     next: 'Weiter',
     slide: 'Bild',
@@ -49,7 +52,11 @@ const de = {
     countries: { ch: 'Schweiz', si: 'Slowenien', mx: 'Mexiko', pe: 'Peru', ec: 'Ecuador' },
     format: { workshop: 'Workshop', seminar: 'Seminar', hours: 'Stunden' },
     /** the curriculum's switch between cards and a list (proposal A4.4, 10 Dec): the number of topics ({n}) */
-    view: { label: 'Ansicht', grid: 'Kacheln', list: 'Liste', count: '{n} Themen' },
+    view: { label: 'Ansicht', grid: 'Kacheln', list: 'Liste', count: ['1 Thema', '{n} Themen'] },
+    /** the chips above the curriculum's topics (proposal 4.1.2, 10 Dec): the areas (src/cms/site.ts, COURSE_AREAS) */
+    areas: { label: 'Nach Bereich filtern', all: 'Alle', models: 'Risikomodelle', calibration: 'Kalibrierung', solvency: 'Solvenz', reserving: 'Reservierung', reinsurance: 'Rückversicherung' },
+    /** the map beside the enquiry form, and the credit its drawing needs */
+    map: { open: 'In Google Maps öffnen', credit: 'OpenStreetMap-Mitwirkende' },
     figure: 'Abb.',
     flow: ['Daten', 'Modell', 'Produkt', 'Bericht'],
     band: ['Toleranzband', 'Abweichung', 'korrigiert'],
@@ -104,6 +111,12 @@ const de = {
   form: {
     topicDefault: 'Allgemeine Anfrage',
     about: 'Ich interessiere mich für «{topic}».',
+    /** topic first (proposal 5.4.3, 10 Dec): the choice above the boxes, and what each choice asks */
+    choice: { question: 'Worum geht es?', expertise: 'Expertise', academy: 'PRS Academy', other: 'Etwas anderes' },
+    services: 'Leistungen',
+    course: 'Thema',
+    courseChoose: 'Thema wählen',
+    participants: 'Teilnehmende',
     firstName: 'Vorname',
     lastName: 'Nachname',
     email: 'E-Mail',
@@ -127,7 +140,7 @@ const de = {
       copied: 'Kopiert',
     },
     failure: 'Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie direkt an',
-    mailFields: { name: 'Name', company: 'Firma', email: 'E-Mail' },
+    mailFields: { name: 'Name', company: 'Firma', email: 'E-Mail', choice: 'Anliegen', services: 'Leistungen', course: 'Thema', participants: 'Teilnehmende' },
   },
   // not in Figma
   legal: {
@@ -143,7 +156,14 @@ const de = {
   news: {
     more: 'Weitere Beiträge',
     categories: { news: 'Aktuelles', interviews: 'Interviews', publications: 'Publikationen', workshops: 'Workshops' },
+    /** the chips above the posts (proposal 5.1.5, 10 Dec): the topics (src/cms/site.ts, NEWS_TOPICS) */
+    topics: { label: 'Nach Thema filtern', all: 'Alle', company: 'Unternehmen', projects: 'Projekte', research: 'Forschung & Lehre' },
+    count: ['1 Beitrag', '{n} Beiträge'],
+    /** a post's reading time beside its date, and while it is read (proposal 5.2.1, 10 Dec) */
+    read: { time: '{n} Min. Lesezeit', left: 'Noch {n} Min.', done: 'Gelesen' },
     empty: 'Zurzeit gibt es keine Beiträge.',
+    /** the Studio's preview of a post (proposal 7.4.1, 10 Dec; pages/[lang]/preview.astro), before the post arrives */
+    preview: { title: 'Vorschau', text: 'Hier erscheint der Beitrag, der im Studio geöffnet ist.' },
   },
   notFound: { title: 'Seite nicht gefunden', cta: 'Zur Startseite' },
 };

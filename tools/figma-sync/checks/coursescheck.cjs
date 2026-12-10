@@ -1,10 +1,11 @@
-// Lehrplan: the Grid / List switch (proposal A4.4, picked 10 Dec).
-// - with scripts, a bar above the topics: their number on the left ("19 Themen"), on the right the switch, a group
-//   named "Ansicht" of two buttons ("Kacheln", "Liste"), the current one pressed (dark); without scripts no bar, the
-//   cards as before;
+// Lehrplan: the Grid / List switch (proposal A4.4, picked 10 Dec) and the areas' chips (4.1.2, second round).
+// - with scripts, a bar above the topics: on the left the chips, a group named "Nach Bereich filtern" starting with
+//   "Alle" and the number of all topics (pressed), on the right the switch, a group named "Ansicht" of two buttons
+//   ("Kacheln", "Liste"), the current one pressed (dark); without scripts no bar, the cards as before;
+// - a chip shows only the topics of its area, as many as it says, and the number is announced; "Alle" shows all again;
 // - "Liste" shows one row per topic between hairlines: number and title, the facts and a green arrow on one line on
 //   desktops and iPads (title above the facts on phones), no card frame; pointed at, a row does not lift, its title
-//   turns green and its arrow moves 3 px to the right;
+//   turns green and its arrow moves on (6.1.6: it slips out to the right while a second one takes its place);
 // - the choice is kept for the next visit (local storage) and the buttons say which is on; a link to one topic always
 //   shows the cards, where that topic is marked, without changing the stored choice.
 // usage: node coursescheck.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
@@ -25,13 +26,28 @@ const url = `${base}/de/curriculum/`;
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto(url, { waitUntil: 'networkidle' });
     const bar = await p.evaluate(() => {
-      const el = document.querySelector('.courses__bar'), group = el.querySelector('[role="group"]');
-      return { shown: !!el.getClientRects().length, count: el.querySelector('.courses__count').textContent, n: document.querySelectorAll('.course').length,
-        group: group.getAttribute('aria-label'), buttons: [...group.querySelectorAll('button')].map((x) => `${x.textContent.trim()}=${x.getAttribute('aria-pressed')}`).join(' '),
+      const el = document.querySelector('.courses__bar'), chips = el.querySelector('[data-chips]'), view = el.querySelector('.courses__view');
+      const all = chips?.querySelector('[data-chip=""]');
+      return { shown: !!el.getClientRects().length, n: document.querySelectorAll('.course').length,
+        chips: chips?.getClientRects().length ? chips.getAttribute('aria-label') : null, all: all && `${all.textContent}=${all.getAttribute('aria-pressed')}`,
+        group: view.getAttribute('aria-label'), buttons: [...view.querySelectorAll('button')].map((x) => `${x.textContent.trim()}=${x.getAttribute('aria-pressed')}`).join(' '),
         list: document.querySelector('.courses').classList.contains('is-list') };
     });
-    check(bar.shown && bar.count === `${bar.n} Themen` && bar.group === 'Ansicht' && bar.buttons === 'Kacheln=true Liste=false' && !bar.list,
-      `${name}: the bar shows the number of topics and the switch, the cards first`, JSON.stringify(bar));
+    check(bar.shown && bar.chips === 'Nach Bereich filtern' && bar.all === `Alle${bar.n}=true` && bar.group === 'Ansicht' && bar.buttons === 'Kacheln=true Liste=false' && !bar.list,
+      `${name}: the bar shows the areas' chips ("Alle" and the number of topics) and the switch, the cards first`, JSON.stringify(bar));
+
+    // a chip shows the topics of its area, as many as it says, and announces their number; "Alle" shows all again
+    const shown = () => p.evaluate(() => [...document.querySelectorAll('.course')].filter((x) => x.getClientRects().length).length);
+    const chip = p.locator('[data-chip]:not([data-chip=""])').first();
+    const says = Number(await chip.locator('small').textContent());
+    await chip.click();
+    await p.waitForTimeout(900);
+    const one = { shown: await shown(), says, pressed: await chip.getAttribute('aria-pressed'), status: await p.textContent('[data-filter-status]') };
+    await p.click('[data-chip=""]');
+    await p.waitForTimeout(900);
+    const back = await shown();
+    check(one.says > 0 && one.shown === one.says && one.pressed === 'true' && one.status === (one.says === 1 ? '1 Thema' : `${one.says} Themen`) && back === bar.n,
+      `${name}: a chip shows the topics of its area and announces their number; "Alle" shows all again`, JSON.stringify({ ...one, back }));
 
     await p.click('[data-view="list"]');
     await p.waitForTimeout(200);
@@ -56,9 +72,12 @@ const url = `${base}/de/curriculum/`;
       const row = p.locator('.course').nth(2);
       await row.hover();
       await p.waitForTimeout(400);
-      const h = await row.evaluate((r) => ({ translate: getComputedStyle(r).translate, shadow: getComputedStyle(r).boxShadow, title: getComputedStyle(r.querySelector('.h4')).color, arrow: getComputedStyle(r.querySelector('.course__go')).translate }));
-      check(h.translate === 'none' && h.shadow === 'none' && h.title === 'rgb(94, 138, 104)' && h.arrow === '3px',
-        'desktop: a row pointed at stays in place, its title turns green, its arrow moves 3 px', JSON.stringify(h));
+      const h = await row.evaluate((r) => {
+        const go = r.querySelector('.course__go'), box = go.getBoundingClientRect(), [out, inn] = [...go.querySelectorAll('svg')].map((s) => s.getBoundingClientRect().left - box.left);
+        return { translate: getComputedStyle(r).translate, shadow: getComputedStyle(r).boxShadow, title: getComputedStyle(r.querySelector('.h4')).color, out: Math.round(out), in: Math.round(inn), width: Math.round(box.width) };
+      });
+      check(h.translate === 'none' && h.shadow === 'none' && h.title === 'rgb(94, 138, 104)' && h.out >= h.width && Math.abs(h.in) <= 1,
+        'desktop: a row pointed at stays in place, its title turns green, its arrow moves on', JSON.stringify(h));
     }
 
     await p.reload({ waitUntil: 'networkidle' });

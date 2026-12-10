@@ -33,7 +33,7 @@ const columns = [topics.slice(0, half), topics.slice(half)];
     <p class="intro__text">{a.intro.text}</p>
   </Intro>
 
-  <Stats items={a.stats} label={a.title} count space={{ d: [5, 5], p: [0, 0] }} />
+  <Stats items={a.stats} label={a.title} space={{ d: [5, 5], p: [0, 0] }} />
 
   <section class="cards-section sp gutter" style={spaceStyle({ d: [150, 0], p: [120, 0] })} aria-label={a.offer}>
     <div class="cards cards--duo">
@@ -41,9 +41,9 @@ const columns = [topics.slice(0, half), topics.slice(half)];
         <article class="card">
           <span class="line"></span>
           <h2 class="h4">{f.title}</h2>
-          <CardImage img={f.image} label={c.ui.placeholder} />
+          <CardImage img={f.image} alt={f.alt} label={c.ui.placeholder} />
           <p class="card__text">{f.text}</p>
-          <Button class="card__cta" href={enquiry(lang, f.title)} label={f.key === 'workshop' ? c.buttons.workshop : c.buttons.seminar} />
+          <Button class="card__cta" href={enquiry(lang, f.title, 'academy')} label={f.key === 'workshop' ? c.buttons.workshop : c.buttons.seminar} />
         </article>
       ))}
     </div>
@@ -73,6 +73,6 @@ const columns = [topics.slice(0, half), topics.slice(half)];
 
   <Intro label={a.enquiry.label} largeLabel space={{ d: [150, 90], p: [120, 80] }}>
     <p class="intro__text">{a.enquiry.text}</p>
-    <Button href={enquiry(lang, 'PRS Academy')} label={c.buttons.enquiry} />
+    <Button href={enquiry(lang, 'PRS Academy', 'academy')} label={c.buttons.enquiry} />
   </Intro>
 </Base>

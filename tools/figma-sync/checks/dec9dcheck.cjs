@@ -1,7 +1,8 @@
 // Revision of 9 Dec, 13:37–19:08 UTC: the cards without buttons, the team cards, the iPad and phone spacing.
 // - news page: white cards (0.6 px line, 0 5 30 shadow), the date, picture and title 40 px apart, 40 px from the top
 //   and bottom (phones 30) and 20 px from the sides; three / two / one per row, 30 px apart, the rows 60 px apart;
-//   phones: the first card 160 px below the introduction's text, 100 px above the offices band (90 on desktop / iPad);
+//   phones: the first card 160 px below the introduction's text (since 10 Dec the topic chips there, the cards 40 px
+//   below them), 100 px above the offices band (90 on desktop / iPad);
 //   no line, text or button: one link over the whole card, named after the post's title;
 // - a post: the row of other posts keeps the cards' shadows (the scrolling window reaches 40 px beyond the column,
 //   phones 20 px, the screen's edge); the arrows 40 px below the cards (phones 60); phones: the title 40 px below the
@@ -70,7 +71,9 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
           };
         });
         const intro = B(document.querySelector('.intro .intro__text')), band = W(document.querySelector('.offices'));
-        return { tiles, intro, band, n: tiles.length };
+        // the chips themselves (on phones their row has room above and below for the focus ring)
+        const c = [...document.querySelectorAll('.news-list__chips .chip')].map(W), chips = { top: Math.min(...c.map((x) => x.top)), bottom: Math.max(...c.map((x) => x.bottom)) };
+        return { tiles, intro, band, chips, n: tiles.length };
       });
       const t = g.tiles, perRow = desk ? 3 : name === 'iPad' ? 2 : 1;
       const w = desk ? (1250 - 60) / 3 : name === 'iPad' ? (834 - 120 - 30) / 2 : 390 - 40;
@@ -91,10 +94,11 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
         && rows.every((r, i) => !i || near(r[0].box.top - rows[i - 1][0].box.bottom, 60, 0.6)),
         `news ${name}: 30 px between the cards, 60 px between the rows`,
         rows.length > 1 ? (rows[1][0].box.top - rows[0][0].box.bottom).toFixed(1) : '');
+      // (the topic chips, proposal 5.1.5 of 10 Dec, where the cards began; the cards 40 px below them)
       const last = t.at(-1).box.bottom, first = t[0].box.top;
-      check(near(g.band.top - last, phone ? 100 : 90, 0.6) && near(first - g.intro.bottom, phone ? 160 : 180, 1),
-        `news ${name}: the first card ${phone ? 160 : 180} px below the introduction's text, the last ${phone ? 100 : 90} px above the offices band`,
-        JSON.stringify({ first: (first - g.intro.bottom).toFixed(1), last: (g.band.top - last).toFixed(1) }));
+      check(near(g.band.top - last, phone ? 100 : 90, 0.6) && near(g.chips.top - g.intro.bottom, phone ? 160 : 180, 1) && near(first - g.chips.bottom, 40, 1),
+        `news ${name}: the topic chips ${phone ? 160 : 180} px below the introduction's text, the first card 40 px below them, the last ${phone ? 100 : 90} px above the offices band`,
+        JSON.stringify({ chips: (g.chips.top - g.intro.bottom).toFixed(1), first: (first - g.chips.bottom).toFixed(1), last: (g.band.top - last).toFixed(1) }));
       check(t.every((x) => x.links === 1 && x.cover && x.label === x.titleText && !x.extra),
         `news ${name}: no line, text or button; one link over the whole card, named after the title`);
       if (desk) {

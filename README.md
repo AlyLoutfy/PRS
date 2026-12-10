@@ -23,24 +23,32 @@ npm run check     # type check only
 
 ```text
 src/
-├── pages/              /<lang>/… for de, en and es (/ opens /de/), the news posts, 404, search.json per language
-├── layouts/Base.astro  the page frame: head, fonts, first-visit intro, header, footer, event tab
-├── components/         the Figma components (Header, Hero, Footer, EnquiryForm, NewsCard, …)
+├── pages/              /<lang>/… for de, en and es (/ opens /de/), the news posts, the Studio's preview of a post
+│                       (/<lang>/preview/), 404, search.json per language
+├── layouts/Base.astro  the page frame: head, fonts, visitor numbers, first-visit intro, header, footer, event tab
+├── components/         the Figma components (Header, Hero, Footer, EnquiryForm, NewsArticle, NewsCard, Picture, …)
 ├── styles/global.css   all styles: tokens first, one block per component, the iPad and phone layouts last
-├── scripts/            behaviour (main.ts), the enquiry form (form.ts), the service illustrations (illustrations.ts)
-├── cms/                the build-time Sanity loader (site.ts) and Portable Text to HTML (portable-text.ts)
+├── scripts/            behaviour, one module per part of the site, loaded by main.ts (header, search, hero, motion,
+│                       pictures, filters, carousels, reading, event; shared helpers in dom.ts); the enquiry form
+│                       (form.ts), the service illustrations (illustrations.ts) and the Studio's preview (preview.ts)
+├── cms/                the build-time Sanity loader (site.ts), Portable Text to HTML (portable-text.ts), and a news
+│                       post's pictures, videos and files as HTML (news-html.ts, shared with the preview)
 ├── content.ts, data/   the loaded content as the pages use it (team, courses, offices, clients, news)
 ├── i18n/               the languages (config.ts), interface texts in de, en and es (menus, labels, form messages)
 │                       and the URL helpers (index.ts)
 └── lib/                base-path URLs (url.ts), section spacing (space.ts), the search index (search.ts),
                         HTML escaping and safe links (html.ts), digit grouping (format.ts)
-public/                 logo, favicon, share picture; fonts/ is filled at build time and never committed
-studio/                 the Sanity Studio: content model (schemaTypes/) and menu (structure.ts)
+public/                 logo, favicon, share picture, the office map (map/); fonts/ is filled at build time and never
+                        committed
+studio/                 the Sanity Studio: content model (schemaTypes/), menu (structure.ts), the news posts' Preview
+                        tab (preview/)
 tools/
 ├── fonts/              the licensed fonts, encrypted, and their unpacker
 ├── figma-sync/         keeps the site in step with the Figma file; checks/ holds the browser checks
+├── map/                draws the office map from OpenStreetMap data (office-map.mjs)
 └── v3-redirects.mjs    forwarding pages for the addresses the site had until 2 Dec (/v3/…)
-.github/workflows/      pages.yml builds and deploys the site, studio.yml deploys the Studio
+.github/workflows/      pages.yml builds and deploys the site, studio.yml deploys the Studio, news-schedule.yml
+                        publishes news posts on their date
 ```
 
 ## Content (Sanity)
@@ -53,14 +61,41 @@ code, so editing cannot break the design. Missing English or Spanish texts fall 
 
 **How content reaches the site.** The site stays static. At build time `src/cms/site.ts` reads the published content
 (the dataset is public, no token) and fetches every picture in the sizes the design needs; Astro saves them with the
-site (`/_astro/…`), so visitors never load anything from Sanity. Publishing in the Studio calls a Sanity webhook,
+site as AVIF and WebP (`/_astro/…`, see *Pictures* under *Design*), so visitors never load anything from Sanity. Publishing in the Studio calls a Sanity webhook,
 which starts `.github/workflows/pages.yml`; about two minutes later the change is online. If Sanity cannot be
 reached, the build stops and the previous deployment stays online.
 
-**News.** `/<lang>/news/` lists the posts, newest first; each post has its own page, `/<lang>/news/<web address>/`.
-Posts are not translated: the same text appears on every language's site, marked with the language it is written
-in. A post's page shows its text, then its pictures, galleries and videos in their order. Don't change the web
-address of a published post: links to it would break.
+**News.** `/<lang>/news/` lists the posts, newest first, with buttons above them that show the posts of one topic
+(*News › Topic*); each post has its own page, `/<lang>/news/<web address>/`. Posts are not translated: the same text
+appears on every language's site, marked with the language it is written in. A post's page shows its text with the
+time it takes to read, then its pictures, galleries and videos in their order. Don't change the web address of a
+published post: links to it would break.
+
+**Preview.** A news post opens in the Studio with two tabs, *Editor* and *Preview*. The preview shows the post as its
+page will look, in the post's language and as it is typed, unpublished changes included, at a phone's, an iPad's or
+the desktop's width. It is the site's page `/<lang>/preview/` (not for search engines, linked from nowhere), to which
+the Studio sends the post within the editor's browser; the page takes a post only from the Studio
+(`prs-website.sanity.studio`, and `localhost:3333` while the Studio is developed). Its pictures come from Sanity's
+image CDN until the post is published. The Studio finds the site at `SANITY_STUDIO_SITE_URL` (the repository variable
+of the same name for the deployed Studio, `studio/.env.local` locally, e.g. `http://localhost:4321` with `npm run dev`),
+else at `https://alyloutfy.github.io/PRS`. The other pages have no preview: their content is less often changed, and
+a preview of them would need a second copy of the site, built from the unpublished changes.
+
+**Publishing on a date.** A post dated in the future stays off the site until then: publish it when it is ready, and
+it appears within the hour after its date. Every hour (at minute 47) `.github/workflows/news-schedule.yml` asks Sanity
+whether the date of a published post has come in the last two hours and, if so, builds the site. Until its date the
+post is in Sanity's public data, so nothing confidential should go into it ahead of time. (Sanity's own scheduling,
+*Scheduled drafts* and *Content Releases*, needs a paid plan.) GitHub pauses the schedules of a public repository that
+has had no changes for 60 days, this one and the nightly build: Actions → the workflow → *Enable workflow* turns it
+back on, and until then such a post appears with the next build (any publish).
+
+**Topics, areas and picture descriptions** (10 Dec). The buttons above the news posts and the curriculum's topics
+show one topic or area: a post's *Topic* (Company, Projects, Research & teaching) and, under *Curriculum › Topics*, a
+topic's *Area* (Risk models, Calibration, Solvency, Reserving, Reinsurance); without one, a post or topic shows under
+*All* only. Pictures that carry meaning — a news post's, the home page's *How we work* cards, the PRS Academy formats
+and the event — have an *Image description* for screen readers and search engines, or are ticked *Only decorates*;
+the Studio warns while neither is done. The hero pictures and team photos only decorate (their text says what they
+show), the paintings are described by their caption, the two home page photos by their own *Image description* fields.
 
 **The upcoming event** (Studio: *Upcoming event*) shows as a small tab at the bottom left of every page, which opens
 into a card, as the first card of the home page's news row, and as a card on the PRS Academy and Lehrplan pages,
@@ -86,14 +121,17 @@ that shows it.
 ## Deployment
 
 Every push to `main`, every publish in the Studio, every night (03:17 UTC, so that an event leaves the pages after
-its end) and a manual run (Actions → *Deploy preview to GitHub Pages* → *Run workflow*) build the site and publish it
-to GitHub Pages. Pictures already fetched are kept between runs.
+its end), the hour after a news post's date (*Publish dated news*) and a manual run (Actions → *Deploy preview to
+GitHub Pages* → *Run workflow*) build the site and publish it to GitHub Pages. Pictures already fetched and converted
+are kept between runs.
 
 | Variable | Set in | Purpose |
 | --- | --- | --- |
 | `BASE_PATH`, `SITE_URL` | the workflow | serve the site under `/PRS/`; every internal URL goes through `withBase()` (`src/lib/url.ts`) |
 | `PUBLIC_NOINDEX` | the workflow | `noindex` on the preview, so search engines skip it |
 | `PUBLIC_LEAD_ENDPOINT` | repository variable | where the enquiry form sends to (see *Enquiry form*) |
+| `PUBLIC_ANALYTICS_SCRIPT` | repository variable | visitor numbers (see *Visitor numbers*) |
+| `SANITY_STUDIO_SITE_URL` | repository variable | the site's address for the Studio's Preview tab (see *Content*) |
 | `PRS_FONT_KEY` | repository secret | opens the licensed fonts (see *Fonts*) |
 | `SANITY_AUTH_TOKEN` | repository secret | deploys the Studio |
 | `SHOW_ENDED_EVENT` | local builds only | `1` keeps an event on the pages after its end, to look at it |
@@ -122,9 +160,15 @@ that the site runs on a domain of PRS (the preview runs on github.io).
 `src/components/EnquiryForm.astro` and `src/scripts/form.ts`. Every "anfragen" button of the site leads to the form
 on the contact page (`#anfrage`) with the subject filled in. It works in three ways, so no enquiry is lost:
 
+The form first asks what the enquiry is about (10 Dec): *Expertise* shows the services to tick, *PRS Academy* the
+curriculum's topics and the number of participants, *Etwas anderes* only the boxes; a link from an Academy page
+chooses PRS Academy and its topic.
+
 1. With `PUBLIC_LEAD_ENDPOINT` set at build time, it POSTs JSON to that address:
-   `{ topic, firstName, lastName, name, email, company, message, consent, language, page, submittedAt, _subject }`
-   (`name` is both names together, `_subject` the e-mail subject for form services). Any 2xx answer counts as sent.
+   `{ topic, about, services, course, participants, firstName, lastName, name, email, company, message, consent,
+   language, page, submittedAt, _subject }` (`about` is `expertise`, `academy`, `other` or null; `services`, `course`
+   and `participants` are filled for their choice only; `name` is both names together, `_subject` the e-mail subject
+   for form services). Any 2xx answer counts as sent.
 2. Without it (today), it opens the visitor's e-mail app with the enquiry written out, and the page says so.
 3. Without JavaScript, the browser sends the form itself as an e-mail (`mailto:`).
 
@@ -132,6 +176,15 @@ To connect a form service such as **Formspree**: create a form there with PRS's 
 address (`https://formspree.io/f/…`) into the repository variable `PUBLIC_LEAD_ENDPOINT` (Settings → Secrets and
 variables → Actions → *Variables*) and run the deployment again. The endpoint must allow cross-origin POSTs from the
 site. A hidden `website` field catches bots. The privacy policy has to say where enquiries are sent.
+
+## Visitor numbers
+
+Off until set up. The site is prepared for **Plausible** (plausible.io), hosted in the EU, which counts the pages read
+and where visitors came from without cookies and without personal data, so it needs no consent banner (downloads and
+links to other sites too, if switched on in Plausible's site settings). To switch it on, create the site in Plausible,
+copy the script address from *Site settings › Site installation* (`https://plausible.io/js/pa-….js`) into the
+repository variable `PUBLIC_ANALYTICS_SCRIPT` and run the deployment again; the privacy policy should then name it.
+The Studio's preview page is not counted (`src/components/Analytics.astro`).
 
 ## Design
 
@@ -142,13 +195,29 @@ each section's spacing per layout is set where the page uses it (`src/lib/space.
 Figma revision a value comes from; the revisions are listed in [CHANGELOG.md](CHANGELOG.md). The hourly Figma sync
 is described in `tools/figma-sync/README.md`.
 
-**Motion** (picked from the proposals on 10 Dec): cards rise in as they come on screen (news, About us, curriculum);
-on the home and Expertise pages a card's hairline draws first, then its texts fade in (`?m7=vertical` after an
-address shows the second way in that browser tab, the card unrolling from its line; `?m7=horizontal` goes back); the
-home page's figures roll into place; a card lifts when pointed at or reached with the keyboard; the desktop
-drop-down's links arrive one after another; the pages change with a soft fade where the browser can (Chrome, Edge,
-Safari). All of it only with JavaScript and where the visitor's system allows motion; otherwise everything is simply
-there. The Lehrplan page shows its topics as cards or as a list (the visitor's choice is remembered in the browser).
+**Motion** (picked from the proposals on 10 Dec): the hero changes as on swissre.com/institute: the new picture
+fades in over the old one, then its title rises as one block and its text follows; cards rise in as they come on
+screen (news, About us, curriculum); on the home and Expertise pages a card's hairline draws first, then its texts fade
+in (`?m7=vertical` after an address shows the second way in that browser tab, the card unrolling from its line;
+`?m7=horizontal` goes back); the figures count up while a hairline draws under each, and count again when pointed at;
+pictures settle as they come on screen (they fade in and shrink from 105 %); a card lifts when pointed at or reached
+with the keyboard; arrows move on when pointed at; the desktop drop-down's links arrive one after another; the team's
+portraits, the curriculum's topics and the news posts glide to their new places when sorted or filtered; the pages
+change with a soft fade where the browser can (Chrome, Edge, Safari), and the new page's heading and first lines rise
+into place. All of it only with JavaScript and where the visitor's system allows motion; otherwise everything is
+simply there. The Lehrplan page shows its topics as cards or as a list (the visitor's choice is remembered in the
+browser).
+
+**Header, search, reading** (10 Dec): the bar stays at the top of the window (the client's wish); its hairline fills
+with green as the page is read, and on a news post a small label under it says how many minutes are left. The search
+opens as a palette in the middle of the screen, from the magnifier or with Ctrl K / ⌘ K. On phones the menu rises from
+the bottom as a sheet, with *Kontakt* as its last row. A page starts loading while the pointer rests on a link to it,
+or the link has the keyboard's focus (not on slow connections or with data saving on; `astro.config.mjs`).
+
+**Map** (contact page, 10 Dec): beside the form (below it on iPads and phones), a drawing of the streets around the
+Zug office from OpenStreetMap data in the site's colours (`public/map/`, made with `node tools/map/office-map.mjs`;
+credited "© OpenStreetMap contributors"). Nothing is loaded from Google until it is clicked; then Google Maps opens
+with the office's address.
 
 **Where the design was open or inconsistent:**
 - Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations
@@ -180,11 +249,15 @@ there. The Lehrplan page shows its topics as cards or as a list (the visitor's c
 **Pictures** are the original files of the Figma file, uploaded to Sanity with the design's framing stored as each
 picture's crop and focus point, and a crop of their own per screen size where the design has one (hero: desktop,
 iPad, phone; the photos beside a text: landscape and the iPad's portrait). Phones render the landscape crop at their
-own frame's proportions (350 × 249, since 7 Dec).
+own frame's proportions (350 × 249, since 7 Dec). Each is saved as AVIF and as WebP (`src/components/Picture.astro`;
+the clients' logos as WebP only); browsers that show AVIF, nearly all, take it. At a quality 22 below the WebP's the
+AVIF looks the same (the site's pictures compared side by side, 10 Dec) and the pictures weigh about a third less
+(14.0 → 9.6 MB). Converting takes a while, so the converted files are kept between builds (`node_modules/.astro`).
 
 ## Before launch
 
-1. **Hosting:** the GitHub Pages site is a preview; see *Deployment* for the production build.
+1. **Hosting:** the GitHub Pages site is a preview; see *Deployment* for the production build. On the new address,
+   set the repository variable `SANITY_STUDIO_SITE_URL` to it, so the Studio's Preview tab shows the site there.
 2. **Enquiry form:** connect a form service (see *Enquiry form*); until then enquiries go through the visitor's
    e-mail app.
 3. **Logo:** Figma only holds a raster logo; ask for the SVG master.
@@ -199,3 +272,5 @@ own frame's proportions (350 × 249, since 7 Dec).
 10. **Green and contrast:** the style-guide green `#5E8A68` reaches 3.95 : 1 against white, below the 4.5 : 1 that
     WCAG AA asks for small text (white labels on green, green text on white). A slightly darker green (for example
     `#557D5E`, 4.7 : 1) would pass; the site keeps the style-guide colour until that is decided.
+11. **Visitor numbers:** choose the service (the site is prepared for Plausible, see *Visitor numbers*) and name it
+    in the privacy policy.

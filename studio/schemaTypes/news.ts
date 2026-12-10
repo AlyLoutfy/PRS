@@ -5,7 +5,7 @@
 // "newsPage" (in documents.ts' list, so it has a fixed id and cannot be deleted).
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
-import {labelText, ls} from './fields'
+import {describedRule, labelText, ls, pictureWords} from './fields'
 
 /** the old blog's categories; the website shows their names in the visitor's language */
 export const NEWS_CATEGORIES = [
@@ -15,19 +15,18 @@ export const NEWS_CATEGORIES = [
   {title: 'Workshops', value: 'workshops'},
 ]
 
+/** the topics of the news page's buttons (the website names them in each language) */
+export const NEWS_TOPICS = [
+  {title: 'Company', value: 'company'},
+  {title: 'Projects', value: 'projects'},
+  {title: 'Research & teaching', value: 'research'},
+]
+
 export const POST_LANGUAGES = [
   {title: 'English', value: 'en'},
   {title: 'German', value: 'de'},
   {title: 'Spanish', value: 'es'},
 ]
-
-const imageDescription = defineField({
-  name: 'alt',
-  title: 'Image description',
-  type: 'string',
-  description:
-    'For screen readers and search engines: what does the picture show? Leave empty if the picture only decorates.',
-})
 
 /** a picture inside the text, with an optional caption below it */
 const bodyImage = defineArrayMember({
@@ -42,8 +41,9 @@ const bodyImage = defineArrayMember({
       type: 'string',
       description: 'Shown below the picture.',
     }),
-    imageDescription,
+    ...pictureWords(false),
   ],
+  validation: describedRule,
 })
 
 export const news = defineType({
@@ -71,7 +71,8 @@ export const news = defineType({
       name: 'date',
       title: 'Date',
       type: 'datetime',
-      description: 'Shown with the post. The news page lists the newest post first.',
+      description:
+        'Shown with the post. The news page lists the newest post first. A date in the future keeps the post off the website until then: it appears within the hour after.',
       options: {dateFormat: 'DD.MM.YYYY', timeFormat: 'HH:mm'},
       initialValue: () => new Date().toISOString(),
       validation: (r) => r.required(),
@@ -93,10 +94,18 @@ export const news = defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      name: 'topic',
+      title: 'Topic',
+      type: 'string',
+      description:
+        'The buttons above the posts on the news page show the posts of one topic. Without a topic, the post shows only under “All”.',
+      options: {list: NEWS_TOPICS, layout: 'radio', direction: 'horizontal'},
+    }),
+    defineField({
       name: 'categories',
       title: 'Categories (optional)',
       type: 'array',
-      description: 'Shown with the date. The website shows them in the visitor’s language.',
+      description: 'The old blog’s categories: the site’s search finds a post by them, in the visitor’s language.',
       of: [defineArrayMember({type: 'string'})],
       options: {list: NEWS_CATEGORIES, layout: 'grid'},
     }),
@@ -107,7 +116,8 @@ export const news = defineType({
       description:
         'Shown on the news page, in landscape format (397 × 281); choose the visible part with the crop tool. Empty: a grey area. To show a picture in the post itself, add it to the text below.',
       options: {hotspot: true},
-      fields: [imageDescription],
+      fields: pictureWords(false),
+      validation: describedRule,
     }),
     defineField({
       name: 'body',

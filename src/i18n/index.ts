@@ -1,13 +1,13 @@
 import de from './de';
 import en from './en';
 import es from './es';
-import { defaultLocale, intlLocale, locales, type Locale, type PageSlug } from './config';
+import { defaultLocale, formatDate, locales, type Locale, type PageSlug } from './config';
 import { withBase } from '../lib/url';
 import { site } from '../content';
 import type { Interface } from './de';
 import type { Copy } from '../cms/site';
 
-export { defaultLocale, locales, type Locale, type PageSlug };
+export { defaultLocale, formatDate, locales, type Locale, type PageSlug };
 
 /** Interface texts (src/i18n) and page content (Sanity) of one language. */
 export type Content = Interface & Copy;
@@ -43,16 +43,14 @@ export function newsHref(lang: Locale, slug: string): string {
   return withBase(`/${lang}/news/${encodeURIComponent(slug)}/`);
 }
 
-/** a date as the site's language writes it, e.g. "8. Juni 2026", "8 June 2026", "8 de junio de 2026" */
-export function formatDate(lang: Locale, iso: string): string {
-  return new Intl.DateTimeFormat(intlLocale[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' }).format(new Date(iso));
-}
-
 export function staticLangPaths() {
   return locales.map((lang) => ({ params: { lang } }));
 }
 
-/** Link to the enquiry form on the contact page with the subject filled in, e.g. "Workshop (16 Stunden)". */
-export function enquiry(lang: Locale, subject: string): string {
-  return `${href(lang, 'contact')}?thema=${encodeURIComponent(subject)}#anfrage`;
+/**
+ * Link to the enquiry form on the contact page with the subject filled in, e.g. "Workshop (16 Stunden)"; `about`: the
+ * choice the form opens with (proposal 5.4.3: a topic of the curriculum is then chosen in its list; form.ts).
+ */
+export function enquiry(lang: Locale, subject: string, about?: 'expertise' | 'academy'): string {
+  return `${href(lang, 'contact')}?${about ? `bereich=${about}&` : ''}thema=${encodeURIComponent(subject)}#anfrage`;
 }

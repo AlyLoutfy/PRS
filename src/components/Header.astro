@@ -1,19 +1,23 @@
 ---
 // Figma "Navigation", "iPad Navigation" and "Phone" (the bars), "Drop-down Expertise", "Drop-down Über uns" and "Phone
-// Drop-down" (the menu), "Search" and "iPhone Search" (9 Dec, 23:47 UTC).
+// Drop-down" (the menu), "Search" and "iPhone Search" (9 Dec, 23:47 UTC). The bar stays at the top of the window (the
+// client, 10 Dec); its hairline fills with green as the page is read (proposal 2.3.1; reading.ts).
 // Desktop bar: logo · Expertise, Über uns · Kontakt, language, search. Expertise and Über uns each open their own
-// panel (main.ts; without JavaScript they lead to their pages): the section's title and a link to its page on the
+// panel (header.ts; without JavaScript they lead to their pages): the section's title and a link to its page on the
 // left, its links on the right. iPad bar: logo · DE EN ES, search, menu; phone bar: logo · language, search, menu.
-// The menu button opens both sections, each title over a hairline and leading to the section's page. Sub-links
-// (PRS Academy › kennenlernen / Lehrplan, Aktuelles › Veranstaltung) are indented and smaller, with a chevron beside
-// the link above them. The language switch of desktop and phones is a globe, the current language and a chevron that
-// open the list of the three languages under the bar.
-// The search unrolls a slim bar under the header: magnifier, "Website durchsuchen …" and a cross that closes it; the
-// results appear below. On iPads and phones the bar's search and menu buttons give way to a cross meanwhile, as when
-// the menu is open.
+// iPads: the menu button opens both sections under the bar, each title over a hairline and leading to the section's
+// page. Phones (proposal 2.2.5): the menu rises from the bottom of the screen as a sheet with a handle; each section
+// opens with a tap on its name ("Übersicht" first, then its links) and "Kontakt" ends it. Sub-links (PRS Academy ›
+// kennenlernen / Lehrplan, Aktuelles › Veranstaltung) are indented and smaller, with a chevron beside the link above
+// them. The language switch of desktop and phones is a globe, the current language and a chevron that open the list
+// of the three languages under the bar.
+// The search (proposal 2.1.1) opens from the magnifier or with Ctrl K / ⌘ K: on desktop and iPads a panel in the middle
+// of the window, on phones the slim bar under the header of "iPhone Search" — magnifier, "Website durchsuchen …" and
+// a cross that closes it; until something is typed it suggests the main pages (search.ts).
 import Icon from './Icon.astro';
 import { getContent, href, locales, type Locale, type PageSlug } from '../i18n';
 import type { NavGroup, NavLink } from '../i18n/de';
+import { news } from '../data/news';
 import { withBase } from '../lib/url';
 import { jsonScript } from '../lib/html';
 
@@ -35,10 +39,21 @@ const isCurrent = (l: NavLink) => !l.hash && l.page === page;
 const sectionCurrent = (g: NavGroup) => (page === g.page ? 'page' : g.links.some(isCurrent) ? 'true' : undefined);
 const languages = locales.map((l) => ({ code: l, name: getContent(l).name, href: alternates?.[l] ?? href(l, page) }));
 
-// search: the labels and the address of the index, which the search loads when it first opens (src/lib/search.ts)
+// search: the labels, the main pages it suggests, and the address of the index, which it loads when it first opens
+// (src/lib/search.ts)
+const suggest = [
+  [c.expertise.title, 'expertise'],
+  [c.academy.title, 'academy'],
+  [c.curriculum.title, 'curriculum'],
+  [c.team.title, 'team'],
+  [news.page[lang].title, 'news'],
+  [c.contact.title, 'contact'],
+] as const;
 const searchData = jsonScript({
   groups: c.ui.groups, empty: c.ui.searchEmpty, count: c.ui.searchCount, quotes: c.ui.quotes, src: withBase(`/${lang}/search.json`),
+  suggest: { label: c.ui.searchSuggest, items: suggest.map(([t, p]) => ({ t, u: href(lang, p) })) },
 });
+const [keyMove, keyOpen, keyClose] = c.ui.searchKeys;
 ---
 <header class="site-header" data-header>
   <div class="bar">
@@ -80,30 +95,44 @@ const searchData = jsonScript({
         <Icon name="menu" />
       </button>
     </div>
+    <span class="bar__read" data-read-line aria-hidden="true"></span>
   </div>
 
   <div class="menu" id="menu" data-menu>
+    <button class="menu__grab" type="button" data-menu-grab aria-label={c.ui.menuClose}></button>
     <nav class="menu__cols" aria-label={c.ui.menu}>
       {c.nav.groups.map((g) => (
-        <div class="menu__col" data-section={g.page}>
-          <div class="menu__head">
-            <p class="menu__title"><a href={href(lang, g.page)}>{g.title}</a></p>
-            <a class="menu__overview" href={href(lang, g.page)}><span>{c.nav.overview}</span><Icon name="caret-right" /></a>
-          </div>
-          <span class="line"></span>
-          <ul class="menu__links">
-            {linksOf(g).map((l, i, links) => (
-              <li class:list={[{ menu__sub: l.sub }]} style={`--i: ${i}`} data-event-end={l.event ? c.event.end : undefined}>
-                <a href={href(lang, l.page, l.hash)} aria-current={isCurrent(l) ? 'page' : undefined}>
-                  {l.label}
-                  {!l.sub && links[i + 1]?.sub && <Icon name="caret-down" class="menu__caret" />}
+        <div class="menu__col" data-section={g.page} data-current={sectionCurrent(g) ? '' : undefined}>
+          {/* phones: the section's name opens and closes its links */}
+          <button class="menu__acc" type="button" aria-expanded="false" aria-controls={`menu-${g.page}`} data-menu-acc>
+            <span>{g.title}</span><Icon name="caret-down" />
+          </button>
+          <div class="menu__fold" id={`menu-${g.page}`} data-menu-fold>
+            <div class="menu__inner">
+              <div class="menu__head">
+                <p class="menu__title"><a href={href(lang, g.page)}>{g.title}</a></p>
+                <a class="menu__overview" href={href(lang, g.page)} aria-current={page === g.page ? 'page' : undefined}>
+                  <span>{c.nav.overview}</span><span class="move-on"><Icon name="caret-right" /><Icon name="caret-right" /></span>
                 </a>
-              </li>
-            ))}
-          </ul>
+              </div>
+              <span class="line"></span>
+              <ul class="menu__links">
+                {linksOf(g).map((l, i, links) => (
+                  <li class:list={[{ menu__sub: l.sub }]} style={`--i: ${i}`} data-event-end={l.event ? c.event.end : undefined}>
+                    <a href={href(lang, l.page, l.hash)} aria-current={isCurrent(l) ? 'page' : undefined}>
+                      {l.label}
+                      {!l.sub && links[i + 1]?.sub && <Icon name="caret-down" class="menu__caret" />}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       ))}
     </nav>
+    {/* phones: the bar has no room for it */}
+    <a class="menu__contact" href={href(lang, 'contact')} aria-current={page === 'contact' ? 'page' : undefined}>{c.nav.contact}</a>
   </div>
 
   <div class="search" id="search" data-search role="search">
@@ -127,9 +156,13 @@ const searchData = jsonScript({
       </div>
       <button class="icon-btn search__close" type="button" data-search-close aria-label={c.ui.searchClose}><Icon name="cross" /></button>
     </div>
-    {/* the results (while there are any, a list of options named by the field's label: main.ts), and their number for
-        screen readers */}
+    {/* the results or suggestions (a list of options named by the field's label: search.ts), the keys that move
+        through them (with a mouse or trackpad; screen readers hear the list's own keys) and, for screen readers, the
+        number of results */}
     <div class="search__results" id="search-results" data-search-results></div>
+    <p class="search__keys" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> {keyMove}</span><span><kbd>↵</kbd> {keyOpen}</span><span><kbd>Esc</kbd> {keyClose}</span>
+    </p>
     <p class="sr-only" role="status" data-search-status></p>
     <script type="application/json" data-search-index set:html={searchData} />
   </div>

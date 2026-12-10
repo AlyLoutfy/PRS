@@ -24,6 +24,8 @@ jobs:
         working-directory: studio
     env:
       SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+      # the site's address for the news posts' Preview tab (repository variable; empty: the GitHub Pages preview)
+      SANITY_STUDIO_SITE_URL: ${{ vars.SANITY_STUDIO_SITE_URL }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

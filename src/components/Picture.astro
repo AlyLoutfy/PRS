@@ -1,0 +1,26 @@
+---
+// A picture from Sanity in the two formats the build makes of it (src/cms/site.ts, render): AVIF, about a fifth
+// lighter, for the browsers that show it, and WebP for the others (proposal 7.1.2, 10 Dec). `art` adds own crops for
+// narrower screens (the hero's and the text pictures' iPad and phone crops): the first whose media query matches is
+// shown. Any other attribute goes to the <img>.
+import type { HTMLAttributes } from 'astro/types';
+import type { Img } from '../cms/site';
+
+interface Art { media: string; img: Img; sizes: string }
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'srcset' | 'sizes' | 'width' | 'height'> {
+  img: Img;
+  sizes: string;
+  art?: Art[];
+}
+const { img, sizes, art = [], ...attrs } = Astro.props;
+---
+<picture>
+  {art.map((a) => (
+    <Fragment>
+      {a.img.avif && <source media={a.media} type="image/avif" srcset={a.img.avif} sizes={a.sizes} />}
+      <source media={a.media} srcset={a.img.srcset} sizes={a.sizes} />
+    </Fragment>
+  ))}
+  {img.avif && <source type="image/avif" srcset={img.avif} sizes={sizes} />}
+  <img src={img.src} srcset={img.srcset} sizes={sizes} width={img.width} height={img.height} {...attrs} />
+</picture>

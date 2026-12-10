@@ -1,16 +1,17 @@
 ---
 // Figma "Kunden": hairline, then the client logos in one row (desktop: both 47 px from the edges since 1 Dec). The row
-// scrolls slowly and endlessly (the set is repeated once); it pauses while the pointer is on it, and stands still
-// with reduced motion.
+// scrolls slowly and endlessly (the set is repeated once); it pauses while the pointer is on it or it has the
+// keyboard's focus. With reduced motion it stands still, each logo once, and scrolls sideways (with the keyboard: the
+// arrows, once it has the focus).
 // Logos, order and size correction: Studio "Client logos". Shown 30 px high (2 Dec).
 import { clients } from '../data/clients';
 import { spaceStyle, type Space } from '../lib/space';
 interface Props { label: string; space?: Space }
 const { label, space = { d: [60, 90], t: [60, 90], p: [40, 80] } } = Astro.props;
 ---
-<section class="clients sp" style={spaceStyle(space)} aria-label={label}>
+<section class="clients sp" style={spaceStyle(space)}>
   <div class="clients__rule"><span class="line"></span></div>
-  <div class="clients__strip">
+  <div class="clients__strip" role="region" aria-label={label} tabindex="0">
     <div class="clients__track" data-marquee>
       {[0, 1].map((copy) => (
         <ul class="clients__set" aria-hidden={copy === 1 ? 'true' : undefined}>

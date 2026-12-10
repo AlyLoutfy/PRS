@@ -1,0 +1,78 @@
+// What the site's scripts share: finding elements, the visitor's motion setting, the three layouts, things that come
+// in as they reach the screen, and things that glide to new places.
+
+export const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<T>(s);
+export const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => Array.from(el.querySelectorAll<T>(s));
+
+/** the visitor asked for less motion */
+export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** things move in as they reach the screen (Base.astro sets "motion": scripts run, and less motion was not asked for) */
+export const motion = document.documentElement.classList.contains('motion');
+/** the desktop layout (from 1100 px) and the phone layout (below 640 px); the iPad layout lies between */
+export const desk = matchMedia('(min-width: 1100px)');
+export const phone = matchMedia('(max-width: 639px)');
+
+/** the curve things settle on (global.css --settle) */
+export const SETTLE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+/**
+ * Gives each element "is-in" once enough of it is on screen ("share", 0–1), and --n, its place among those coming in
+ * at the same moment (for the steps between them, global.css "motion"); then calls `then` with it. An element too tall
+ * for that share (a long card on a phone held sideways) comes in once it fills that much of the window: hence the
+ * steps of 5 % below the share.
+ */
+export function reveal(els: Element[], share: number, then?: (el: HTMLElement) => void) {
+  if (!els.length) return;
+  const io = new IntersectionObserver((entries) => {
+    entries
+      .filter((en) => en.isIntersecting && (en.intersectionRatio > share - 0.01 || en.intersectionRect.height > share * (en.rootBounds?.height ?? innerHeight)))
+      .forEach((en, n) => {
+        const el = en.target as HTMLElement;
+        el.style.setProperty('--n', String(n));
+        el.classList.add('is-in');
+        io.unobserve(el);
+        then?.(el);
+      });
+  }, { threshold: Array.from({ length: Math.round(share * 20) }, (_, i) => (i + 1) / 20) });
+  els.forEach((el) => io.observe(el));
+}
+
+const shown = (el: HTMLElement) => el.getClientRects().length > 0;
+const runs = new WeakMap<object, number>();
+
+/**
+ * Lets `change` move, hide or show the elements (all children of one list) and makes it visible (FLIP; proposals
+ * 4.1.2, 4.4.5 and 5.1.5, 10 Dec): those about to be hidden fade out first (160 ms), then those that stay glide from
+ * their old place to the new one (560 ms) and those that appear fade in, rising and growing a little. A change made
+ * while the last one runs takes over from it. Without motion, the change just happens.
+ */
+export function flip(els: HTMLElement[], change: () => void, leaving: HTMLElement[] = []) {
+  if (reduced || !els.length) { change(); return; }
+  const list = els[0].parentElement ?? els[0];
+  const run = (runs.get(list) ?? 0) + 1;
+  runs.set(list, run);
+  els.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+  const before = new Map(els.filter(shown).map((el) => [el, el.getBoundingClientRect()]));
+  const going = leaving.filter(shown);
+  const swap = () => {
+    if (runs.get(list) !== run) return;
+    going.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+    change();
+    els.filter(shown).forEach((el) => {
+      // moved or shown again, a card and its picture would replay the way they first came in (global.css "motion")
+      el.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      const a = before.get(el);
+      if (!a || going.includes(el)) {
+        el.animate({ opacity: [0, 1], translate: ['0 10px', '0 0'], scale: [0.96, 1] }, { duration: 440, delay: 120, easing: SETTLE, fill: 'backwards' });
+        return;
+      }
+      const b = el.getBoundingClientRect();
+      const dx = a.left - b.left;
+      const dy = a.top - b.top;
+      if (Math.abs(dx) + Math.abs(dy) > 1) el.animate({ translate: [`${dx}px ${dy}px`, '0 0'] }, { duration: 560, easing: SETTLE });
+    });
+  };
+  if (!going.length) { swap(); return; }
+  going.forEach((el) => el.animate({ opacity: [1, 0], scale: [1, 0.96] }, { duration: 160, easing: 'ease-in', fill: 'forwards' }));
+  setTimeout(swap, 160);
+}

@@ -2,13 +2,15 @@
 // News (Aktuelles) — Figma "Aktuelles" and "Phone Aktuelles" (9 Dec, 19:08 UTC): the page introduction (Sanity:
 // "News page"; the text red) and the posts (Sanity: "News"), newest first, as white cards in the content column (95 px
 // from the sides at 1440, phones 20 px), 90 px (phones 100 px) above the offices band: three per row, two on iPads,
-// one on phones. The posts are the same in every language.
+// one on phones. The posts are the same in every language. Above them, once the page's script runs (filters.ts),
+// chips with the posts' topics (proposal 5.1.5, 10 Dec; Studio: News post › Topic), each with its number of posts.
 import Base from '../../../layouts/Base.astro';
 import Intro from '../../../components/Intro.astro';
 import NewsCard from '../../../components/NewsCard.astro';
 import { spaceStyle } from '../../../lib/space';
 import { getContent, staticLangPaths, type Locale } from '../../../i18n';
 import { news, posts } from '../../../data/news';
+import { NEWS_TOPICS } from '../../../cms/site';
 
 export function getStaticPaths() {
   return staticLangPaths();
@@ -16,6 +18,9 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 const p = news.page[lang];
+// the topics that have posts, in their order; the chips only when there are two or more
+const topics = NEWS_TOPICS.map((t) => ({ key: t, label: c.news.topics[t], n: posts.filter((x) => x.topic === t).length })).filter((t) => t.n > 0);
+const [one, many] = c.news.count;
 ---
 <Base lang={lang} page="news" title={p.title} description={p.intro.text}>
   <Intro label={p.intro.label} labelTag="h1">
@@ -23,9 +28,20 @@ const p = news.page[lang];
   </Intro>
 
   {posts.length ? (
-    <section class="news-grid gutter" aria-label={p.title} data-rise>
-      {posts.map((post) => <NewsCard post={post} lang={lang} />)}
-    </section>
+    <div class="news-list" data-filter>
+      {topics.length > 1 && (
+        <div class="chips news-list__chips gutter" role="group" aria-label={c.news.topics.label} data-chips hidden>
+          <button class="chip" type="button" aria-pressed="true" data-chip="">{c.news.topics.all}<small>{posts.length}</small></button>
+          {topics.map((t) => (
+            <button class="chip" type="button" aria-pressed="false" data-chip={t.key}>{t.label}<small>{t.n}</small></button>
+          ))}
+        </div>
+      )}
+      <p class="sr-only" role="status" data-filter-status data-one={one} data-many={many}></p>
+      <section class="news-grid gutter" aria-label={p.title} data-rise>
+        {posts.map((post) => <NewsCard post={post} lang={lang} />)}
+      </section>
+    </div>
   ) : (
     <section class="intro sp gutter" style={spaceStyle({ d: [0, 90], p: [0, 60] })}>
       <div class="intro__row"><p class="card__text news-empty">{c.news.empty}</p></div>

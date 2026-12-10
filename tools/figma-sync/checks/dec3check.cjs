@@ -33,7 +33,9 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const titles = await p.evaluate(() => [...document.querySelectorAll('.card h3, .card .h4')].map((e) => e.textContent.trim()).filter((t) => /Expertise/.test(t)));
   check(titles.includes('Practical Expertise') && titles.includes('Shared Expertise'), 'home: "Practical Expertise", "Shared Expertise"', titles.join(', '));
   const photos = await p.evaluate(() => [...document.querySelectorAll('.tb img')].map((i) => (i.currentSrc || i.src).split('/').pop().slice(0, 10)));
-  check(photos[0] === '98af207cb7' && photos[1] === 'd44144f9e9', 'home: glacier photo by "Genau in der Methode", the new photo by "Für alle, die Risiken tragen"', photos.join(', '));
+  // the files of the Figma frames (Sanity's file names are Figma's image refs); since 10 Dec, 11:00 UTC the larger files
+  // of the same photos (98af207cb7 and d44144f9e9 before)
+  check(photos[0] === 'e1d892f6b5' && photos[1] === '048cbc723e', 'home: glacier photo by "Genau in der Methode", the crevasse photo by "Für alle, die Risiken tragen"', photos.join(', '));
 
   await p.goto(base + '/de/academy/', { waitUntil: 'networkidle' });
   const ac = await p.evaluate(() => {

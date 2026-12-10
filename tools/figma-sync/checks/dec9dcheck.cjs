@@ -1,12 +1,14 @@
 // Revision of 9 Dec, 13:37–19:08 UTC: the cards without buttons, the team cards, the iPad and phone spacing.
-// - news page: white cards (0.6 px line, 0 5 30 shadow), the date, picture and title 40 px apart, 40 px from the top
-//   and bottom (phones 30) and 20 px from the sides; three / two / one per row, 30 px apart, the rows 60 px apart;
+// - news page: white cards (0.6 px line; since 10 Dec, 11:00 UTC no shadow, the title, the date 20 px below it and the
+//   picture 40 px below that, 30 px from the top and bottom; before: the 0 5 30 shadow, the date, picture and title
+//   40 px apart, 40 px from the top and bottom, phones 30), 20 px from the sides; three / two / one per row, 30 px
+//   apart, the rows 60 px apart, the pictures of a row on one line;
 //   phones: the first card 160 px below the introduction's text (since 10 Dec the topic chips there, the cards 40 px
 //   below them), 100 px above the offices band (90 on desktop / iPad);
 //   no line, text or button: one link over the whole card, named after the post's title;
-// - a post: the row of other posts keeps the cards' shadows (the scrolling window reaches 40 px beyond the column,
-//   phones 20 px, the screen's edge); the arrows 40 px below the cards (phones 60); phones: the title 40 px below the
-//   bar, the date on the left; no sideways scrolling of the page;
+// - a post: the row of other posts keeps room for a lifted card's shadow (the scrolling window reaches 40 px beyond
+//   the column, phones 20 px, the screen's edge); the arrows 40 px below the cards (phones 60); phones: the title 40 px
+//   below the bar, the date on the left; no sideways scrolling of the page;
 // - curriculum cards: white with a line, no shadow, line or button; 30 / 20 px inside; title, 20 px (phones 15), the
 //   row (14/21 semibold, 10 px apart; phones 5 px apart on regular separators, 21 px high), 40 px, the text; one link
 //   over the card;
@@ -17,8 +19,8 @@
 //   15 × 14, 414 px);
 // - home on the iPad and phones: the new section spacing; the titles 60 / 20 (iPad) and 40 / 20 (phones);
 // - phones: page introductions' labels on the left (the bar's DE EN ES became the language menu on 9 Dec, 23:47 UTC);
-// - the shadows: 10 % of the ink colour (black before), 0 5 30 (phones 0 5 20; the phones' news cards black); the
-//   event pop-up 5 5 30, 10 % ink;
+// - the shadows: 10 % of the ink colour (black before), 0 5 30 (phones 0 5 20); the event pop-up 5 5 30, 10 % ink
+//   (the news cards' shadow went on 10 Dec, 11:00 UTC);
 // - desktop: hovering a card deepens its shadow (and lifts it 4 px since 10 Dec); no page scrolls sideways.
 // usage: node dec9dcheck.cjs <base url>
 const { chromium, devices } = require('playwright');
@@ -53,7 +55,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
 
   for (const [name, o] of sizes) {
     const phone = name === 'phone', desk = name === 'desktop';
-    const inX = phone ? 20.6 : 19.6, inY = phone ? 30.6 : 40.6;
+    const inX = phone ? 20.6 : 19.6, inY = 30.6;
 
     // ---------------------------------------------------------------- news page
     {
@@ -78,18 +80,17 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       const t = g.tiles, perRow = desk ? 3 : name === 'iPad' ? 2 : 1;
       const w = desk ? (1250 - 60) / 3 : name === 'iPad' ? (834 - 120 - 30) / 2 : 390 - 40;
       check(t.length > 3 && t.every((x) => near(x.box.w, w, 0.6)), `news ${name}: ${perRow} per row, ${w.toFixed(1)} px wide`, t.slice(0, 3).map((x) => x.box.w.toFixed(1)).join(' '));
-      const sh = phone ? 'rgba(0, 0, 0, 0.1) 0px 5px 20px' : 'rgba(53, 52, 47, 0.1) 0px 5px 30px';
-      check(t.every((x) => x.bg === 'rgb(255, 255, 255)' && x.shadow.includes(sh) && /inset/.test(x.shadow)), `news ${name}: white cards with a line and the ${phone ? '0 5 20 shadow (10 % black)' : '0 5 30 shadow (10 % ink)'}`, t[0].shadow);
-      check(t.every((x) => near(x.date.top - x.box.top, inY, 0.8) && near(x.date.left - x.box.left, inX, 0.6) && near(x.pic.left - x.box.left, inX, 0.6)
-        && near(x.box.right - x.pic.right, inX, 0.6) && near(x.pic.top - x.date.bottom, 40) && near(x.title.top - x.pic.bottom, 40)),
-        `news ${name}: the date ${inY} px from the top, picture and title 40 px apart, ${inX} px from the sides`,
-        JSON.stringify({ top: (t[0].date.top - t[0].box.top).toFixed(1), left: (t[0].date.left - t[0].box.left).toFixed(1), datePic: (t[0].pic.top - t[0].date.bottom).toFixed(1), picTitle: (t[0].title.top - t[0].pic.bottom).toFixed(1) }));
+      check(t.every((x) => x.bg === 'rgb(255, 255, 255)' && /inset/.test(x.shadow) && x.shadow.match(/px/g).length === 4), `news ${name}: white cards with a line and no shadow`, t[0].shadow);
+      check(t.every((x) => near(x.title.top - x.box.top, inY, 0.8) && near(x.title.left - x.box.left, inX, 0.6) && near(x.pic.left - x.box.left, inX, 0.6)
+        && near(x.box.right - x.pic.right, inX, 0.6) && near(x.date.top - x.title.bottom, 20) && x.pic.top - x.date.bottom > 39 && near(x.box.bottom - x.pic.bottom, inY, 0.8)),
+        `news ${name}: the title ${inY} px from the top, the date 20 px below it, the picture 40 px or more below that and ${inY} px from the bottom, ${inX} px from the sides`,
+        JSON.stringify({ top: (t[0].title.top - t[0].box.top).toFixed(1), left: (t[0].title.left - t[0].box.left).toFixed(1), titleDate: (t[0].date.top - t[0].title.bottom).toFixed(1), datePic: (t[0].pic.top - t[0].date.bottom).toFixed(1), bottom: (t[0].box.bottom - t[0].pic.bottom).toFixed(1) }));
       const rows = [];
       t.forEach((x, i) => { (rows[Math.floor(i / perRow)] ??= []).push(x); });
       const full = rows.filter((r) => r.length === perRow);
-      check(full.every((r) => r.every((x) => near(x.box.h, r[0].box.h, 0.5) && near(x.box.top, r[0].box.top, 0.5)))
-        && full.every((r) => near(Math.min(...r.map((x) => x.box.bottom - x.title.bottom)), inY, 0.8)),
-        `news ${name}: the cards of a row as tall as the tallest, its title ${inY} px above the bottom`);
+      check(full.every((r) => r.every((x) => near(x.box.h, r[0].box.h, 0.5) && near(x.box.top, r[0].box.top, 0.5) && near(x.pic.top, r[0].pic.top, 0.5)))
+        && full.every((r) => near(Math.min(...r.map((x) => x.pic.top - x.date.bottom)), 40)),
+        `news ${name}: the cards of a row as tall as the tallest, their pictures on one line, 40 px below the lowest date`);
       check(rows.every((r) => r.every((x, i) => !i || near(x.box.left - r[i - 1].box.right, 30, 0.6)))
         && rows.every((r, i) => !i || near(r[0].box.top - rows[i - 1][0].box.bottom, 60, 0.6)),
         `news ${name}: 30 px between the cards, 60 px between the rows`,

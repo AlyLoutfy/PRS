@@ -1,9 +1,10 @@
-// News pages against Figma "Aktuelles", "Phone Aktuelles", "Aktuelles Bericht" and its phone frame (cards of 9 Dec,
-// 19:08 UTC): white cards with a line and a soft shadow (0 5 30, 10 % ink; phones 0 5 20, 10 % black; 397 px at 1440, in the content column 95 px from the sides,
-// 30 px apart; iPads two per row, phones one, 20 px from the sides): the date, the picture and the title 40 px apart,
-// 40 px from the top (phones 30) and 20 px from the sides; no line, text or button: one link over the card, named
-// after the title; the pictures of a row on one line; rows 60 px apart; below the introduction (180 px below its text,
-// phones 160) the topic chips (proposal 5.1.5, 10 Dec), the cards 40 px below them; 90/100 px above the offices band.
+// News pages against Figma "Aktuelles", "Phone Aktuelles", "Aktuelles Bericht" and its phone frame (cards of 10 Dec,
+// 11:00 UTC): white cards with a line and no shadow (397 px at 1440, in the content column 95 px from the sides, 30 px
+// apart; iPads two per row, phones one, 20 px from the sides): the title, the date 20 px below it, the picture 40 px
+// below that, 30 px from the top and bottom and 20 px from the sides; no line, text or button: one link over the card,
+// named after the title; the pictures of a row on one line (the room a shorter title leaves stays above them); rows
+// 60 px apart; below the introduction (180 px below its text, phones 160) the topic chips (proposal 5.1.5, 10 Dec), the
+// cards 40 px below them; 90/100 px above the offices band.
 // A post: the title centred 120/40 px below the bar, the date level with the text (phones: its reading time 15 px
 // below it, the text 40 px below that), photos 610/350 px centred 40 px apart, the row of other posts
 // 120 px below them in the content column, the 50 px arrows 40/60 px below it (its tallest card), 15/10 px apart,
@@ -68,11 +69,15 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
         prev: q('[data-news-more-prev]')?.disabled, next: q('[data-news-more-next]')?.disabled,
       };
     });
-    // the cards' inner spacing, the same on both pages: 40 / 20 px inside (phones 30 / 20; the 0.6 px line included)
-    const inX = phone ? 20.6 : 19.6, inY = phone ? 30.6 : 40.6;
-    const inner = (tiles) => tiles.every((t) => near(t.date.t - t.box.t, inY, 0.8) && near(t.date.l - t.box.l, inX) && near(t.pic.t - t.date.b, 40) && near(t.title.t - t.pic.b, 40)
-      && near(t.pic.w, t.box.w - 2 * inX, 0.6) && near(t.pic.l, t.box.l + inX, 0.6) && t.bg === 'rgb(255, 255, 255)' && /inset/.test(t.frame)
-      && t.frame.includes(phone ? 'rgba(0, 0, 0, 0.1) 0px 5px 20px' : 'rgba(53, 52, 47, 0.1) 0px 5px 30px'));
+    // the cards' inner spacing, the same on both pages: 30 / 20 px inside (the 0.6 px line included); the date 20 px
+    // below the title, the picture at least 40 px below the date (exactly 40 on the card whose title takes the most
+    // lines: see lined()); the frame only the line, no shadow
+    const inX = phone ? 20.6 : 19.6, inY = 30.6;
+    const inner = (tiles) => tiles.every((t) => near(t.title.t - t.box.t, inY, 0.8) && near(t.title.l - t.box.l, inX) && near(t.date.t - t.title.b, 20) && t.pic.t - t.date.b > 39.4
+      && near(t.box.b - t.pic.b, inY, 0.8) && near(t.pic.w, t.box.w - 2 * inX, 0.6) && near(t.pic.l, t.box.l + inX, 0.6) && t.bg === 'rgb(255, 255, 255)'
+      && /inset/.test(t.frame) && t.frame.match(/px/g).length === 4);
+    // side by side: the pictures on one line, 40 px below the lowest date
+    const lined = (tiles) => tiles.every((t) => near(t.pic.t, tiles[0].pic.t) && near(t.box.t, tiles[0].box.t) && near(t.box.h, tiles[0].box.h)) && near(Math.min(...tiles.map((t) => t.pic.t - t.date.b)), 40);
 
     // ---- the news page
     await p.goto(base + '/de/news/', { waitUntil: 'networkidle' });
@@ -82,10 +87,11 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     check(g.tiles.length > 0 && g.chips?.h > 0 && near(g.chips.t - g.intro.text.b, phone ? 160 : 180, 1) && near(t0.box.t - g.chips.b, 40, 1),
       `${w}: the topic chips ${phone ? 160 : 180} px below the introduction's text, the first cards 40 px below them`, g.chips && `${(g.chips.t - g.intro.text.b).toFixed(1)} / ${(t0.box.t - g.chips.b).toFixed(1)}`);
     check(g.tiles.slice(0, per).every((t, i) => near(t.box.w, tw, 1) && near(t.box.l, side + i * (tw + 30), 1)), `${w}: ${per} tile${per > 1 ? 's' : ''} per row, ${tw.toFixed(1)} px${per > 1 ? ', 30 px apart' : ''}, ${side.toFixed(1)} px from the sides`, g.tiles.slice(0, per).map((t) => `${t.box.w.toFixed(1)}@${t.box.l.toFixed(1)}`).join(', '));
-    check(inner(g.tiles), `${w}: every card white with a line and the ${phone ? '0 5 20 shadow (10 % black)' : '0 5 30 shadow (10 % ink)'}: the date ${inY} px from the top and ${inX} px from the side, the picture and the title 40 px apart`,
-      JSON.stringify({ top: (t0.date.t - t0.box.t).toFixed(1), side: (t0.date.l - t0.box.l).toFixed(1), datePic: (t0.pic.t - t0.date.b).toFixed(1), picTitle: (t0.title.t - t0.pic.b).toFixed(1), frame: t0.frame }));
+    check(inner(g.tiles), `${w}: every card white with a line and no shadow: the title ${inY} px from the top and ${inX} px from the side, the date 20 px below it, the picture 40 px or more below that and ${inY} px from the bottom`,
+      JSON.stringify({ top: (t0.title.t - t0.box.t).toFixed(1), side: (t0.title.l - t0.box.l).toFixed(1), titleDate: (t0.date.t - t0.title.b).toFixed(1), datePic: (t0.pic.t - t0.date.b).toFixed(1), bottom: (t0.box.b - t0.pic.b).toFixed(1), frame: t0.frame }));
     const rows = []; for (let i = 0; i < g.tiles.length; i += per) rows.push(g.tiles.slice(i, i + per));
-    check(rows.every((row) => row.every((t) => near(t.pic.t, row[0].pic.t) && near(t.box.t, row[0].box.t) && near(t.box.h, row[0].box.h))), `${w}: in each row the cards and pictures on one line, the cards equally tall`);
+    check(rows.every((r) => lined(r)), `${w}: in each row the cards and pictures on one line, the cards equally tall, the pictures 40 px below the lowest date`,
+      rows.map((r) => r.map((t) => (t.pic.t - t.date.b).toFixed(1)).join('/')).join(' '));
     const lowest = (row) => Math.max(...row.map((t) => t.box.b));
     check(rows.slice(1).every((row, i) => near(row[0].box.t - lowest(rows[i]), 60)), `${w}: rows 60 px apart`, rows.slice(1).map((row, i) => (row[0].box.t - lowest(rows[i])).toFixed(1)).join(' '));
     check(g.tiles.every((t) => t.links === 1 && t.link && near(t.link.t, t.box.t) && near(t.link.h, t.box.h) && near(t.link.w, t.box.w) && t.label === t.titleText && !t.extra),
@@ -118,7 +124,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     check(near(row.box.t - g.photos[2].b, 120, 1), `${w}: other posts 120 px below the photos`, (row.box.t - g.photos[2].b).toFixed(1));
     check(seen.length === Math.min(per, g.tiles.length) && seen.every((t, i) => near(t.box.w, tw, 1) && near(t.box.l, side + i * (tw + 30), 1)) && near(g.vp.l, side - px, 1) && near(g.vp.w, w - 2 * side + 2 * px, 1),
       `${w}: ${per} card${per > 1 ? 's' : ''} in view, ${tw.toFixed(1)} px, in the column ${side.toFixed(1)} px from the sides; the window ${px} px beyond it`, `${seen.map((t) => `${t.box.w.toFixed(1)}@${t.box.l.toFixed(1)}`).join(', ')}; window ${g.vp.w.toFixed(1)} at ${g.vp.l.toFixed(1)}`);
-    check(inner(g.tiles), `${w}: the other posts' cards as on the news page`);
+    check(inner(g.tiles) && lined(g.tiles), `${w}: the other posts' cards as on the news page, their pictures on one line`);
     // the row is as high as its tallest card, in view or not, so the arrows stay put while it moves
     const [a1, a2] = g.arrows, rowEnd = g.vp.b - 40, tallest = Math.max(...g.tiles.map((t) => t.box.b)), gap = phone ? 60 : 40;
     check(near(rowEnd, tallest) && g.tiles.every((t) => near(t.box.b, tallest)) && near(a1.t - rowEnd, gap) && near(a2.l - a1.r, phone ? 10 : 15) && near(g.offices.t - a1.b, phone ? 80 : 90) && near((a1.l + a2.r) / 2, w / 2, 1) && a1.w === 50, `${w}: the cards equally tall; arrows 50 px, ${gap} px below the row, ${phone ? 10 : 15} px apart, centred, ${phone ? 80 : 90} px above the offices`, `${(a1.t - rowEnd).toFixed(1)} ${(a2.l - a1.r).toFixed(1)} ${(g.offices.t - a1.b).toFixed(1)} x ${a1.l}/${a2.l}`);
@@ -126,7 +132,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     if (w === 1440 || w === 390) check(near(a1.l, w === 1440 ? 662.5 : 140) && near(a2.l, w === 1440 ? 727.5 : 200), `${w}: arrows centred where the file has them (${w === 1440 ? '662.5, 727.5' : '140, 200'})`, `${a1.l} ${a2.l}`);
     const more = g.tiles.length > per;
     check(g.prev === true && g.next === !more, `${w}: at the start the left arrow grey, the right one ${more ? 'green' : 'grey'}`);
-    // the focus ring (2 px, 3 px around the card) and the shadow (30 px) stay inside the scrolling window
+    // the focus ring (2 px, 3 px around the card) and the lifted card's shadow (0 12 34) stay inside the scrolling window
     // back and forth with the keyboard, so the browser shows the ring
     await p.focus('.news-more .news-tile .card-link__a');
     await p.keyboard.press('Shift+Tab');

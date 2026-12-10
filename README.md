@@ -245,11 +245,17 @@ with the office's address.
   like the desktop. iPad buttons stay 44 px high (55 px in the file).
 - iPad home (1 Dec): "Mehr erfahren" under the introduction (→ Über uns) and under both cards of *Unsere
   Arbeitsweise* (→ Expertise, → Academy). The desktop and phone frames don't have them, so they show on iPads only.
+- News post (10 Dec, 11:00 UTC): since its cards were rebuilt, the file's row of other posts shows two rows of three
+  (the second three were hidden before). The post keeps one row that scrolls, with the arrows below it, as the frame
+  still has them.
 
 **Pictures** are the original files of the Figma file, uploaded to Sanity with the design's framing stored as each
 picture's crop and focus point, and a crop of their own per screen size where the design has one (hero: desktop,
 iPad, phone; the photos beside a text: landscape and the iPad's portrait). Phones render the landscape crop at their
-own frame's proportions (350 × 249, since 7 Dec). Each is saved as AVIF and as WebP (`src/components/Picture.astro`;
+own frame's proportions (350 × 249, since 7 Dec). Sanity and Figma both name a file after its content (its SHA-1),
+so a picture on the site and in the file are the same file when their names match; where the file swaps a picture
+for a larger copy of the same photo, the larger one replaces it in Sanity with the same crops (10 Dec: the hero and
+the two home photos, up to 4096 px). Each is saved as AVIF and as WebP (`src/components/Picture.astro`;
 the clients' logos as WebP only); browsers that show AVIF, nearly all, take it. At a quality 22 below the WebP's the
 AVIF looks the same (the site's pictures compared side by side, 10 Dec) and the pictures weigh about a third less
 (14.0 → 9.6 MB). Converting takes a while, so the converted files are kept between builds (`node_modules/.astro`).

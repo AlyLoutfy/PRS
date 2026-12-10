@@ -125,6 +125,8 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const s1 = await state();
   await p.check('#f-consent');
   const s2 = await state();
+  // ticking the box scrolls it into view smoothly (about 25 px); the pointer goes to the button once that has settled
+  await p.waitForTimeout(600);
   await p.hover('[data-form-submit]');
   await p.waitForTimeout(300);
   const hoverBg2 = await p.evaluate(() => getComputedStyle(document.querySelector('[data-form-submit]'), '::before').backgroundColor);

@@ -612,8 +612,8 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
    now, as each card of the file's reference (Swiss Re's news). The link is an empty layer over the card, named after
    what the button said (news: the post's title), so the card's title stays a plain heading; the focus ring is drawn
    around it. Pointed at, or reached with the keyboard (proposal M4, picked 10 Dec), the card lifts 4 px, its shadow
-   deepens (0 12 34, 20 % ink; the curriculum cards have none before), its picture zooms 4 % and its title turns
-   green; 300 ms (the picture 500 ms). */
+   deepens (0 12 34, 20 % ink; the news and curriculum cards have none before), its picture zooms 4 % and its title
+   turns green; 300 ms (the picture 500 ms). */
 .card-link {
   --lift: cubic-bezier(0.2, 0.7, 0.2, 1);
   position: relative; transition: box-shadow 0.3s var(--lift), translate 0.3s var(--lift);
@@ -839,35 +839,32 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 @media (hover: hover) { .prose a:hover { color: var(--green); } }
 .prose .note { color: var(--ink-soft); }
 
-/* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 9 Dec, 19:08 UTC) */
-/* Cards ("Aktuelles", 397 px at 1440; "Phone Aktuelles", 351 px): white, with a 0.6 px line and the event card's
-   soft shadow (0 5 30, 10 % ink; phones 0 5 20, 10 % black); the date, the picture and the title, 40 px apart, 40 px
-   from the top and bottom edges
-   and 20 px from the sides (phones 30 and 20 px), the line included. No line, text or button any more (until 9 Dec,
-   19:08 UTC): the whole card opens the post (see "cards that open a page"). The news page: three per row in the
-   content column (95 px from the sides at 1440; iPads two, phones one), 30 px apart, the rows 60 px apart, straight
-   below the introduction (phones 20 px more), 90 px (phones 100 px) above the offices band. The cards of a row are
-   as tall as the tallest, so their frames line up; the date and picture are the same height on every card, so the
-   pictures and titles of a row line up as well. */
+/* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 10 Dec, 11:00 UTC) */
+/* Cards ("Aktuelles", 396 px at 1440; "Phone Aktuelles", 351 px): white, with a 0.6 px line and no shadow (the event
+   card's soft shadow until 10 Dec, 11:00 UTC); the title, the date 20 px below it, the picture 40 px below that, 30 px
+   from the top and bottom edges and 20 px from the sides, the line included (the date, picture and title, 40 px apart,
+   before). No line, text or button: the whole card opens the post (see "cards that open a page"). The news page:
+   three per row in the content column (95 px from the sides at 1440; iPads two, phones one), 30 px apart, the rows
+   60 px apart, straight below the introduction (phones 20 px more), 90 px (phones 100 px) above the offices band. The
+   cards of a row are as tall as the tallest and their pictures sit at the bottom, so frames and pictures line up when
+   a title takes more lines than the others (the file's titles all take one); the room this leaves stays above the
+   picture. */
 .news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 60px 30px; padding-bottom: 90px; }
 .news-tile {
-  display: flex; flex-direction: column; gap: 40px; min-width: 0; padding: 40.6px 19.6px; background: var(--white);
-  box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 5px 30px rgba(53, 52, 47, 0.1);
+  display: flex; flex-direction: column; gap: 40px; min-width: 0; padding: 30.6px 19.6px; background: var(--white);
+  box-shadow: inset 0 0 0 var(--line-w) var(--line-c);
 }
+.news-tile__head { display: flex; flex-direction: column; gap: 20px; }
+.news-tile__pic { margin-top: auto; }
 .news-empty { grid-column: 2; }
 
 /* the home page's news (proposal A2.1, 10 Dec): the news page's cards, the upcoming event first, its label in green
-   before the dates; the button centred 60 px below them (iPads and phones 40). Side by side, the cards' parts share
-   rows, so that the pictures and titles line up when the event's label and dates take two lines. iPads and phones
-   show the first two cards. */
+   before the dates; the button centred 60 px below them (iPads and phones 40). iPads and phones show the first two
+   cards. */
 .home-news { display: flex; flex-direction: column; align-items: center; gap: 60px; }
 .home-news .news-grid { align-self: stretch; padding-block: 0; }
 .news-tile__label { margin-right: 6px; color: var(--green); }
 .news-tile__dates { white-space: nowrap; }
-@media (min-width: 640px) {
-  .home-news .news-grid { row-gap: 0; }
-  .home-news .news-tile:not([hidden]) { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 40px; }
-}
 @media (max-width: 1099px) {
   .home-news { gap: 40px; }
   .home-news .news-tile:nth-child(n + 3 of :not([hidden])) { display: none; }
@@ -920,7 +917,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
    two arrows below ("Left and Right": 15 px apart, 40 px below the cards, 90 px above the offices band; phones 10,
    60 and 80 px) move it by one card. The cards of the row are as tall as the tallest, so the arrows stay put while it
    moves. The scrolling window reaches 40 px beyond the column on every side (phones 20 px, the screen's edge), so it
-   does not cut off the cards' shadows or the focus ring; the cards still snap to the column's edge. */
+   does not cut off a lifted card's shadow or the focus ring; the cards still snap to the column's edge. */
 .news-more { padding-inline: var(--gutter); }
 .news-more__track {
   --pad-x: 40px;
@@ -940,7 +937,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   /* the topic chips, or the cards, 160 px below the introduction's text */
   .news-list { padding-top: 20px; }
   .news-grid { grid-template-columns: minmax(0, 1fr); padding-bottom: 100px; }
-  .news-tile { padding: 30.6px 20.6px; box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 5px 20px rgba(0, 0, 0, 0.1); } /* phones: 0 5 20, black (as in "Phone Aktuelles") */
+  .news-tile { padding-inline: 20.6px; }
   .news-more__track { --pad-x: 20px; grid-auto-columns: 100%; }
   .news-more__nav { gap: 10px; padding: 60px 0 80px; }
 }

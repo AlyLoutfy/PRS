@@ -430,8 +430,10 @@ async function build(): Promise<Site> {
         privacyHtml: privacy?.length ? renderPortableText(privacy, { headingLevel: 3 }) : '',
         imprintText: imprint?.length ? portableTextToPlain(imprint) : '',
         privacyText: privacy?.length ? portableTextToPlain(privacy) : '',
-        // picture credits: every painting on the site, in page order
-        artworks: [...aboutArt.map((p) => p[lang]), practiceArt[lang], sharedArt[lang], academyArt[lang]],
+        // picture credits: every painting on the site, in page order, once each (a painting may hang on two pages)
+        artworks: [...aboutArt.map((p) => p[lang]), practiceArt[lang], sharedArt[lang], academyArt[lang]].filter(
+          (p, i, all) => all.findIndex((q) => q.caption === p.caption && q.collection === p.collection) === i,
+        ),
       },
     };
   };

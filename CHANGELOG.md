@@ -3,6 +3,28 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Revision of 10 Dec, morning (10:16–11:00 UTC): news cards, a painting, larger photo files**
+- News cards (the news page, the row under a post, the home page's news with the event's card): the title first,
+  the date 20 px below it (the event: *Kommende Veranstaltung* and its dates), the picture 40 px below that; 30 px
+  from the top and bottom edges (40 before, phones 30), 20 px from the sides. No shadow any more, only the 0.6 px line
+  (0 5 30 before, phones 0 5 20); pointed at, a card still lifts with its shadow. Side by side, the pictures of a row
+  stay on one line: where a title takes more lines, the other cards keep the room above their picture (the file's
+  titles all take one).
+- About (*Eigentum & Unabhängigkeit*) and Expertise (*Practical Expertise*): Quentin Massys, *The Moneylender and His
+  Wife* (1514, Musée du Louvre, Paris), in Sanity with its caption in the three languages and the file's crops (were
+  Holbein, *The Merchant Georg Gisze*, and Palamedesz, *A Merry Company in an Interior*). The picture credits name a
+  painting once where it hangs on two pages. *Unser Team*: the Harvesters' crop 5 px lower, as in the file.
+- Hero (all three pictures), *Genau in der Methode* and *Für alle, die Risiken tragen*: the file's larger copies of
+  the same photos (up to 4096 px; about 1500–1900 px before) replace them in Sanity with the same crops, sharper on
+  large and high-resolution screens. The iPad crop of *Genau in der Methode* 5 px further right, as in the file.
+- Not followed on purpose: the post's row of other posts, which shows two rows of three in the file since its cards
+  were rebuilt (README, design notes); the cards' 396 px in the file (the column 96 px from the sides, 95 before),
+  as the site's content column stays 95 px from the sides (cards 396.7 px). The phone *Über uns* frame now shows the
+  paintings the site already had; the phone home still has the smaller copy of the crevasse photo (same crop).
+- Checks: `newscheck.cjs` and `dec9dcheck.cjs` follow the new cards, `dec3check.cjs` the larger photo files;
+  `review3check.cjs` lets the contact page settle before pointing at the form's button (it read the colour
+  mid-fade now and then).
+
 **10 Dec: second round of picks from the proposals page** (README, *Design*, *Content*, *Visitor numbers*)
 - Hero as on swissre.com/institute: the new picture fades in over the old one, then its title rises as one block and
   its text follows (1.2.1). The first slide arrives the same way (its picture settles, then its title rises, after

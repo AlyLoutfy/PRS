@@ -7,7 +7,9 @@
 // - desktop drop-downs: the section's title (serif 26 px) 30 px from the top at 49 px, "Übersicht" (green, with its
 //   caret 30 px after it) 40 px below the title, the links at 599 px; a caret after a link with sub-links only;
 // - footer: the LinkedIn logo as a 14 px vector; Lehrplan's topics numbered 01–19 in a 45 px column (16/24, the
-//   titles 18/27); the event pop-up's cross 16 px.
+//   titles 18/27); the event tab's chevron 10 × 5 px (the pop-up's cross 16 px before 10 Dec).
+// The event's parts (the tab, and the caret after Aktuelles that leads to its "Veranstaltung" link) are checked on a build
+// that shows an event; on one without, the chevron is skipped and Aktuelles must have no caret.
 // usage: node dec10check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -112,12 +114,13 @@ const spansMatch = (got, want) => got.length === want.length && got.every((s, i)
           font: `${getComputedStyle(t).fontSize} ${getComputedStyle(t).fontFamily.split(',')[0]}`, left: window.__span(t)[0], top: R(title.top - menu.top),
           below: R(over.top - title.bottom), green: getComputedStyle(ov).color, caret: R(ov.querySelector('svg').getBoundingClientRect().left - window.__span(ov.querySelector('span'))[1]),
           links: window.__span(first)[0], carets: [...col.querySelectorAll('.menu__links a')].filter((a) => a.querySelector('.menu__caret')).map((a) => a.textContent.trim()),
+          event: !!document.querySelector('.event-banner'),
         };
       }, section);
-      const carets = section === 'expertise' ? 'PRS Academy' : 'Aktuelles';
+      const carets = section === 'expertise' ? 'PRS Academy' : d.event ? 'Aktuelles' : '';
       check(d.font.startsWith('26px') && !/Suisse|Inter/.test(d.font) && near(d.left, 49) && near(d.top, 30, 1) && near(d.below, 40, 1) && d.green === 'rgb(94, 138, 104)'
         && near(d.caret, 30, 1) && near(d.links, 599) && d.carets.join() === carets,
-        `drop-down ${section}: title 26 px serif at 49 / 30, "Übersicht" 40 px below with its caret 30 px after it, links at 599, a caret after ${carets} only`, JSON.stringify(d));
+        `drop-down ${section}: title 26 px serif at 49 / 30, "Übersicht" 40 px below with its caret 30 px after it, links at 599, ${carets ? `a caret after ${carets} only` : 'no caret (no event)'}`, JSON.stringify(d));
     }
     await ctx.close();
   }
@@ -128,10 +131,11 @@ const spansMatch = (got, want) => got.length === want.length && got.every((s, i)
     const f = await p.evaluate(() => {
       const s = document.querySelector('.footer__linkedin svg'), r = s && s.getBoundingClientRect();
       const x = document.querySelector('.event-banner__caret svg'), xr = x && x.getBoundingClientRect();
-      return { logo: s && [r.width, r.height, !!document.querySelector('.footer__linkedin img')], caret: x && [xr.width, xr.height] };
+      return { logo: s && [r.width, r.height, !!document.querySelector('.footer__linkedin img')], caret: x && [xr.width, xr.height], event: !!document.querySelector('.event-banner') };
     });
     check(f.logo && f.logo[0] === 14 && f.logo[1] === 14 && !f.logo[2], 'footer: the LinkedIn logo a 14 px vector', JSON.stringify(f.logo));
-    check(f.caret && f.caret[0] === 10 && f.caret[1] === 5, 'event tab: the chevron 10 × 5 px', JSON.stringify(f.caret));
+    if (f.event) check(f.caret && f.caret[0] === 10 && f.caret[1] === 5, 'event tab: the chevron 10 × 5 px', JSON.stringify(f.caret));
+    else console.log('SKIP  event tab: the chevron 10 × 5 px (no event on this build)');
     await p.goto(base + '/de/academy/', { waitUntil: 'networkidle' });
     const t = await p.evaluate(() => {
       const nos = [...document.querySelectorAll('.topics__no')], titles = [...document.querySelectorAll('.topics__title')];

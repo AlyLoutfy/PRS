@@ -116,7 +116,8 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     'form: button grey (no green) until e-mail, message and consent are filled', `${s0}/${s1}/${s2}, hover ${hoverBg} → ${hoverBg2}`);
 
   // search: basic words
-  const words = ['Versicherung', 'Rückversicherung', 'rueckversicherung', 'Modelle', 'Solvency', 'Workshop', 'Zug', 'Kontakt', 'Impressum', 'Aktuar', 'IFRS', 'Mexiko', 'Datenschutz', 'Reichweite', 'Geschichte', 'Unabhangigkeit', 'Kunden', 'Validierung', 'Risiko', 'Seminar', 'Telefon', 'Moja', 'Versicherungn'];
+  // words of the site's lasting texts ("IFRS", tried until 10 Dec, was only in the event's text, which leaves with the event)
+  const words = ['Versicherung', 'Rückversicherung', 'rueckversicherung', 'Modelle', 'Solvency', 'Workshop', 'Zug', 'Kontakt', 'Impressum', 'Aktuar', 'SST', 'Mexiko', 'Datenschutz', 'Reichweite', 'Geschichte', 'Unabhangigkeit', 'Kunden', 'Validierung', 'Risiko', 'Seminar', 'Telefon', 'Moja', 'Versicherungn'];
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
   await p.click('[data-search-toggle]');
   await p.waitForTimeout(500);

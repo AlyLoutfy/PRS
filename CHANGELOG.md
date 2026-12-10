@@ -28,6 +28,8 @@ The Figma revisions and review rounds applied to the site, newest first. The hou
 - A change of page whose fade the browser gives up no longer leaves an error in the console.
 - Checks: `motioncheck.cjs` (every page in four ways: with motion, reduced motion, no scripts, the vertical variant)
   and `coursescheck.cjs` (the Lehrplan switch) are new; the event, home and Lehrplan checks follow the new design.
+  The header and search checks also pass on a build without an event (the search tries *SST* instead of *IFRS*,
+  which was only in the event's text).
 
 **10 Dec: code review.** The pages look as before.
 - Search for screen readers: the field is a combobox. The results are a named list of options; the arrow keys move

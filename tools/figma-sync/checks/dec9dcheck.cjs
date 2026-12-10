@@ -18,7 +18,7 @@
 // - phones: page introductions' labels on the left (the bar's DE EN ES became the language menu on 9 Dec, 23:47 UTC);
 // - the shadows: 10 % of the ink colour (black before), 0 5 30 (phones 0 5 20; the phones' news cards black); the
 //   event pop-up 5 5 30, 10 % ink;
-// - desktop: hovering a card deepens its shadow; no page scrolls sideways.
+// - desktop: hovering a card deepens its shadow (and lifts it 4 px since 10 Dec); no page scrolls sideways.
 // usage: node dec9dcheck.cjs <base url>
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -100,8 +100,9 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       if (desk) {
         await p.hover('.news-grid > .news-tile >> nth=1');
         await p.waitForTimeout(450);
-        const hov = await p.evaluate(() => getComputedStyle(document.querySelectorAll('.news-grid > .news-tile')[1]).boxShadow);
-        check(/0px 8px 34px/.test(hov), 'news desktop: hovering a card deepens its shadow', hov);
+        // since 10 Dec (M4) the card also lifts 4 px, and the shadow is 0 12 34 at 20 % ink
+        const hov = await p.evaluate(() => { const cs = getComputedStyle(document.querySelectorAll('.news-grid > .news-tile')[1]); return `${cs.boxShadow} | ${cs.translate}`; });
+        check(/rgba\(53, 52, 47, 0\.2\) 0px 12px 34px/.test(hov) && /\| 0px -4px$/.test(hov), 'news desktop: hovering a card lifts it 4 px and deepens its shadow', hov);
       }
       check((await wide(p)) <= 0, `news ${name}: no sideways scrolling`);
       await ctx.close();

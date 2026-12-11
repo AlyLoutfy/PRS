@@ -6,7 +6,7 @@
 //   appears on the colour, then its title and, right after it, its text. Quicker when the visitor switches.
 // The circles at the bottom show the current slide and switch on click. The rotation stops while the pointer is over
 // the hero (and while the keyboard is in it); on touch screens a swipe to the left or right changes the slide.
-import { $, $$, reduced } from './dom';
+import { $, $$, reduced, swipe } from './dom';
 
 const hero = $('[data-hero]');
 if (hero) {
@@ -67,22 +67,8 @@ if (hero) {
   hero.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pause(false); });
   hero.addEventListener('focusin', () => pause(true));
   hero.addEventListener('focusout', (e) => { if (!hero.contains(e.relatedTarget as Node | null)) pause(false); });
-  // swipe on touch screens: to the left → next slide, to the right → previous one (vertical scrolling stays free)
-  let startX = 0;
-  let startY = 0;
-  let swiping = false;
-  hero.addEventListener('touchstart', (e) => {
-    swiping = e.touches.length === 1;
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-  }, { passive: true });
-  hero.addEventListener('touchend', (e) => {
-    if (!swiping) return;
-    swiping = false;
-    const dx = e.changedTouches[0].clientX - startX;
-    const dy = e.changedTouches[0].clientY - startY;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { show(current + (dx < 0 ? 1 : -1), true); schedule(); }
-  }, { passive: true });
+  // swipe on touch screens: to the left → next slide, to the right → previous one
+  swipe(hero, (dir) => { show(current + dir, true); schedule(); });
   // the first slide's texts are in place (Hero.astro); its picture comes once the page (or the intro) has opened
   pictureIn(slides[0], intro ? 2400 : 300);
   window.setTimeout(schedule, intro ? 2250 : 0);

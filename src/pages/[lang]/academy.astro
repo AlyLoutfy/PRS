@@ -70,7 +70,8 @@ const columns = [topics.slice(0, half), topics.slice(half)];
   {/* 60 px above the card and 90 below it; phones none, so it sits 100 px below the topics and 120 above the enquiry
       as in Figma "Phone PRS Academy" (10 Dec, evening; 40 above and below before) */}
   <EventCard lang={lang} space={{ d: [60, 90], p: [0, 0] }} />
-  <Quotes lang={lang} label={c.ui.voices} red space={{ d: [90, 0] }} />
+  {/* the quotes only on the desktop page: "Phone PRS Academy" has none (and there is no iPad frame) */}
+  <Quotes class="only-desktop" lang={lang} label={c.ui.voices} red space={{ d: [90, 0] }} />
 
   <Intro label={a.enquiry.label} largeLabel space={{ d: [150, 90], p: [120, 80] }}>
     <p class="intro__text">{a.enquiry.text}</p>

@@ -1,0 +1,191 @@
+// Revision of 11 Dec, 09:20–15:23 UTC:
+// - the bar's line a full 1 px in the text colour (0.6 px before);
+// - hero ("Scroll Circles"): the current picture a white dot of 10 px, the others white rings of 7 px, 10 px apart, the
+//   row's foot 60 px above the hero's (phones 30), the text 90 px above it (phones 60);
+// - home ("iPad Testimonials", "Phone Testimonials"): the quotes on iPads (two in view, 342 px, 30 apart) and phones
+//   (one), 40 px above and below them: the line 80 px below the title, the quote 30 px below the line, the name 40 px
+//   below the quote, the green arrows 40 px below the longest name; a swipe turns them; the Academy page keeps its
+//   quotes on desktop only;
+// - Expertise: "Kundenrezensionen lesen" on phones (and iPads) too, 40 px below the text;
+// - the menu of iPads and phones ("Phone Drop-down"): the section titles (18/27) 20 px apart, each with a chevron 30 px
+//   after it that shows its links 20 px below and 20 px in (16/24, PRS Academy's 30 px further in); 30 px below them
+//   the foot between two hairlines: globe, "DE" and chevron (the three languages unroll 20 px below, in line with the
+//   globe, the current one green) and Kontakt at the other end; everything closed again when the menu reopens;
+// - news: the post's arrows green, 50 px, 15 px apart (the one that cannot move grey); on phones the card's title
+//   30 px below its kind (20 before), the card 10 px taller so the date stays 51 px below the title.
+// usage: node dec11check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
+const { chromium } = require('playwright');
+const base = process.argv[2];
+let bad = 0;
+const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${info ? ` (${info})` : ''}`); };
+const near = (x, y, t = 1) => Math.abs(x - y) <= t;
+const GREEN = 'rgb(94, 138, 104)';
+const WHITE = 'rgb(255, 255, 255)';
+const SIZES = [['desktop', 1440, 900], ['iPad', 834, 1194], ['phone', 390, 844]];
+
+/** a trimmed text's box as the file draws it (its cap height: the box without the trim margins) */
+const TRIM = () => {
+  window.__t = (el) => {
+    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    return { top: r.top - parseFloat(s.marginTop), bottom: r.bottom + parseFloat(s.marginBottom), left: r.left, right: r.right };
+  };
+};
+
+(async () => {
+  const b = await chromium.launch();
+  for (const [name, w, h] of SIZES) {
+    const phone = name === 'phone', desk = name === 'desktop', side = phone ? 20 : 30;
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !desk });
+    await ctx.addInitScript(() => sessionStorage.setItem('prs-intro', '1')); // no logo intro
+    await ctx.addInitScript(TRIM);
+    const p = await ctx.newPage();
+    await p.goto(`${base}/de/`, { waitUntil: 'networkidle' });
+    await p.waitForTimeout(600);
+
+    const bar = await p.evaluate(() => { const s = getComputedStyle(document.querySelector('.bar')); return `${s.borderBottomWidth} ${s.borderBottomColor}`; });
+    check(bar === '1px rgb(53, 52, 47)', `${name}: the bar's line 1 px in the text colour`, bar);
+
+    // hero circles and text
+    const hero = await p.evaluate(() => {
+      const box = document.querySelector('.hero').getBoundingClientRect();
+      const dots = [...document.querySelectorAll('.hero__dot')].map((d) => {
+        const s = getComputedStyle(d, '::before'), r = d.getBoundingClientRect(), pad = parseFloat(getComputedStyle(d).paddingLeft);
+        return { w: parseFloat(s.width), bg: s.backgroundColor, ring: s.boxShadow, left: r.left + pad, mid: r.top + r.height / 2 - box.top };
+      });
+      return { dots, h: box.height, text: box.bottom - window.__t(document.querySelector('.hero__slide .hero__sub')).bottom };
+    });
+    const [d0, d1, d2] = hero.dots;
+    check(d0.w === 10 && d0.bg === WHITE && d1.w === 7 && d2.w === 7 && d1.bg === 'rgba(0, 0, 0, 0)' && d1.ring === `${WHITE} 0px 0px 0px 1px inset`,
+      `${name}: hero circles: the current one white 10 px, the others white rings 7 px`, hero.dots.map((d) => `${d.w} ${d.bg} ${d.ring}`).join(' | '));
+    check(near(d1.left - d0.left - 10, 10, 0.6) && near(d2.left - d1.left - 7, 10, 0.6), `${name}: hero circles 10 px apart`);
+    check(near(hero.h - (d0.mid + 5), phone ? 30 : 60, 0.6) && near(hero.text, phone ? 100 : 160, 1),
+      `${name}: hero circles ${phone ? 30 : 60} px above the bottom, the text ${phone ? 60 : 90} above them`, `${(hero.h - d0.mid - 5).toFixed(1)}, ${hero.text.toFixed(1)}`);
+
+    // the quotes on the home page
+    const q = await p.evaluate(() => {
+      const T = window.__t, sec = document.querySelector('.quotes');
+      if (!sec || !sec.checkVisibility()) return null;
+      const all = [...sec.querySelectorAll('.quote')], shown = all.filter((x) => !x.inert);
+      const title = T(document.querySelector('#kunden h2'));
+      const line = shown[0].querySelector('.line').getBoundingClientRect(), text = T(shown[0].querySelector('.quote__text')), by = T(shown[0].querySelector('.quote__by'));
+      const nav = sec.querySelector('.quotes__nav'), arrows = [...nav.querySelectorAll('.arrow')];
+      const longest = Math.max(...all.map((x) => T(x.querySelector('.quote__by')).bottom));
+      return {
+        n: shown.length, w: shown.map((x) => Math.round(x.getBoundingClientRect().width)), gap: shown.length > 1 ? shown[1].getBoundingClientRect().left - shown[0].getBoundingClientRect().right : 0,
+        title: line.top - title.bottom, line: text.top - line.bottom, text: by.top - text.bottom, arrows: arrows[0].getBoundingClientRect().top - longest,
+        green: arrows.every((a) => a.getBoundingClientRect().width === 50 && getComputedStyle(a, '::before').backgroundColor === 'rgb(94, 138, 104)'),
+        after: document.querySelector('.clients').getBoundingClientRect().top - nav.getBoundingClientRect().bottom,
+      };
+    });
+    if (desk) check(q?.n === 3, 'desktop: three quotes in view', q?.n);
+    else {
+      check(q?.n === (phone ? 1 : 2) && (phone ? near(q.w[0], 350, 2) : near(q.w[0], 342, 1) && near(q.gap, 30, 1)),
+        `${name}: the quotes shown, ${phone ? 'one 350 px' : 'two of 342 px, 30 apart'}`, q && `${q.n}: ${q.w} / ${q.gap}`);
+      check(q && near(q.title, 80, 1) && near(q.line, 30, 1) && near(q.text, 40, 1) && near(q.arrows, 40, 1) && near(q.after, 40, 1) && q.green,
+        `${name}: quotes 80 px below the title, the quote 30 px below the line, the name 40 below it, the green arrows 40 below the longest name and 40 above the logos`,
+        q && [q.title, q.line, q.text, q.arrows, q.after].map((x) => x.toFixed(1)).join(' '));
+      const by = () => p.evaluate(() => document.querySelector('.quote:not([inert]) .quote__by').textContent);
+      const first = await by();
+      await p.evaluate(() => {
+        const el = document.querySelector('.quotes__viewport'), r = el.getBoundingClientRect(), y = r.top + r.height / 2;
+        const t = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+        el.dispatchEvent(new TouchEvent('touchstart', { touches: [t(r.left + 250)], changedTouches: [t(r.left + 250)], bubbles: true }));
+        el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(r.left + 90)], bubbles: true }));
+      });
+      await p.waitForTimeout(1000);
+      const next = await by();
+      check(next !== first, `${name}: a swipe to the left brings the next quote`, `${first.split(',')[0]} → ${next.split(',')[0]}`);
+    }
+
+    // the menu of iPads and phones
+    if (!desk) {
+      await p.evaluate(() => scrollTo(0, 0));
+      await p.click('[data-menu-toggle]');
+      await p.waitForTimeout(800);
+      const m = await p.evaluate(() => {
+        const T = window.__t, menu = document.querySelector('.menu').getBoundingClientRect();
+        const groups = [...document.querySelectorAll('.menu__group')].map((g) => {
+          const t = g.querySelector('.menu__title'), ch = g.querySelector(':scope > .links__more svg').getBoundingClientRect();
+          return { title: t.textContent.trim(), font: getComputedStyle(t).fontSize, t: T(t), ch: [ch.left, ch.width, ch.height], fold: g.querySelector('.links__fold').getBoundingClientRect().height };
+        });
+        const foot = document.querySelector('.menu__foot'), fr = foot.getBoundingClientRect(), globe = foot.querySelector('.lang__toggle svg').getBoundingClientRect();
+        return { top: menu.top, bottom: menu.bottom, groups, foot: { top: fr.top, bottom: fr.bottom, line: parseFloat(getComputedStyle(foot).borderTopWidth), globe: [globe.left, globe.top - fr.top, globe.width], contact: foot.querySelector('.menu__contact').getBoundingClientRect().right, label: foot.querySelector('.lang__label').textContent.trim() } };
+      });
+      const [g0, g1] = m.groups;
+      check(m.groups.map((g) => g.title).join() === 'Expertise,Über uns' && m.groups.every((g) => g.font === '18px' && near(g.t.left, side, 0.6) && near(g.ch[0] - g.t.right, 30, 1) && g.ch[1] === 5 && g.ch[2] === 10 && g.fold === 0),
+        `${name} menu: Expertise and Über uns (18 px, ${side} px from the edge), each with a 5 × 10 chevron 30 px after it, closed`, JSON.stringify(m.groups.map((g) => [g.title, g.font, g.t.left, +(g.ch[0] - g.t.right).toFixed(1), g.fold])));
+      check(near(g0.t.top - m.top, 30, 1) && near(g1.t.top - g0.t.bottom, 20, 1) && near(m.foot.top - g1.t.bottom, 30, 1),
+        `${name} menu: 30 px above the first title, the titles 20 px apart, the foot 30 px below`, [g0.t.top - m.top, g1.t.top - g0.t.bottom, m.foot.top - g1.t.bottom].map((x) => x.toFixed(1)).join(' '));
+      check(m.foot.label === 'Sprache: DE' && near(m.foot.globe[0], side, 0.6) && m.foot.globe[2] === 19 && near(m.foot.globe[1], 20 + m.foot.line, 1)
+        && near(m.foot.contact, w - side, 1) && near(m.foot.bottom, m.bottom, 0.5) && near(m.foot.bottom - m.foot.top, 59 + 2 * m.foot.line, 0.6),
+        `${name} menu: the foot between two hairlines ends the menu: globe and DE ${side} px from the left, 20 px inside, Kontakt ${side} px from the right`, JSON.stringify(m.foot));
+
+      await p.click('.menu__group:first-child > .links__more'); await p.waitForTimeout(600);
+      await p.click('.menu .links__parent > .links__more'); await p.waitForTimeout(600);
+      const o = await p.evaluate(() => {
+        const T = window.__t, g = document.querySelector('.menu__group'), items = [...g.querySelectorAll(':scope > .links__fold > .links > li')];
+        // every link in order, PRS Academy's sub-links after it: each one 20 px below the one before
+        const all = [...g.querySelectorAll('.links a')].map(T), parent = items.find((li) => li.querySelector('.links__subs'));
+        return {
+          title: T(g.querySelector('.menu__title')), first: T(items[0].querySelector('a')), apart: all.slice(1).map((a, i) => a.top - all[i].bottom),
+          sub: T(parent.querySelector('.links__subs a')), last: all[all.length - 1], next: T(document.querySelectorAll('.menu__title')[1]),
+          font: [...new Set([...g.querySelectorAll('.links a')].map((a) => `${getComputedStyle(a).fontSize}/${getComputedStyle(a).lineHeight}`))].join(' '),
+          turned: getComputedStyle(g.querySelector(':scope > .links__more svg')).rotate, shown: items.every((li) => getComputedStyle(li).opacity === '1'),
+        };
+      });
+      check(near(o.first.top - o.title.bottom, 20, 1) && near(o.first.left, side + 20, 0.6) && o.apart.every((x) => near(x, 20, 1)) && o.font === '16px/24px'
+        && near(o.sub.left, side + 50, 0.6) && near(o.next.top - o.last.bottom, 20, 1) && o.turned === '90deg' && o.shown,
+        `${name} menu: a section's links 20 px below its title and 20 px in, 20 px apart (16/24), PRS Academy's 30 px further in; the next title 20 px below`,
+        JSON.stringify({ first: +(o.first.top - o.title.bottom).toFixed(1), left: o.first.left, apart: o.apart.map((x) => +x.toFixed(1)), sub: o.sub.left, font: o.font, turned: o.turned }));
+
+      await p.click('.menu__foot .lang__toggle'); await p.waitForTimeout(600);
+      const l = await p.evaluate(() => {
+        const T = window.__t, f = document.querySelector('.menu__foot'), globe = f.querySelector('.lang__toggle svg').getBoundingClientRect();
+        const items = [...f.querySelectorAll('.links a')].map((a) => ({ ...T(a), name: a.textContent.trim(), green: getComputedStyle(a).color === 'rgb(94, 138, 104)', cur: a.hasAttribute('aria-current') }));
+        return { items, globe: [globe.left, globe.bottom], bottom: f.getBoundingClientRect().bottom - parseFloat(getComputedStyle(f).borderBottomWidth), toggle: getComputedStyle(f.querySelector('.lang__toggle')).color };
+      });
+      check(l.items.map((i) => i.name).join() === 'Deutsch,English,Español' && near(l.items[0].left, l.globe[0], 0.6) && near(l.items[0].top - l.globe[1], 20, 1.5)
+        && near(l.bottom - l.items[2].bottom, 20, 1.5) && l.items.every((i) => i.green === i.cur) && l.toggle === GREEN,
+        `${name} menu: the language unrolls the three languages 20 px below, in line with the globe, the current one green`, JSON.stringify(l.items.map((i) => [i.name, +i.left.toFixed(1), +i.top.toFixed(1)])));
+
+      await p.click('[data-menu-toggle]'); await p.waitForTimeout(600);
+      await p.click('[data-menu-toggle]'); await p.waitForTimeout(600);
+      const again = await p.evaluate(() => [...document.querySelectorAll('.menu [data-links-more]')].map((x) => x.getAttribute('aria-expanded')));
+      check(again.every((x) => x === 'false'), `${name} menu: everything closed again when it reopens`, again.join());
+      await p.click('[data-menu-toggle]'); await p.waitForTimeout(400);
+    }
+
+    // Expertise: the reviews button; the Academy page's quotes
+    await p.goto(`${base}/de/expertise/`, { waitUntil: 'networkidle' });
+    const rb = await p.evaluate(() => {
+      const sec = document.querySelector('#kunden'), btn = sec.querySelector('.btn');
+      if (!btn?.checkVisibility()) return null;
+      const r = btn.getBoundingClientRect();
+      return { gap: r.top - window.__t(sec.querySelector('.intro__text')).bottom, h: r.height, href: btn.getAttribute('href') };
+    });
+    check(rb && rb.h === 50 && /\/de\/#kunden$/.test(rb.href) && (!phone || near(rb.gap, 40, 1)), `${name}: Expertise shows "Kundenrezensionen lesen"${phone ? ', 40 px below the text' : ''}`, rb && `${rb.gap.toFixed(1)} ${rb.href}`);
+    await p.goto(`${base}/de/academy/`, { waitUntil: 'networkidle' });
+    const aq = await p.evaluate(() => !!document.querySelector('.quotes')?.checkVisibility());
+    check(aq === desk, `${name}: the Academy page's quotes ${desk ? 'shown' : 'hidden'}`);
+
+    // news: the card's kind → title (the card 10 px taller, so on phones the date stays 51 px below the title); a post's arrows
+    await p.goto(`${base}/de/news/`, { waitUntil: 'networkidle' });
+    const card = await p.evaluate(() => {
+      const t = document.querySelector('.news-tile'), [kind, title] = t.querySelector('.news-tile__text').children, date = t.querySelector('.news-tile__foot .b4');
+      return [window.__t(title).top - window.__t(kind).bottom, window.__t(date).top - window.__t(title).bottom];
+    });
+    check(near(card[0], 30, 1) && (!phone || near(card[1], 51, 1)), `${name}: news cards: the title 30 px below the kind${phone ? ', the date 51 px below the title' : ''}`, card.map((v) => v.toFixed(1)).join(' / '));
+    const post = await p.evaluate(() => document.querySelector('.news-grid a')?.href);
+    await p.goto(post, { waitUntil: 'networkidle' });
+    const na = await p.evaluate(() => {
+      const bs = [...document.querySelectorAll('.news-more__nav .arrow')], r = bs.map((x) => x.getBoundingClientRect());
+      return { w: r.map((x) => x.width), gap: r[1].left - r[0].right, prev: [bs[0].disabled, getComputedStyle(bs[0], '::before').backgroundColor], next: [bs[1].disabled, getComputedStyle(bs[1], '::before').backgroundColor, getComputedStyle(bs[1]).color] };
+    });
+    check(na.w.every((x) => x === 50) && near(na.gap, 15, 0.5) && na.next.join() === `false,${GREEN},${WHITE}` && na.prev.join() === `true,${WHITE}`,
+      `${name}: a post's arrows 50 px, 15 apart, green with a white chevron (at the start the left one grey)`, JSON.stringify(na));
+    await ctx.close();
+  }
+  await b.close();
+  console.log(bad ? `${bad} failed` : 'all passed');
+  process.exitCode = bad ? 1 : 0;
+})();

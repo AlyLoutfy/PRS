@@ -1,5 +1,5 @@
-// What the site's scripts share: finding elements, the visitor's motion setting, the three layouts, things that come
-// in as they reach the screen, and things that glide to new places.
+// What the site's scripts share: finding elements, the visitor's motion setting, the three layouts, swipes, things
+// that come in as they reach the screen, and things that glide to new places.
 
 export const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<T>(s);
 export const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => Array.from(el.querySelectorAll<T>(s));
@@ -11,6 +11,28 @@ export const motion = document.documentElement.classList.contains('motion');
 /** the desktop layout (from 1100 px) and the phone layout (below 640 px); the iPad layout lies between */
 export const desk = matchMedia('(min-width: 1100px)');
 export const phone = matchMedia('(max-width: 639px)');
+
+/**
+ * On touch screens: calls `go` with 1 after a swipe to the left over the element (the next one) and with -1 after one
+ * to the right (the previous one). Moves that are mostly up or down are left to the page's scrolling.
+ */
+export function swipe(el: HTMLElement, go: (dir: 1 | -1) => void) {
+  let startX = 0;
+  let startY = 0;
+  let swiping = false;
+  el.addEventListener('touchstart', (e) => {
+    swiping = e.touches.length === 1;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  el.addEventListener('touchend', (e) => {
+    if (!swiping) return;
+    swiping = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}
 
 /** the curve things settle on (global.css --settle) */
 export const SETTLE = 'cubic-bezier(0.16, 1, 0.3, 1)';

@@ -6,9 +6,10 @@
 // small box under the bar (the client's drop-downs of 10 Dec, evening): white, framed in the text colour, its links 20 px
 // apart; "PRS Academy" is followed by a chevron that shows its three links (header.ts). Without JavaScript Expertise and
 // Über uns lead to their pages, and the language box opens all the same (a <details>).
-// iPad and phone bar: logo · search, menu. The menu opens under the bar: each section's title (leading to its page) over
-// a hairline, its links below it, PRS Academy's behind its chevron as on desktop; then the three languages, which the
-// bar no longer has (not in the file, which shows no language switch on iPads and phones).
+// iPad and phone bar: logo · search, menu. The menu opens under the bar ("Phone Drop-down", 11 Dec): each section's
+// title leads to its page and the chevron after it shows its links (PRS Academy's behind their own chevron, as on
+// desktop); at its foot, between two hairlines, the language (globe, "DE", chevron: the three languages unroll below
+// it) and Kontakt. Everything in it is closed whenever it opens (header.ts).
 // The search (proposal 2.1.1) opens from the magnifier or with Ctrl K / ⌘ K: on desktop and iPads a panel in the middle
 // of the window, on phones the slim bar under the header of "iPhone Search" — magnifier, "Website durchsuchen …" and
 // a cross that closes it; until something is typed it suggests the main pages (search.ts).
@@ -93,24 +94,36 @@ const [keyMove, keyOpen, keyClose] = c.ui.searchKeys;
     </div>
   </div>
 
-  {/* iPads and phones */}
+  {/* iPads and phones: the sections, then the language and Kontakt (a chevron or the language opens the fold after it) */}
   <div class="menu" id="menu" data-menu>
-    <nav class="menu__groups" aria-label={c.ui.menu}>
-      {c.nav.groups.map((g) => (
-        <div class="menu__group">
-          <p class="menu__title"><a href={href(lang, g.page)} aria-current={page === g.page ? 'page' : undefined}>{g.title}</a></p>
-          <span class="line"></span>
-          <MenuLinks lang={lang} page={page} links={g.links} place="menu" />
+    <nav aria-label={c.ui.menu}>
+      <div class="menu__groups">
+        {c.nav.groups.map((g, i) => (
+          <div class="menu__group" style={`--g: ${i}`}>
+            <a class="menu__title" href={href(lang, g.page)} aria-current={page === g.page ? 'page' : undefined}>{g.title}</a>
+            <button class="links__more" type="button" aria-expanded="false" aria-controls={`menu-${g.page}`} aria-label={`${g.title}: ${c.ui.moreLinks}`} data-links-more>
+              <Icon name="caret-right" />
+            </button>
+            <div class="links__fold" id={`menu-${g.page}`}>
+              <MenuLinks lang={lang} page={page} links={g.links} place="menu" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="menu__foot" style={`--g: ${c.nav.groups.length}`}>
+        <button class="lang__toggle" type="button" aria-expanded="false" aria-controls="menu-langs" data-links-more>
+          <Icon name="globe" />
+          <span class="lang__label"><span class="sr-only">{c.ui.language}: </span>{lang.toUpperCase()}</span>
+          <Icon name="caret-down" class="lang__caret" />
+        </button>
+        <div class="links__fold" id="menu-langs">
+          <ul class="links">
+            {languages.map((l, i) => (
+              <li style={`--i: ${i}`}><a href={l.href} hreflang={l.code} lang={l.code} aria-current={l.code === lang ? 'true' : undefined}>{l.name}</a></li>
+            ))}
+          </ul>
         </div>
-      ))}
-      <div class="menu__group">
-        <p class="menu__title" id="menu-lang">{c.ui.language}</p>
-        <span class="line"></span>
-        <ul class="links" aria-labelledby="menu-lang">
-          {languages.map((l, i) => (
-            <li style={`--i: ${i}`}><a href={l.href} hreflang={l.code} lang={l.code} aria-current={l.code === lang ? 'true' : undefined}>{l.name}</a></li>
-          ))}
-        </ul>
+        <a class="menu__contact" href={href(lang, 'contact')} aria-current={page === 'contact' ? 'page' : undefined}>{c.nav.contact}</a>
       </div>
     </nav>
   </div>

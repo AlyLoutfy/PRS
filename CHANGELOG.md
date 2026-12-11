@@ -3,6 +3,27 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Revision of 11 Dec (Figma 09:20–15:23 UTC): quotes on iPads and phones, the new phone menu**
+- Home, iPads and phones (Figma "iPad Testimonials", "Phone Testimonials"): the client quotes now sit between *Unsere
+  Kunden* and the logos, 40 px above and below them: two side by side on iPads (342 px, 30 apart), one on phones, with
+  the green arrows; a swipe turns them too (as the hero). The Academy page keeps its quotes on desktop only, as its
+  phone frame has none.
+- Expertise: *Kundenrezensionen lesen* now on phones (and iPads) too, 40 px below the text.
+- Menu of iPads and phones (Figma "Phone Drop-down"): *Expertise* and *Über uns* (18/27, leading to their pages) 20 px
+  apart, each with a chevron 30 px after it that shows its links 20 px below and 20 px in (16/24; PRS Academy's
+  behind their own chevron, 30 px further in); no hairlines under the titles any more. 30 px below them, between two
+  hairlines across the screen, the language (globe, *DE*, chevron: the three languages unroll below it, the current
+  one green) and *Kontakt* at the other end. Everything is closed whenever the menu opens. iPads (no frame) follow
+  the phone frame, in line with the bar's logo (30 px).
+- The bar's line is a full 1 px in the text colour on every screen (0.6 px before).
+- Hero circles (Figma "Scroll Circles"): the current picture a white dot of 10 px, the others white rings of 7 px
+  (8 px green and white circles before); still 10 px apart, 60 px above the bottom (phones 30); the text 2 px higher.
+- News post: the arrows under the other posts green with a white chevron (the outlined ones before), 15 px apart on
+  phones too; the one that cannot move at either end stays grey. Phones: a card's title 30 px below its kind (20);
+  the card 10 px taller, so the date stays 51 px below the title.
+- About: the news card's Erasmus painting is the file's sharper reproduction (3384 × 4096; Sanity, with the file's
+  crop). The home pictures the file swapped are the same photographs as before (unchanged).
+
 **Revision of 10 Dec, late evening (Figma 20:40–22:17 UTC, and the client's new event banner)**
 - Event tab: it opens into the file's smaller *Event Banner* (the client: "I liked the option when it unfolded! I
   just made it smaller now"): 314 px wide (351 before), the label and a cross 20 px from the top, a hairline across

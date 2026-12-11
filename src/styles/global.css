@@ -84,7 +84,7 @@ main:focus { outline: none; }
    separators, buttons and picture captions keep their full line height. Trimmed texts sit in flex or grid
    containers, where these margins do not collapse. */
 .h1, .h2, .h4, .b2, .b3, .b4, .intro__label, .intro__text, .card__text, .card__list, .quote__text, .quote__by,
-.member__lines > p, .office__lines, .menu__title, .links a, .lang__label,
+.member__lines > p, .office__lines, .menu__title, .menu__contact, .links a, .lang__label,
 .search input, .topics__no, .topics__title, .course__meta, .news-post__time, .form__label { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 /* long words break with a hyphen where the line is too short (3 Dec, review; especially the titles), in the
    page's language; only words of 10 letters or more, at least 4 letters on each side of the break */
@@ -121,9 +121,8 @@ main:focus { outline: none; }
 .btn:focus-visible::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 0 2px var(--white), 0 0 0 4px var(--green); }
 
 /* round arrow buttons (Figma "Arrows"): green outline; hover = "Arrow … Green"; disabled = grey. 50 px since 9 Dec
-   (42 px before; the chevron 6 × 12 px, its line 1.6 px): the back-to-top button and, as the designer asked on 9 Dec,
-   the news post's arrows too (still 42 px in that frame). The testimonials' arrows are "Arrow … Green" (10 Dec,
-   evening): green with a white chevron; pointed at, they grow. */
+   (42 px before; the chevron 6 × 12 px, its line 1.6 px): the back-to-top button. The testimonials' arrows (10 Dec,
+   evening) and the news post's (11 Dec) are "Arrow … Green": green with a white chevron; pointed at, they grow. */
 .arrow {
   position: relative; isolation: isolate; width: 50px; height: 50px; display: inline-grid; place-items: center;
   color: var(--green); transition: color 0.2s var(--ease); -webkit-tap-highlight-color: transparent;
@@ -150,11 +149,12 @@ main:focus { outline: none; }
 
 /* ------------------------------------------------------------------ header (Figma "Navigation", "iPad Navigation", "Phone") */
 /* The bar stays at the top of the window (the client, 10 Dec); a link to a part of a page stops below it. 60 px high:
-   its row 15 px below the top and 15 px above the hairline at its foot (10 Dec, 18:03 UTC; 10 px before). */
+   its row 15 px below the top and 15 px above the line at its foot (10 Dec, 18:03 UTC; 10 px before), a full 1 px in
+   the text colour on every screen (11 Dec; a 0.6 px hairline before). */
 html { scroll-padding-top: var(--bar-h); }
 .site-header { position: sticky; top: 0; z-index: 60; background: var(--white); }
 .bar {
-  height: var(--bar-h); padding: 15px 47px; border-bottom: var(--hair); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  height: var(--bar-h); padding: 15px 47px; border-bottom: 1px solid var(--ink); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   background: var(--white); position: relative; z-index: 2;
 }
 .bar__logo { justify-self: start; display: block; width: 83px; height: 30px; }
@@ -217,13 +217,14 @@ html { scroll-padding-top: var(--bar-h); }
 .links__more svg { transition: rotate 0.35s var(--ease-out); }
 .links__more[aria-expanded='true'] svg { rotate: 90deg; }
 @media (hover: hover) { .links__more:hover { color: var(--green); } }
-/* the fold: a row that grows from nothing to the sub-links' height (nothing in it may keep it open: the space above the
-   first sub-link is its margin); they show past its sides for the focus ring */
+/* the fold: a row that grows from nothing to the sub-links' height when the chevron (or the menu's language) before it
+   is pressed (nothing in it may keep it open: the space above the first link is its margin); the links show past its
+   sides for the focus ring */
 .links__fold {
   grid-column: 1 / -1; display: grid; grid-template-rows: 0fr; visibility: hidden; clip-path: inset(0 -10px -10px);
   transition: grid-template-rows 0.35s var(--ease-out), visibility 0s linear 0.35s;
 }
-.links__more[aria-expanded='true'] + .links__fold { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.35s var(--ease-out); }
+[aria-expanded='true'] + .links__fold { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.35s var(--ease-out); }
 .links__subs { min-height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding-left: 20px; font-size: 16px; }
 .links__subs > li:first-child { margin-top: 20px; }
 
@@ -231,7 +232,7 @@ html { scroll-padding-top: var(--bar-h); }
 /* Desktop: a globe, the current language 10 px after it and a chevron 5 px after that open the box of the three
    languages, their names in line with the globe, the current one green. It is a <details>, so it opens without
    JavaScript too; header.ts closes it on a click elsewhere, with Escape and when a section's box or the search opens.
-   iPads and phones: the menu ends with the languages (the bar has none since 10 Dec, evening). */
+   iPads and phones: the same toggle at the foot of the menu (the bar has none since 10 Dec, evening). */
 .lang { font-size: 16px; line-height: 1.5; }
 .lang__toggle {
   display: flex; align-items: center; padding-block: 6px; margin-block: -6px; /* a taller target, the same layout */
@@ -240,44 +241,56 @@ html { scroll-padding-top: var(--bar-h); }
 .lang__toggle::-webkit-details-marker { display: none; }
 .lang__label { margin-inline: 10px 5px; }
 .lang__caret { transition: transform 0.2s var(--ease); }
-.lang__menu[open] .lang__toggle { color: var(--green); }
-.lang__menu[open] .lang__caret { transform: rotate(180deg); }
+.lang__menu[open] .lang__toggle, .lang__toggle[aria-expanded='true'] { color: var(--green); }
+.lang__menu[open] .lang__caret, .lang__toggle[aria-expanded='true'] .lang__caret { transform: rotate(180deg); }
 .lang__list { animation: unroll 0.3s var(--ease-out); }
 @media (hover: hover) { .lang__toggle:hover { color: var(--green); } }
 @keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 
-/* ------------------------------------------------------------------ menu of iPads and phones (Figma "Phone Drop-down", 10 Dec, evening) */
-/* Under the bar, across the window, 30 px inside at the top and the bottom; it unrolls downwards (0.45 s) while the page
-   behind is dimmed, its sections fading in and their links arriving one after another (in place: review of 7 Dec).
-   Each section: its title (18/27, leading to its page) 20 px above a hairline, its links 30 px below that (18/27,
-   20 px apart; PRS Academy's 16/24, 30 px in); the three languages last. Phones: the sections one below the other,
-   80 px apart; iPads (no frame): side by side, centred. */
+/* ------------------------------------------------------------------ menu of iPads and phones (Figma "Phone Drop-down", 11 Dec) */
+/* Under the bar, across the window, 30 px inside at the top; it unrolls downwards (0.45 s) while the page behind is
+   dimmed, its sections and its foot fading in one after another. A section: its title (18/27, leading to its page) and
+   30 px after it the chevron that shows its links 20 px below, 20 px in (16/24, 20 px apart; PRS Academy's 30 px
+   further in), which arrive one after another; the sections 20 px apart, all closed when the menu opens. 30 px below
+   them the foot, between two hairlines across the window, 20 px inside them: the language (globe, the current one,
+   chevron), which unrolls the three languages 20 px below it, and Kontakt at the other end. Its edges in line with the
+   bar's logo: phones 20 px, iPads (no frame of their own) 30 px. */
 .menu { display: none; }
 @media (max-width: 1099px) {
   .menu {
+    --menu-side: 30px;
     display: block; position: absolute; left: 0; right: 0; top: 100%; z-index: 1; background: var(--white);
     max-height: calc(100dvh - var(--bar-h)); overflow-y: auto; overscroll-behavior: contain;
-    padding: 30px var(--side);
+    padding-top: 30px; font-size: 16px; line-height: 1.5;
     clip-path: inset(0 0 100% 0); visibility: hidden;
     transition: clip-path 0.45s var(--ease-out), visibility 0s linear 0.45s;
   }
   .site-header.is-open .menu { clip-path: inset(0); visibility: visible; transition: clip-path 0.45s var(--ease-out); }
-  .menu__groups { display: grid; grid-template-columns: repeat(3, max-content); column-gap: clamp(40px, 37.1vw - 189px, 120px); justify-content: center; }
-  .menu__group { display: flex; flex-direction: column; gap: 30px; opacity: 0; transition: opacity 0.2s linear; }
-  .site-header.is-open .menu__group { opacity: 1; transition: opacity 0.25s linear calc(0.12s + var(--g, 0) * 0.06s); }
-  .menu__group:nth-child(2) { --g: 1; }
-  .menu__group:nth-child(3) { --g: 2; }
-  .menu__title { font-size: 18px; line-height: 1.5; }
-  .menu__title a { transition: color 0.2s var(--ease); }
-  @media (hover: hover) { .menu__title a:hover { color: var(--green); } }
-  .menu__title + .line { margin-top: -10px; }
-  .menu .links { font-size: 18px; line-height: 1.5; }
-  .menu .links__subs { padding-left: 30px; font-size: 16px; }
+  .menu__group, .menu__foot { opacity: 0; transition: opacity 0.2s linear; }
+  .site-header.is-open :is(.menu__group, .menu__foot) { opacity: 1; transition: opacity 0.25s linear calc(0.12s + var(--g, 0) * 0.06s); }
+  .menu__groups { display: flex; flex-direction: column; gap: 20px; padding-inline: var(--menu-side); }
+  /* the title and its chevron, the fold below across both (as a link with sub-links) */
+  .menu__group { display: grid; grid-template-columns: max-content 1fr; column-gap: 30px; align-items: center; }
+  .menu__title { font-size: 18px; transition: color 0.2s var(--ease); }
+  @media (hover: hover) { .menu__title:hover { color: var(--green); } }
+  .menu .links { min-height: 0; }
+  .menu .links > li:first-child { margin-top: 20px; }
+  .menu__group .links { padding-left: 20px; }
+  .menu .links__subs { padding-left: 30px; }
   .menu .links > li { opacity: 0; transition: opacity 0.2s linear; }
-  .site-header.is-open .menu .links > li { opacity: 1; transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1) calc(0.12s + var(--i, 0) * 0.04s); }
+  .menu [aria-expanded='true'] + .links__fold > .links > li {
+    opacity: 1; transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1) calc(0.08s + var(--i, 0) * 0.04s);
+  }
+  /* the language and Kontakt on one row, the languages below across it */
+  .menu__foot {
+    display: grid; grid-template-columns: max-content 1fr; align-items: center;
+    margin-top: 30px; padding: 20px var(--menu-side); border-block: var(--hair);
+  }
+  .menu__contact { grid-area: 1 / 2; justify-self: end; transition: color 0.2s var(--ease); }
+  @media (hover: hover) { .menu__contact:hover { color: var(--green); } }
 }
 @media (max-width: 639px) {
-  .menu__groups { grid-template-columns: minmax(0, 1fr); row-gap: 80px; }
+  .menu { --menu-side: 20px; }
 }
 .scrim {
   position: fixed; inset: 0; z-index: 55; background: rgba(53, 52, 47, 0.28); opacity: 0; visibility: hidden;
@@ -349,8 +362,8 @@ html { scroll-padding-top: var(--bar-h); }
 
 /* ------------------------------------------------------------------ hero (Figma "Hero") */
 /* 650 px high at 1440 (since 2 Dec, 16:40 UTC; iPad 650 at 834), the circles 60 px above the bottom, the text 90 px
-   above the circles (158 px from the bottom since the 8 px circles of 3 Dec). Not lower than 560 px (desktop) and 600 px (iPad layout), so the longest texts (German,
-   Spanish) still fit on narrow screens. */
+   above the circles (160 px from the bottom since the 10 px circle of 11 Dec). Not lower than 560 px (desktop) and 600 px
+   (iPad layout), so the longest texts (German, Spanish) still fit on narrow screens. */
 .hero { position: relative; height: clamp(560px, 45.139vw, 760px); overflow: hidden; color: var(--white); background: #8f8c80; touch-action: pan-y; }
 /* How the slides come (the client, 10 Dec; hero.ts). On arrival the first slide shows its colour (its picture's main
    colour) with its texts in place, and its picture appears on the colour (1.6 s). A change: the next slide comes in as
@@ -371,7 +384,7 @@ html { scroll-padding-top: var(--bar-h); }
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 80%, rgba(0, 0, 0, 0.3) 100%),
     linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.7) 100%);
 }
-.hero__text { position: absolute; z-index: 1; left: var(--gutter); bottom: 158px; width: min(610px, 100% - 2 * var(--gutter)); display: flex; flex-direction: column; gap: 40px; } /* 40 px from title to text (9 Dec; 30 before), all sizes */
+.hero__text { position: absolute; z-index: 1; left: var(--gutter); bottom: 160px; width: min(610px, 100% - 2 * var(--gutter)); display: flex; flex-direction: column; gap: 40px; } /* 40 px from title to text (9 Dec; 30 before), all sizes */
 .hero__title { color: var(--white); }
 /* the text of a slide leads to its page (4 Dec; title and subtitle as one link since the evening). On hover both turn
    the pale green of the circles (the site's green would sink into the photographs); a white focus ring around them */
@@ -385,15 +398,16 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .js .hero__slide.is-in :is(.hero__title, .hero__sub) { opacity: 1; translate: none; transition: opacity 0.9s ease, translate 1.1s var(--ease-out); }
 .js .hero__slide.is-in .hero__sub { transition-delay: 0.15s; }
 .hero__sub { text-shadow: 1px 1px 0 var(--ink); }
-.hero__dots { position: absolute; z-index: 3; left: 50%; bottom: 52px; transform: translateX(-50%); display: flex; }
-/* Figma "Scroll Circles": 8 px circles 10 px apart (3 Dec; 10 px before); the current one green with a white outline, the
-   others white with a green one */
-.hero__dot { position: relative; width: 18px; height: 24px; display: block; }
+/* Figma "Scroll Circles" (11 Dec): the current picture a white dot of 10 px, the others white rings of 7 px (1 px line),
+   10 px apart on one middle line; the row's foot 60 px above the picture's (phones 30). Each button reaches 5 px past
+   its circle on either side and 7 px above and below the row, so the circles keep their 10 px apart. */
+.hero__dots { position: absolute; z-index: 3; left: 50%; bottom: 53px; transform: translateX(-50%); display: flex; align-items: center; }
+.hero__dot { display: grid; place-items: center; height: 24px; padding-inline: 5px; }
 .hero__dot::before {
-  content: ''; position: absolute; left: 5px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--white);
-  box-shadow: inset 0 0 0 0.6px var(--green); transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  content: ''; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--white);
+  transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease;
 }
-.hero__dot[aria-current='true']::before { background: var(--green); box-shadow: inset 0 0 0 0.6px var(--white); }
+.hero__dot[aria-current='true']::before { width: 10px; height: 10px; background: var(--white); }
 @media (hover: hover) { .hero__dot:not([aria-current='true']):hover::before { background: #dfe8e1; } }
 .hero__dot:focus-visible { outline: 2px solid var(--white); outline-offset: 0; }
 
@@ -800,14 +814,15 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 /* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 10 Dec, evening) */
 /* Cards ("Aktuelles", 396 × 528 px at 1440; "Phone Aktuelles", 350 px): white, with a 0.6 px line drawn over the
    picture's edges and no shadow; the picture across the top (396 × 281), 30 px below it the post's kind (12/18
-   semibold), the title 30 px below that (phones 20) and the date at the foot, 30 px above the bottom edge; the texts
-   30 px from the sides (phones 20; the file's phone date stands 30 px in, out of line with the title above it, so it
-   keeps the texts' 20). The file's texts take a fixed 217 px below the picture with the date at its foot: so does the
-   site (at least 40 px between the title and the date when the title takes more lines than the file's three), and the
-   cards of a row are as tall as the tallest, their dates in line. Phones: the date 51 px below the title. No line,
-   text or button: the whole card opens the post (see "cards that open a page"). The news page: three per row in the
-   content column (95 px from the sides at 1440; iPads two, phones one), 30 px apart, the rows 60 px apart (phones
-   40), straight below the introduction (phones 20 px more), 60 px (phones 80 px) above the offices band. */
+   semibold), the title 30 px below that (phones too since 11 Dec; 20 before) and the date at the foot, 30 px above the
+   bottom edge; the texts 30 px from the sides (phones 20; the file's phone date stands 30 px in, out of line with the
+   title above it, so it keeps the texts' 20). The file's texts take a fixed 217 px below the picture with the date at
+   its foot: so does the site (at least 40 px between the title and the date when the title takes more lines than the
+   file's three), and the cards of a row are as tall as the tallest, their dates in line. Phones: the date 51 px below
+   the title. No line, text or button: the whole card opens the post (see "cards that open a page"). The news page:
+   three per row in the content column (95 px from the sides at 1440; iPads two, phones one), 30 px apart, the rows
+   60 px apart (phones 40), straight below the introduction (phones 20 px more), 60 px (phones 80 px) above the offices
+   band. */
 .news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 60px 30px; padding-bottom: 60px; }
 .news-tile { display: flex; flex-direction: column; min-width: 0; padding-bottom: 30px; background: var(--white); }
 .news-tile::after { content: ''; position: absolute; inset: 0; z-index: 1; box-shadow: inset 0 0 0 var(--line-w) var(--line-c); pointer-events: none; }
@@ -860,8 +875,9 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 
 /* the other posts under a post: one row of cards ("Aktuelles Blog"), three in view (iPads two, phones one), in the
    content column as on the news page, 30 px apart, 180 px below the post's photos (phones 120; 120 before 10 Dec,
-   evening); it scrolls sideways (snapping to the cards; no scroll bar) and the two arrows below ("Left and Right":
-   15 px apart, 40 px below the cards, 90 px above the offices band; phones 10, 40 and 80 px) move it by one card.
+   evening); it scrolls sideways (snapping to the cards; no scroll bar) and the two arrows below ("Left and Right",
+   green with a white chevron since 11 Dec: 15 px apart, 40 px below the cards, 90 px above the offices band; phones
+   80) move it by one card; at either end the arrow that cannot move it is grey.
    The cards of the row are as tall as the tallest, so the arrows stay put while it moves. The scrolling window reaches 40 px beyond the column on every side (phones 20 px, the screen's edge), so it
    does not cut off a lifted card or its focus ring; the cards still snap to the column's edge. */
 .news-more { padding: 60px var(--gutter) 0; }
@@ -883,11 +899,11 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
   /* the topic chips, or the cards, 160 px below the introduction's text */
   .news-list { padding-top: 20px; }
   .news-grid { grid-template-columns: minmax(0, 1fr); row-gap: 40px; padding-bottom: 80px; }
-  .news-tile__text { gap: 20px; min-height: 0; padding-inline: 20px; }
-  .news-tile__foot { padding-top: 31px; }
+  .news-tile__text { min-height: 0; padding-inline: 20px; }
+  .news-tile__foot { padding-top: 21px; } /* with the gap: the date 51 px below the title */
   .news-more { padding-top: 0; }
   .news-more__track { --pad-x: 20px; grid-auto-columns: 100%; }
-  .news-more__nav { gap: 10px; padding: 40px 0 80px; }
+  .news-more__nav { padding-bottom: 80px; }
 }
 
 /* ------------------------------------------------------------------ event tab (proposals A1.2 and M13, 10 Dec) */
@@ -986,7 +1002,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .trio .card .line { order: 1; width: auto; margin-inline: calc(30px - var(--gutter)); margin-bottom: 0; }
   .trio .card .illo { display: none; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .quotes { display: none; } /* the iPad frame has no testimonials (neither have the phone frames) */
+  .quote { flex-basis: calc((100% - 30px) / 2); } /* two quotes side by side, 30 px apart ("iPad Testimonials", 11 Dec) */
   /* hairline and logos 30 px from the edges, the logos 30 px below the line (iPad, 2 Dec) */
   .clients__rule { padding-inline: 30px; }
   .clients__strip { margin-inline: 0; }
@@ -1014,12 +1030,12 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .sp { padding-top: var(--sp-pt, var(--sp-tt, var(--sp-dt, 0px))); padding-bottom: var(--sp-pb, var(--sp-tb, var(--sp-db, 0px))); }
 
   /* the text sits 60 px above the circles, the circles 30 px above the bottom (2 Dec) */
-  .hero__text { left: 22px; right: 21px; bottom: 98px; width: auto; }
+  .hero__text { left: 22px; right: 21px; bottom: 100px; width: auto; }
   .hero__title { font-size: 35px; line-height: 44px; } /* 35/44 (2 Dec, evening) */
   .tb .h1 { font-size: 35px; line-height: 44px; }
   .tb .b2 { font-size: 18px; }
   .hero__sub { text-shadow: 1px 1px 0 var(--ink); }
-  .hero__dots { bottom: 22px; }
+  .hero__dots { bottom: 23px; }
 
   .intro__row { display: flex; flex-direction: column; gap: 40px; width: auto; } /* 40 px (9 Dec; 30 before) */
   .intro--tailored .intro__label, .intro__label--20 { font-size: 18px; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
@@ -1035,6 +1051,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .trio .card > :not(.line) { width: 100%; }
   .trio .card .line { margin-inline: calc(-1 * var(--gutter)); } /* hairlines across the screen */
 
+  .quote { flex-basis: 100%; } /* one quote at a time ("Phone Testimonials", 11 Dec) */
   .clients__rule { padding-inline: 20px; }
   .clients__track { padding-left: 20px; }
   .to-top { right: 20px; bottom: 20px; } /* the phone's 20 px edges */
@@ -1232,5 +1249,5 @@ input.field__input[type='number']::-webkit-inner-spin-button, input.field__input
   .intro-screen { display: none; }
   .js .hero__title, .js .hero__sub { opacity: 1; translate: none; transition-delay: 0s !important; }
   /* the event tab shows its text with its frame, not 0.35 s later, and a menu all its links at once */
-  .event-banner__tab, .event-banner__clip, .event-banner__cross, .links > li, .menu__group { transition-delay: 0s !important; }
+  .event-banner__tab, .event-banner__clip, .event-banner__cross, .links > li, .menu__group, .menu__foot { transition-delay: 0s !important; }
 }

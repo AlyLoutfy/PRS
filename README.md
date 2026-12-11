@@ -242,7 +242,13 @@ with the office's address.
 - Copy: Rebeca Juárez is "Aktuarin" (Figma: "Aktuar"); the phone Academy frame repeats the Expertise introduction, so
   the Academy text is used; "Unsere Angebot" → "Unser Angebot"; the Academy testimonials in Figma are three copies of
   one quote, so the three real ones are shown.
-- The iPad and phone frames leave out the testimonials, so the site does too.
+- Testimonials: on the home page on every screen (iPads and phones since 11 Dec: *iPad Testimonials*, *Phone
+  Testimonials*); the Academy page shows them on desktop only, as its phone frame leaves them out.
+- Menu of iPads and phones (*Phone Drop-down*, 11 Dec): the file draws it with every section and PRS Academy's links
+  open and the chevrons all pointing right; on the site each chevron opens its links, and everything is closed when
+  the menu opens (the client: PRS Academy's links only after a press on the chevron). The file shows no open language
+  list there: the three languages unroll below the language, in line with the globe, as in the desktop box. iPads have
+  no frame of their own and follow the phone's, in line with the bar's logo.
 - "Expertise ansehen" (Über uns) opens the Expertise page (Figma: "Expterise ansehen", a typo).
 - Startseite introduction (1 Dec, evening): the Figma frame held Swiss Re's company text as a placeholder; the PRS
   text stayed (since 7 Dec, evening, the frame has the PRS text too).

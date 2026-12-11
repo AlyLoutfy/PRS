@@ -109,14 +109,19 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
   await p.click('[data-menu-toggle]');
   await p.waitForTimeout(800);
-  // Figma "Phone Drop-down" (10 Dec, evening): each section's title, 18 px sans, over a hairline; the languages last
-  const pm = await p.evaluate(() => [...document.querySelectorAll('.menu__group')].map((g) => {
-    const t = g.querySelector('.menu__title'), line = g.querySelector(':scope > .line');
-    return { title: [t.textContent.trim(), getComputedStyle(t).fontSize, getComputedStyle(t).fontFamily.split(',')[0]], shown: t.checkVisibility(),
-      line: !!line && line.checkVisibility() && line.getBoundingClientRect().top > t.getBoundingClientRect().bottom };
+  // Figma "Phone Drop-down" (11 Dec): each section's title, 18 px sans, with its chevron; the language and Kontakt at
+  // the menu's foot (the sizes: dec11check.cjs)
+  const pm = await p.evaluate(() => ({
+    groups: [...document.querySelectorAll('.menu__group')].map((g) => {
+      const t = g.querySelector('.menu__title');
+      return { title: [t.textContent.trim(), getComputedStyle(t).fontSize, getComputedStyle(t).fontFamily.split(',')[0]], shown: t.checkVisibility(),
+        chevron: !!g.querySelector(':scope > .links__more')?.checkVisibility() };
+    }),
+    foot: [...document.querySelectorAll('.menu__foot :is(.lang__label, .menu__contact)')].map((e) => e.textContent.trim()),
   }));
-  check(pm.map((c) => c.title[0]).join() === 'Expertise,Über uns,Sprache' && pm.every((c) => c.title[1] === '18px' && !/SangBleu|Source Serif/.test(c.title[2]) && c.shown && c.line),
-    'phone menu: Expertise, Über uns and the languages, each title 18 px sans over a hairline', JSON.stringify(pm));
+  check(pm.groups.map((c) => c.title[0]).join() === 'Expertise,Über uns' && pm.groups.every((c) => c.title[1] === '18px' && !/SangBleu|Source Serif/.test(c.title[2]) && c.shown && c.chevron)
+    && pm.foot.join() === 'Sprache: DE,Kontakt',
+    'phone menu: Expertise and Über uns, each title 18 px sans with its chevron; the language and Kontakt at its foot', JSON.stringify(pm));
   // phone search (Figma "iPhone Search"): the bar's search and menu buttons give way to a cross that closes it
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
   await p.click('[data-search-toggle]');
@@ -141,7 +146,7 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   check(pa.introBtn === 0 && pa.curVisible === 2 && pa.lists.length === 2 && pa.lists.every((l) => l[0] === 20 && l[1] === 350) && pa.lists[0][2] === 'none' && pa.lists[1][2] === 'block',
     'phone Academy: no button in the page intro; "Unser Lehrplan" with its red text and button; the topics in one column under hairlines', JSON.stringify(pa));
   await p.goto(base + '/de/expertise/', { waitUntil: 'networkidle' });
-  check(await visible(p, '#kunden .btn') === 0, 'phone Expertise: no reviews button (no quotes on phones)');
+  check(await visible(p, '#kunden .btn') === 1, 'phone Expertise: the reviews button (the quotes are on phones too since 11 Dec)');
   await p.close();
 
   await b.close();

@@ -89,14 +89,20 @@ const ok = (cond, msg) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
     ok(idle === '0' && tapped === '1', `touch screens: caption hidden until the picture is touched (before ${idle}, after a tap ${tapped})`);
     await tctx.close();
   }
-  // 4) team: e-mail to the general address with the person in the subject; the LinkedIn logo to the company LinkedIn
+  // 4) team: e-mail to the person's own address (Sanity), else to the general one with the person in the subject;
+  //    the LinkedIn logo to the person's own profile (Sanity), else to the company LinkedIn
   {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     await page.goto(base + '/de/team/', { waitUntil: 'domcontentloaded' });
-    const links = await page.$$eval('.member', (ms) => ms.map((m) => [...m.querySelectorAll('a.member__link')].map((a) => a.getAttribute('href'))));
-    const mails = links.map((l) => l.find((h) => h.startsWith('mailto:'))); const cvs = links.map((l) => l.find((h) => h.includes('linkedin')));
-    ok(links.length > 0 && mails.every((h) => /^mailto:solutions@prs-zug\.com\?subject=/.test(h)), `${links.length} members, e-mail → solutions@prs-zug.com (e.g. ${decodeURIComponent(mails[0])})`);
-    ok(cvs.every((h) => h.replace(/\/$/, '') === 'https://www.linkedin.com/company/prs-prime-re-solutions'), `LinkedIn logo → company LinkedIn (${[...new Set(cvs)].join(', ')})`);
+    const members = await page.$$eval('.member', (ms) => ms.map((m) => ({ name: m.querySelector('h2')?.textContent.trim(), hrefs: [...m.querySelectorAll('a.member__link')].map((a) => a.getAttribute('href')) })));
+    const mail = (m) => m.hrefs.find((h) => h.startsWith('mailto:')), cv = (m) => m.hrefs.find((h) => h.includes('linkedin'));
+    const general = (m) => { const h = mail(m); return h.startsWith('mailto:solutions@prs-zug.com?subject=') && decodeURIComponent(h).endsWith(m.name); };
+    const own = (m) => /^mailto:[^@\s?]+@[^@\s?]+\.[a-z]{2,}$/i.test(mail(m));
+    const company = (m) => cv(m).replace(/\/$/, '') === 'https://www.linkedin.com/company/prs-prime-re-solutions';
+    const profile = (m) => /^https:\/\/([a-z]+\.)?linkedin\.com\/in\/\S+$/.test(cv(m)); // e.g. pe.linkedin.com/in/…/es
+    ok(members.length > 0 && members.every((m) => mail(m) && (general(m) || own(m))),
+      `${members.length} members, e-mail → own address or solutions@prs-zug.com with the name in the subject (${members.filter(own).length} own)`);
+    ok(members.every((m) => cv(m) && (company(m) || profile(m))), `LinkedIn logo → own profile or the company LinkedIn (${members.filter(profile).length} own)`);
     const iconInside = await page.$$eval('a.member__link', (as) => as.every((a) => !!a.querySelector('svg') && !!a.getAttribute('aria-label')));
     ok(iconInside, 'each LinkedIn and e-mail link shows its icon and has a name');
     await page.close();

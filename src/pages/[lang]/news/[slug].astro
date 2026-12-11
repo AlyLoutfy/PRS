@@ -30,8 +30,8 @@ const more = posts.filter((p) => p.slug !== post.slug);
         {more.map((p) => <NewsCard post={p} lang={lang} />)}
       </div>
       <div class="news-more__nav">
-        <button class="arrow" type="button" data-news-more-prev aria-label={c.ui.prev} disabled><Icon name="chevron-left" /></button>
-        <button class="arrow" type="button" data-news-more-next aria-label={c.ui.next} disabled><Icon name="chevron-right" /></button>
+        <button class="arrow arrow--green" type="button" data-news-more-prev aria-label={c.ui.prev} disabled><Icon name="chevron-left" /></button>
+        <button class="arrow arrow--green" type="button" data-news-more-next aria-label={c.ui.next} disabled><Icon name="chevron-right" /></button>
       </div>
     </section>
   )}

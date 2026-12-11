@@ -3,8 +3,9 @@
 // none), switch at once from one to the other and close when the pointer leaves; a hovered link only turns green (no
 // slide, no dash); a mouse click on a name goes to its page, keyboard and touch open the box with a press. "PRS Academy"
 // is followed by a chevron: its three links stay hidden until it is pressed, and are hidden again when a box opens. The
-// language is a box of its own. iPads and phones: the menu button opens the menu under the bar — Expertise, Über uns
-// and the languages — whose texts don't slide; PRS Academy's links again only behind its chevron.
+// language is a box of its own. iPads and phones: the menu button opens the menu under the bar — Expertise and Über
+// uns, each behind its chevron, then the language and Kontakt ("Phone Drop-down", 11 Dec; its sizes: dec11check.cjs) —
+// whose texts don't slide; PRS Academy's links again only behind their own chevron.
 // usage: node menucheck.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
 const base = process.argv[2];
@@ -29,7 +30,7 @@ const GREEN = 'rgb(94, 138, 104)';
   // the sub-links of PRS Academy within `root`: shown, and the chevron's state
   const subs = (p, root) => p.evaluate((root) => {
     const r = document.querySelector(root);
-    const more = r.querySelector('[data-links-more]');
+    const more = r.querySelector('.links__parent > [data-links-more]');
     return { shown: [...r.querySelectorAll('.links__subs a')].filter((a) => a.checkVisibility({ visibilityProperty: true })).map((a) => a.textContent.trim()), expanded: more?.getAttribute('aria-expanded') };
   }, root);
 
@@ -121,15 +122,15 @@ const GREEN = 'rgb(94, 138, 104)';
   await ctx.close();
 
   // iPads and phones: the menu opens under the bar without its texts moving (they only fade in), no dash, the page
-  // shown marked for screen readers; the groups Expertise, Über uns and the languages; PRS Academy's links behind the
-  // chevron
+  // shown marked for screen readers; the sections Expertise and Über uns, the language and Kontakt at the foot; PRS
+  // Academy's links behind their chevron
   const textX = (p) => p.evaluate(() => [...document.querySelectorAll('.menu .links a')].filter((a) => a.checkVisibility()).map((a) => { const r = document.createRange(); r.selectNodeContents(a); return Math.round([...r.getClientRects()][0].left * 10) / 10; }));
   for (const [name, o] of [['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }], ['iPad', { viewport: { width: 834, height: 1194 }, hasTouch: true }]]) {
     [ctx, p] = await fresh(o);
     await p.goto(base + '/de/team/', { waitUntil: 'networkidle' });
     await p.evaluate(() => { // a link's place on screen every frame while the menu opens
       window.__y = []; const t0 = performance.now();
-      const a = document.querySelector('.menu .links a');
+      const a = document.querySelector('.menu__title');
       const f = () => { window.__y.push(a.getBoundingClientRect().top); if (performance.now() - t0 < 800) requestAnimationFrame(f); };
       requestAnimationFrame(f);
     });
@@ -144,10 +145,11 @@ const GREEN = 'rgb(94, 138, 104)';
     }));
     check(m.open && ys.length > 20 && Math.max(...ys) - Math.min(...ys) < 0.5 && m.dashes === 0 && m.current === 'Unser Team',
       `${name}: the menu opens without moving its texts, no dash (the page shown marked for screen readers)`, `moved ${Math.round((Math.max(...ys) - Math.min(...ys)) * 10) / 10} px, ${JSON.stringify(m)}`);
-    check(m.titles.join('|') === 'Expertise|Über uns|Sprache' && !m.contact, `${name}: Expertise, Über uns, then the languages (no Kontakt, as in the file)`, m.titles.join('|'));
+    check(m.titles.join('|') === 'Expertise|Über uns' && m.contact, `${name}: Expertise and Über uns, then the language and Kontakt`, m.titles.join('|'));
+    await p.tap('.menu__group:first-child > [data-links-more]'); await p.waitForTimeout(500); // Expertise's links
     let sb = await subs(p, '.menu');
     check(sb.shown.length === 0 && sb.expanded === 'false', `${name}: PRS Academy's links hidden until its chevron is pressed`, JSON.stringify(sb));
-    await p.tap('.menu [data-links-more]'); await p.waitForTimeout(500);
+    await p.tap('.menu .links__parent > [data-links-more]'); await p.waitForTimeout(500);
     sb = await subs(p, '.menu');
     check(sb.expanded === 'true' && sb.shown.includes('Lehrplan'), `${name}: a tap on the chevron shows them`, JSON.stringify(sb));
     await p.tap('[data-menu-toggle]'); await p.waitForTimeout(600);
@@ -160,6 +162,7 @@ const GREEN = 'rgb(94, 138, 104)';
   [ctx, p] = await fresh({ viewport: { width: 834, height: 1194 } });
   await p.goto(base + '/de/team/', { waitUntil: 'networkidle' });
   await p.click('[data-menu-toggle]'); await p.waitForTimeout(900);
+  await p.click('.menu__group:first-child > [data-links-more]'); await p.waitForTimeout(600);
   const x0 = await textX(p);
   const hov = p.locator('.menu .links a', { hasText: /^Unsere Arbeitsweise$/ });
   await hov.hover(); await p.waitForTimeout(400);

@@ -18,7 +18,7 @@ const PAGES = {
 };
 const key = (t) => t.replace(/[“”"„«»\s]+/g, ' ').trim().toLowerCase().slice(0, 18);
 const SEL = '.h1,.h2,.h4,.b2,.b3,.b4,.intro__label,.intro__text,.intro__list,.card__text,.card__list,.quote__text,.quote__by,' +
-  '.course__meta,.member__lines > p,.office__lines,.menu__title,.links a,.topics__list a,.footer__copy,.footer__links a,.stat .b3,.btn';
+  '.course__meta,.member__lines > p,.office__lines,.menu__title,.menu__contact,.links a,.menu__foot .lang__label,.topics__list a,.footer__copy,.footer__links a,.stat .b3,.btn';
 
 /** the text just above: in the same column (overlapping x) unless something else ends much lower above it */
 function gaps(items) {
@@ -49,6 +49,11 @@ function gaps(items) {
     // desktop drop-downs open on hover (a mouse click goes to the page); the phone menu with its button
     const box = opener?.match(/drop-\w+/)?.[0];
     if (mode === 'menu') { await (box ? page.hover(opener) : page.click(opener)); await page.waitForTimeout(800); }
+    // the phone menu as the frame draws it: its sections and PRS Academy's links open (11 Dec)
+    if (mode === 'menu' && !box) {
+      for (const sel of ['.menu__group > [data-links-more]', '.menu .links__parent > [data-links-more]']) for (const b of await page.$$(sel)) await b.click();
+      await page.waitForTimeout(600);
+    }
     const dom = await page.evaluate(({ SEL, mode, box }) => {
       const scope = mode === 'menu' ? (box ? document.getElementById(box) : document.querySelector('.menu')) : document;
       return [...scope.querySelectorAll(SEL)].filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !(mode !== 'menu' && el.closest('.menu, .search')))

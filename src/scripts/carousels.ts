@@ -1,12 +1,13 @@
 // Rows that move sideways: the testimonials (by one quote, round and round), the other posts under a post (by one card)
 // and the client logos (an endless slow scroll).
-import { $, $$, reduced } from './dom';
+import { $, $$, reduced, swipe } from './dom';
 
 /* ------------------------------------------------------------------ testimonials: move by one quote, round and round */
 // The arrows move the row by one quote; the quote that leaves on one side comes back on the other (the arrows are green
-// in the file, as ones that can always be pressed, 10 Dec, evening), so they also turn the three quotes that fit on a
-// desktop screen. While the row glides, a copy of the quote that comes back fills its place; then the quote itself
-// takes it. Quotes outside the window are inert. With less motion the row changes at once.
+// in the file, as ones that can always be pressed, 10 Dec, evening), so they also turn the quotes that fit on the
+// screen (three on a desktop, two on an iPad, one on a phone); on touch screens a swipe does the same. While the row
+// glides, a copy of the quote that comes back fills its place; then the quote itself takes it. Quotes outside the
+// window are inert. With less motion the row changes at once.
 $$('[data-quotes]').forEach((root) => {
   const track = $('[data-quotes-track]', root);
   const prev = $<HTMLButtonElement>('[data-quotes-prev]', root);
@@ -62,6 +63,7 @@ $$('[data-quotes]').forEach((root) => {
   };
   prev.addEventListener('click', () => go(-1));
   next.addEventListener('click', () => go(1));
+  swipe(track.parentElement as HTMLElement, go);
   prev.disabled = next.disabled = false;
   new ResizeObserver(settle).observe(track.parentElement as HTMLElement);
   settle();

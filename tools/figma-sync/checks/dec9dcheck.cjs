@@ -151,7 +151,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
           return {
             box: W(m), name, lines, n: lines.length,
             icons: links.map((a) => a && W(a.querySelector('svg'))),
-            kinds: links.map((a) => a && a.getAttribute('href').replace(/^mailto:.*/, 'mailto').replace(/^https:\/\/www\.linkedin\.com\/.*/, 'linkedin')),
+            kinds: links.map((a) => a && a.getAttribute('href').replace(/^mailto:.*/, 'mailto').replace(/^https:\/\/([a-z]+\.)?linkedin\.com\/.*/, 'linkedin')),
             labels: links.map((a) => a && a.getAttribute('aria-label')),
           };
         });

@@ -78,7 +78,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     // kind 30 px below it, the title 30 px (phones 20) below that, the texts 30 px (phones 20) from the side, the date
     // 30 px above the bottom, 40 px or more below the title (phones 51) and, on desktop and iPads, 217 px or more below
     // the picture; the frame only the line (one inset shadow over the card), no shadow
-    const inX = phone ? 20 : 30, kindTitle = phone ? 20 : 30;
+    const inX = phone ? 20 : 30, kindTitle = 30; // the phone's 20 px went on 11 Dec
     // (in the row of other posts the cards are as tall as the tallest, so there a phone's date may stand lower)
     const inner = (tiles, row = false) => tiles.every((t) => near(t.pic.t, t.box.t) && near(t.pic.l, t.box.l) && near(t.pic.w, t.box.w) && near(t.pic.h, t.pic.w * 281 / 397, 1)
       && near(t.kind.t - t.pic.b, 30) && near(t.title.t - t.kind.b, kindTitle) && [t.kind, t.title, t.date].every((x) => near(x.l - t.box.l, inX))
@@ -138,9 +138,10 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     check(inner(g.tiles, true) && lined(g.tiles), `${w}: the other posts' cards as on the news page, their pictures on one line`);
     // the row is as high as its tallest card, in view or not, so the arrows stay put while it moves
     const [a1, a2] = g.arrows, rowEnd = g.vp.b - 40, tallest = Math.max(...g.tiles.map((t) => t.box.b)), gap = 40;
-    check(near(rowEnd, tallest) && g.tiles.every((t) => near(t.box.b, tallest)) && near(a1.t - rowEnd, gap) && near(a2.l - a1.r, phone ? 10 : 15) && near(g.offices.t - a1.b, phone ? 80 : 90) && near((a1.l + a2.r) / 2, w / 2, 1) && a1.w === 50, `${w}: the cards equally tall; arrows 50 px, ${gap} px below the row, ${phone ? 10 : 15} px apart, centred, ${phone ? 80 : 90} px above the offices`, `${(a1.t - rowEnd).toFixed(1)} ${(a2.l - a1.r).toFixed(1)} ${(g.offices.t - a1.b).toFixed(1)} x ${a1.l}/${a2.l}`);
-    // centred on the file's pair of 42 px arrows (670.5 / 727.5 at 1440, 148 / 200 at 390), now 50 px
-    if (w === 1440 || w === 390) check(near(a1.l, w === 1440 ? 662.5 : 140) && near(a2.l, w === 1440 ? 727.5 : 200), `${w}: arrows centred where the file has them (${w === 1440 ? '662.5, 727.5' : '140, 200'})`, `${a1.l} ${a2.l}`);
+    // 15 px apart on every screen (the phone's 10 px went on 11 Dec)
+    check(near(rowEnd, tallest) && g.tiles.every((t) => near(t.box.b, tallest)) && near(a1.t - rowEnd, gap) && near(a2.l - a1.r, 15) && near(g.offices.t - a1.b, phone ? 80 : 90) && near((a1.l + a2.r) / 2, w / 2, 1) && a1.w === 50, `${w}: the cards equally tall; arrows 50 px, ${gap} px below the row, 15 px apart, centred, ${phone ? 80 : 90} px above the offices`, `${(a1.t - rowEnd).toFixed(1)} ${(a2.l - a1.r).toFixed(1)} ${(g.offices.t - a1.b).toFixed(1)} x ${a1.l}/${a2.l}`);
+    // the file's pair of 50 px arrows, 15 px apart, centred (662.5 / 727.5 at 1440, 137.5 / 202.5 at 390)
+    if (w === 1440 || w === 390) check(near(a1.l, w === 1440 ? 662.5 : 137.5) && near(a2.l, w === 1440 ? 727.5 : 202.5), `${w}: arrows centred where the file has them (${w === 1440 ? '662.5, 727.5' : '137.5, 202.5'})`, `${a1.l} ${a2.l}`);
     const more = g.tiles.length > per;
     check(g.prev === true && g.next === !more, `${w}: at the start the left arrow grey, the right one ${more ? 'green' : 'grey'}`);
     // the focus ring (2 px, 3 px around the card) of the lifted card stays inside the scrolling window

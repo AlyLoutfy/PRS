@@ -6,9 +6,9 @@ const pages = ['/de/', '/de/expertise/', '/de/about/', '/de/team/', '/de/academy
   // the news page and a post with a picture, a gallery and passages in another language (since 8 Dec)
   '/de/news/', '/en/news/praktikumserfahrung-von-theo/'];
 // known and settled (README, "Before launch", settled on 12 Dec): the style-guide green on white is 3.95 : 1, the
-// team filter's label and the chips' (news, curriculum) included. The button labels have it too; axe cannot see their
-// background (a pseudo-element) and does not list them.
-const known = [['color-contrast', '.team-filter__label'], ['color-contrast', '[data-chip']];
+// team filter's label, the chips (news, curriculum) and the Lehrplan's chosen view (Grid / List) included. The button
+// labels have it too; axe cannot see their background (a pseudo-element) and does not list them.
+const known = [['color-contrast', '.team-filter__label'], ['color-contrast', '[data-chip'], ['color-contrast', '[data-view']];
 (async () => {
   const b = await chromium.launch();
   const summary = {};

@@ -37,11 +37,12 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     return r;
   };
 
-  // desktop: Figma (from the grid top) photos at 0, 500, 1000, the offices band at 1530; the site's trimmed texts are
-  // up to 1.1 px lower per card than Figma's rounded text boxes, so the rows come out up to 1.1 px shorter each
+  // desktop: Figma (from the grid top) photos at 0, 500, 1000, the offices band at 1560 (120 px below the last row since
+  // 11 Dec, evening; 1530 before); the site's trimmed texts are up to 1.1 px lower per card than Figma's rounded text
+  // boxes, so the rows come out up to 1.1 px shorter each
   const d = await measure({ viewport: { width: 1440, height: 900 } });
   const near = (x, y, t = 2.5) => Math.abs(x - y) <= t;
-  check(d.rows.length === 1 && d.pad === '0px' && d.photos.length === 3 && [0, 500, 1000].every((y, i) => near(d.photos[i], y)) && near(d.offices, 1530, 4),
+  check(d.rows.length === 1 && d.pad === '0px' && d.photos.length === 3 && [0, 500, 1000].every((y, i) => near(d.photos[i], y)) && near(d.offices, 1560, 4),
     'desktop team grid: rows of equal height, as high as the cards and 60 px apart, as Figma "Team"', JSON.stringify(d));
 
   // iPad: the desktop grid in two columns

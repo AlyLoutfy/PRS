@@ -17,7 +17,8 @@
 //   30 px below its kind (20 before), the card 10 px taller so the date stays 51 px below the title.
 // Updated to the revision of 11 Dec, 17:19–21:44 UTC: the name 30 px below the quote (12/18 no longer trimmed); the
 // Academy page's own quotes on every screen; on phones the news card's kind and date take their full 18 px line, the
-// title 22 px below the kind's line and the date's line 46.5 px below the title (the letters where they were).
+// title 22 px below the kind's line and the date's line 46.5 px below the title (the letters where they were). Since
+// 12 Dec, night (the home titles 80 / 60 on iPads and phones) the quotes' line is 100 px below the title.
 // usage: node dec11check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
 const base = process.argv[2];
@@ -90,8 +91,9 @@ const TRIM = () => {
     else {
       check(q?.n === (phone ? 1 : 2) && (phone ? near(q.w[0], 350, 2) : near(q.w[0], 342, 1) && near(q.gap, 30, 1)),
         `${name}: the quotes shown, ${phone ? 'one 350 px' : 'two of 342 px, 30 apart'}`, q && `${q.n}: ${q.w} / ${q.gap}`);
-      check(q && near(q.title, 80, 1) && near(q.line, 30, 1) && near(q.text, 30, 1) && near(q.arrows, 40, 1) && near(q.after, 40, 1) && q.green,
-        `${name}: quotes 80 px below the title, the quote 30 px below the line, the name 30 below it, the arrows 40 below the longest name and 40 above the logos (at the start the left one white, the right one green)`,
+      // the line 100 px below the title since 12 Dec, night: the home titles 60 px above what follows (40 before)
+      check(q && near(q.title, 100, 1) && near(q.line, 30, 1) && near(q.text, 30, 1) && near(q.arrows, 40, 1) && near(q.after, 40, 1) && q.green,
+        `${name}: quotes 100 px below the title, the quote 30 px below the line, the name 30 below it, the arrows 40 below the longest name and 40 above the logos (at the start the left one white, the right one green)`,
         q && [q.title, q.line, q.text, q.arrows, q.after].map((x) => x.toFixed(1)).join(' '));
       // the first quote in view, then a finger's swipe to the left over the row (a real touch gesture)
       const by = () => p.evaluate(() => {

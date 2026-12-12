@@ -56,7 +56,8 @@ const columns = [topics.slice(0, half), topics.slice(half)];
     {a.curriculum.text && <p class="intro__text">{a.curriculum.text}</p>}
     <Button href={href(lang, 'curriculum')} label={c.buttons.curriculum} />
   </Intro>
-  <section class="topics sp gutter" style={spaceStyle({ d: [0, 150], p: [0, 100] })} aria-label={a.curriculum.title}>
+  {/* the topics 30 px above the next section on desktop (12 Dec, night; 150 before), phones 100 */}
+  <section class="topics sp gutter" style={spaceStyle({ d: [0, 30], p: [0, 100] })} aria-label={a.curriculum.title}>
     <div class="intro__row">
       <div class="topics__cols">
         {columns.map((col) => (
@@ -70,9 +71,9 @@ const columns = [topics.slice(0, half), topics.slice(half)];
     </div>
   </section>
 
-  {/* 60 px above the card and 90 below it; phones none, so it sits 100 px below the topics and 120 above the enquiry
-      as in Figma "Phone PRS Academy" (10 Dec, evening; 40 above and below before) */}
-  <EventCard lang={lang} space={{ d: [60, 90], p: [0, 0] }} />
+  {/* 60 px above the card and none below it, so the quotes follow 90 px below (12 Dec, night; 90 below before); phones
+      none, so it sits 100 px below the topics and 120 above the enquiry as in Figma "Phone PRS Academy" */}
+  <EventCard lang={lang} space={{ d: [60, 0], p: [0, 0] }} />
   {/* the academy's own quotes (11 Dec, evening; the home page's in red before), 90 px below the card (phones 100) */}
   <Quotes lang={lang} label={c.ui.voices} items={a.testimonials} space={{ d: [90, 0], p: [100, 0] }} />
 

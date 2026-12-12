@@ -19,7 +19,7 @@ import NewsRow from '../../components/NewsRow.astro';
 import Stats from '../../components/Stats.astro';
 import Painting from '../../components/Painting.astro';
 import Cylinders from '../../components/Cylinders.astro';
-import { spaceStyle } from '../../lib/space';
+import { spaceStyle, type Space } from '../../lib/space';
 import { getContent, href, staticLangPaths, type Locale } from '../../i18n';
 import { posts } from '../../data/news';
 
@@ -31,6 +31,9 @@ const c = getContent(lang);
 const h = c.home;
 const first = h.slides[0].image;
 const latest = posts.slice(0, 6); // the newest posts (newest first)
+/** the four section titles: on iPads and phones 80 px above and 60 below (12 Dec, night; 60 / 40 before, as the other
+ *  pages' titles still are) */
+const title: Space = { d: [120, 80], t: [80, 60], p: [80, 60] };
 ---
 <Base
   lang={lang}
@@ -50,9 +53,9 @@ const latest = posts.slice(0, 6); // the newest posts (newest first)
     <Button class="only-tablet" href={href(lang, 'about')} label={c.buttons.more} />
   </Intro>
 
-  <Stats items={h.stats} label={c.ui.facts} space={{ d: [120, 60], t: [80, 80], p: [80, 80] }} /> {/* desktop 60 px below (10 Dec, evening; 30 before); iPad 80 / 80 (120 / 90 before) */}
+  <Stats items={h.stats} label={c.ui.facts} space={{ d: [120, 60], t: [80, 80], p: [80, 80] }} firstLabelSmall /> {/* desktop 60 px below (10 Dec, evening; 30 before); iPad 80 / 80 (120 / 90 before) */}
 
-  <TitleBlock title={h.services.title} id="leistungen" />
+  <TitleBlock title={h.services.title} id="leistungen" space={title} />
   {/* iPad: the sections below the titles 40 px apart (9 Dec, 19:08 UTC; 60 before), as on phones */}
   <Intro label={h.services.label} space={{ d: [60, 60], t: [40, 40], p: [40, 40] }} tailored>
     <p class="intro__text">{h.services.text}</p>
@@ -75,7 +78,7 @@ const latest = posts.slice(0, 6); // the newest posts (newest first)
     </div>
   </section>
 
-  <TitleBlock title={h.approach.title} id="arbeitsweise" />
+  <TitleBlock title={h.approach.title} id="arbeitsweise" space={title} />
   <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 60], t: [40, 40], p: [40, 40] })} aria-label={h.approach.title}>
     <div class="cards cards--duo" data-rise>
       <article class="card">
@@ -96,14 +99,14 @@ const latest = posts.slice(0, 6); // the newest posts (newest first)
 
   <TextImage title={h.audience.title} text={h.audience.text} image={h.audience.image} alt={h.audience.alt} space={{ d: [60, 90], t: [40, 80], p: [40, 80] }} />
 
-  <TitleBlock title={h.clients.title} id="kunden" />
+  <TitleBlock title={h.clients.title} id="kunden" space={title} />
   {/* iPad and phone 40 px above and below the quotes ("iPad/Phone Testimonials", 11 Dec) */}
   <Quotes lang={lang} label={c.ui.voices} space={{ d: [60, 60], t: [40, 40] }} />
   <Clients label={h.clients.title} space={{ d: [60, 90], t: [40, 90], p: [40, 80] }} /> {/* iPad 40 px below the title (60 before) */}
 
   {(c.event.show || latest.length > 0) && (
     <div data-event-end={latest.length ? undefined : c.event.end}>
-      <TitleBlock title={c.ui.news} id="aktuelles" />
+      <TitleBlock title={c.ui.news} id="aktuelles" space={title} />
       {/* 120 px above the offices (phones 90; 11 Dec, evening) */}
       <EventCard lang={lang} level={3} space={{ d: [60, 120], t: [40, 120], p: [40, 90] }} />
       {latest.length > 0 && (

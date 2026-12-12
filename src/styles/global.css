@@ -392,18 +392,28 @@ a.hero__text { transition: color 0.2s var(--ease); }
 a.hero__text .hero__title { color: inherit; }
 @media (hover: hover) { a.hero__text:hover { color: #dfe8e1; } }
 a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; }
-/* the texts of a slide coming in (the client, 12 Dec): each fades in while it rises 15 px into place (0.5 s), the
-   title 1.2 s after the change (just before its picture is wholly in) and its text 1.4 s after it; when the slide
-   goes, both fade at once. The first slide's texts are in place from the start (is-in) and stay still. */
-.js .hero__title, .js .hero__sub { opacity: 0; translate: 0 15px; transition: opacity 0.35s ease, translate 0s linear 0.35s; }
-.js .hero__slide.is-in :is(.hero__title, .hero__sub) { opacity: 1; translate: none; transition: opacity 0.5s ease 1.2s, translate 0.5s var(--ease-out) 1.2s; }
-.js .hero__slide.is-in .hero__sub { transition-delay: 1.4s; }
+/* the texts of a slide coming in (the client, 12 Dec; a little smoother since the night): each fades in while it
+   rises 15 px into place (0.6 s), the title 1.3 s after the change (as its picture is nearly in) and its text 1.5 s
+   after it; when the slide goes, both fade out (0.5 s). The first slide on arrival the other way round (hero.ts): it
+   waits (is-waiting) until the page, or the intro, has opened, then its title rises at once, its text 0.2 s later,
+   and its picture follows them. "motion" (Base.astro) keeps it from waiting for a script that does not run. */
+.js .hero__title, .js .hero__sub { opacity: 0; translate: 0 15px; transition: opacity 0.5s ease, translate 0s linear 0.5s; }
+.js .hero__slide.is-in :is(.hero__title, .hero__sub) { opacity: 1; translate: none; transition: opacity 0.6s ease 1.3s, translate 0.6s var(--ease-out) 1.3s; }
+.js .hero__slide.is-in .hero__sub { transition-delay: 1.5s; }
+.js .hero__slide.is-first.is-in .hero__title { transition-delay: 0s; }
+.js .hero__slide.is-first.is-in .hero__sub { transition-delay: 0.2s; }
+.motion .hero__slide.is-waiting :is(.hero__title, .hero__sub) { opacity: 0; translate: 0 15px; transition: none; }
 .hero__sub { text-shadow: 1px 1px 0 var(--ink); }
 /* Figma "Scroll Circles" (11 Dec): the current picture a white dot of 10 px, the others white rings of 7 px (1 px line),
    10 px apart on one middle line; the row's foot 60 px above the picture's (phones 30). Each button reaches 5 px past
    its circle on either side and 7 px above and below the row, so the circles keep their 10 px apart. */
 .hero__dots { position: absolute; z-index: 3; left: 50%; bottom: 53px; transform: translateX(-50%); display: flex; align-items: center; }
-.hero__dot { display: grid; place-items: center; height: 24px; padding-inline: 5px; }
+.hero__dot { position: relative; display: grid; place-items: center; height: 24px; padding-inline: 5px; }
+/* the slide's time (the client, 12 Dec, night): a thin white line closes clockwise around the current circle, from
+   12 o'clock, evenly over the slide's 8 s like a clock (hero.ts draws it); 3 px clear of the dot, 6 px of the
+   neighbours'. Not with reduced motion, as the slides then don't change by themselves. */
+.hero__ring { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; rotate: -90deg; overflow: visible; pointer-events: none; }
+.hero__ring circle { fill: none; stroke: var(--white); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .hero__dot::before {
   content: ''; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--white);
   transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease;
@@ -413,21 +423,33 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .hero__dot:focus-visible { outline: 2px solid var(--white); outline-offset: 0; }
 
 /* ------------------------------------------------------------------ intro (first visit) */
-/* A white screen with only the logo (public/brand/prs-logo.svg, as the header's: the client's SVG of 12 Dec, its
-   lettering traced from the logo, since the file sets it in a font browsers lack): the mark's two bars slide together
-   along the diagonal, the wordmark wipes in, the logo lifts away and the screen opens upwards. Once per visit (sessionStorage), never with reduced
-   motion or when arriving at an anchor (Base.astro). */
+/* A white screen with only the logo (public/brand/prs-logo.svg, as the header's), whose mark builds itself from its
+   three columns (the client, 12 Dec, night: the middle column defines the two outer ones through negative space):
+   - the middle column grows into the square from its lower corner (0.1–0.8 s);
+   - the two outer columns slide in from either end along its edges (0.45–1.36 s), the square is whole;
+   - the middle column slides on out of the square (1.05–1.6 s) and leaves its shape as the space between them;
+   then the wordmark wipes in (1.25–2 s), the logo lifts away (2.2 s) and the screen opens upwards (2.35–3.3 s).
+   hero.ts starts the first slide as the screen opens. Lengths in the mark's units (its square: 661.518 wide); the
+   outer columns slide along their own inner edges, so they glide along the middle one without a gap. Once per visit
+   (sessionStorage), never with reduced motion or when arriving at an anchor (Base.astro). */
 .intro-screen {
   position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--white); pointer-events: none;
-  animation: intro-open 0.95s cubic-bezier(0.87, 0, 0.13, 1) 1.9s forwards;
+  animation: intro-open 0.95s cubic-bezier(0.87, 0, 0.13, 1) 2.35s forwards;
 }
-.intro-screen__logo { position: relative; width: min(300px, 56vw); aspect-ratio: 1842.818 / 661.519; animation: intro-lift 0.6s cubic-bezier(0.55, 0.085, 0.68, 0.53) 1.75s forwards; }
-.intro-screen__logo > span { position: absolute; inset: 0; background: var(--logo) center / 100% 100% no-repeat; }
-.intro-screen__a { clip-path: polygon(0% 0%, 36.162% 0%, -0.365% 100%); animation: intro-a 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
-.intro-screen__b { clip-path: polygon(36.162% 0%, 36.162% 100%, -0.365% 100%); animation: intro-b 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.21s both; }
-.intro-screen__word { clip-path: inset(0 100% 0 41.5%); animation: intro-word 0.75s cubic-bezier(0.65, 0, 0.35, 1) 0.77s forwards; }
-@keyframes intro-a { from { opacity: 0; transform: translate(15%, -42%); } to { opacity: 1; transform: none; } }
-@keyframes intro-b { from { opacity: 0; transform: translate(-15%, 42%); } to { opacity: 1; transform: none; } }
+.intro-screen__logo { position: relative; width: min(300px, 56vw); aspect-ratio: 1842.818 / 661.519; animation: intro-lift 0.6s cubic-bezier(0.55, 0.085, 0.68, 0.53) 2.2s forwards; }
+.intro-screen__mark { position: absolute; left: 0; top: 0; height: 100%; aspect-ratio: 1; overflow: visible; fill: #006fb5; }
+.intro-screen__a { animation: intro-a 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both; }
+.intro-screen__b { animation: intro-b 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.51s both; }
+.intro-screen__c { animation: intro-c 1.5s 0.1s both; }
+.intro-screen__word { position: absolute; inset: 0; background: var(--logo) center / 100% 100% no-repeat; clip-path: inset(0 100% 0 41.5%); animation: intro-word 0.75s cubic-bezier(0.65, 0, 0.35, 1) 1.25s forwards; }
+@keyframes intro-a { from { opacity: 0; transform: translate(207.64px, -184.61px); } to { opacity: 1; transform: none; } }
+@keyframes intro-b { from { opacity: 0; transform: translate(-187.74px, 204.81px); } to { opacity: 1; transform: none; } }
+@keyframes intro-c {
+  0% { transform: translate(-347.73px, 347.73px); animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1); }
+  46.67% { transform: none; animation-timing-function: linear; } /* in place at 0.8 s */
+  63.33% { transform: none; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } /* on from 1.05 s */
+  100% { transform: translate(347.73px, -347.73px); } /* out of the square at 1.6 s */
+}
 @keyframes intro-word { to { clip-path: inset(0 0 0 41.5%); } }
 @keyframes intro-lift { to { transform: translateY(-18px); opacity: 0; } }
 @keyframes intro-open { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
@@ -597,22 +619,20 @@ main > .clients:last-child { padding-bottom: 120px; }
 
 /* ------------------------------------------------------------------ figures (Figma "Zahlen") */
 /* The label 40 px below the figure, as in the file (the client, 10 Dec, evening: without the hairline between them
-   that proposal 3.1.1 put there that day), in B5 16/24 on every device (the client, 12 Dec, evening; 18/27 before;
-   the file's desktop home page still has "gegründet in Zug" at 12/18 semibold). With motion the figures roll into place (proposal M3) once their band is
-   35 % on screen: 2.4 s, slowing down smoothly as they reach their value (the client, 12 Dec; 1.2 s before), the
-   digits 90 ms apart. motion.ts
-   puts each digit in a slot as wide as the digit (the font's figures differ in width), with a column of 0–9 centred
-   on it that rolls up from 0; wider figures passing by may reach past the slot, not above or below it. Once still,
-   the figure is plain text again. */
-.stats__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+   that proposal 3.1.1 put there that day), in B5 16/24 on every device (the client, 12 Dec, evening; 18/27 before).
+   The file's desktop home page sets its first label, "gegründet in Zug", 12/18 semibold and not trimmed, and centres
+   the figures in their row, so the other two stand 3 px lower; the client keeps the file as it is (12 Dec, night),
+   so the site does too (Stats.astro firstLabelSmall; iPads and phones: B5 like the others). With motion the figures count up
+   once their band is 35 % on screen (the client, 12 Dec, night: the very first proposal again; motion.ts): the
+   counting figure stands over the finished one, which keeps its width hidden, from its right edge, so it grows to
+   the left from its last digit and the centred row does not shift. Once still, the figure is plain text again. */
+.stats__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; align-items: center; }
+@media (min-width: 1100px) { .stat__label--small { font-size: 12px; line-height: 1.5; font-weight: 600; margin-block: 0; } }
 .stat { display: flex; flex-direction: column; gap: 40px; text-align: center; }
 .stat__num { font-variant-numeric: tabular-nums lining-nums; }
-.roll { display: inline-flex; vertical-align: top; user-select: none; }
-.roll__digit { position: relative; clip-path: inset(0 -0.5em); }
-.roll__end { visibility: hidden; }
-.roll__col { position: absolute; top: 0; left: 50%; display: flex; flex-direction: column; align-items: center; translate: -50% 0; }
-.roll__col > span { height: 1lh; }
-[data-figures].is-in .roll__col { translate: -50% calc(var(--d) * -1lh); transition: translate 2.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 90ms); }
+.count { position: relative; display: inline-block; vertical-align: top; user-select: none; }
+.count__end { visibility: hidden; }
+.count__now { position: absolute; top: 0; right: 0; white-space: nowrap; }
 
 /* ------------------------------------------------------------------ cards that open a page (9 Dec, 19:08 UTC) */
 /* The news cards, the event card and the curriculum cards lost their buttons in the file: the whole card is the link
@@ -1185,6 +1205,9 @@ textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; paddi
 }
 @media (max-width: 639px) {
   .contact-head { gap: 90px; }
+  /* "Phone Kontakt": the map 350 × 247.73 at 390 px, 20 px from either edge (the client, 12 Dec, night: as in the
+     file; the desktop's 290 × 205 shape before, 0.3 px lower) */
+  .office-map__link { aspect-ratio: 350 / 247.73; }
 }
 
 /* ------------------------------------------------------------------ motion (the client's review of 12 Dec) */
@@ -1218,7 +1241,8 @@ textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; paddi
 @keyframes vt-in { from { opacity: 0; } }
 @media print {
   .motion :is([data-rise] > *, [data-appear]) { opacity: 1 !important; }
-  .roll__col { translate: -50% calc(var(--d) * -1lh) !important; }
+  .count__end { visibility: visible; }
+  .count__now { display: none; }
   .motion .cyl path { stroke-dashoffset: 0 !important; }
 }
 

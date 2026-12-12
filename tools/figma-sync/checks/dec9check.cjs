@@ -48,8 +48,9 @@ const sizes = [
   // (phones 40, 23 px from the sides), 30 px above the bottom edge; one link over the card, to the enquiry
   const spaces = {
     '/de/': { desktop: [60, 120], iPad: [40, 120], phone: [40, 90] },
-    // phones: 100 px below the topics and 120 above the enquiry, from the sections around the card (10 Dec, evening)
-    '/de/academy/': { desktop: [60, 90], iPad: [60, 90], phone: [0, 0] },
+    // phones: 100 px below the topics and 120 above the enquiry, from the sections around the card (10 Dec, evening);
+    // desktop and iPads: nothing below the card in its section since 12 Dec, night (90 px before)
+    '/de/academy/': { desktop: [60, 0], iPad: [60, 0], phone: [0, 0] },
     '/de/curriculum/': { desktop: [150, 60], iPad: [150, 60], phone: [100, 0] },
   };
   for (const [path, want] of Object.entries(spaces)) {

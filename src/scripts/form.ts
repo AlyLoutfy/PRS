@@ -1,9 +1,11 @@
 // Enquiry form (EnquiryForm.astro): the subject from the link (?thema=…), validation, sending and the result message.
-// With PUBLIC_LEAD_ENDPOINT the form POSTs this JSON:
-//   { topic, firstName, lastName, name, email, company, message, consent: true, language, page, submittedAt, _subject }
-// "name" is first and last name together (empty if both are). _subject is the e-mail subject for form services such
-// as Formspree ("Anfrage – <topic>"); they also use "email" as the reply address. Any 2xx answer counts as sent.
-// Without an endpoint, the visitor's e-mail app opens with the enquiry written out, and the page says so.
+// The form POSTs this JSON to its service (FormSubmit, or PUBLIC_LEAD_ENDPOINT):
+//   { topic, firstName, lastName, name, email, company, message, consent: true, language, page, submittedAt,
+//     _subject, _template }
+// "name" is first and last name together (empty if both are). _subject is the e-mail subject ("Anfrage – <topic>"),
+// _template FormSubmit's table layout; the services use "email" as the reply address. A 2xx answer counts as sent
+// unless its JSON says success "false" (FormSubmit's answer when it sent nothing, e.g. before PRS activated the form).
+// If sending fails, the page offers the PRS address, with the enquiry written out in the link.
 import { esc } from '../lib/html';
 
 type Strings = {
@@ -16,7 +18,6 @@ type Strings = {
   sending: string;
   errors: { email: string; message: string; consent: string };
   success: { title: string; text: string };
-  mail: { title: string; text: string; notOpened: string; copy: string; copied: string };
   failure: string;
   mailFields: { name: string; company: string; email: string };
 };
@@ -24,7 +25,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function initForm(form: HTMLFormElement) {
   const s = JSON.parse(form.querySelector('[data-form-strings]')?.textContent || '{}') as Strings;
-  const endpoint = form.dataset.endpoint || '';
+  const endpoint = form.dataset.endpoint || form.action;
   const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
   const result = form.querySelector<HTMLElement>('[data-form-result]')!;
   const submit = form.querySelector<HTMLButtonElement>('[data-form-submit]')!;
@@ -107,49 +108,37 @@ export function initForm(form: HTMLFormElement) {
     e.preventDefault();
     const bad = check();
     if (bad.length) { field(bad[0]).focus(); return; }
-    if ((field('website') as HTMLInputElement).value) return; // bot trap
+    if ((field('_honey') as HTMLInputElement).value) return; // bot trap
     const subject = `${s.subject} – ${topic()}`;
-    if (endpoint) {
-      submit.disabled = true;
-      submit.textContent = s.sending;
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 15000);
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            topic: topic(), firstName: field('firstName').value.trim(), lastName: field('lastName').value.trim(),
-            name: name(), email: field('email').value.trim(), company: field('company').value.trim(), message: message.value.trim(),
-            consent: true, language: form.dataset.lang, page: location.pathname, submittedAt: new Date().toISOString(),
-            _subject: subject,
-          }),
-          signal: controller.signal,
-        });
-        clearTimeout(timer);
-        if (!res.ok) throw new Error(String(res.status));
-        form.reset();
-        grow();
-        ready();
-        show(`<p class="h4">${esc(s.success.title)}</p><p>${esc(s.success.text)}</p>`);
-      } catch {
-        show(`<p>${esc(s.failure)} <a href="mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailBody())}">${address}</a>.</p>`);
-      } finally {
-        submit.disabled = false;
-        submit.textContent = s.submit;
-      }
-      return;
+    submit.disabled = true;
+    submit.textContent = s.sending;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          topic: topic(), firstName: field('firstName').value.trim(), lastName: field('lastName').value.trim(),
+          name: name(), email: field('email').value.trim(), company: field('company').value.trim(), message: message.value.trim(),
+          consent: true, language: form.dataset.lang, page: location.pathname, submittedAt: new Date().toISOString(),
+          _subject: subject, _template: 'table',
+        }),
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const answer = (await res.json().catch(() => null)) as { success?: unknown } | null;
+      if (answer?.success === false || answer?.success === 'false') throw new Error('not sent');
+      form.reset();
+      grow();
+      ready();
+      show(`<p class="h4">${esc(s.success.title)}</p><p>${esc(s.success.text)}</p>`);
+    } catch {
+      show(`<p>${esc(s.failure)} <a href="mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailBody())}">${address}</a>.</p>`);
+    } finally {
+      clearTimeout(timer);
+      submit.disabled = false;
+      submit.textContent = s.submit;
     }
-    const body = mailBody();
-    location.href = `mailto:${s.address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    show(
-      `<p class="h4">${esc(s.mail.title)}</p><p>${esc(s.mail.text)}</p>` +
-        `<p>${esc(s.mail.notOpened)} <a href="mailto:${address}">${address}</a>.</p>` +
-        `<button class="btn" type="button" data-copy>${esc(s.mail.copy)}</button>`,
-    );
-    result.querySelector<HTMLButtonElement>('[data-copy]')?.addEventListener('click', async (ev) => {
-      const btn = ev.currentTarget as HTMLButtonElement;
-      try { await navigator.clipboard.writeText(`${subject}\n\n${body}`); btn.textContent = s.mail.copied; } catch { /* clipboard blocked */ }
-    });
   });
 }

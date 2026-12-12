@@ -4,10 +4,13 @@
 // client, 12 Dec).
 // - Cards come in one after the other, each as one piece (20 % on screen); the cylinders draw themselves (A3, 35 %).
 // - The big pictures rise into place once 20 % on screen and arrived (data-appear).
-// - The figures (proposal M3): once their band is 35 % on screen each digit rolls up from 0 into place (global.css
-//   "figures"). Each digit gets a slot as wide as itself (hidden) with a column of 0–9 over it; screen readers keep
-//   the figure, and it is plain text again once the last column has stopped (2.4 s, 90 ms more per digit).
+// - The figures (the client, 12 Dec, night: the very first proposal again, as on the site of 23 Nov): once their band
+//   is 35 % on screen each counts up from 0 to its value (a year from 15 below it), quickly at first and slowing into
+//   place (2.4 s), its thousands grouped as it counts. The counting figure stands over the finished one, which keeps
+//   its place, so it grows to the left from its last digit (global.css "figures"). Screen readers read the figure
+//   all along; it is plain text again once the count has stopped.
 import { $$, motion, reveal } from './dom';
+import { groupDigits } from '../lib/format';
 
 /** a picture's frame waits until its picture has arrived (or failed to) */
 const arrived = (el: HTMLElement) => new Promise<void>((done) => {
@@ -27,29 +30,33 @@ if (motion) {
   reveal($$('[data-cyl]'), 0.35, { then: (el) => onScreen.observe(el) });
 
   // the figures
-  const plain = new Map<HTMLElement, string>();
-  $$('[data-figures] .stat__num').forEach((num) => {
+  const COUNT = 2400;
+  const expoOut = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
+  const counters = new Map<HTMLElement, () => void>();
+  $$<HTMLElement>('[data-figures] .stat__num').forEach((num) => {
+    const to = Number(num.dataset.value);
+    if (!Number.isFinite(to)) return;
+    const year = num.hasAttribute('data-year');
+    const suffix = num.dataset.suffix ?? '';
+    const from = year ? to - 15 : 0;
     const text = (num.textContent ?? '').trim();
-    plain.set(num, text);
-    const roll = Object.assign(document.createElement('span'), { className: 'roll' });
-    roll.setAttribute('aria-hidden', 'true');
-    let i = 0;
-    for (const ch of text) {
-      if (!/\d/.test(ch)) { roll.append(ch); continue; }
-      const col = Object.assign(document.createElement('span'), { className: 'roll__col' });
-      col.style.cssText = `--d: ${ch}; --i: ${i++}`;
-      col.append(...[...'0123456789'].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
-      const slot = Object.assign(document.createElement('span'), { className: 'roll__digit' });
-      slot.append(Object.assign(document.createElement('span'), { className: 'roll__end', textContent: ch }), col);
-      roll.append(slot);
-    }
-    num.replaceChildren(Object.assign(document.createElement('span'), { className: 'sr-only', textContent: text }), roll);
+    const shown = (v: number) => `${year ? String(v) : groupDigits(v)}${suffix}`;
+    const box = Object.assign(document.createElement('span'), { className: 'count' });
+    box.setAttribute('aria-hidden', 'true');
+    const now = Object.assign(document.createElement('span'), { className: 'count__now', textContent: shown(from) });
+    box.append(Object.assign(document.createElement('span'), { className: 'count__end', textContent: text }), now);
+    num.replaceChildren(Object.assign(document.createElement('span'), { className: 'sr-only', textContent: text }), box);
+    counters.set(num, () => {
+      let start = 0;
+      const step = (ts: number) => {
+        start ||= ts;
+        const t = Math.min(1, (ts - start) / COUNT);
+        now.textContent = shown(Math.round(from + (to - from) * expoOut(t)));
+        if (t < 1) requestAnimationFrame(step);
+        else num.textContent = text;
+      };
+      requestAnimationFrame(step);
+    });
   });
-  reveal($$('[data-figures]'), 0.35, {
-    then: (band) => {
-      const nums = $$('.stat__num', band);
-      const digits = Math.max(0, ...nums.map((n) => $$('.roll__col', n).length));
-      setTimeout(() => nums.forEach((n) => { n.textContent = plain.get(n) ?? n.textContent; }), 2500 + 90 * digits);
-    },
-  });
+  reveal($$('[data-figures]'), 0.35, { then: (band) => $$('.stat__num', band).forEach((n) => counters.get(n)?.()) });
 }

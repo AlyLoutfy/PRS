@@ -122,7 +122,17 @@ const addressed = site && !notFound && !preview;
     {!preview && (
       <>
         <div class="intro-screen" data-intro aria-hidden="true" style={`--logo:url(${withBase('/brand/prs-logo.svg')})`}>
-          <span class="intro-screen__logo"><span class="intro-screen__a"></span><span class="intro-screen__b"></span><span class="intro-screen__word"></span></span>
+          <span class="intro-screen__logo">
+            {/* the mark's three columns (global.css "intro"): the two outer ones as in the logo, and between them the
+                middle one, which the square clips; the wordmark is the logo itself, wiped in */}
+            <svg class="intro-screen__mark" viewBox="0 0 661.518 661.519" focusable="false">
+              <clipPath id="intro-square"><path d="M0 330.759 330.759 0 661.518 330.76 330.759 661.519z" /></clipPath>
+              <path class="intro-screen__a" d="M125.559 456.318 0 330.759 330.759 0 475.742 144.983z" />
+              <path class="intro-screen__b" d="M521.006 190.247 661.518 330.76 330.759 661.519 204.624 535.383z" />
+              <g clip-path="url(#intro-square)"><path class="intro-screen__c" d="M115.16 462.89 483.31 135.58 530.54 182.81 197.92 545.65z" /></g>
+            </svg>
+            <span class="intro-screen__word"></span>
+          </span>
         </div>
         <script is:inline>
           // First visit only: skipped on later pages of the visit, with reduced motion and at anchors.

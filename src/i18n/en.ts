@@ -102,13 +102,6 @@ const en: Interface = {
       consent: 'Please agree to the privacy policy.',
     },
     success: { title: 'Thank you.', text: 'We have received your message and will get back to you personally.' },
-    mail: {
-      title: 'Almost done.',
-      text: 'Your email app has opened with your message. Send it from there and your message will reach us.',
-      notOpened: 'Nothing opened? Copy the message and send it to',
-      copy: 'Copy message',
-      copied: 'Copied',
-    },
     failure: 'Something went wrong. Please try again or write directly to',
     mailFields: { name: 'Name', company: 'Company', email: 'Email' },
   },

@@ -3,6 +3,27 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Client feedback and answers of 12 Dec, night, and the Figma revision of 12 Dec, 20:49–21:48 UTC**
+- Hero: the first slide's title and text come first, then its picture fades in behind them (1.6 s); on a first visit
+  they start as the intro's screen opens. Changes are smoother: the next slide fades in over the one before (1.6 s,
+  eased), its title 1.3 s and its text 1.5 s after the change; still 8 s a slide. A thin white line closes clockwise
+  around the current circle over the slide's time; a pressed circle or a swipe starts it afresh, pointing at the hero
+  holds it.
+- Figures: the first proposal again: each counts up from 0 (the year from 15 below it), slowing into place (2.4 s),
+  over the finished figure, so nothing shifts. *gegründet in Zug* 12/18 on desktop, as in the file.
+- Intro: the logo's three columns again, the middle one drawing the outer two through its negative space; the rest of
+  the loading screen as before.
+- Logo: the letters set from the client's font (Berthold Akzidenz Grotesk Medium) as outlines, with its kerning.
+- Enquiry form: sent straight to the PRS address through FormSubmit, free and without an e-mail program; the answer
+  shows on the page, and if sending fails the address is offered. The e-mail-program fallback and its texts are gone.
+- File (20:49–21:48 UTC): the home page's four section titles 80 px above and 60 below on iPads and phones (60 / 40
+  before); on the Academy page the topics 30 px above the event card's section (150 before), nothing below the card.
+- Contact: the phone map was already exactly as *Phone Kontakt*; unchanged.
+- Studio: the Rembrandt's English and Spanish titles back to the client's wording (without *(detail)*); the German
+  credits stay as in the file.
+- Checks: `formcheck` (new; FormSubmit's answers are simulated, nothing is sent); `dec2check` (the hero and its line),
+  `motioncheck` (the count), `dec9check`, `dec9dcheck` and `dec11check` (the new spacing).
+
 **Client answers of 12 Dec, evening, and the Figma revision of 12 Dec, 12:48–20:49 UTC**
 - Logo: the client's SVG in the bar and on the intro screen (`public/brand/prs-logo.svg`; the PNGs are gone), sharp
   at every size. Its letters were live text in a font browsers don't have, so they are traced from the original. No

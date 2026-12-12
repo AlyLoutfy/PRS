@@ -102,13 +102,6 @@ const es: Interface = {
       consent: 'Acepte la política de privacidad.',
     },
     success: { title: 'Muchas gracias.', text: 'Hemos recibido su mensaje y nos pondremos en contacto con usted personalmente.' },
-    mail: {
-      title: 'Casi listo.',
-      text: 'Su programa de correo se ha abierto con su mensaje. Envíelo desde allí y su mensaje nos llegará.',
-      notOpened: '¿No se abrió nada? Copie el mensaje y envíelo a',
-      copy: 'Copiar mensaje',
-      copied: 'Copiado',
-    },
     failure: 'Lamentablemente, algo no ha funcionado. Inténtelo de nuevo o escriba directamente a',
     mailFields: { name: 'Nombre', company: 'Empresa', email: 'Correo' },
   },

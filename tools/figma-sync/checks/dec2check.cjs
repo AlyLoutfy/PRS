@@ -1,6 +1,7 @@
 // Checks for the review comments of 1 Dec: logo intro (once per visit, not with reduced motion or at an anchor),
-// hero (the first slide's text first, then its picture; on a change the picture first, then the title), painting
-// captions on hover, team e-mail and LinkedIn links.
+// hero (12 Dec, night: the first slide waits while the intro plays, then its title rises and its picture fades in
+// after it; on a change the slide first, then its title; a line closing around the current circle over the slide's
+// 8 s, afresh around a pressed one), painting captions on hover, team e-mail and LinkedIn links.
 // usage: node dec2check.cjs <base url of the site, e.g. http://127.0.0.1:4400>
 const { chromium } = require('playwright');
 const base = process.argv[2];
@@ -18,33 +19,55 @@ const ok = (cond, msg) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
     await page.goto(base + '/de/', { waitUntil: 'domcontentloaded' });
     const at0 = await page.evaluate(() => ({ el: !!document.querySelector('[data-intro]'), cls: document.documentElement.classList.contains('is-intro') }));
     ok(at0.el && at0.cls, `intro shown on the first page of a visit (${JSON.stringify(at0)})`);
-    // the first slide (the client, 10 Dec): its texts in place from the start, its picture appearing on its colour
-    // once the intro has played
-    await page.waitForTimeout(1200);
-    const mid = await page.evaluate(() => {
-      const s = document.querySelector('.hero__slide.is-active');
-      return { op: getComputedStyle(s.querySelector('.hero__title')).opacity, pic: getComputedStyle(s.querySelector('img')).opacity };
-    });
-    ok(mid.op === '1' && mid.pic === '0', `hero: the first slide's text in place while the intro plays, its picture not yet (${JSON.stringify(mid)})`);
-    await page.waitForTimeout(3000);
-    const after = await page.evaluate(() => {
-      const s = document.querySelector('.hero__slide.is-active');
-      return { el: !!document.querySelector('[data-intro]'), cls: document.documentElement.classList.contains('is-intro'), op: getComputedStyle(s.querySelector('.hero__title')).opacity, pic: +getComputedStyle(s.querySelector('img')).opacity };
-    });
-    ok(!after.el && !after.cls, `intro removed after it played (${JSON.stringify({ el: after.el, cls: after.cls })})`);
-    ok(after.op === '1' && after.pic > 0.9, `hero: its picture in after the intro (${JSON.stringify({ op: after.op, pic: after.pic })})`);
-    // change slide: text leaves, the next slide's title comes in after its picture, 1.2 s after the change (the
+    // the first slide (the client, 12 Dec, night): it waits on its colour while the intro plays; as the intro's screen
+    // opens its title rises, then its picture fades in behind it. Every frame for 6.5 s, from here
+    const first = await page.evaluate(() => new Promise((done) => {
+      const s = document.querySelector('.hero__slide.is-active'), title = s.querySelector('.hero__title'), img = s.querySelector('img');
+      const t0 = performance.now(), out = [];
+      const step = () => {
+        const t = performance.now() - t0;
+        out.push({ t: Math.round(t), title: +getComputedStyle(title).opacity, pic: +getComputedStyle(img).opacity, intro: document.documentElement.classList.contains('is-intro') });
+        if (t < 6500) requestAnimationFrame(step); else done(out);
+      };
+      step();
+    }));
+    const at = (ms) => first.find((x) => x.t >= ms) ?? first.at(-1);
+    const from = (key, v) => first.find((x) => x[key] >= v)?.t ?? Infinity;
+    const waiting = at(1200), risen = from('title', 0.9), lit = from('pic', 0.5), end = first.at(-1);
+    ok(waiting.intro && waiting.title === 0 && waiting.pic === 0, `hero: the first slide waits on its colour while the intro plays (${JSON.stringify(waiting)})`);
+    ok(risen > 2000 && risen < 4500 && lit > risen + 300 && lit < Infinity, `hero: as the intro opens, the title first, then the picture (title ${risen} ms, picture ${lit} ms)`);
+    const after = await page.evaluate(() => ({ el: !!document.querySelector('[data-intro]'), cls: document.documentElement.classList.contains('is-intro') }));
+    ok(!after.el && !after.cls, `intro removed after it played (${JSON.stringify(after)})`);
+    ok(end.title === 1 && end.pic > 0.95, `hero: the first slide complete after the intro (${JSON.stringify(end)})`);
+    // the slide's time: a line closes around the current circle, evenly over 8 s (the pointer stays off the hero, which
+    // would hold it)
+    const ring = (i) => page.evaluate((i) => {
+      const a = document.querySelector(`.hero__dot[data-dot="${i}"] circle`).getAnimations().find((x) => x.effect.getKeyframes().some((k) => 'strokeDashoffset' in k));
+      return a && a.playState !== 'idle' ? +a.effect.getComputedTiming().progress.toFixed(3) : null;
+    }, i);
+    const r1 = await ring(0);
+    await page.waitForTimeout(1000);
+    const r2 = await ring(0);
+    ok(r1 > 0.2 && r1 < 0.7 && Math.abs(r2 - r1 - 0.125) < 0.04, `hero: a line closes around the current circle, 1/8 of it a second (${r1} → ${r2})`);
+    // change slide: its texts leave; the next slide fades in over it (1.6 s), its title 1.3 s after the change (the
     // client's timings, 12 Dec; global.css delays it, so the slide is marked is-in at once)
     await page.click('.hero__dot[data-dot="1"]');
-    const slide = () => page.evaluate(() => {
-      const s = document.querySelector('.hero__slide.is-active');
-      return { active: [...document.querySelectorAll('.hero__slide')].indexOf(s), title: +getComputedStyle(s.querySelector('.hero__title')).opacity };
-    });
-    await page.waitForTimeout(150);
-    const sw0 = await slide();
-    await page.waitForTimeout(1700);
-    const sw1 = await slide();
-    ok(sw0.active === 1 && sw0.title < 0.1 && sw1.active === 1 && sw1.title === 1, `slide change: picture first, then the title (${JSON.stringify([sw0, sw1])})`);
+    await page.mouse.move(5, 5); // off the hero again
+    const change = await page.evaluate(() => new Promise((done) => {
+      const slides = [...document.querySelectorAll('.hero__slide')], s = slides[1], title = s.querySelector('.hero__title');
+      const t0 = performance.now(), out = [];
+      const step = () => {
+        const t = performance.now() - t0;
+        out.push({ t: Math.round(t), active: slides.indexOf(document.querySelector('.hero__slide.is-active')), slide: +getComputedStyle(s).opacity, title: +getComputedStyle(title).opacity });
+        if (t < 2600) requestAnimationFrame(step); else done(out);
+      };
+      step();
+    }));
+    const half = (key) => change.find((x) => x[key] >= 0.5)?.t ?? Infinity;
+    ok(change.every((x) => x.active === 1) && half('slide') < half('title') && half('title') > 1000 && change.at(-1).title === 1,
+      `slide change: the slide first, then its title (half in at ${half('slide')} and ${half('title')} ms)`);
+    const r3 = await ring(1), r0 = await ring(0);
+    ok(r3 > 0.2 && r3 < 0.5 && r0 === null, `slide change: the line starts afresh around the pressed circle, the one before gone (${r3}, ${r0})`);
     // next page in the same visit: no intro
     await page.goto(base + '/de/about/', { waitUntil: 'domcontentloaded' });
     const next = await page.evaluate(() => ({ el: !!document.querySelector('[data-intro]'), cls: document.documentElement.classList.contains('is-intro') }));

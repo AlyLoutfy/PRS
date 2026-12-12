@@ -2,23 +2,29 @@
 // Figma "Zahlen": figures with a label 40 px below them, three side by side on desktop, one below the other (80 px
 // apart since 9 Dec, 11:01 UTC) on iPads and phones. Numbers H1 (55 px), labels B5 16/24 on every device (12 Dec,
 // evening; 18/27 before), no hairline between them (since 10 Dec, evening: proposal 3.1.1 left the file's design).
-// With motion each digit rolls up from 0 into place, like a counter, once the band comes into view (proposal M3;
-// motion.ts and global.css "figures"); the page itself holds the plain figures, their thousands grouped (a year, a
-// figure from 1900 to 2100 without a suffix, is not).
+// With motion each figure counts up from 0 once the band comes into view (the client, 12 Dec, night: the very first
+// proposal again; a year from 15 below it; motion.ts and global.css "figures"); the page itself holds the plain
+// figures, their thousands grouped (a year, a figure from 1900 to 2100 without a suffix, is not).
 import { spaceStyle, type Space } from '../lib/space';
 import { groupDigits } from '../lib/format';
 type Item = { value: number; suffix: string; label: string };
-interface Props { items: Item[]; label: string; space?: Space }
-const { items, label, space = { d: [0, 0] } } = Astro.props;
+interface Props {
+  items: Item[];
+  label: string;
+  space?: Space;
+  /** the first label 12/18 semibold on desktop, as "gegründet in Zug" on the file's desktop home page */
+  firstLabelSmall?: boolean;
+}
+const { items, label, space = { d: [0, 0] }, firstLabelSmall = false } = Astro.props;
 const isYear = (s: Item) => !s.suffix && s.value >= 1900 && s.value <= 2100;
 ---
 {items.length > 0 && (
   <section class="stats sp gutter" style={spaceStyle(space)} aria-label={label} data-figures>
     <ul class="stats__grid">
-      {items.map((s) => (
+      {items.map((s, i) => (
         <li class="stat">
-          <p class="h1 stat__num">{isYear(s) ? s.value : groupDigits(s.value)}{s.suffix}</p>
-          <p class="b5">{s.label}</p>
+          <p class="h1 stat__num" data-value={s.value} data-suffix={s.suffix || undefined} data-year={isYear(s) ? '' : undefined}>{isYear(s) ? s.value : groupDigits(s.value)}{s.suffix}</p>
+          <p class:list={['b5', { 'stat__label--small': firstLabelSmall && i === 0 }]}>{s.label}</p>
         </li>
       ))}
     </ul>

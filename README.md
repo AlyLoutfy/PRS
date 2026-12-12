@@ -137,7 +137,7 @@ are kept between runs.
 | --- | --- | --- |
 | `BASE_PATH`, `SITE_URL` | the workflow | serve the site under `/PRS/`; every internal URL goes through `withBase()` (`src/lib/url.ts`) |
 | `PUBLIC_NOINDEX` | the workflow | `noindex` on the preview, so search engines skip it |
-| `PUBLIC_LEAD_ENDPOINT` | repository variable | where the enquiry form sends to (see *Enquiry form*) |
+| `PUBLIC_LEAD_ENDPOINT` | repository variable | optional: another address for the enquiry form than FormSubmit's for the PRS address (see *Enquiry form*) |
 | `PUBLIC_ANALYTICS_SCRIPT` | repository variable | visitor numbers (see *Visitor numbers*) |
 | `SANITY_STUDIO_SITE_URL` | repository variable | the site's address for the Studio's Preview tab (see *Content*) |
 | `PRS_FONT_KEY` | repository secret | opens the licensed fonts (see *Fonts*) |
@@ -166,7 +166,7 @@ that the site runs on a domain of PRS (the preview runs on github.io).
 ## Enquiry form
 
 `src/components/EnquiryForm.astro` and `src/scripts/form.ts`. Every "anfragen" button of the site leads to the form
-on the contact page (`#anfrage`) with the subject filled in. It works in three ways, so no enquiry is lost:
+on the contact page (`#anfrage`) with the subject filled in.
 
 The form is the one of Figma *Kontakt* (12 Dec): first and last name, e-mail *, company, message *, the consent box
 and *Nachricht senden*. The subject of the button that led to it goes into the e-mail subject and the message's first
@@ -174,16 +174,26 @@ line. The button looks like every other button, but fills green under the pointe
 the consent box are filled (the client's wish of 3 Dec; `form.ts` sets `data-ready` on the form); pressing it before
 names what is missing.
 
-1. With `PUBLIC_LEAD_ENDPOINT` set at build time, it POSTs JSON to that address:
-   `{ topic, firstName, lastName, name, email, company, message, consent, language, page, submittedAt, _subject }`
-   (`name` is both names together, `_subject` the e-mail subject for form services). Any 2xx answer counts as sent.
-2. Without it (today), it opens the visitor's e-mail app with the enquiry written out, and the page says so.
-3. Without JavaScript, the browser sends the form itself as an e-mail (`mailto:`).
+Enquiries go straight to the PRS address of the Studio's *General settings* (solutions@prs-zug.com), without the
+visitor's e-mail app (the client, 12 Dec, night: free, sent directly). They go through **FormSubmit**
+(formsubmit.co, by Devro LABS): free, no account, no stated limit on submissions; it keeps submissions for 30 days.
 
-To connect a form service such as **Formspree**: create a form there with PRS's address as the recipient, put its
-address (`https://formspree.io/f/…`) into the repository variable `PUBLIC_LEAD_ENDPOINT` (Settings → Secrets and
-variables → Actions → *Variables*) and run the deployment again. The endpoint must allow cross-origin POSTs from the
-site. A hidden `website` field catches bots. The privacy policy has to say where enquiries are sent.
+1. With JavaScript, the form POSTs JSON to `https://formsubmit.co/ajax/<address>`:
+   `{ topic, firstName, lastName, name, email, company, message, consent, language, page, submittedAt, _subject,
+   _template }` (`name` is both names together, `_subject` the e-mail subject, `_template` FormSubmit's table layout;
+   `email` becomes the reply address). A 2xx answer counts as sent unless its JSON says `success: "false"`.
+2. Without JavaScript, the browser sends the form to FormSubmit's page (`https://formsubmit.co/<address>`), which
+   asks for a captcha and then thanks the visitor.
+3. If sending fails, the page says so and offers the address, with the enquiry written out in the link.
+
+A hidden `_honey` field catches bots (FormSubmit drops anything that fills it). **Activation:** the first enquiry to
+a new address is not delivered: FormSubmit sends PRS an e-mail with an *Activate Form* link instead, and the visitor
+sees the failure message with the address. Once PRS has clicked it, enquiries arrive. The activation e-mail also
+brings a random alias for the address; put `https://formsubmit.co/ajax/<alias>` into the repository variable
+`PUBLIC_LEAD_ENDPOINT` to keep the address out of the page's code (the page without JavaScript then uses the alias
+too). The same variable switches to another service (e.g. Formspree, `https://formspree.io/f/…`); it must accept
+cross-origin JSON POSTs. Changing the address in the Studio needs a new activation. The privacy policy has to say
+where enquiries are sent (see *Before launch*).
 
 ## Visitor numbers
 
@@ -203,12 +213,28 @@ each section's spacing per layout is set where the page uses it (`src/lib/space.
 Figma revision a value comes from; the revisions are listed in [CHANGELOG.md](CHANGELOG.md). The hourly Figma sync
 is described in `tools/figma-sync/README.md`.
 
+**Rules from the client** (12 Dec, night): Figma is the single source of truth. Designs are built 1:1 from the
+corresponding desktop, iPad and phone frames, even where something there looks inconsistent; inconsistencies,
+possible mistakes and technical limits are flagged to the client, not fixed on our own. Texts and translations the
+client wrote or approved, in Figma or in the Studio, stay exactly as they are: never translated, corrected or replaced
+automatically (e.g. «Weltbank» in the English and Spanish quotes); anything that looks wrong is flagged instead.
+
+**First visit:** a blue screen shows the logo being built, once per visit (`Base.astro`, `global.css` "intro"; not
+with reduced motion or when a link leads to a section): the mark's middle column grows along the diagonal, the two
+outer columns slide in along its edges until the square is whole, then the middle column slides out and leaves the
+gap it defines between them (the client, 12 Dec, night: "the central column simultaneously defines the two outer
+columns through negative space"); then "PRS" wipes in, the logo lifts and the screen opens (about 3.3 s).
+
 **Motion** (picked from the proposals on 10 Dec, timed as the client described on 12 Dec): on arrival, the hero's
-first title and text are there on the slide's colour and its picture appears on that colour right after; each next
-slide fades in over the one before (1.25 s), its picture appears on it, then its title rises into place (after 1.2 s)
-and its text follows (after 1.4 s). Headings and introductions stay where they are; cards come in one after another,
-a quarter of a second apart, fading in as they rise into place (home, Expertise, About us, news, curriculum); the
-figures roll up digit by digit from 0, like a counter, slowly; the home page's two big photos and a news post's
+first title and text rise into place first and its picture follows (the reverse of the later slides); each next slide
+fades in over the one before (1.6 s, easing in and out), its picture appears on it, then its title rises into place
+(after 1.3 s) and its text follows (after 1.5 s). Each slide stays 8 s; a thin white ring around the active dot closes
+clockwise over that time, like a clock, and the next slide comes when it is closed; pressing a dot starts the ring
+afresh around it, and pointing at the hero (or moving the keyboard focus into it) holds the ring and the slide
+(`hero.ts`). Headings and introductions stay where they are; cards come in one after another, a quarter of a second
+apart, fading in as they rise into place (home, Expertise, About us, news, curriculum); the figures count up from 0
+to their value (a year from 15 below it), quickly at first and slowing into place (2.4 s; the very first proposal of
+23 Nov, which the client chose again on 12 Dec); the home page's two big photos and a news post's
 picture rise a little into place as they come on screen (a picture's frame moves; the picture in it never zooms); a
 card lifts when pointed at or reached with the keyboard, and nothing else about it changes; arrows move on when
 pointed at; a desktop drop-down unrolls, its links arriving one after another; the team's portraits, the curriculum's
@@ -313,22 +339,23 @@ AVIF looks the same (the site's pictures compared side by side, 10 Dec) and the 
 
 1. **Hosting:** the GitHub Pages site is a preview; see *Deployment* for the production build. On the new address,
    set the repository variable `SANITY_STUDIO_SITE_URL` to it, so the Studio's Preview tab shows the site there.
-2. **Enquiry form:** enquiries are to reach solutions@prs-zug.com (the client, 12 Dec). It needs a form service
-   account for that address and its endpoint in `PUBLIC_LEAD_ENDPOINT` (see *Enquiry form*); until then enquiries go
-   through the visitor's e-mail app.
-3. **Logo:** the site shows the client's SVG of 12 Dec (`public/brand/prs-logo.svg`). Its letters were live text in a
-   font browsers don't have (Berthold Akzidenz Grotesk), so they are traced from the original; an SVG with the text
-   converted to outlines would replace them.
-4. **Legal:** the imprint and privacy policy are the current website's English text, for the client to discuss with
-   PRS (12 Dec); PRS provides the final text in the three languages (Studio: *Imprint & privacy*). The current text
-   names Visitor Analytics cookies (two of its links are dead), comments and likes with Gravatar, Mailchimp and an
-   events app, which the new site doesn't use, and says no third party handles the contact form. The form's consent
-   sentence should match the final policy. PRS should also check the English and Spanish picture credits and the
-   English and Spanish texts of the news page's introduction, the Academy's curriculum and the web design credit
+2. **Enquiry form:** enquiries go to solutions@prs-zug.com through FormSubmit (see *Enquiry form*). PRS has to click
+   *Activate Form* in the e-mail FormSubmit sends with the first enquiry; until then a visitor sees the failure
+   message with the address. Best: someone at PRS sends the first enquiry themselves.
+3. **Legal:** the imprint and privacy policy are the current website's English text, shown in English in all three
+   languages until PRS settles them (the client, 12 Dec); PRS provides the final text (Studio: *Imprint & privacy*).
+   The privacy policy still names Visitor Analytics cookies (two of its links are dead), comments and likes with
+   Gravatar, Mailchimp and an events app, which the new site doesn't use, and says no third party handles the contact
+   form, which FormSubmit now does. A colour-coded review version (red: no longer accurate; blue highlight: proposed
+   wording, mainly for FormSubmit, browser storage and the YouTube videos; black: unchanged; grey: notes and open
+   points such as the host and where FormSubmit processes data) was prepared on 12 Dec as a shared document for the
+   client; nothing is removed or replaced until they decide. The form's
+   consent sentence should match the final policy. PRS should also check the English and Spanish picture credits and
+   the English and Spanish texts of the news page's introduction, the Academy's curriculum and the web design credit
    (translated from the file's German).
-5. **Pictures still missing:** the portraits of Oscar Cerdán and Guido Monteverde (grey until set in the Studio; the
+4. **Pictures still missing:** the portraits of Oscar Cerdán and Guido Monteverde (grey until set in the Studio; the
    client sends them later) and the Academy formats' pictures (moving drawings until then).
-6. **Visitor numbers:** choose the service (the site is prepared for Plausible, see *Visitor numbers*) and name it
+5. **Visitor numbers:** choose the service (the site is prepared for Plausible, see *Visitor numbers*) and name it
    in the privacy policy.
 
 Settled on 12 Dec: the rights to the hero and all other photos and the permission to show the client logos are
@@ -336,4 +363,8 @@ confirmed; the style-guide green `#5E8A68` stays (3.95 : 1 against white, below 
 text; `#557D5E` would reach 4.7 : 1); there is no "Leistungsüberblick" page (its button is gone from the design). The
 client set the LinkedIn profiles, e-mail addresses, painting titles and photo titles in the Studio (11 Dec), and
 confirmed the reading time on news posts, six posts on the home page's *Aktuelles*, hyphenation in all texts, the
-Lehrplan's cards and spacing, the testimonials' fixed arrows and the chips 10 px apart.
+Lehrplan's cards and spacing, the testimonials' fixed arrows and the chips 10 px apart. In the night they settled the
+form service (free, straight to PRS), the phone header (60 px, as it is), "gegründet in Zug" (12/18 on the desktop
+home, as in Figma) and «Weltbank» (as written). The logo (`public/brand/prs-logo.svg`, the client's SVG of 12 Dec) has
+its letters set from the client's font, Berthold Akzidenz Grotesk Medium, as outlines (with the font's kerning, which
+the client's file also used); the font itself is licensed and not in the repository.

@@ -15,7 +15,7 @@
 //   LinkedIn logo (14 × 14) on the name's right, flush with the card and centred on the name's capitals, and the
 //   envelope (17 × 14) 12 px below the country, the cards 440 px tall (before: both on the name's right, the logo
 //   15 × 14, 414 px);
-// - home on the iPad and phones: the new section spacing; the titles 60 / 20 (iPad) and 40 / 20 (phones);
+// - home on the iPad and phones: the new section spacing; the titles 80 / 60 (12 Dec, night; 60 / 40 before);
 // - phones: page introductions' labels on the left (the bar's DE EN ES became the language menu on 9 Dec, 23:47 UTC);
 // - the shadows: 10 % of the ink colour (black before), 0 5 30 (phones 0 5 20); the event pop-up 5 5 30, 10 % ink
 //   (the news cards' shadow went on 10 Dec, 11:00 UTC; the event banner's soft shadows of 10 Dec, late evening, are
@@ -171,7 +171,8 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
     }
 
     // ---------------------------------------------------------------- home spacing (iPad and phone; since 10 Dec,
-    // evening, the event's card under the title "Aktuelles" at the end, while there is an event; the titles 60 / 40)
+    // evening, the event's card under the title "Aktuelles" at the end, while there is an event; the titles 80 / 60
+    // since 12 Dec, night, 60 / 40 before)
     if (!desk) {
       const { ctx, p } = await open(o, '/de/');
       const s = await p.evaluate(() => {
@@ -187,7 +188,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       const want = name === 'iPad'
         ? { intro: [120, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 90], event: [40, 120] }
         : { intro: [100, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 80], event: [40, 90] };
-      const t = [60, 40], titles = s.event ? 4 : 3;
+      const t = [80, 60], titles = s.event ? 4 : 3;
       // the page's last section 120 px above the offices band (phones 90; 11 Dec, evening): the event's, or without one
       // the logos'
       if (!s.event) { want.clients[1] = want.event[1]; delete want.event; }

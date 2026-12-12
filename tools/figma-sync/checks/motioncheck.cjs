@@ -1,13 +1,14 @@
 // Motion (the client's review of 12 Dec; proposals M1, M3, M4, M6, M8 and the drawings of A3, picked 10 Dec).
 // - whatever moves ends where the page shows it without motion: each page below is scrolled through with motion, with
 //   reduced motion and without JavaScript, at 1440 and 390 px; then no card, picture or drawing may be left hidden,
-//   scaled, clipped or moved, no figure left rolling, and no script may fail (a fast scroll down a long page does not
+//   scaled, clipped or moved, no figure left counting, and no script may fail (a fast scroll down a long page does not
 //   leave the cards at its end waiting for their turn for seconds);
 // - the section titles and introductions stand still (12 Dec): below the screen they are already in place; the cards
 //   wait hidden (M1), and so do the photographs beside the texts, which then rise into place as a whole (no zoom);
 // - the cards of a row come one after another (1 s fade, 1.3 s rise, 250 ms apart; "Über uns");
-// - the figures (M3) wait at 0, then each digit rolls up into place, slowly (2.4 s); screen readers read the plain
-//   figure all along, which is plain text again at the end, the band as high as before;
+// - the figures (M3; the first proposal of 23 Nov again since 12 Dec, night) wait at their start (0, a year 15 below
+//   it), then count up into place, slowing at the end (2.4 s), over the finished figure, which keeps their width;
+//   screen readers read the plain figure all along, which is plain text again at the end, the band as high as before;
 // - a card lifts 4 px when pointed at and when reached with the keyboard (M4); its shadow, picture and title stay;
 // - the desktop drop-down's links arrive one after another (M6);
 // - the drawings of "So arbeiten wir" (A3) draw themselves once on screen, and their dot moves only while on screen
@@ -41,7 +42,7 @@ const leftovers = (p) => p.evaluate(() => {
     if (cs.clipPath !== 'none' && !cs.clipPath.includes('-100vw')) out.push(`clipped ${name(el)} ${cs.clipPath}`);
     if (cs.translate !== 'none' && cs.translate !== '0px') out.push(`moved ${name(el)} ${cs.translate}`);
   });
-  document.querySelectorAll('.stat__num').forEach((n) => { if (n.children.length) out.push(`a figure still rolling: ${n.textContent}`); });
+  document.querySelectorAll('.stat__num').forEach((n) => { if (n.children.length) out.push(`a figure still counting: ${n.textContent}`); });
   document.querySelectorAll('.cyl path').forEach((el) => { if (parseFloat(getComputedStyle(el).strokeDashoffset) > 0.001) out.push('a drawing not drawn'); });
   return out;
 });
@@ -103,9 +104,9 @@ const leftovers = (p) => p.evaluate(() => {
     check(wait.titles.length > 5 && wait.titles.every((x) => x === '1 none none'), 'below the screen, the section titles, introductions and texts are already in place (they stand still, 12 Dec)',
       `${wait.titles.length}: ${[...new Set(wait.titles)].join(' | ')}`);
 
-    // M3: the figures as the page has them, for screen readers all along; the digits, hidden from them, wait at 0 and
-    // roll up into place once the band is on screen; at the end the figures are plain text again and the band as high
-    // as before
+    // M3: the figures as the page has them, for screen readers all along; the counting figure, hidden from them, waits
+    // at its start (0, a year 15 below it), flush right over the finished one, and counts up into place once the band
+    // is on screen; then the figures are plain text again, where they stood, and the band as high as before
     const plain = await p.evaluate(async () => {
       const doc = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
       return [...doc.querySelectorAll('.stat__num')].map((n) => n.textContent.trim());
@@ -113,27 +114,35 @@ const leftovers = (p) => p.evaluate(() => {
     const figs = () => p.evaluate(() => ({
       band: Math.round(document.querySelector('[data-figures]').getBoundingClientRect().height * 10) / 10,
       nums: [...document.querySelectorAll('.stat__num')].map((n) => {
+        const box = n.querySelector('.count'), now = n.querySelector('.count__now'), text = document.createRange();
+        text.selectNodeContents(n);
+        const at = (box ?? text).getBoundingClientRect(); // the counting box, or the plain figure
         return {
-          read: n.querySelector('.sr-only')?.textContent ?? n.textContent, hidden: n.querySelector('.roll')?.getAttribute('aria-hidden') ?? null, rolls: n.children.length > 0,
-          // how far each digit has rolled (0 at the start, its own value at the end)
-          at: [...n.querySelectorAll('.roll__col')].map((c) => +(-parseFloat(getComputedStyle(c).translate.split(' ')[1] ?? '0') / parseFloat(getComputedStyle(c).lineHeight)).toFixed(2)),
-          to: [...n.querySelectorAll('.roll__col')].map((c) => +c.style.getPropertyValue('--d')),
-          text: n.textContent, w: Math.round(n.getBoundingClientRect().width), line: n.parentElement.querySelector('.stat__line, .line, hr') ? 'a line' : 'none',
+          read: n.querySelector('.sr-only')?.textContent ?? n.textContent, hidden: box?.getAttribute('aria-hidden') ?? null, counts: !!box,
+          value: +n.dataset.value, year: n.hasAttribute('data-year'), suffix: n.dataset.suffix ?? '', now: now?.textContent ?? null,
+          flush: box && now ? Math.abs(now.getBoundingClientRect().right - box.getBoundingClientRect().right) < 0.5 : null,
+          text: n.textContent, left: Math.round(at.left * 10) / 10, w: Math.round(at.width * 10) / 10,
+          line: n.parentElement.querySelector('.stat__line, .line, hr') ? 'a line' : 'none',
         };
       }),
     }));
+    const digits = (s) => Number(String(s).replace(/\D/g, ''));
+    const start = (x) => (x.year ? x.value - 15 : 0);
     const before = await figs();
-    check(plain.length === 3 && before.nums.every((x, i) => x.read === plain[i] && x.hidden === 'true' && x.at.length && x.at.every((a) => a === 0) && x.line === 'none'),
-      'M3: below the screen, each figure waits at 0, with no line under it; screen readers read the figure', JSON.stringify({ plain, before }));
+    check(plain.length === 3 && before.nums.every((x, i) => x.read === plain[i] && x.hidden === 'true' && x.now === `${start(x)}${x.suffix}` && x.flush && x.line === 'none'),
+      'M3: below the screen, each figure waits at its start (0, a year 15 below it), flush right over the finished one, with no line under it; screen readers read the figure',
+      JSON.stringify({ plain, now: before.nums.map((x) => x.now) }));
     await p.evaluate(() => document.querySelector('[data-figures]').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await p.waitForTimeout(500);
     const mid = await figs();
-    await p.waitForTimeout(2500 + 4 * 90 + 600);
+    await p.waitForTimeout(2400 + 600);
     const after = await figs();
-    check(mid.nums.some((x) => x.at.some((a, j) => a > 0 && a < x.to[j])) && mid.nums.every((x, i) => x.read === plain[i] && x.at.every((a, j) => a >= 0 && a <= x.to[j] + 0.01)),
-      'M3: on screen, the digits roll up', JSON.stringify(mid.nums.map((x) => x.at)));
-    check(after.nums.every((x, i) => !x.rolls && x.text === plain[i] && Math.abs(x.w - before.nums[i].w) <= 1) && Math.abs(after.band - before.band) <= 0.5,
-      'M3: then the figures are plain text again, as wide as while rolling, the band as high as before', JSON.stringify({ after, before: before.band }));
+    check(mid.nums.some((x) => digits(x.now) > start(x) && digits(x.now) < x.value)
+      && mid.nums.every((x, i) => x.read === plain[i] && x.now !== null && digits(x.now) >= start(x) && digits(x.now) <= x.value && x.flush),
+      'M3: on screen, the figures count up, flush right', JSON.stringify(mid.nums.map((x) => x.now)));
+    check(after.nums.every((x, i) => !x.counts && x.text === plain[i] && Math.abs(x.w - before.nums[i].w) <= 1 && Math.abs(x.left - before.nums[i].left) <= 1) && Math.abs(after.band - before.band) <= 0.5,
+      'M3: then the figures are plain text again, where and as wide as while counting, the band as high as before',
+      JSON.stringify({ after: after.nums.map((x) => [x.text, x.left, x.w]), before: before.nums.map((x) => [x.left, x.w]), band: [before.band, after.band] }));
 
     // on screen, a photograph beside a text rises 32 px into place as a whole (once arrived)
     for (const [sel, rise, what] of [['[data-appear]:has(img)', 32, 'a photograph beside a text']]) {

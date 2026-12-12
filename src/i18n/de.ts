@@ -134,13 +134,6 @@ const de = {
       consent: 'Bitte stimmen Sie der Datenschutzerklärung zu.',
     },
     success: { title: 'Vielen Dank.', text: 'Ihre Nachricht ist bei uns eingegangen. Wir melden uns persönlich bei Ihnen.' },
-    mail: {
-      title: 'Fast geschafft.',
-      text: 'Ihr E-Mail-Programm hat sich mit Ihrer Nachricht geöffnet. Senden Sie sie dort ab, dann ist Ihre Nachricht bei uns.',
-      notOpened: 'Hat sich nichts geöffnet? Kopieren Sie die Nachricht und senden Sie sie an',
-      copy: 'Nachricht kopieren',
-      copied: 'Kopiert',
-    },
     failure: 'Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie direkt an',
     mailFields: { name: 'Name', company: 'Firma', email: 'E-Mail' },
   },

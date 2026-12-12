@@ -3,7 +3,7 @@
 //   a mouse they open on hover and a click goes to the page, as on enSoie; a tap or Enter opens a box, a second one goes
 //   to the page. The language box is a <details> beside them.
 // - iPads and phones: the menu, under the bar, with the page behind dimmed.
-// - everywhere: the search (search.ts), from the magnifier or, anywhere, with Ctrl K / ⌘ K (proposal 2.1.1).
+// - everywhere: the search (search.ts), from the magnifier (proposal 2.1.1; its key Ctrl K / ⌘ K went on 11 Dec).
 // In the boxes and the menu, the chevron after "PRS Academy" shows and hides its links; they are hidden whenever a box
 // or the menu opens (the client: only a press on the chevron shows them).
 import { $, $$, desk, phone } from './dom';
@@ -86,12 +86,6 @@ document.addEventListener('keydown', (e) => {
       setPanel(null);
       (was === 'menu' ? menuBtn : searchBtn)?.focus();
     }
-  }
-  // the search from anywhere; pressed again while it is open, it closes
-  if (String(e.key).toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !e.altKey) {
-    e.preventDefault();
-    setPanel(panel === 'search' ? null : 'search');
-    if (panel === null) searchBtn?.focus();
   }
 });
 

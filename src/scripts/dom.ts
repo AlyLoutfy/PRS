@@ -34,13 +34,20 @@ export function swipe(el: HTMLElement, go: (dir: 1 | -1) => void) {
   }, { passive: true });
 }
 
-/** the curve things settle on (global.css --settle) */
+/** the curve things settle on (the cards that move to new places, below) */
 export const SETTLE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+/** the time between two cards coming in one after the other (global.css "motion": --n × 250 ms) */
+const STEP = 250;
+/** the most steps a card waits for those that came on screen before it: a fast scroll down a long page (the
+    curriculum) does not leave the cards at its end waiting for seconds */
+const QUEUE = 4;
 
 /**
  * Gives each element "is-in" once enough of it is on screen ("share", 0–1), and --n, its place in the line of those
- * coming in (for the steps of about 150 ms between them, global.css "motion"): those arriving while others are still
- * waiting for their turn go on after them (a second row arriving just after the first comes after it, not with it).
+ * coming in (for the steps of STEP ms between them, global.css "motion"): those arriving while others are still
+ * waiting for their turn go on after them (a second row arriving just after the first comes after it, not with it),
+ * though never more than QUEUE steps after them.
  * Then calls `then` with it. With `wait`, an element comes in once what it waits for is done as well (a picture: once
  * it has arrived). An element too tall for that share (a long card on a phone held sideways) comes in once it fills
  * that much of the window: hence the steps of 5 % below the share.
@@ -54,7 +61,7 @@ export function reveal(
   let last = { at: -Infinity, n: -1 };
   const io = new IntersectionObserver((entries) => {
     const now = performance.now();
-    let n = Math.max(0, Math.ceil(last.n + 1 - (now - last.at) / 150));
+    let n = Math.min(QUEUE, Math.max(0, Math.ceil(last.n + 1 - (now - last.at) / STEP)));
     entries
       .filter((en) => en.isIntersecting && (en.intersectionRatio > share - 0.01 || en.intersectionRect.height > share * (en.rootBounds?.height ?? innerHeight)))
       .forEach((en) => {

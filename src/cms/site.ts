@@ -12,7 +12,7 @@ import { renderPortableText, portableTextToPlain, portableTextToRows, type Block
 import { MEDIA, newsMedia, newsFileLink } from './news-html';
 import { PROJECT_ID, DATASET } from './project';
 import { safeHref } from '../lib/html';
-import { isLocale, intlLocale, type Locale } from '../i18n/config';
+import { formatDateRange, isLocale, intlLocale, type Locale } from '../i18n/config';
 
 const API = `https://${PROJECT_ID}.api.sanity.io/v2025-02-19/data/query/${DATASET}`;
 const DOCUMENTS = ['settings', 'home', 'expertise', 'about', 'team', 'academy', 'curriculum', 'contact', 'legal', 'event', 'testimonials', 'clients', 'offices'] as const;
@@ -56,9 +56,12 @@ export interface Copy {
     format?: 'workshop' | 'seminar';
     title: string;
     text: string;
+    /** "27 November – 07 Dezember 2026": from the Studio's start and end, else as typed there */
     date: string;
-    /** the dates in short from the Studio's start and end ("27 Nov – 7 Dec", the event tab); empty without a start */
+    /** the dates in short from the Studio's start and end ("27 Nov – 07 Dez", the event tab); empty without a start */
     short: string;
+    /** names this event, so a visitor who closed its banner is not shown it again (event.ts), but a new event is */
+    key: string;
   };
   home: {
     title: string;
@@ -239,6 +242,20 @@ function region(img: Doc, W: number, H: number, aspect: number) {
   return [left, top, width, height].map(Math.round);
 }
 
+/** the picture of a shared link (LinkedIn's preview: 1200 × 627) */
+const SHARE = { w: 1200, h: 627 };
+
+/** a post's main picture as the picture of a shared link: JPEG, which every network reads, cut as its crop and
+ *  focus point say (the client, 12 Dec); none: the site's own picture (public/og.jpg, Base.astro) */
+async function sharePicture(img: Doc | undefined, assets: Map<string, Asset>): Promise<string | undefined> {
+  const asset = img?.asset?._ref && assets.get(img.asset._ref);
+  if (!asset) return undefined;
+  const { width: W, height: H } = asset.metadata.dimensions;
+  const [l, t, rw, rh] = region(img!, W, H, SHARE.w / SHARE.h);
+  const src = `${asset.url}?rect=${l},${t},${rw},${rh}&w=${SHARE.w}&h=${SHARE.h}&fit=crop&fm=jpg&q=92`;
+  return (await getImage({ src, width: SHARE.w, height: SHARE.h, format: 'jpg', quality: 85 })).src;
+}
+
 async function render(img: Doc | undefined, assets: Map<string, Asset>, spec: Spec): Promise<Img | undefined> {
   const asset = img?.asset?._ref && assets.get(img.asset._ref);
   if (!asset) return undefined;
@@ -364,10 +381,9 @@ async function build(): Promise<Site> {
   const eventEnd = Date.parse(d.event.end ?? '');
   const eventStart = Date.parse(d.event.start ?? '');
   const eventOn = d.event.show !== false && (keepEnded || !(eventEnd <= Date.now()));
-  const eventDates = (lang: Locale) =>
-    eventStart <= eventEnd
-      ? new Intl.DateTimeFormat(intlLocale[lang], { day: 'numeric', month: 'short', timeZone: 'Europe/Zurich' }).formatRange(eventStart, eventEnd)
-      : '';
+  // with a start and an end, the dates are written from them in the site's style (the client, 11 Dec: "27 November –
+  // 07 Dezember 2026", in the tab "27 Nov – 07 Dez"); without a start, the card shows the date as typed in the Studio
+  const eventDated = eventStart <= eventEnd;
 
   // A group of fields left empty in the Studio is missing in the data: its texts are then empty on the page (as any
   // empty text), hence the `?.` below.
@@ -387,8 +403,9 @@ async function build(): Promise<Site> {
         format: oneOf(['workshop', 'seminar'] as const, d.event.format),
         title: L(d.event.title),
         text: L(d.event.text),
-        date: L(d.event.date),
-        short: eventDates(lang),
+        date: eventDated ? formatDateRange(lang, eventStart, eventEnd) : L(d.event.date),
+        short: eventDated ? formatDateRange(lang, eventStart, eventEnd, true) : '',
+        key: [d.event.start, d.event.end].filter(Boolean).join('/') || L(d.event.title),
       },
       home: {
         title: L(h.title),
@@ -515,6 +532,8 @@ export interface NewsPost {
   image?: Img;
   /** what it shows (altOf) */
   imageAlt: string;
+  /** the main picture as a shared link shows it (1200 × 627 JPEG); none: the site's own picture */
+  share?: string;
   /** the text as HTML: paragraphs, lists, subheadings and files (the text column of the post page) */
   html: string;
   /** the pictures (a gallery's one below the other) and videos as HTML, in their order: below the text (Figma
@@ -596,6 +615,7 @@ async function buildNews(): Promise<News> {
       topic: oneOf(NEWS_TOPICS, d.topic),
       image: await render(d.mainImage, assets, CARD),
       imageAlt: altOf(d.mainImage),
+      share: await sharePicture(d.mainImage, assets),
       html: renderPortableText(body.filter((b) => !MEDIA.has(b._type)) as Block[], { custom: newsFiles(lang, files) }),
       media: newsMedia(body.filter((b) => MEDIA.has(b._type)), (img) => {
         const r = rendered.get(img);

@@ -15,7 +15,9 @@
 // ("1 Min Lesezeit", 12/18 regular); phones: the text 40 px below the reading time; photos 610/350 px centred 40 px apart
 // (150/140 px below the text), the row of other posts 180/120 px below them in the content column, the 50 px arrows 40 px below it (its
 // tallest card), 15 px apart, 120/90 px above the offices band; the arrows move the row by one card and the space
-// after it; the cards' focus ring is not cut off by the row's window.
+// after it; the cards' focus ring is not cut off by the row's window. Since 12 Dec the row scrolls itself (the arrows
+// follow it), its window reaches 25 px beyond the column (phones 20), and an arrow that cannot move the row turns
+// white with a green chevron and cannot be pressed (aria-disabled; without the script both are disabled).
 // usage: node newscheck.cjs <base> (e.g. http://127.0.0.1:8766/PRS); OUT=<dir> for the screenshots
 const { chromium } = require('playwright');
 const sharp = require('sharp');
@@ -77,8 +79,8 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
         paras: [...document.querySelectorAll('.news-prose > p')].map(cap),
         photos: [...document.querySelectorAll('.news-photo, .news-video')].map(r),
         arrows: [...document.querySelectorAll('.news-more__nav .arrow')].map(r),
-        vp: q('[data-news-more-viewport]') && { ...r(q('[data-news-more-viewport]')), left: q('[data-news-more-viewport]').scrollLeft },
-        prev: q('[data-news-more-prev]')?.disabled, next: q('[data-news-more-next]')?.disabled,
+        vp: q('.news-more__track') && { ...r(q('.news-more__track')), left: q('.news-more__track').scrollLeft },
+        prev: q('.news-more [data-slider-prev]')?.getAttribute('aria-disabled') === 'true', next: q('.news-more [data-slider-next]')?.getAttribute('aria-disabled') === 'true',
       };
     });
     // the cards' inner spacing, the same on both pages: the picture across the top (the line drawn over its edges), the
@@ -147,8 +149,8 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     check(near(g.photos[0].t - lastPara.b, phone ? 140 : 150, 1), `${w}: photos ${phone ? 140 : 150} px below the text`, (g.photos[0].t - lastPara.b).toFixed(1));
     check(g.photos.length === 3 && g.photos.every((f, i) => near(f.w, pw) && near(f.l + f.w / 2, w / 2, 1) && (i === 0 || near(f.t - g.photos[i - 1].b, 40))), `${w}: the gallery's three photos ${pw} px wide, centred, 40 px apart`, g.photos.map((f) => `${f.w.toFixed(0)}@${f.l.toFixed(1)}`).join(' '));
     const seen = g.tiles.filter((t) => t.box.l >= 0 && t.box.r <= w + 0.5), row = g.tiles[0];
-    // the row's window reaches 40 px above and below the cards and 40 px (phones 20, the screen's edge) beside the column
-    const px = phone ? 20 : 40;
+    // the row's window reaches 40 px above and below the cards and 25 px (phones 20, the screen's edge) beside the column
+    const px = phone ? 20 : 25;
     check(near(row.box.t - g.photos[2].b, phone ? 120 : 180, 1), `${w}: other posts ${phone ? 120 : 180} px below the photos`, (row.box.t - g.photos[2].b).toFixed(1));
     check(seen.length === Math.min(per, g.tiles.length) && seen.every((t, i) => near(t.box.w, tw, 1) && near(t.box.l, side + i * (tw + 30), 1)) && near(g.vp.l, side - px, 1) && near(g.vp.w, w - 2 * side + 2 * px, 1),
       `${w}: ${per} card${per > 1 ? 's' : ''} in view, ${tw.toFixed(1)} px, in the column ${side.toFixed(1)} px from the sides; the window ${px} px beyond it`, `${seen.map((t) => `${t.box.w.toFixed(1)}@${t.box.l.toFixed(1)}`).join(', ')}; window ${g.vp.w.toFixed(1)} at ${g.vp.l.toFixed(1)}`);
@@ -160,7 +162,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     // the file's pair of 50 px arrows, 15 px apart, centred (662.5 / 727.5 at 1440, 137.5 / 202.5 at 390)
     if (w === 1440 || w === 390) check(near(a1.l, w === 1440 ? 662.5 : 137.5) && near(a2.l, w === 1440 ? 727.5 : 202.5), `${w}: arrows centred where the file has them (${w === 1440 ? '662.5, 727.5' : '137.5, 202.5'})`, `${a1.l} ${a2.l}`);
     const more = g.tiles.length > per;
-    check(g.prev === true && g.next === !more, `${w}: at the start the left arrow grey, the right one ${more ? 'green' : 'grey'}`);
+    check(g.prev === true && g.next === !more, `${w}: at the start the left arrow white (cannot be pressed), the right one ${more ? 'green' : 'white'}`);
     // the focus ring (2 px, 3 px around the card) of the lifted card stays inside the scrolling window
     // back and forth with the keyboard, so the browser shows the ring
     await p.focus('.news-more .news-tile .card-link__a');
@@ -168,38 +170,38 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     await p.keyboard.press('Tab');
     await p.waitForTimeout(400);
     const ring = await p.evaluate(() => {
-      const v = document.querySelector('[data-news-more-viewport]').getBoundingClientRect(), x = document.activeElement.getBoundingClientRect(), cs = getComputedStyle(document.activeElement);
+      const v = document.querySelector('.news-more__track').getBoundingClientRect(), x = document.activeElement.getBoundingClientRect(), cs = getComputedStyle(document.activeElement);
       return { left: x.left - v.left, top: x.top - v.top, bottom: v.bottom - x.bottom, ring: `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineOffset}` };
     });
-    check(ring.left >= Math.min(px, 30) && ring.top >= 25 && ring.bottom >= 35 && ring.ring === 'solid 2px 3px', `${w}: the first card's focus ring not cut off by the row's window`, JSON.stringify(ring));
+    check(ring.left >= px - 0.5 && ring.top >= 25 && ring.bottom >= 35 && ring.ring === 'solid 2px 3px', `${w}: the first card's focus ring not cut off by the row's window`, JSON.stringify(ring));
     await p.evaluate(() => document.activeElement.blur());
     await noBanner(p);
     if (more) {
-      await p.click('[data-news-more-next]');
+      await p.click('.news-more [data-slider-next]');
       await p.waitForTimeout(900);
       g = await geo();
       const now = g.tiles.filter((t) => t.box.l >= -0.5 && t.box.r <= w + 0.5);
       check(near(g.vp.left, tw + 30, 2) && g.prev === false && near(now[0].box.l, side, 1), `${w}: right arrow moves the row by one tile and the space after it; the next tile at the column's edge`, `${g.vp.left} vs ${(tw + 30).toFixed(1)}; ${now[0].box.l.toFixed(1)}`);
       sy = await bring(p, now[0].box.t);
       if (w === 1440 || phone) await p.screenshot({ path: `${process.env.OUT || '/tmp'}/more-${w}.png`, clip: { x: 0, y: 150 - 40, width: w, height: Math.min(h - 110, row.box.h + 200) } });
-      await p.click('[data-news-more-prev]');
+      await p.click('.news-more [data-slider-prev]');
       await p.waitForTimeout(900);
       g = await geo();
       check(near(g.vp.left, 0, 2) && g.prev === true, `${w}: left arrow back`, `${g.vp.left}`);
-      await p.evaluate(() => { const v = document.querySelector('[data-news-more-viewport]'); v.style.scrollBehavior = 'auto'; v.scrollLeft = v.scrollWidth; });
+      await p.evaluate(() => { const v = document.querySelector('.news-more__track'); v.style.scrollBehavior = 'auto'; v.scrollLeft = v.scrollWidth; });
       await p.waitForTimeout(400);
       g = await geo();
       const end = g.tiles.filter((t) => t.box.l >= -0.5 && t.box.r <= w + 0.5);
-      check(g.next === true && g.prev === false && near(end[end.length - 1].box.r, w - side, 1), `${w}: at the end the right arrow grey, the last tile at the column's edge`, end.length ? end[end.length - 1].box.r.toFixed(1) : 'none');
+      check(g.next === true && g.prev === false && near(end[end.length - 1].box.r, w - side, 1), `${w}: at the end the right arrow white (cannot be pressed), the last tile at the column's edge`, end.length ? end[end.length - 1].box.r.toFixed(1) : 'none');
     }
     await p.close();
   }
-  // without JavaScript: the tiles are there, the arrows stay grey
+  // without JavaScript: the tiles are there, the arrows cannot be pressed
   const ctx = await b.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
   const q = await ctx.newPage();
   await q.goto(base + '/de/news/frank-is-65/');
   const nojs = await q.evaluate(() => ({ tiles: document.querySelectorAll('.news-more .news-tile').length, arrows: [...document.querySelectorAll('.news-more__nav .arrow')].every((a) => a.disabled) }));
-  check(nojs.tiles > 0 && nojs.arrows, 'without JavaScript: the other posts are there, the arrows grey', JSON.stringify(nojs));
+  check(nojs.tiles > 0 && nojs.arrows, 'without JavaScript: the other posts are there, the arrows disabled', JSON.stringify(nojs));
   await b.close();
   console.log(bad ? `${bad} failed` : 'all passed');
 })();

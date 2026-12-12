@@ -1,14 +1,13 @@
-// Motion (proposals M1, M3, M4, M6, M7 with its vertical variant, M8 and the drawings of A3; picked 10 Dec; the
-// client's review of 10 Dec).
+// Motion (the client's review of 12 Dec; proposals M1, M3, M4, M6, M8 and the drawings of A3, picked 10 Dec).
 // - whatever moves ends where the page shows it without motion: each page below is scrolled through with motion, with
-//   reduced motion, without JavaScript and with M7's vertical variant (?m7=vertical), at 1440 and 390 px; then no
-//   card, text, title, picture or drawing may be left hidden, scaled, clipped or moved, no figure left rolling, and no
-//   script may fail;
-// - before they come on screen the cards wait (M1: hidden; M7: the texts hidden, their line already in place: lines do
-//   not move), and so do the home page's big titles and pictures, which then rise into place as a whole (no zoom);
-// - the cards of "Über uns" come one after another, slowly (0.9 s fade, 1.2 s rise, 150 ms apart);
-// - the figures (M3) wait at 0, then each digit rolls up into place (no hairline since 10 Dec, evening); screen
-//   readers read the plain figure all along, which is plain text again at the end, the band as high as before;
+//   reduced motion and without JavaScript, at 1440 and 390 px; then no card, picture or drawing may be left hidden,
+//   scaled, clipped or moved, no figure left rolling, and no script may fail (a fast scroll down a long page does not
+//   leave the cards at its end waiting for their turn for seconds);
+// - the section titles and introductions stand still (12 Dec): below the screen they are already in place; the cards
+//   wait hidden (M1), and so do the photographs beside the texts, which then rise into place as a whole (no zoom);
+// - the cards of a row come one after another (1 s fade, 1.3 s rise, 250 ms apart; "Über uns");
+// - the figures (M3) wait at 0, then each digit rolls up into place, slowly (2.4 s); screen readers read the plain
+//   figure all along, which is plain text again at the end, the band as high as before;
 // - a card lifts 4 px when pointed at and when reached with the keyboard (M4); its shadow, picture and title stay;
 // - the desktop drop-down's links arrive one after another (M6);
 // - the drawings of "So arbeiten wir" (A3) draw themselves once on screen, and their dot moves only while on screen
@@ -19,22 +18,22 @@ const { chromium } = require('playwright');
 const base = process.argv[2];
 let bad = 0;
 const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${info ? ` (${info})` : ''}`); };
-// all pages with motion; the other ways on the German pages (the vertical variant only changes the rows of lines)
+// all pages with motion; the other ways on the German pages
 const DE = ['/de/', '/de/expertise/', '/de/about/', '/de/academy/', '/de/news/', '/de/curriculum/'];
-const PAGES = { motion: [...DE, '/en/', '/es/'], reduced: DE, 'no script': DE, vertical: ['/de/', '/de/expertise/', '/en/'] };
+const PAGES = { motion: [...DE, '/en/', '/es/'], reduced: DE, 'no script': DE };
 const DESK = { width: 1440, height: 900 };
 
 const scrollThrough = async (p) => {
   const h = await p.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y <= h; y += 400) { await p.evaluate((y) => scrollTo(0, y), y); await p.waitForTimeout(50); }
-  await p.waitForTimeout(2000); // the slowest at the end of a page: a row of lines and texts, or the figures
+  await p.waitForTimeout(3500); // the slowest at the end of a page: the last cards (at most 4 steps of 250 ms, then theirs, 1.3 s), or the figures (2.9 s)
 };
 // what is left hidden, scaled, clipped, moved or rolling
 const leftovers = (p) => p.evaluate(() => {
   const out = [];
   const opacity = (el) => { let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
   const name = (el) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`;
-  document.querySelectorAll('[data-rise] > *, [data-lines] > *, [data-lines] > * > *, [data-appear]').forEach((el) => {
+  document.querySelectorAll('[data-rise] > *, [data-appear]').forEach((el) => {
     if (!el.getClientRects().length) return; // not shown (a spare news card)
     const cs = getComputedStyle(el);
     if (opacity(el) < 0.99) out.push(`hidden ${name(el)} ${opacity(el).toFixed(2)}`);
@@ -58,7 +57,7 @@ const leftovers = (p) => p.evaluate(() => {
   }
 
   // everything ends visible, in each way of showing the page
-  for (const mode of ['motion', 'reduced', 'no script', 'vertical']) {
+  for (const mode of ['motion', 'reduced', 'no script']) {
     for (const vp of [DESK, { width: 390, height: 844 }]) {
       const ctx = await b.newContext({ viewport: vp, reducedMotion: mode === 'reduced' ? 'reduce' : 'no-preference' });
       await ctx.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
@@ -69,12 +68,12 @@ const leftovers = (p) => p.evaluate(() => {
       if (mode !== 'no script') p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
       if (mode === 'no script') await p.route(/\/_astro\/.*\.js$/, (r) => r.abort());
       for (const path of PAGES[mode]) {
-        await p.goto(base + path + (mode === 'vertical' ? '?m7=vertical' : ''), { waitUntil: 'load' });
+        await p.goto(base + path, { waitUntil: 'load' });
         if (mode === 'no script') await p.waitForTimeout(3300); // the head script lets the motion go after 3 s
         const cls = await p.evaluate(() => document.documentElement.className);
         await scrollThrough(p);
         const left = await leftovers(p);
-        const want = { motion: /\bmotion-on\b/, reduced: /^(?!.*\bmotion\b)/, 'no script': /^(?!.*\bmotion\b)/, vertical: /\bm7-vertical\b.*\bmotion-on\b|\bmotion-on\b.*\bm7-vertical\b/ }[mode];
+        const want = { motion: /\bmotion-on\b/, reduced: /^(?!.*\bmotion\b)/, 'no script': /^(?!.*\bmotion\b)/ }[mode];
         check(want.test(cls) && !left.length && !errors.length, `${mode}, ${vp.width} px, ${path}: all shown at the end, no script error`,
           [!want.test(cls) && `html class "${cls}"`, ...left.slice(0, 4), ...errors.slice(0, 2)].filter(Boolean).join(' | '));
         errors.length = 0;
@@ -91,16 +90,18 @@ const leftovers = (p) => p.evaluate(() => {
     await p.goto(base + '/de/', { waitUntil: 'load' });
     await p.waitForTimeout(300);
     const wait = await p.evaluate(() => {
-      const below = (sel) => [...document.querySelectorAll(sel)].find((el) => el.getClientRects().length && el.getBoundingClientRect().top > innerHeight);
-      const card = below('[data-lines]')?.firstElementChild, line = card?.querySelector('.line'), title = card?.querySelector('.h4');
-      const h1 = below('.h1[data-appear]'), pic = below('[data-appear]:has(img)');
+      const below = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length && el.getBoundingClientRect().top > innerHeight);
+      const opacity = (el) => { let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) o *= +getComputedStyle(e).opacity; return +o.toFixed(2); };
+      const still = (el) => `${opacity(el)} ${getComputedStyle(el).translate} ${getComputedStyle(el).animationName}`;
       return {
-        line: line && `${getComputedStyle(line).scale} ${getComputedStyle(line).opacity} ${Math.round(line.getBoundingClientRect().width)}`, title: title && getComputedStyle(title).opacity,
-        h1: h1 && getComputedStyle(h1).opacity, pic: pic && getComputedStyle(pic).opacity,
+        cards: below('[data-rise] > *').map(opacity), pics: below('[data-appear]:has(img)').map(opacity),
+        titles: below('main :is(.title-block, .intro, .tb__text) :is(h2, h3, p, .b4)').map(still),
       };
     });
-    check(/^none 1 [1-9]/.test(wait.line) && wait.title === '0', 'M7: below the screen, a card waits with its texts hidden and its line already in place', JSON.stringify(wait));
-    check(wait.h1 === '0' && wait.pic === '0', "below the screen, the home page's big titles and pictures wait hidden", JSON.stringify(wait));
+    check(wait.cards.length > 0 && wait.cards.every((o) => o === 0) && wait.pics.length > 0 && wait.pics.every((o) => o === 0),
+      'M1: below the screen, the cards and the photographs beside the texts wait hidden', JSON.stringify({ cards: wait.cards, pics: wait.pics }));
+    check(wait.titles.length > 5 && wait.titles.every((x) => x === '1 none none'), 'below the screen, the section titles, introductions and texts are already in place (they stand still, 12 Dec)',
+      `${wait.titles.length}: ${[...new Set(wait.titles)].join(' | ')}`);
 
     // M3: the figures as the page has them, for screen readers all along; the digits, hidden from them, wait at 0 and
     // roll up into place once the band is on screen; at the end the figures are plain text again and the band as high
@@ -127,15 +128,15 @@ const leftovers = (p) => p.evaluate(() => {
     await p.evaluate(() => document.querySelector('[data-figures]').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await p.waitForTimeout(500);
     const mid = await figs();
-    await p.waitForTimeout(1300 + 6 * 90 + 600);
+    await p.waitForTimeout(2500 + 4 * 90 + 600);
     const after = await figs();
     check(mid.nums.some((x) => x.at.some((a, j) => a > 0 && a < x.to[j])) && mid.nums.every((x, i) => x.read === plain[i] && x.at.every((a, j) => a >= 0 && a <= x.to[j] + 0.01)),
       'M3: on screen, the digits roll up', JSON.stringify(mid.nums.map((x) => x.at)));
     check(after.nums.every((x, i) => !x.rolls && x.text === plain[i] && Math.abs(x.w - before.nums[i].w) <= 1) && Math.abs(after.band - before.band) <= 0.5,
       'M3: then the figures are plain text again, as wide as while rolling, the band as high as before', JSON.stringify({ after, before: before.band }));
 
-    // on screen, a big title (16 px) and a big picture (32 px, once arrived) rise into place as a whole
-    for (const [sel, rise, what] of [['.h1[data-appear]', 16, 'a big title'], ['[data-appear]:has(img)', 32, 'a big picture']]) {
+    // on screen, a photograph beside a text rises 32 px into place as a whole (once arrived)
+    for (const [sel, rise, what] of [['[data-appear]:has(img)', 32, 'a photograph beside a text']]) {
       const i = await p.evaluate((sel) => [...document.querySelectorAll(sel)].findIndex((el) => el.getBoundingClientRect().top > innerHeight), sel);
       await p.evaluate(([sel, i]) => document.querySelectorAll(sel)[i].scrollIntoView({ block: 'center', behavior: 'instant' }), [sel, i]);
       await p.waitForFunction(([sel, i]) => document.querySelectorAll(sel)[i].classList.contains('is-in'), [sel, i]);
@@ -191,7 +192,7 @@ const leftovers = (p) => p.evaluate(() => {
     await ctx.close();
   }
 
-  // the cards of "Über uns" one after another, slowly (the client, 10 Dec)
+  // the cards of "Über uns" one after another (the client, 12 Dec: "one by one")
   {
     const ctx = await b.newContext({ viewport: DESK, reducedMotion: 'no-preference' });
     await ctx.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
@@ -203,8 +204,8 @@ const leftovers = (p) => p.evaluate(() => {
       const cs = getComputedStyle(c);
       return `${cs.animationName} ${cs.animationDuration} ${cs.animationDelay}`;
     }));
-    const ok = a.length >= 3 && a.every((x, i) => x === `fade, rise 0.9s, 1.2s ${(i * 0.15).toFixed(2).replace(/\.?0+$/, '')}s, ${(i * 0.15).toFixed(2).replace(/\.?0+$/, '')}s`);
-    check(ok, '"Über uns": the cards come one after another, slowly (0.9 s fade, 1.2 s rise, 150 ms apart)', JSON.stringify(a.slice(0, 4)));
+    const ok = a.length >= 3 && a.every((x, i) => x === `fade, rise 1s, 1.3s ${(i * 0.25).toFixed(2).replace(/\.?0+$/, '')}s, ${(i * 0.25).toFixed(2).replace(/\.?0+$/, '')}s`);
+    check(ok, '"Über uns": the cards come one after another (1 s fade, 1.3 s rise, 250 ms apart)', JSON.stringify(a.slice(0, 4)));
     await ctx.close();
   }
 

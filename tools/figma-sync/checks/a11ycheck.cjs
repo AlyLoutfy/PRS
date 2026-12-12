@@ -1,4 +1,4 @@
-// Code review of 10 Dec: the search for screen readers (a combobox: a named list of options; the arrows move through
+// Code review of 10 Dec (since 12 Dec the magnifier opens the search; the Ctrl K shortcut is gone): the search for screen readers (a combobox: a named list of options; the arrows move through
 // them while the focus stays in the field, Enter opens one, the number of results is announced); the page out of reach
 // behind the open search and the phone menu, and free again once they close or the width changes; axe on the open
 // search and menu; the team portraits (empty alt text beside the name, loaded lazily); the news downloads (?dl=).
@@ -34,9 +34,10 @@ async function axe(p, label, include) {
     const input = p.locator('#search-q');
     ok((await input.getAttribute('role')) === 'combobox', 'input role=combobox');
     ok((await input.getAttribute('aria-expanded')) === 'false', 'combobox collapsed at start');
-    await p.keyboard.press('Control+k');
-    await p.waitForTimeout(200);
-    ok(await p.evaluate(() => document.activeElement?.id === 'search-q'), 'Ctrl+K opens the search and focuses the field');
+    // the magnifier opens the search (the Ctrl K shortcut was dropped on 12 Dec); then Ctrl K does nothing more
+    await p.click('[data-search-toggle]');
+    await p.waitForTimeout(300);
+    ok(await p.evaluate(() => document.activeElement?.id === 'search-q'), 'the magnifier opens the search and focuses the field');
     const inertMain = () => p.evaluate(() => document.querySelector('main')?.inert ?? null);
     ok((await inertMain()) === true, 'main is inert while the search is open');
     await axe(p, 'open search, nothing typed', '[data-header]');
@@ -92,8 +93,8 @@ async function axe(p, label, include) {
     await Promise.all([p.waitForURL((u) => u.pathname === new URL(href, base + '/').pathname, { timeout: 5000 }).catch(() => null), input.press('Enter')]);
     ok(new URL(p.url()).pathname === new URL(href, p.url()).pathname, `Enter opens the active result (${new URL(p.url()).pathname})`);
     // Escape closes and returns focus to the search button
-    await p.keyboard.press('Control+k');
-    await p.waitForTimeout(200);
+    await p.click('[data-search-toggle]');
+    await p.waitForTimeout(300);
     await p.keyboard.press('Escape');
     ok(await p.evaluate(() => document.activeElement?.matches('[data-search-toggle]')), 'Escape closes the search, focus on the search button');
     ok((await inertMain()) === false, 'main is no longer inert after closing');

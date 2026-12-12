@@ -254,7 +254,7 @@ export const home = defineType({
       title: 'Our clients',
       type: 'object',
       group: 'sections',
-      description: 'The quotes and logos are edited under “Testimonials” and “Client logos”.',
+      description: 'The quotes and logos are edited under “Testimonials (company)” and “Client logos”.',
       options: collapsible,
       fields: [ls('title', 'Title')],
     }),
@@ -515,9 +515,10 @@ export const academy = defineType({
     }),
     defineField({
       name: 'testimonials',
-      title: 'Testimonials',
+      title: 'Testimonials (PRS Academy)',
       type: 'array',
-      description: 'The academy’s quotes, below the event. Drag to change the order.',
+      description:
+        'The academy’s quotes, below the event (the quotes about PRS’s consulting are under “Testimonials (company)”). Drag to change the order.',
       of: [
         defineArrayMember({
           type: 'object',
@@ -667,14 +668,15 @@ export const event = defineType({
       title: 'Show on the website',
       type: 'boolean',
       description:
-        'On: the event appears on the home page, the PRS Academy and Curriculum pages, and as a small tab at the bottom of every page, until its end.',
+        'On: the event appears on the home page, the PRS Academy and Curriculum pages, and as a banner at the bottom of every page, until its end. A visitor who closes the banner no longer sees it, except on the PRS Academy page, where it folds into a small tab. While no event is shown, the home page shows the newest posts instead.',
       initialValue: true,
     }),
     defineField({
       name: 'start',
       title: 'Start of the event',
       type: 'datetime',
-      description: 'With it, the small tab shows the dates in short (e.g. “27 Nov – 7 Dec”).',
+      description:
+        'With a start and an end, the website writes the dates itself, e.g. “27 November – 07 Dezember 2026” (in the small tab “27 Nov – 07 Dez”, which needs both).',
       options: {dateFormat: 'DD.MM.YYYY', timeFormat: 'HH:mm'},
     }),
     defineField({
@@ -709,21 +711,26 @@ export const event = defineType({
     }),
     ls('title', 'Title'),
     lt('text', 'Text'),
-    ls('date', 'Date (as shown)', {description: 'At the bottom of the card, e.g. “27 November – 7 December 2026”.'}),
+    ls('date', 'Date (as shown)', {
+      description:
+        'Only needed when the start is empty: with a start and an end, the website writes the dates itself. Style: “27 November – 07 Dezember 2026”.',
+      required: false,
+    }),
   ],
   preview: {select: {title: 'title.de', subtitle: 'date.de'}},
 })
 
 export const testimonials = defineType({
   name: 'testimonials',
-  title: 'Testimonials',
+  title: 'Testimonials (company)',
   type: 'document',
   fields: [
     defineField({
       name: 'items',
       title: 'Testimonials',
       type: 'array',
-      description: 'Shown on the home page (the PRS Academy page has its own). Drag to change the order.',
+      description:
+        'The quotes about PRS’s consulting, on the home page. The PRS Academy’s are on its page (PRS Academy › Testimonials). Drag to change the order.',
       of: [
         defineArrayMember({
           type: 'object',
@@ -738,7 +745,7 @@ export const testimonials = defineType({
       ],
     }),
   ],
-  preview: {prepare: () => ({title: 'Testimonials'})},
+  preview: {prepare: () => ({title: 'Testimonials (company)'})},
 })
 
 export const clients = defineType({

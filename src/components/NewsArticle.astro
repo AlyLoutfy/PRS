@@ -2,9 +2,9 @@
 // A news post's article — Figma "Aktuelles Bericht" and its phone frame (12 Dec): on the left of the text, as a page
 // introduction's label, the title, a blank line, the date (as the cards have it) and the time the text takes to read
 // (the big centred title above, "Aktuelles Titel", until 12 Dec); then the pictures and videos one below the other in
-// a centred column of 610 px (phones the full width). While the visitor scrolls through the text, the bar's line
-// follows it and a small label says how many minutes are left (proposals 2.3.1 and 5.2.1, reading.ts). The post is not
-// translated: its title and text carry its own language (lang), the rest the site's.
+// a centred column of 610 px (phones the full width). (A label that counted down the minutes left while the text was
+// read, proposal 5.2.1, went in the client's answers of 11 Dec.) The post is not translated: its title and text carry
+// its own language (lang), the rest the site's.
 // On the post's page (news/[slug].astro) and on the Studio's preview (preview.astro), which writes the post being
 // edited into it (scripts/preview.ts).
 import { spaceStyle } from '../lib/space';
@@ -21,7 +21,7 @@ const { lang, post } = Astro.props;
 const c = getContent(lang);
 const minutes = readingMinutes(post.text);
 ---
-<article class="news-post" data-arrive>
+<article class="news-post">
   {/* 120 px below the bar, 150 above the pictures (phones 100 and 140; 12 Dec) */}
   <div class="intro sp gutter" style={spaceStyle({ d: [120, 150], p: [100, 140] })}>
     <div class="intro__row">
@@ -30,10 +30,9 @@ const minutes = readingMinutes(post.text);
         <p class="b4"><time datetime={post.date}>{post.date && formatCardDate(lang, post.date)}</time></p>
         <p class="news-post__time">{c.news.read.time.replace('{n}', String(minutes))}</p>
       </div>
-      <div class="intro__body news-prose" lang={post.lang} set:html={post.html} data-read />
+      <div class="intro__body news-prose" lang={post.lang} set:html={post.html} />
     </div>
   </div>
   {/* hidden while there are none (the preview may add some) */}
   <div class="news-photos sp gutter" style={spaceStyle({ d: [0, 120], p: [0, 120] })} lang={post.lang} set:html={post.media} hidden={!post.media} />
-  <p class="read-left" aria-hidden="true" data-read-left data-minutes={minutes} data-left={c.news.read.left} data-done={c.news.read.done}></p>
 </article>

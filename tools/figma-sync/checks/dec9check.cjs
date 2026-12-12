@@ -134,10 +134,16 @@ const sizes = [
   }
 
   // back-to-top: 50 px, 30 px from the right and bottom (iPad too; phones 20), chevron 11.9 × 6, line 1.6 px; where the
-  // event tab would reach it (phones, 10 Dec), it waits 10 px above the tab instead
+  // event tab would reach it (phones, 10 Dec), it waits 10 px above the tab instead. The tab: the banner closed on PRS
+  // Academy (the client, 12 Dec; dec9bcheck.cjs)
   for (const [name, o] of sizes) {
-    const { ctx, p } = await open(o, '/de/', true);
-    await p.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }));
+    const { ctx, p } = await open(o, '/de/academy/', true);
+    const key = await p.evaluate(() => document.querySelector('[data-event-banner]')?.dataset.eventKey);
+    if (key) {
+      await p.evaluate((k) => localStorage.setItem('prs-event-closed', k), key);
+      await p.reload({ waitUntil: 'networkidle' });
+    }
+    await p.evaluate(() => window.scrollTo({ top: 1500, behavior: 'instant' }));
     await p.waitForTimeout(900);
     const t = await p.evaluate(() => {
       const el = document.querySelector('.to-top'), r = el.getBoundingClientRect(), path = el.querySelector('path'), pr = path.getBoundingClientRect();
@@ -168,7 +174,7 @@ const sizes = [
     const { ctx, p } = await open(sizes[0][1], '/de/');
     const q = await p.evaluate(() => {
       const nav = document.querySelector('.quotes__nav'), a = [...nav.querySelectorAll('.arrow')].map((x) => x.getBoundingClientRect());
-      const vp = document.querySelector('.quotes__viewport').getBoundingClientRect();
+      const vp = document.querySelector('.quotes__track').getBoundingClientRect();
       const path = nav.querySelector('path').getBoundingClientRect();
       return { w: a.map((r) => r.width), gap: a[1].left - a[0].right, below: a[0].top - vp.bottom, chev: [path.left - a[0].left, path.top - a[0].top, path.width, path.height].map((x) => Math.round(x * 100) / 100) };
     });

@@ -23,9 +23,8 @@ const texts = JSON.parse($('[data-preview-texts]')?.textContent ?? '{}') as { la
 const title = $('.news-post h1');
 const time = $<HTMLTimeElement>('.news-post time');
 const minutesLabel = $('.news-post__time');
-const prose = $('.news-post [data-read]');
+const prose = $('.news-post .news-prose');
 const photos = $('.news-photos');
-const readLeft = $('[data-read-left]');
 
 /** a picture of the text: the editor's crop, 610 px wide (twice that for sharp screens), never wider than the source */
 function picture(img: Part): PostPicture | undefined {
@@ -75,7 +74,6 @@ function show(post: Post) {
   write(prose, renderPortableText(body.filter((b) => !MEDIA.has(b._type)) as Block[], { custom: file }));
   if (photos) { photos.lang = lang; photos.hidden = !media; }
   write(photos, media);
-  if (readLeft) readLeft.dataset.minutes = String(minutes);
 }
 
 addEventListener('message', (e: MessageEvent) => {

@@ -3,6 +3,35 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Client answers of 12 Dec: event banner, dates, motion, sliders, news posts, drawings**
+- Event banner: it comes in open as the visitor starts scrolling. Its cross (or Escape) removes it on every page and
+  the site remembers that for this event; on PRS Academy it folds to the small tab instead and stays. The tab's dates in short
+  (*27 Nov – 07 Dez*). Once the event is over, the banner and the event's cards go and the home page's *Aktuelles*
+  shows the newest posts instead, as a row without pictures (`NewsRow.astro`).
+- Dates everywhere as *07 Dezember 2026*, without periods (cards, posts, event).
+- Header: the *Ctrl K* / *⌘ K* hint and shortcut are gone (the magnifier opens the search). News posts: the scrolling
+  *minutes left* label is gone; the reading time under the title stays.
+- Heroes (the client's timings): the first slide's texts are there at once and its picture fades in (0.5 s); on the
+  second and third the picture fades in over 1.25 s, the title comes 1.2 s after the change and the text 1.4 s, each
+  fading in while it rises 15 px (0.5 s).
+- Scrolling: section titles and introductions stand still. Cards come in one by one, 250 ms apart (1 s fade, 1.3 s
+  rise), and none waits more than a second for its turn after a fast scroll; photographs beside texts rise once
+  loaded; the figures count up more slowly (2.4 s).
+- Sliders (testimonials, the other posts under a post, the home page's posts): they stop at their ends instead of
+  coming round. Each arrow moves the row by one card; one that cannot move it is white with a green chevron. The rows
+  can also be swiped or scrolled. The testimonials stand as separate cards.
+- Curriculum: the topic a link leads to is outlined 1 px in PRS green (0.6 px ink at rest); its title stays ink.
+- Contact: each office's address opens it in Google Maps.
+- News posts for LinkedIn: a shared post shows its title and picture (1200 × 627), or the PRS picture when the post has
+  none; the page says it is an article and when it was published. Studio: a post's fields in the order they are
+  filled in, the rarely used ones under *More*.
+- Drawings: the five picture slots without a picture (Expertise's three, PRS Academy's Workshop and Seminar) each show
+  a moving drawing that fits their title; the two Academy drawings are new (a curve fitted to data, groups found in a
+  cloud of points). Their labels are now in the site's fonts (Suisse 12 px, ink, sentence case), as is the tag
+  *Abb. 1 — …*. They give way to a picture once one is set in the Studio.
+- Checks: `dec4`, `dec9`, `dec9b`, `dec9d`, `dec11`, `newscheck`, `motioncheck` and `a11ycheck` expect the new banner,
+  sliders, motion and search.
+
 **Review of 12 Dec: every page 1:1 with its Figma frames**
 - Contact (the client: "keep it 1:1 how I designed it"; Figma "Kontakt", "Phone Kontakt"): the form as in the file,
   first and last name, e-mail *, company, message *, the consent box and *Nachricht senden*; the topic choice with

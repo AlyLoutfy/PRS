@@ -1,13 +1,30 @@
-// Generative illustrations for the three service fields. Thin-line, brand palette, canvas 2D.
+// Generative illustrations for the picture slots the design still leaves empty: the three service fields (Expertise,
+// home) and the Academy's workshop and seminar while Sanity has no picture for them. Thin-line, brand palette,
+// canvas 2D.
 const INK = '53, 52, 47';
 const BLUE = '0, 111, 181';
 const RUST = '191, 71, 44';
 const SAGE = '94, 138, 104';
-// the site's text font (--sans: Suisse Intl, or the stand-in Inter when the licensed fonts are missing), so the
-// labels don't fetch a font of their own; read when this module loads (in the browser, after the styles)
+// The words in the drawings set like the site's other small text (12 Dec, the client: "keep the fonts like mine"):
+// the site's text font (--sans: Suisse Intl, or the stand-in Inter when the licensed fonts are missing) at 12 px,
+// regular, in ink and as written (no capitals), like the picture captions and labels. Read when this module loads
+// (in the browser, after the styles); drawn again once the fonts have loaded (initIllustrations).
 const SANS = getComputedStyle(document.documentElement).getPropertyValue('--sans').trim() || '"Helvetica Neue", Arial, sans-serif';
-const FONT = `500 10px ${SANS}`;
+const FONT = `400 12px ${SANS}`;
+const TEXT = `rgb(${INK})`;
 const rgba = (c: string, a: number) => `rgba(${c}, ${a})`;
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
+const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+// a word at the top right, level with the figure's label (.illo__tag: 10 px in, its 18 px line from 10 px down)
+const corner = (ctx: CanvasRenderingContext2D, w: number, text: string) => {
+  ctx.font = FONT;
+  ctx.fillStyle = TEXT;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, w - 10, 19);
+  ctx.textBaseline = 'alphabetic';
+};
 
 interface Scene {
   resize(w: number, h: number): void;
@@ -149,10 +166,7 @@ function galton(): Scene {
         ctx.beginPath(); ctx.arc(x, y, 2.1, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
-      ctx.fillStyle = rgba(INK, 0.55);
-      ctx.font = FONT;
-      ctx.textAlign = 'right';
-      ctx.fillText(`n = ${landed}`, w - 14, 20);
+      corner(ctx, w, `n = ${landed}`);
     },
   };
 }
@@ -254,8 +268,8 @@ function flow(labels: string[]): Scene {
       // stage labels
       ctx.font = FONT;
       ctx.textAlign = 'center';
-      ctx.fillStyle = rgba(INK, 0.55);
-      labels.forEach((l, s) => nodes[s] && ctx.fillText(l.toUpperCase(), nodes[s][0].x, h * 0.9));
+      ctx.fillStyle = TEXT;
+      labels.forEach((l, s) => nodes[s] && ctx.fillText(l, nodes[s][0].x, h * 0.9));
     },
   };
 }
@@ -377,51 +391,361 @@ function band(labels: string[]): Scene {
         ctx.beginPath(); ctx.arc(X(end - 1), y, 7, 0, Math.PI * 2); ctx.stroke();
       }
       ctx.globalAlpha = 1;
-      // legend — one row where it fits; on narrow frames a smaller size, then two rows
+      // legend: one row where it fits, else the first entry above the other two
       ctx.textAlign = 'left';
       if (labels.length === 3) {
-        const upper = labels.map((l) => l.toUpperCase());
         const colors = [rgba(INK, 0.5), rgba(RUST, 0.95), rgba(SAGE, 0.95)];
         const avail = x1 - x0;
-        const measure = (px: number, sample: number) => {
-          ctx.font = FONT.replace('10px', `${px}px`);
-          return upper.map((text) => sample + 6 + ctx.measureText(text).width);
-        };
-        const sum = (list: number[]) => list.reduce((total, v) => total + v, 0);
-        let sample = 14;
-        let widths = measure(10, sample);
-        if (sum(widths) + 20 > avail) { sample = 10; widths = measure(9, sample); }
-        const twoRows = sum(widths) + 16 > avail;
-        const gap = twoRows ? 14 : Math.min(24, (avail - sum(widths)) / 2);
+        const SAMPLE = 14;
+        ctx.font = FONT;
+        const widths = labels.map((text) => SAMPLE + 6 + ctx.measureText(text).width);
+        const total = widths.reduce((sum, v) => sum + v, 0);
+        const twoRows = total + 20 > avail;
+        const gap = twoRows ? 18 : Math.min(24, (avail - total) / 2);
         let lx = x0;
-        let ly = twoRows ? h * 0.895 : h * 0.92;
-        upper.forEach((text, i) => {
-          if (twoRows && i === 1) { lx = x0; ly = h * 0.965; }
+        let ly = twoRows ? h * 0.87 : h * 0.92;
+        labels.forEach((text, i) => {
+          if (twoRows && i === 1) { lx = x0; ly = h * 0.95; }
           ctx.strokeStyle = colors[i];
           ctx.setLineDash(i === 0 ? [3, 3] : []);
-          ctx.beginPath(); ctx.moveTo(lx, ly - 3.5); ctx.lineTo(lx + sample, ly - 3.5); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(lx, ly - 4); ctx.lineTo(lx + SAMPLE, ly - 4); ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = rgba(INK, 0.6);
-          ctx.fillText(text, lx + sample + 6, ly);
+          ctx.fillStyle = TEXT;
+          ctx.fillText(text, lx + SAMPLE + 6, ly);
           lx += widths[i] + gap;
         });
-        ctx.font = FONT;
       }
     },
   };
 }
-const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
+
+/* ------------------------------------------------------------------ the hours of a course */
+// The workshop's and the seminar's ruler: a tick every hour (or quarter of an hour), the longer ones every `major`
+// ticks; the hours gone in blue up to a dot; below its ends where the course starts and where it leads (labels);
+// the hour it is in at the top right.
+function ruler(ctx: CanvasRenderingContext2D, o: { w: number; h: number; x0: number; x1: number; hours: number; ticks: number; major: number; t: number; live: boolean; labels: string[] }) {
+  const y = Math.round(o.h * 0.79) + 0.5;
+  const X = (hours: number) => o.x0 + (hours / o.hours) * (o.x1 - o.x0);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = rgba(INK, 0.35);
+  ctx.beginPath();
+  ctx.moveTo(o.x0, y); ctx.lineTo(o.x1, y);
+  for (let i = 0; i <= o.ticks; i++) {
+    const x = Math.round(X((i / o.ticks) * o.hours)) + 0.5;
+    ctx.moveTo(x, y); ctx.lineTo(x, y - (i % o.major === 0 ? 6 : 3));
+  }
+  ctx.stroke();
+  ctx.strokeStyle = rgba(BLUE, 0.9);
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(o.x0, y); ctx.lineTo(X(o.t), y); ctx.stroke();
+  if (o.live) {
+    ctx.fillStyle = rgba(BLUE, 1);
+    ctx.beginPath(); ctx.arc(X(o.t), y, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = rgba(BLUE, 0.25);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(X(o.t), y, 7, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.font = FONT;
+  ctx.fillStyle = TEXT;
+  ctx.textAlign = 'left';
+  ctx.fillText(o.labels[0] ?? '', o.x0, o.h * 0.91);
+  ctx.textAlign = 'right';
+  ctx.fillText(o.labels[1] ?? '', o.x1, o.h * 0.91);
+  corner(ctx, o.w, `${Math.min(o.hours, Math.floor(o.t) + 1)} h`);
+}
+
+/* ================================================================== 4. Workshop: one topic in 16 hours */
+// "from the fundamentals to advanced methods": a model refined hour by hour. The data come in (0–2.5 h), their mean
+// is drawn (2–4 h), turns into the straight line that fits them (4–8 h), bends into the curve (8–12 h), and the
+// band of its uncertainty opens around it (12–15 h), the points outside ringed. Below, the 16 hours.
+function workshop(labels: string[]): Scene {
+  const HOURS = 16;
+  const N = 24;
+  const RATE = 1.35; // hours a second: the 16 hours in about 12 s
+  let w = 0, h = 0, x0 = 0, x1 = 0, top = 0, bottom = 0;
+  let pts: { x: number; y: number }[] = [];
+  let k = 3, a = 0, b = 0, mean = 0, spread = 0.1;
+  let t = 0;
+  let phase: 'run' | 'hold' | 'fade' = 'run';
+  let pt = 0;
+  let alpha = 1;
+  let seed = 5;
+  const truth = (x: number) => (1 - Math.exp(-k * x)) / (1 - Math.exp(-k));
+  const gen = () => {
+    const rnd = mulberry(seed++);
+    k = 2 + rnd() * 2;
+    pts = Array.from({ length: N }, (_, i) => {
+      const x = (i + 0.5 + (rnd() - 0.5) * 0.7) / N;
+      return { x, y: truth(x) + gauss(rnd) * 0.07 };
+    });
+    const mx = pts.reduce((s, p) => s + p.x, 0) / N;
+    mean = pts.reduce((s, p) => s + p.y, 0) / N;
+    b = pts.reduce((s, p) => s + (p.x - mx) * (p.y - mean), 0) / pts.reduce((s, p) => s + (p.x - mx) ** 2, 0);
+    a = mean - b * mx;
+    spread = 2 * Math.sqrt(pts.reduce((s, p) => s + (p.y - truth(p.x)) ** 2, 0) / N);
+    t = 0;
+  };
+  const X = (x: number) => x0 + x * (x1 - x0);
+  const Y = (y: number) => bottom - y * (bottom - top);
+  const ramp = (from: number, to: number) => easeInOut(clamp01((t - from) / (to - from)));
+
+  return {
+    resize(W, H) {
+      w = W; h = H;
+      x0 = w * 0.07; x1 = w * 0.93; top = h * 0.2; bottom = h * 0.64;
+      if (!pts.length) gen();
+    },
+    step(dt) {
+      if (phase === 'run') {
+        t = Math.min(HOURS, t + dt * RATE);
+        if (t >= HOURS) { phase = 'hold'; pt = 0; }
+      } else if (phase === 'hold') {
+        pt += dt;
+        if (pt > 2.4) { phase = 'fade'; pt = 0; }
+      } else {
+        pt += dt;
+        alpha = Math.max(0, 1 - pt / 0.8);
+        if (alpha === 0) { gen(); alpha = 1; phase = 'run'; }
+      }
+    },
+    settle() {
+      t = HOURS;
+      phase = 'hold';
+    },
+    draw(ctx) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalAlpha = alpha;
+      const reach = ramp(2, 4), line = ramp(4, 8), bend = ramp(8, 12), open = ramp(12, 15);
+      const fit = (x: number) => {
+        const straight = mean + (a + b * x - mean) * line;
+        return straight + (truth(x) - straight) * bend;
+      };
+      const STEPS = 48;
+      const trace = (dy: number, upto = 1) => {
+        ctx.beginPath();
+        for (let s = 0; s <= STEPS * upto; s++) {
+          const x = s / STEPS;
+          s ? ctx.lineTo(X(x), Y(fit(x) + dy)) : ctx.moveTo(X(x), Y(fit(x) + dy));
+        }
+      };
+      // the band
+      if (open > 0) {
+        const half = spread * open;
+        ctx.fillStyle = rgba(SAGE, 0.07);
+        trace(half);
+        for (let s = STEPS; s >= 0; s--) ctx.lineTo(X(s / STEPS), Y(fit(s / STEPS) - half));
+        ctx.closePath();
+        ctx.fill();
+        ctx.setLineDash([3, 4]);
+        ctx.strokeStyle = rgba(INK, 0.38);
+        ctx.lineWidth = 1;
+        trace(half); ctx.stroke();
+        trace(-half); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      // the line: ink while it is the mean and the straight fit, blue as it becomes the curve
+      if (reach > 0) {
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = rgba(INK, 0.82 * (1 - bend));
+        trace(0, reach); ctx.stroke();
+        if (bend > 0) { ctx.strokeStyle = rgba(BLUE, 0.9 * bend); trace(0, reach); ctx.stroke(); }
+      }
+      // the data, and rings round those outside the band once it is open
+      const ring = ramp(15, 16);
+      pts.forEach((p, i) => {
+        const shown = clamp01((t - (i / N) * 2.5) / 0.3);
+        if (!shown) return;
+        ctx.fillStyle = rgba(INK, 0.62 * shown);
+        ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 1.9, 0, Math.PI * 2); ctx.fill();
+        if (ring > 0 && Math.abs(p.y - truth(p.x)) > spread) {
+          ctx.strokeStyle = rgba(RUST, 0.85 * ring);
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 4.5, 0, Math.PI * 2); ctx.stroke();
+        }
+      });
+      ctx.globalAlpha = 1;
+      ruler(ctx, { w, h, x0, x1, hours: HOURS, ticks: HOURS, major: 4, t, live: phase === 'run', labels });
+    },
+  };
+}
+
+/* ================================================================== 5. Seminar: a first overview in 3 hours */
+// "a concise introduction to a topic … to get to know a new field first": points without order, the new field.
+// Each hour a pass sorts them into groups (one round of k-means: each point to the nearest of three centres, the
+// centres then to the middle of their points); after the third, rings mark the groups and lines join their centres:
+// the overview. Below, the 3 hours in quarters.
+function seminar(labels: string[]): Scene {
+  const HOURS = 3;
+  const K = 3;
+  const N = 51;
+  const RATE = 0.27; // hours a second: the 3 hours in about 11 s
+  const TONES = [BLUE, RUST, SAGE];
+  let w = 0, h = 0, x0 = 0, x1 = 0, top = 0, bottom = 0, unit = 1;
+  type Pt = { x: number; y: number; group: number[] }; // group[r]: its group after round r
+  let pts: Pt[] = [];
+  let centres: { x: number; y: number }[][] = []; // before the first round, then after each
+  let radii: number[] = [];
+  let t = 0;
+  let phase: 'run' | 'hold' | 'fade' = 'run';
+  let pt = 0;
+  let alpha = 1;
+  let seed = 9;
+  // The points in units of the plot's height (x from 0 to `span`, y from 0 to 1), in three groups. The centres start
+  // near the middle of the field, each a little towards its group, and the rounds carry them out; a field whose third
+  // round would not have found its three groups is drawn again, so the overview at the end is always right.
+  const gen = () => {
+    const span = (x1 - x0) / unit;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const rnd = mulberry(seed++);
+      // three groups apart from one another and not in a line, so their rings and joining lines stay clear
+      let middles = [{ x: span * 0.2, y: 0.3 }, { x: span * 0.5, y: 0.72 }, { x: span * 0.8, y: 0.32 }];
+      for (let tries = 0; tries < 500; tries++) {
+        const m = Array.from({ length: K }, () => ({ x: span * (0.12 + rnd() * 0.76), y: 0.18 + rnd() * 0.64 }));
+        const apart = m.every((a, i) => m.every((b, j) => i >= j || Math.hypot(a.x - b.x, a.y - b.y) > 0.68));
+        const [p, q, r] = m;
+        if (apart && Math.abs((q.x - p.x) * (r.y - p.y) - (r.x - p.x) * (q.y - p.y)) / 2 > 0.12) { middles = m; break; }
+      }
+      pts = Array.from({ length: N }, (_, i) => {
+        const m = middles[i % K];
+        return {
+          x: Math.min(span - 0.02, Math.max(0.02, m.x + gauss(rnd) * 0.11)),
+          y: Math.min(0.98, Math.max(0.02, m.y + gauss(rnd) * 0.1)),
+          group: [],
+        };
+      });
+      let now = middles.map((m) => ({ x: span / 2 + (m.x - span / 2) * 0.3, y: 0.5 + (m.y - 0.5) * 0.3 }));
+      centres = [now];
+      for (let r = 0; r < HOURS; r++) {
+        pts.forEach((p) => {
+          let best = 0;
+          now.forEach((c, j) => { if ((p.x - c.x) ** 2 + (p.y - c.y) ** 2 < (p.x - now[best].x) ** 2 + (p.y - now[best].y) ** 2) best = j; });
+          p.group[r] = best;
+        });
+        now = now.map((c, j) => {
+          const own = pts.filter((p) => p.group[r] === j);
+          return own.length ? { x: own.reduce((s, p) => s + p.x, 0) / own.length, y: own.reduce((s, p) => s + p.y, 0) / own.length } : c;
+        });
+        centres.push(now);
+      }
+      if (pts.every((p, i) => p.group[HOURS - 1] === i % K)) break;
+    }
+    const last = centres[HOURS];
+    radii = last.map((c, j) => {
+      const own = pts.filter((p) => p.group[HOURS - 1] === j);
+      return own.length ? Math.sqrt(own.reduce((s, p) => s + (p.x - c.x) ** 2 + (p.y - c.y) ** 2, 0) / own.length) * 1.6 + 0.03 : 0;
+    });
+    // rings that would touch are made smaller
+    for (let a = 0; a < K; a++)
+      for (let b = a + 1; b < K; b++) {
+        const room = Math.hypot(last[a].x - last[b].x, last[a].y - last[b].y) - 0.05;
+        if (radii[a] + radii[b] > room) {
+          const f = room / (radii[a] + radii[b]);
+          radii[a] *= f;
+          radii[b] *= f;
+        }
+      }
+    t = 0;
+  };
+  const X = (x: number) => x0 + x * unit;
+  const Y = (y: number) => top + y * unit;
+
+  return {
+    resize(W, H) {
+      w = W; h = H;
+      x0 = w * 0.07; x1 = w * 0.93; top = h * 0.17; bottom = h * 0.66; unit = bottom - top;
+      gen();
+    },
+    step(dt) {
+      if (phase === 'run') {
+        t = Math.min(HOURS, t + dt * RATE);
+        if (t >= HOURS) { phase = 'hold'; pt = 0; }
+      } else if (phase === 'hold') {
+        pt += dt;
+        if (pt > 3) { phase = 'fade'; pt = 0; }
+      } else {
+        pt += dt;
+        alpha = Math.max(0, 1 - pt / 0.8);
+        if (alpha === 0) { gen(); alpha = 1; phase = 'run'; }
+      }
+    },
+    settle() {
+      t = HOURS;
+      phase = 'hold';
+      pt = 1;
+    },
+    draw(ctx) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalAlpha = alpha;
+      // within the hour: a moment to look (0–0.15), the pass (0.15–0.7), the centres move (0.7–1)
+      const round = Math.max(0, Math.min(HOURS - 1, Math.floor(t)));
+      const u = phase === 'run' ? t - round : 1;
+      const pass = clamp01((u - 0.15) / 0.55);
+      const sweep = x0 + pass * (x1 - x0);
+      const move = easeInOut(clamp01((u - 0.7) / 0.3));
+      const here = centres[round].map((c, j) => ({ x: c.x + (centres[round + 1][j].x - c.x) * move, y: c.y + (centres[round + 1][j].y - c.y) * move }));
+      const done = phase === 'run' ? 0 : easeInOut(clamp01(pt / 0.9));
+      // when it is over: rings round the groups, lines between their centres
+      if (done > 0) {
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 4]);
+        ctx.strokeStyle = rgba(INK, 0.3);
+        ctx.beginPath();
+        here.forEach((c, j) => {
+          const n = here[(j + 1) % K];
+          ctx.moveTo(X(c.x), Y(c.y));
+          ctx.lineTo(X(c.x + (n.x - c.x) * done), Y(c.y + (n.y - c.y) * done));
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+        here.forEach((c, j) => {
+          ctx.strokeStyle = rgba(TONES[j], 0.55);
+          ctx.fillStyle = rgba(TONES[j], 0.05);
+          ctx.beginPath();
+          ctx.arc(X(c.x), Y(c.y), radii[j] * unit, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * done);
+          ctx.stroke();
+          if (done === 1) ctx.fill();
+        });
+      }
+      // the points: in ink until the pass reaches them, then in their group's colour
+      pts.forEach((p) => {
+        const passed = phase !== 'run' || X(p.x) <= sweep;
+        const g = passed ? p.group[round] : round > 0 ? p.group[round - 1] : -1;
+        ctx.fillStyle = g < 0 ? rgba(INK, 0.45) : rgba(TONES[g], 0.9);
+        ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 2, 0, Math.PI * 2); ctx.fill();
+      });
+      // the pass
+      if (phase === 'run' && pass > 0 && pass < 1) {
+        ctx.strokeStyle = rgba(INK, 0.22);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(Math.round(sweep) + 0.5, top - 6); ctx.lineTo(Math.round(sweep) + 0.5, bottom + 6); ctx.stroke();
+      }
+      // the centres
+      here.forEach((c, j) => {
+        const r = 4.5;
+        ctx.fillStyle = '#f2f2f2';
+        ctx.strokeStyle = round > 0 || pass > 0 || phase !== 'run' ? rgba(TONES[j], 1) : rgba(INK, 0.85);
+        ctx.lineWidth = 1;
+        ctx.fillRect(X(c.x) - r, Y(c.y) - r, r * 2, r * 2);
+        ctx.strokeRect(X(c.x) - r + 0.5, Y(c.y) - r + 0.5, r * 2 - 1, r * 2 - 1);
+      });
+      ctx.globalAlpha = 1;
+      ruler(ctx, { w, h, x0, x1, hours: HOURS, ticks: HOURS * 4, major: 4, t, live: phase === 'run', labels });
+    },
+  };
+}
 
 /* ------------------------------------------------------------------ runner */
+const SCENES: Record<string, (labels: string[]) => Scene> = { models: galton, products: flow, standards: band, workshop, seminar };
+
 export function initIllustrations(canvases: HTMLCanvasElement[], opts: { reduced: boolean }) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvases.forEach((canvas) => {
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const labels: string[] = JSON.parse(canvas.dataset.labels || '[]');
-    const kind = canvas.dataset.illo;
-    const scene = kind === 'models' ? galton() : kind === 'products' ? flow(labels) : band(labels);
+    const make = SCENES[canvas.dataset.illo ?? ''];
+    if (!ctx || !make) return;
+    const scene = make(JSON.parse(canvas.dataset.labels || '[]'));
     let visible = false;
+    let sized = false; // nothing is drawn before the scene knows its size
     let raf = 0;
     let last = 0;
     const size = () => {
@@ -431,17 +755,23 @@ export function initIllustrations(canvases: HTMLCanvasElement[], opts: { reduced
       canvas.height = Math.max(1, Math.round(r.height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       scene.resize(r.width, r.height);
+      sized = true;
       if (opts.reduced) scene.settle?.();
       scene.draw(ctx);
     };
     size();
     new ResizeObserver(size).observe(canvas);
+    // the words drawn before the site's font had loaded were set in a stand-in
+    document.fonts.ready.then(() => sized && scene.draw(ctx));
     if (opts.reduced) return;
     const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+      // seconds since the last frame; a frame's time can lie a little before the moment the loop was started
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000) || 0.016);
       last = now;
-      scene.step(dt);
-      scene.draw(ctx);
+      if (sized) {
+        scene.step(dt);
+        scene.draw(ctx);
+      }
       if (visible && !document.hidden) raf = requestAnimationFrame(tick);
     };
     new IntersectionObserver(

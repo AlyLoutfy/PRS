@@ -2,7 +2,7 @@
 // takes an ended event off the page before anything measures it.
 import './event';
 import './header';
-import './reading';
+import './to-top';
 import './hero';
 import './motion';
 import './pictures';

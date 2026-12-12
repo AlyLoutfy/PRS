@@ -1,11 +1,10 @@
 ---
 // A news post's page: the post (components/NewsArticle.astro), then the other posts as cards in a row that the two
-// arrows move by one card.
+// arrows move by one card (components/NewsRow.astro).
 import type { InferGetStaticPropsType } from 'astro';
 import Base from '../../../layouts/Base.astro';
 import NewsArticle from '../../../components/NewsArticle.astro';
-import NewsCard from '../../../components/NewsCard.astro';
-import Icon from '../../../components/Icon.astro';
+import NewsRow from '../../../components/NewsRow.astro';
 import { getContent, newsHref, locales, type Locale } from '../../../i18n';
 import { posts } from '../../../data/news';
 
@@ -21,18 +20,9 @@ const alternates = Object.fromEntries(locales.map((l) => [l, newsHref(l, post.sl
 const description = post.text.length > 160 ? `${post.text.slice(0, 157).replace(/\s+\S*$/, '')} …` : post.text;
 const more = posts.filter((p) => p.slug !== post.slug);
 ---
-<Base lang={lang} page="news" title={post.title} description={description} alternates={alternates} image={post.image?.src}>
+<Base lang={lang} page="news" title={post.title} description={description} alternates={alternates} image={post.share} published={post.date}>
   <NewsArticle lang={lang} post={post} />
 
-  {more.length > 0 && (
-    <section class="news-more" aria-roledescription="carousel" aria-label={c.news.more} data-news-more>
-      <div class="news-more__track" data-news-more-viewport>
-        {more.map((p) => <NewsCard post={p} lang={lang} />)}
-      </div>
-      <div class="news-more__nav">
-        <button class="arrow arrow--green" type="button" data-news-more-prev aria-label={c.ui.prev} disabled><Icon name="chevron-left" /></button>
-        <button class="arrow arrow--green" type="button" data-news-more-next aria-label={c.ui.next} disabled><Icon name="chevron-right" /></button>
-      </div>
-    </section>
-  )}
+  {/* 180 px below the post's photos (phones 120: the post's own space and these 60), 120 px above the offices (phones 90) */}
+  {more.length > 0 && <NewsRow lang={lang} posts={more} label={c.news.more} space={{ d: [60, 120], p: [0, 90] }} />}
 </Base>

@@ -3,8 +3,9 @@
 // the picture across its top (the grey box while there is none), below it the post's kind ("News", or Interview,
 // Publikation, Workshop: Studio, News post › Categories), the title and, at the foot of the card, the date. No line,
 // text or button: the whole card opens the post, as the cards of the file's reference (Swiss Re's news, each card a
-// link); its link is named after the post's title. On the news page and in the row of other posts under a post. The
-// title is in the post's language. `data-key`: the post's topic, for the news page's chips (filters.ts).
+// link); its link is named after the post's title. On the news page and in the rows of posts (NewsRow.astro); `plain`:
+// without the picture (the home page, 12 Dec). The title is in the post's language. `data-key`: the post's topic, for
+// the news page's chips (filters.ts).
 import CardImage from './CardImage.astro';
 import { getContent, formatCardDate, newsHref, type Locale } from '../i18n';
 import type { NewsPost } from '../cms/site';
@@ -12,14 +13,15 @@ import type { NewsPost } from '../cms/site';
 interface Props {
   post: NewsPost;
   lang: Locale;
+  plain?: boolean;
 }
-const { post, lang } = Astro.props;
+const { post, lang, plain = false } = Astro.props;
 const c = getContent(lang);
 const url = newsHref(lang, post.slug);
 const kind = post.categories.find((k) => k !== 'news') ?? 'news';
 ---
 <article class="news-tile card-link" data-key={post.topic}>
-  <CardImage img={post.image} alt={post.imageAlt} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 397px, (min-width: 1100px) calc(28.94vw - 20px), (min-width: 640px) calc(50vw - 75px), calc(100vw - 40px)" />
+  {!plain && <CardImage img={post.image} alt={post.imageAlt} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 397px, (min-width: 1100px) calc(28.94vw - 20px), (min-width: 640px) calc(50vw - 75px), calc(100vw - 40px)" />}
   <div class="news-tile__text">
     <p class="b4">{c.news.kinds[kind]}</p>
     <h2 class="h4" lang={post.lang}>{post.title}</h2>

@@ -1,7 +1,9 @@
 ---
 // PRS Academy — Figma 03_Web Design / "PRS Academy" and "Phone PRS Academy". Red text exactly where the design
-// has it. The Workshop / Seminar pictures are still placeholders in the design (grey boxes here). The design
-// repeats one quote three times as a placeholder; the three client quotes of the home page are shown instead.
+// has it. The Workshop / Seminar pictures are still placeholders in the design: until Sanity has a picture for them,
+// a moving drawing after the title (12 Dec, the client: "look at the Title and create a fitting animated grafic";
+// Illustration.astro). The design repeats one quote three times as a placeholder; the three client quotes of the
+// home page are shown instead.
 // Since 3 Dec: "Lehrplan ansehen" moved from the page intro to "Unser Lehrplan", which has a text of its own (a red
 // placeholder until 12 Dec; the questions the curriculum answers since, Studio: Academy › Curriculum). Below it the
 // 19 topics, numbered, each under a hairline (Figma "Lehrplan", 9 Dec, 23:47 UTC): two columns of 290 px in the text
@@ -12,6 +14,7 @@ import Button from '../../components/Button.astro';
 import EventCard from '../../components/EventCard.astro';
 import Quotes from '../../components/Quotes.astro';
 import CardImage from '../../components/CardImage.astro';
+import Illustration from '../../components/Illustration.astro';
 import Stats from '../../components/Stats.astro';
 import { spaceStyle } from '../../lib/space';
 import { getContent, href, enquiry, staticLangPaths, type Locale } from '../../i18n';
@@ -37,11 +40,11 @@ const columns = [topics.slice(0, half), topics.slice(half)];
 
   <section class="cards-section sp gutter" style={spaceStyle({ d: [150, 0], p: [120, 0] })} aria-label={a.offer}>
     <div class="cards cards--duo">
-      {a.formats.map((f) => (
+      {a.formats.map((f, i) => (
         <article class="card">
           <span class="line"></span>
           <h2 class="h4">{f.title}</h2>
-          <CardImage img={f.image} alt={f.alt} label={c.ui.placeholder} />
+          {f.image ? <CardImage img={f.image} alt={f.alt} label={c.ui.placeholder} /> : <Illustration kind={f.key} index={i + 1} lang={lang} />}
           <p class="card__text">{f.text}</p>
           <Button class="card__cta" href={enquiry(lang, f.title)} label={f.key === 'workshop' ? c.buttons.workshop : c.buttons.seminar} />
         </article>

@@ -61,8 +61,10 @@ const de = {
     map: { open: 'In Google Maps öffnen', credit: 'OpenStreetMap-Mitwirkende' },
     figure: 'Abb.',
     flow: ['Daten', 'Modell', 'Produkt', 'Bericht'],
-    band: ['Toleranzband', 'Abweichung', 'korrigiert'],
-    illo: { models: 'Simulation', products: 'Prozess', standards: 'Prüfung' },
+    band: ['Toleranzband', 'Abweichung', 'Korrigiert'],
+    /** the ends of the Academy formats' rulers: where the course starts and where it leads (Sanity texts of the formats) */
+    course: { workshop: ['Grundlagen', 'Fortgeschrittene Methoden'], seminar: ['Neues Gebiet', 'Überblick'] },
+    illo: { models: 'Simulation', products: 'Prozess', standards: 'Prüfung', workshop: 'Vertiefung', seminar: 'Einstieg' },
     voices: 'Kundenstimmen',
     placeholder: 'Bild folgt',
   },
@@ -167,8 +169,8 @@ const de = {
     /** the chips above the posts (proposal 5.1.5, 10 Dec): the topics (src/cms/site.ts, NEWS_TOPICS) */
     topics: { label: 'Nach Thema filtern', all: 'Alle', company: 'Unternehmen', projects: 'Projekte', research: 'Forschung & Lehre' },
     count: ['1 Beitrag', '{n} Beiträge'],
-    /** a post's reading time beside its date, and while it is read (proposal 5.2.1, 10 Dec) */
-    read: { time: '{n} Min Lesezeit', left: 'Noch {n} Min', done: 'Gelesen' },
+    /** a post's reading time under its date (Figma "Aktuelles Bericht", 12 Dec) */
+    read: { time: '{n} Min Lesezeit' },
     empty: 'Zurzeit gibt es keine Beiträge.',
     /** the Studio's preview of a post (proposal 7.4.1, 10 Dec; pages/[lang]/preview.astro), before the post arrives */
     preview: { title: 'Vorschau', text: 'Hier erscheint der Beitrag, der im Studio geöffnet ist.' },

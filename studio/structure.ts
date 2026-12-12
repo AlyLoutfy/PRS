@@ -34,7 +34,7 @@ const pages: Entry[] = [
 ]
 const shared: Entry[] = [
   ['event', 'Upcoming event', CalendarIcon],
-  ['testimonials', 'Testimonials', CommentIcon],
+  ['testimonials', 'Testimonials (company)', CommentIcon],
   ['clients', 'Client logos', ImagesIcon],
   ['offices', 'Offices', PinIcon],
 ]

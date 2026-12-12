@@ -1,8 +1,8 @@
 ---
-// Figma "Testimonials": three quotes side by side with the two round arrows below, green since 10 Dec, evening
-// ("Arrow … Green"); "iPad Testimonials" two, "Phone Testimonials" one (11 Dec). The arrows move the row by one quote,
-// round and round (carousels.ts), so they also turn the quotes that fit on the screen; on touch screens a swipe does the
-// same. Without the script, or with fewer than two quotes, the arrows are grey.
+// Figma "Testimonials": three quotes side by side with the two round arrows below ("Arrow … Green"); "iPad
+// Testimonials" two, "Phone Testimonials" one (11 Dec). The row scrolls sideways and the arrows move it by one quote, to
+// its ends (carousels.ts; the client, 12 Dec): an arrow that cannot move it is white with a green ring, as both are
+// while all quotes are in view or without the script.
 // Below each quote who said it (11 Dec, evening): the person in semibold, then the rest of the line ("Name, role,
 // company": from the first comma) regular; the PRS Academy's quotes (`items`) name who said it in semibold and the
 // occasion on a second line, regular. Without `items`: the home page's testimonials (Studio: "Testimonials").
@@ -18,20 +18,18 @@ const quotes = (items ?? c.testimonials).map((q) => {
   return { ...q, name: comma < 0 ? q.by : q.by.slice(0, comma), rest: comma < 0 ? '' : q.by.slice(comma) };
 });
 ---
-<section class:list={['quotes sp gutter', extra]} style={spaceStyle(space)} data-quotes aria-roledescription="carousel" aria-label={label}>
-  <div class="quotes__viewport">
-    <ul class="quotes__track" data-quotes-track>
-      {quotes.map((q) => (
-        <li class="quote">
-          <span class="line"></span>
-          <blockquote class="quote__text">“{q.quote}”</blockquote>
-          <p class="quote__by"><strong>{q.name}</strong>{q.rest}{q.context && <><br />{q.context}</>}</p>
-        </li>
-      ))}
-    </ul>
-  </div>
+<section class:list={['quotes sp gutter', extra]} style={spaceStyle(space)} data-slider aria-roledescription="carousel" aria-label={label}>
+  <ul class="quotes__track" data-slider-row>
+    {quotes.map((q) => (
+      <li class="quote">
+        <span class="line"></span>
+        <blockquote class="quote__text">“{q.quote}”</blockquote>
+        <p class="quote__by"><strong>{q.name}</strong>{q.rest}{q.context && <><br />{q.context}</>}</p>
+      </li>
+    ))}
+  </ul>
   <div class="quotes__nav">
-    <button class="arrow arrow--green" type="button" data-quotes-prev aria-label={c.ui.prev} disabled><Icon name="chevron-left" /></button>
-    <button class="arrow arrow--green" type="button" data-quotes-next aria-label={c.ui.next} disabled><Icon name="chevron-right" /></button>
+    <button class="arrow arrow--green" type="button" data-slider-prev aria-label={c.ui.prev} disabled><Icon name="chevron-left" /></button>
+    <button class="arrow arrow--green" type="button" data-slider-next aria-label={c.ui.next} disabled><Icon name="chevron-right" /></button>
   </div>
 </section>

@@ -42,15 +42,17 @@ interface Props {
   preload?: { srcset: string; sizes: string; media?: string; type?: string }[];
   /** the page's address in each language, when it is not just the page (a news post: /<lang>/news/<post>/) */
   alternates?: Record<Locale, string>;
-  /** the picture shown when a link to the page is shared (default: public/og.jpg) */
+  /** the picture shown when a link to the page is shared (default: public/og.jpg, 1200 × 630) */
   image?: string;
+  /** a news post: shared, it shows as an article with its date (ISO) */
+  published?: string;
   /** the 404 page: served at any missing address, so it names no address of its own or in other languages */
   notFound?: boolean;
   /** the Studio's preview of a news post (pages/[lang]/preview.astro): for no search engine, with no address of its
       own, not counted (Analytics), and without the first visit's intro and the event */
   preview?: boolean;
 }
-const { lang, page, title, description, offices = true, preload = [], alternates, image, notFound = false, preview = false } = Astro.props;
+const { lang, page, title, description, offices = true, preload = [], alternates, image, published, notFound = false, preview = false } = Astro.props;
 const pageHref = (l: Locale) => alternates?.[l] ?? href(l, page);
 const c = getContent(lang);
 const fullTitle = page === '' ? `${c.meta.siteName} — ${title}` : `${title} — ${c.meta.siteName}`;
@@ -66,10 +68,7 @@ const addressed = site && !notFound && !preview;
     <meta charset="utf-8" />
     {/* "js": scripts run. "motion": things move in as they come into view (not for visitors who ask for less motion);
         motion.ts confirms it with "motion-on", and if it has not within 3 s (a script that failed or is very slow),
-        "motion" goes again, so that nothing stays hidden. "arrive": the page was reached with the soft change between
-        pages (M8), and its heading and first lines rise into place (proposal 2.4.2; global.css "motion"); it goes once
-        they have. "m7-vertical": the second way the card rows unfold, to compare (?m7=vertical; ?m7=horizontal goes
-        back; for this tab). */}
+        "motion" goes again, so that nothing stays hidden. */}
     <script is:inline>
       (function (h) {
         h.classList.add('js');
@@ -82,16 +81,6 @@ const addressed = site && !notFound && !preview;
         if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
         h.classList.add('motion');
         setTimeout(function () { if (!h.classList.contains('motion-on')) h.classList.remove('motion'); }, 3000);
-        addEventListener('pagereveal', function (e) {
-          if (!e.viewTransition) return;
-          h.classList.add('arrive');
-          setTimeout(function () { h.classList.remove('arrive'); }, 2000);
-        });
-        try {
-          var v = new URLSearchParams(location.search).get('m7');
-          if (v) sessionStorage.setItem('prs-m7', v);
-          if (sessionStorage.getItem('prs-m7') === 'vertical') h.classList.add('m7-vertical');
-        } catch (e) {}
       })(document.documentElement);
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -115,9 +104,11 @@ const addressed = site && !notFound && !preview;
         <link rel="preload" as="font" type="font/woff2" href={serifLatin} crossorigin />
       </>
     )}
-    <meta property="og:type" content="website" />
+    {/* what a shared link shows (LinkedIn and others): the title, the description and the picture */}
+    <meta property="og:type" content={published ? 'article' : 'website'} />
+    {published && <meta property="article:published_time" content={published} />}
     <meta property="og:site_name" content={c.meta.siteName} />
-    <meta property="og:title" content={fullTitle} />
+    <meta property="og:title" content={published ? title : fullTitle} />
     <meta property="og:description" content={desc} />
     {addressed && <meta property="og:url" content={abs(pageHref(lang))} />}
     {site && <meta property="og:image" content={abs(image ?? withBase('/og.jpg'))} />}
@@ -155,7 +146,7 @@ const addressed = site && !notFound && !preview;
       <slot />
     </main>
     <Footer lang={lang} offices={offices} />
-    {!preview && <EventBanner lang={lang} />}
+    {!preview && <EventBanner lang={lang} stay={page === 'academy'} />}
     <button class="arrow to-top" type="button" data-to-top aria-label={c.ui.toTop}><Icon name="chevron-up" /></button>
     <script>
       import '../scripts/main';

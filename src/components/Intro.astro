@@ -1,7 +1,8 @@
 ---
 // Figma "Einleitung": a small label on the left, text (and optionally a button) on the right.
-// space: the section's vertical space per layout (src/lib/space.ts), from the Figma frames. When it opens a page, its
-// heading and first lines rise into place after a change of page (data-arrive; proposal 2.4.2, global.css "motion").
+// space: the section's vertical space per layout (src/lib/space.ts), from the Figma frames. Its label and text stand
+// still, in place as soon as they are on screen (the client, 12 Dec; until then a page's heading and first lines rose
+// into place after a change of page, proposal 2.4.2).
 import { spaceStyle, type Space } from '../lib/space';
 interface Props {
   label: string;
@@ -17,7 +18,7 @@ interface Props {
 const { label, labelTag = 'h2', space = { d: [120, 180], p: [100, 140] }, largeLabel = false, id, tailored = false } = Astro.props;
 const Tag = labelTag;
 ---
-<section class:list={['intro sp gutter', { 'intro--tailored': tailored }]} style={spaceStyle(space)} id={id} data-arrive={labelTag === 'h1' ? '' : undefined}>
+<section class:list={['intro sp gutter', { 'intro--tailored': tailored }]} style={spaceStyle(space)} id={id}>
   <div class="intro__row">
     <Tag class:list={['intro__label', { 'intro__label--20': largeLabel }]}>{label}</Tag>
     <div class="intro__body"><slot /></div>

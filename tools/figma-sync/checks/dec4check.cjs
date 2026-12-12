@@ -97,11 +97,12 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   check(all(f.links, [30, 72, 114, 156]) && near(f.height, 272.6) && f.font === '16px/24px',
     'phone footer: as "Phone Footer"', JSON.stringify({ links: f.links, h: f.height, font: f.font }));
 
-  // 5. event tab: folds away at the offices band / footer, comes back above them; opens and folds
+  // 5. event banner: moves away at the offices band / footer, comes back above them; on PRS Academy, where it stays
+  // once closed (the client, 12 Dec), it folds and opens again
   for (const [name, o] of [['phone', PHONE], ['desktop', DESK]]) {
     const c2 = await context(o);
     const q = await c2.newPage();
-    await q.goto(base + '/de/', { waitUntil: 'networkidle' });
+    await q.goto(base + '/de/academy/', { waitUntil: 'networkidle' });
     if (!(await q.$('.event-banner'))) {
       console.log(`SKIP  event tab (${name}): no event on this build (SHOW_ENDED_EVENT=1 keeps an ended one)`);
       await c2.close();
@@ -115,17 +116,19 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     await q.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2)); await q.waitForTimeout(900);
     const s3 = await st();
     check(s1.in && !s2.in && s3.in, `event card (${name}): out after scrolling, folded at the footer, back above it`, JSON.stringify([s1, s2, s3]));
-    // since 10 Dec a folded tab (proposal A1.2): no cross; a click unfolds the card, Escape folds it again
+    // open on arrival; Escape folds it into the small tab (proposal A1.2) and leaves the focus there; a click opens it
     const tab = () => q.evaluate(() => {
       const e = document.querySelector('.event-banner'), t = e.querySelector('[data-event-toggle]'), c = getComputedStyle(e.querySelector('.event-banner__clip'));
       return { open: e.classList.contains('is-open'), expanded: t.getAttribute('aria-expanded'), shown: c.visibility === 'visible' && +c.opacity > 0.99, focus: document.activeElement === t };
     });
-    await q.click('[data-event-toggle]'); await q.waitForTimeout(700);
-    const o1 = await tab();
+    const o0 = await tab();
+    await q.focus('[data-event-toggle]');
     await q.keyboard.press('Escape'); await q.waitForTimeout(700);
+    const o1 = await tab();
+    await q.click('[data-event-toggle]'); await q.waitForTimeout(700);
     const o2 = await tab();
-    check(o1.open && o1.expanded === 'true' && o1.shown && !o2.open && o2.expanded === 'false' && !o2.shown && o2.focus,
-      `event tab (${name}): a click unfolds the card, Escape folds it and leaves the focus on the tab`, JSON.stringify([o1, o2]));
+    check(o0.open && o0.expanded === 'true' && o0.shown && !o1.open && o1.expanded === 'false' && !o1.shown && o1.focus && o2.open && o2.expanded === 'true' && o2.shown,
+      `event banner (${name}, PRS Academy): open on arrival, Escape folds it and leaves the focus on the tab, a click opens it again`, JSON.stringify([o0, o1, o2]));
     await c2.close();
   }
 

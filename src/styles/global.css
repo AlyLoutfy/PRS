@@ -11,7 +11,6 @@
   --grey: #f2f2f2;
   --red: #bf472c;
   --tile: #ebebea; /* #35342f at 10 % on white: image placeholders, portrait background */
-  --muted: #b5b4af; /* arrows that cannot be pressed */
   --ink-soft: #6b6a65; /* secondary text: search groups and hints, captions, notes */
   --white: #fff;
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.3l3.2 3.2L12 3.6' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E"); /* the white tick of a ticked box */
@@ -117,9 +116,11 @@ main:focus { outline: none; }
 .btn:focus-visible { outline: none; }
 .btn:focus-visible::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 0 2px var(--white), 0 0 0 4px var(--green); }
 
-/* round arrow buttons (Figma "Arrows"): green outline; hover = "Arrow … Green"; disabled = grey. 50 px since 9 Dec
-   (42 px before; the chevron 6 × 12 px, its line 1.6 px): the back-to-top button. The testimonials' arrows (10 Dec,
-   evening) and the news post's (11 Dec) are "Arrow … Green": green with a white chevron; pointed at, they grow. */
+/* round arrow buttons (Figma "Arrows"): green outline; hover = "Arrow … Green". 50 px since 9 Dec (42 px before; the
+   chevron 6 × 12 px, its line 1.6 px): the back-to-top button. The sliders' arrows (the testimonials, the rows of post
+   cards) are "Arrow … Green": green with a white chevron, and pointed at, they grow; one that cannot move its row (the
+   client, 12 Dec: at the row's start the left one, at its end the right one, both when all cards are in view) is white
+   with a green ring and chevron and cannot be pressed (disabled, or aria-disabled while the script runs: carousels.ts). */
 .arrow {
   position: relative; isolation: isolate; width: 50px; height: 50px; display: inline-grid; place-items: center;
   color: var(--green); transition: color 0.2s var(--ease); -webkit-tap-highlight-color: transparent;
@@ -131,13 +132,13 @@ main:focus { outline: none; }
 }
 .arrow svg { width: 50px; height: 50px; }
 @media (hover: hover) {
-  .arrow:not(:disabled):hover { color: var(--white); }
-  .arrow:not(:disabled):hover::before { background: var(--green); box-shadow: inset 0 0 0 1px var(--green); transform: scale(1.07); }
+  .arrow:not(:disabled, [aria-disabled='true']):hover { color: var(--white); }
+  .arrow:not(:disabled, [aria-disabled='true']):hover::before { background: var(--green); box-shadow: inset 0 0 0 1px var(--green); transform: scale(1.07); }
 }
 .arrow--green { color: var(--white); }
 .arrow--green::before { background: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
-.arrow:disabled { color: var(--muted); cursor: default; }
-.arrow:disabled::before { background: var(--white); box-shadow: inset 0 0 0 1px var(--muted); }
+.arrow:is(:disabled, [aria-disabled='true']) { color: var(--green); cursor: default; }
+.arrow:is(:disabled, [aria-disabled='true'])::before { background: var(--white); box-shadow: inset 0 0 0 1px var(--green); }
 .arrow:focus-visible { outline: none; }
 .arrow:focus-visible::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 0 2px var(--white), 0 0 0 4px var(--green); }
 
@@ -362,18 +363,16 @@ html { scroll-padding-top: var(--bar-h); }
    above the circles (160 px from the bottom since the 10 px circle of 11 Dec). Not lower than 560 px (desktop) and 600 px
    (iPad layout), so the longest texts (German, Spanish) still fit on narrow screens. */
 .hero { position: relative; height: clamp(560px, 45.139vw, 760px); overflow: hidden; color: var(--white); background: #8f8c80; touch-action: pan-y; }
-/* How the slides come (the client, 10 Dec; hero.ts). On arrival the first slide shows its colour (its picture's main
-   colour) with its texts in place, and its picture appears on the colour (1.6 s). A change: the next slide comes in as
-   its colour over the one before, which stays below until covered (0.9 s); its picture appears on the colour (1.6 s,
-   from 0.4 s), then its title and, 0.15 s after it, its text. Quicker when the visitor switches (circle, swipe). */
+/* How the slides come (the client, 12 Dec; hero.ts). On arrival the first slide shows its colour (its picture's main
+   colour) with its texts in place, and its picture fades in behind them (0.5 s) once it has arrived. A change: the
+   next slide fades in over the one before (1.25 s), then its title and text rise into place (below). A picture that
+   arrives late fades in on its slide's colour (0.5 s). */
 .hero__slide { position: absolute; inset: 0; visibility: hidden; }
 .hero__slide.is-active { visibility: visible; z-index: 2; }
 .hero__slide.is-leaving { visibility: visible; z-index: 1; }
 .hero__slide picture, .hero__slide img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero__slide img { object-fit: cover; object-position: 50% 50%; }
-.motion .hero__slide img { opacity: 0; }
-.motion .hero__slide.is-lit img { opacity: 1; transition: opacity 1.6s cubic-bezier(0.4, 0, 0.2, 1); }
-.motion .hero.is-quick .hero__slide.is-lit img { transition-duration: 0.8s; }
+.motion .hero__slide:not(.is-lit) img { opacity: 0; }
 /* the shade of every hero (desktop, iPad and phone, 2 Dec): 20 % black over the upper half rising to 70 % at the
    bottom, and over it a second one darkening the lowest fifth by another 30 % */
 .hero__slide::after {
@@ -389,11 +388,12 @@ a.hero__text { transition: color 0.2s var(--ease); }
 a.hero__text .hero__title { color: inherit; }
 @media (hover: hover) { a.hero__text:hover { color: #dfe8e1; } }
 a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; }
-/* the texts after their picture: the title rises a little into place as it appears, and its text 0.15 s after it;
-   when the slide goes, both fade at once */
-.js .hero__title, .js .hero__sub { opacity: 0; translate: 0 24px; transition: opacity 0.35s ease, translate 0s linear 0.35s; }
-.js .hero__slide.is-in :is(.hero__title, .hero__sub) { opacity: 1; translate: none; transition: opacity 0.9s ease, translate 1.1s var(--ease-out); }
-.js .hero__slide.is-in .hero__sub { transition-delay: 0.15s; }
+/* the texts of a slide coming in (the client, 12 Dec): each fades in while it rises 15 px into place (0.5 s), the
+   title 1.2 s after the change (just before its picture is wholly in) and its text 1.4 s after it; when the slide
+   goes, both fade at once. The first slide's texts are in place from the start (is-in) and stay still. */
+.js .hero__title, .js .hero__sub { opacity: 0; translate: 0 15px; transition: opacity 0.35s ease, translate 0s linear 0.35s; }
+.js .hero__slide.is-in :is(.hero__title, .hero__sub) { opacity: 1; translate: none; transition: opacity 0.5s ease 1.2s, translate 0.5s var(--ease-out) 1.2s; }
+.js .hero__slide.is-in .hero__sub { transition-delay: 1.4s; }
 .hero__sub { text-shadow: 1px 1px 0 var(--ink); }
 /* Figma "Scroll Circles" (11 Dec): the current picture a white dot of 10 px, the others white rings of 7 px (1 px line),
    10 px apart on one middle line; the row's foot 60 px above the picture's (phones 30). Each button reaches 5 px past
@@ -526,10 +526,11 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 /* grey box where the design still has a placeholder image */
 .placeholder { aspect-ratio: 397 / 281; background: var(--tile); }
 
-/* generative illustrations in the service image slots */
+/* generative illustrations in the picture slots the design leaves empty (Expertise services, Academy formats); the
+   label set like the paintings' captions (12/18, 10 px in from the corner), in ink */
 .illo { position: relative; aspect-ratio: 397 / 281; background: var(--grey); overflow: hidden; }
 .illo canvas { width: 100%; height: 100%; }
-.illo__tag { position: absolute; left: 10px; top: 8px; font-size: 12px; line-height: 1.6; color: var(--ink-soft); text-align: left; }
+.illo__tag { position: absolute; left: 10px; top: 10px; font-size: 12px; line-height: 1.5; color: var(--ink); text-align: left; }
 
 /* ------------------------------------------------------------------ cylinders (proposal A3, 10 Dec) */
 /* The home page's "How we work" pictures while Sanity has none: the earlier design's drawing of cylinders on the
@@ -555,12 +556,18 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 }
 
 /* ------------------------------------------------------------------ testimonials (Figma "Testimonials") */
-.quotes__viewport { overflow: hidden; }
-.quotes__track { display: flex; gap: 30px; transition: transform 0.6s var(--ease-out); }
+/* three in view (iPads two, phones one), 30 px apart; the row scrolls sideways (snapping to the quotes; no scroll bar)
+   and the arrows below move it by one quote (carousels.ts) */
+.quotes__track {
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 60px) / 3); column-gap: 30px;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.quotes__track::-webkit-scrollbar { display: none; }
+.quote { scroll-snap-align: start; }
 /* the quote 30 px below the line, the name 30 px below the quote (11 Dec, evening; 40 before) and the arrows 40 px
    below the longest name (9 Dec). The name line 12/18, not trimmed: the person in semibold, the rest regular (or, on
    the PRS Academy page, who said it in semibold and the occasion below it in regular) */
-.quote { flex: 0 0 calc((100% - 60px) / 3); display: flex; flex-direction: column; gap: 30px; }
+.quote { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
 .quote__text { font-size: 18px; line-height: 1.5; }
 .quote__by { font-size: 12px; line-height: 1.5; }
 .quote__by strong { font-weight: 600; }
@@ -585,7 +592,8 @@ main > .clients:last-child { padding-bottom: 120px; }
 /* ------------------------------------------------------------------ figures (Figma "Zahlen") */
 /* The label 40 px below the figure, as in the file (the client, 10 Dec, evening: without the hairline between them
    that proposal 3.1.1 put there that day). With motion the figures roll into place (proposal M3) once their band is
-   35 % on screen: 1.2 s, the digits 90 ms apart. motion.ts
+   35 % on screen: 2.4 s, slowing down smoothly as they reach their value (the client, 12 Dec; 1.2 s before), the
+   digits 90 ms apart. motion.ts
    puts each digit in a slot as wide as the digit (the font's figures differ in width), with a column of 0–9 centred
    on it that rolls up from 0; wider figures passing by may reach past the slot, not above or below it. Once still,
    the figure is plain text again. */
@@ -597,7 +605,7 @@ main > .clients:last-child { padding-bottom: 120px; }
 .roll__end { visibility: hidden; }
 .roll__col { position: absolute; top: 0; left: 50%; display: flex; flex-direction: column; align-items: center; translate: -50% 0; }
 .roll__col > span { height: 1lh; }
-[data-figures].is-in .roll__col { translate: -50% calc(var(--d) * -1lh); transition: translate 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 90ms); }
+[data-figures].is-in .roll__col { translate: -50% calc(var(--d) * -1lh); transition: translate 2.4s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 90ms); }
 
 /* ------------------------------------------------------------------ cards that open a page (9 Dec, 19:08 UTC) */
 /* The news cards, the event card and the curriculum cards lost their buttons in the file: the whole card is the link
@@ -626,7 +634,10 @@ main > .clients:last-child { padding-bottom: 120px; }
 @media (min-width: 640px) { .courses .cards { align-items: start; } }
 .course__meta { display: flex; align-items: center; gap: 5px; font-size: 12px; line-height: 18px; font-weight: 600; }
 .course__meta i { font-style: normal; }
-.course:target .h4 { color: var(--green); }
+/* the topic a link leads to (the PRS Academy's list of topics, the search; the client, 12 Dec): its card's line turns
+   1 px PRS green (0.6 px ink at rest), drawn inside the card, so nothing moves; its title stays ink (it turned green
+   until then). Another topic chosen, the line is ink again. */
+.course:target { box-shadow: inset 0 0 0 1px var(--green); }
 .course__go { display: none; }
 /* Above the cards, 40 px from them (Figma "Lehrplan", 12 Dec; proposals 4.1.2 and A4.4, 10 Dec): the areas' chips on
    the left ("chips", below) and at the right "Raster" and "Liste" (16/24, trimmed, 20 px apart, the chosen one green),
@@ -865,18 +876,6 @@ main > .clients:last-child { padding-bottom: 120px; }
    27 px line), so the head is 76 px high as there and the text below it on phones where it is */
 .news-post__title { font-size: 18px; line-height: 1.5; font-weight: 400; margin-top: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)); margin-bottom: calc(1lh - 1.5px); }
 .news-post__time { font-size: 12px; line-height: 1.5; margin-bottom: calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
-/* while the visitor scrolls through the text, the minutes left in a small pill under the bar at the right (the
-   cards' frame and soft shadow); it fades once the scrolling stops, and says "Gelesen" in green at the end (reading.ts) */
-.read-left {
-  position: fixed; z-index: 50; top: calc(var(--bar-h) + 15px); right: var(--wide); padding: 5px 14px; border-radius: 100px;
-  background: var(--white); box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 5px 20px rgba(53, 52, 47, 0.1);
-  font-size: 12px; line-height: 1.5; font-weight: 600; white-space: nowrap; pointer-events: none;
-  opacity: 0; translate: 0 -6px; transition: opacity 0.3s linear, translate 0.3s var(--ease-out);
-}
-.read-left.is-on { opacity: 1; translate: none; }
-.read-left.is-done { color: var(--green); }
-@media (max-width: 639px) { .read-left { right: 20px; } }
-@media print { .read-left { display: none; } }
 .news-prose { overflow-wrap: break-word; }
 .news-prose p, .news-prose li { font-size: 22px; line-height: 1.5; font-weight: 300; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4; }
 .news-prose > p { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
@@ -899,23 +898,23 @@ main > .clients:last-child { padding-bottom: 120px; }
 .news-video { position: relative; width: min(100%, 610px); aspect-ratio: 16 / 9; background: var(--tile); }
 .news-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-/* the other posts under a post: one row of cards ("Aktuelles Blog"), three in view (iPads two, phones one), in the
-   content column as on the news page, 30 px apart, 180 px below the post's photos (phones 120; 120 before 10 Dec,
-   evening); it scrolls sideways (snapping to the cards; no scroll bar) and the two arrows below ("Left and Right",
-   green with a white chevron since 11 Dec: 15 px apart, 40 px below the cards, 120 px above the offices band; phones
-   90, since 11 Dec, evening) move it by one card; at either end the arrow that cannot move it is grey.
-   The cards of the row are as tall as the tallest, so the arrows stay put while it moves. The scrolling window reaches 40 px beyond the column on every side (phones 20 px, the screen's edge), so it
-   does not cut off a lifted card or its focus ring; the cards still snap to the column's edge. */
-.news-more { padding: 60px var(--gutter) 0; }
+/* a row of post cards (NewsRow.astro: the other posts under a post, "Aktuelles Blog"; the home page's newest posts
+   without their pictures): three in view (iPads two, phones one), in the content column as on the news page, 30 px
+   apart; it scrolls sideways (snapping to the cards; no scroll bar) and the two arrows below ("Left and Right": 15 px
+   apart, 40 px below the cards) move it by one card (carousels.ts). Its space above and below: the page's (sp).
+   The cards of the row are as tall as the tallest, so the arrows stay put while it moves. The scrolling window reaches
+   beyond the column, 40 px above and below and 25 px at the sides (phones 20 px, the screen's edge; less than the
+   30 px between two cards, so the next card does not peek in), so it does not cut off a lifted card or its focus
+   ring; the cards still snap to the column's edge. */
 .news-more__track {
-  --pad-x: 40px;
+  --pad-x: 25px;
   display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 60px) / 3); column-gap: 30px;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
   padding: 40px var(--pad-x); margin: -40px calc(-1 * var(--pad-x)); scroll-padding-inline: var(--pad-x);
 }
 .news-more__track::-webkit-scrollbar { display: none; }
 .news-more__track > .news-tile { scroll-snap-align: start; }
-.news-more__nav { display: flex; justify-content: center; gap: 15px; padding: 40px 0 120px; }
+.news-more__nav { display: flex; justify-content: center; gap: 15px; padding-top: 40px; }
 @media (max-width: 1099px) {
   .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .news-more__track { grid-auto-columns: calc((100% - 30px) / 2); }
@@ -931,9 +930,7 @@ main > .clients:last-child { padding-bottom: 120px; }
   .news-tile { padding-bottom: 25.5px; }
   .news-tile__text { min-height: 0; padding-inline: 20px; gap: 22px; }
   .news-tile__foot { padding-top: 24.5px; }
-  .news-more { padding-top: 0; }
   .news-more__track { --pad-x: 20px; grid-auto-columns: 100%; }
-  .news-more__nav { padding-bottom: 90px; }
 }
 
 /* ------------------------------------------------------------------ event tab (proposals A1.2 and M13, 10 Dec) */
@@ -945,8 +942,9 @@ main > .clients:last-child { padding-bottom: 120px; }
    the top edge and 20 px above a hairline across the frame. From 250 ms the card fades in below it: 30 px below the
    hairline the date, the title 40 px below that and "Mehr erfahren" 40 px below the title, 30 px above the bottom
    edge, all 20 px from the sides. The frame (0.6 px, in the text colour) and its three soft shadows are the file's.
-   It unfolds from the left once the visitor starts scrolling down and folds away while the offices band or the
-   footer is on screen (4 Dec). */
+   It comes in open from the left once the visitor starts scrolling down and moves away while the offices band or the
+   footer is on screen (4 Dec); closed, it folds into the tab on the PRS Academy page and leaves every other page
+   (the client, 11 Dec; event.ts). */
 .event-banner {
   --open: cubic-bezier(0.16, 1, 0.3, 1);
   position: fixed; z-index: 45; left: 15px; bottom: 15px; width: var(--tab-w, auto); max-width: calc(100% - 30px);
@@ -984,6 +982,7 @@ main > .clients:last-child { padding-bottom: 120px; }
 .event-banner__body { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; padding: 30px 20px; border-top: var(--hair); }
 .event-banner__head { display: flex; flex-direction: column; gap: 40px; align-self: stretch; }
 @media print { .event-banner { display: none; } }
+.event-banner.is-measuring, .event-banner.is-measuring * { transition: none !important; } /* event.ts measures the tab */
 /* phones: the tab leaves out the short dates. Where the tab would reach the back-to-top arrow, the arrow moves up
    above it; while the card is open there, the arrow waits (event.ts). */
 @media (max-width: 639px) { .event-banner__when { display: none; } }
@@ -1033,7 +1032,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .trio .card .line { order: 1; width: auto; margin-inline: calc(30px - var(--gutter)); margin-bottom: calc(-1 * var(--line-w)); }
   .trio .card .illo { display: none; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .quote { flex-basis: calc((100% - 30px) / 2); } /* two quotes side by side, 30 px apart ("iPad Testimonials", 11 Dec) */
+  .quotes__track { grid-auto-columns: calc((100% - 30px) / 2); } /* two quotes side by side, 30 px apart ("iPad Testimonials", 11 Dec) */
   /* hairline and logos 30 px from the edges, the logos 30 px below the line (iPad, 2 Dec) */
   .clients__rule { padding-inline: 30px; }
   .clients__strip { margin-inline: 0; }
@@ -1080,7 +1079,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .trio .card > :not(.line) { width: 100%; }
   .trio .card .line { margin-inline: calc(-1 * var(--gutter)); } /* hairlines across the screen */
 
-  .quote { flex-basis: 100%; } /* one quote at a time ("Phone Testimonials", 11 Dec) */
+  .quotes__track { grid-auto-columns: 100%; } /* one quote at a time ("Phone Testimonials", 11 Dec) */
   .clients__rule { padding-inline: 20px; }
   main > .clients:last-child { padding-bottom: 90px; }
   .clients__track { padding-left: 20px; }
@@ -1183,59 +1182,37 @@ textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; paddi
   .contact-head { gap: 90px; }
 }
 
-/* ------------------------------------------------------------------ motion (proposals M1, M7, M8, 10 Dec; 2.4.2, round 2; the client's review, 10 Dec) */
+/* ------------------------------------------------------------------ motion (the client's review of 12 Dec) */
 /* Only under "motion" (Base.astro: scripts run and the visitor has not asked for less motion); motion.ts adds "is-in"
    once a thing is far enough on screen, and --n, its place in the line of those coming in (dom.ts reveal). (The
-   figures: "figures"; the hero: "hero".) What comes in fades (0.9 s) while it rises a little into place (1.2 s). Since
-   the client's review of 10 Dec no line that goes with a title moves, and no picture moves inside its frame. */
+   figures: "figures"; the hero: "hero".) Since the client's review of 12 Dec the section titles and the introductions
+   (label and text) stand still, in place as soon as they are on screen; what comes in fades while it rises into place,
+   on a soft curve that settles gently. No picture moves inside its frame. */
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { translate: 0 var(--rise, 32px); } }
-/* M1: cards rise in one after the other (news, About us, curriculum): 15 % on screen, 150 ms apart (0.6 s, 80 ms
-   apart and 24 px before the client found them too quick, 10 Dec) */
+:root { --ease-in-place: cubic-bezier(0.33, 1, 0.68, 1); }
+/* Cards (the home page's services and approach, the Expertise page's, About us, the curriculum, the news): each card
+   comes in as one piece, its line, title, picture and text together, once 20 % of it is on screen, the cards of a row
+   one after the other in their order, 250 ms apart (fade 1 s, rise 1.3 s) */
 .motion [data-rise] > :not(.is-in) { opacity: 0; }
-.motion [data-rise] > .is-in { animation: fade 0.9s ease calc(var(--n, 0) * 150ms) backwards, rise 1.2s var(--ease-out) calc(var(--n, 0) * 150ms) backwards; }
-/* The big pictures, the photographs beside texts and the pictures of a news post (round 2, as on swissre.com/institute;
-   since the client's review of 10 Dec the frame moves, not the picture in it): once 20 % on screen and arrived, a
-   picture rises into place; until then its place stays empty. Pictures in cards come with their card. The home page's
-   big titles (the client, 10 Dec) rise 16 px, very lightly, once they are wholly on screen. */
+.motion [data-rise] > .is-in {
+  animation: fade 1s ease-out calc(var(--n, 0) * 250ms) backwards, rise 1.3s var(--ease-in-place) calc(var(--n, 0) * 250ms) backwards;
+}
+/* The big pictures, the photographs beside texts and the pictures of a news post (the frame moves, not the picture in
+   it): once 20 % on screen and arrived, a picture rises into place; until then its place stays empty. Pictures in
+   cards come with their card. */
 .motion [data-appear]:not(.is-in) { opacity: 0; }
-.motion [data-appear].is-in { animation: fade 0.9s ease backwards, rise 1.2s var(--ease-out) backwards; }
-.h1[data-appear] { --rise: 16px; }
-/* M7: the card rows of the home and Expertise pages: once a card is 35 % on screen its title fades in, and the rest
-   100 ms later (0.6 s, the cards 120 ms apart); its hairline stays still (until the client's review of 10 Dec it drew
-   itself first). The second way (?m7=vertical): the card unrolls downwards from its hairline (0.7 s; on iPads and
-   phones the three service cards, whose line is below them, upwards). */
-.motion [data-lines] > :not(.is-in) > :not(.line) { opacity: 0; }
-.motion [data-lines] > .is-in > .h4 { animation: fade 0.6s ease calc(var(--n, 0) * 120ms) backwards; }
-.motion [data-lines] > .is-in > :not(.line, .h4) { animation: fade 0.6s ease calc(100ms + var(--n, 0) * 120ms) backwards; }
-/* (the card waits as in the first way, not clipped: a browser does not count a clipped card as on screen) */
-.m7-vertical.motion [data-lines] > .is-in > :not(.line) { animation: none; }
-.m7-vertical.motion [data-lines] > .is-in { animation: card-unroll 0.7s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--n, 0) * 120ms) backwards; }
-/* the hairlines may reach past the card (phones: across the screen), so the clip leaves the sides open */
-:root { --unroll-from: inset(0 -100vw calc(100% - 1px) -100vw); }
-@media (max-width: 1099px) { .trio { --unroll-from: inset(calc(100% - 1px) -100vw 0 -100vw); } }
-@keyframes card-unroll { from { clip-path: var(--unroll-from); } to { clip-path: inset(0 -100vw 0 -100vw); } }
+.motion [data-appear].is-in { animation: fade 1s ease-out backwards, rise 1.3s var(--ease-in-place) backwards; }
 /* M8: a soft change between the site's pages (where the browser can): the old page fades out and the new one in
-   (250 ms each); the bar stays. On the new page (2.4.2, "arrive": Base.astro) the heading and the first lines of the
-   introduction — a news post's title, date and first paragraphs — rise 18 px into place one after the other (0.7 s,
-   85 ms apart, from 150 ms). */
+   (250 ms each); the bar stays. */
 @view-transition { navigation: auto; }
 .site-header { view-transition-name: site-header; }
 ::view-transition-old(root) { animation: vt-out 0.25s linear both; }
 ::view-transition-new(root) { animation: vt-in 0.25s linear both; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }
-.arrive [data-arrive] :is(.intro__label, .news-post__head > *, .intro__body > :nth-child(-n + 4)) {
-  animation: arrive 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(150ms + var(--k, 0) * 85ms) backwards;
-}
-.arrive [data-arrive] .news-post__head > :not(:first-child) { --k: 1; }
-.arrive [data-arrive] .intro__body > :nth-child(1) { --k: 1; }
-.arrive [data-arrive] .intro__body > :nth-child(2) { --k: 2; }
-.arrive [data-arrive] .intro__body > :nth-child(3) { --k: 3; }
-.arrive [data-arrive] .intro__body > :nth-child(4) { --k: 4; }
-@keyframes arrive { from { opacity: 0; translate: 0 18px; } }
 @media print {
-  .motion :is([data-rise] > *, [data-lines] > *, [data-lines] > * > *, [data-appear]) { opacity: 1 !important; clip-path: none !important; }
+  .motion :is([data-rise] > *, [data-appear]) { opacity: 1 !important; }
   .roll__col { translate: -50% calc(var(--d) * -1lh) !important; }
   .motion .cyl path { stroke-dashoffset: 0 !important; }
 }

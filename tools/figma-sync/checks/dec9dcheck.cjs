@@ -3,7 +3,8 @@
 //   (before: the title, the date 20 px below it and the picture 40 px below that, 30 px from the top and bottom, rows
 //   60 px apart, the last card 90 px above the offices band, phones 100); here what it leaves: on desktop a card
 //   lifts when pointed at; a post's row of other posts keeps room for a lifted card (the scrolling window reaches
-//   40 px beyond the column, phones 20 px, the screen's edge), its cards equally tall; phones: the post's title and
+//   40 px above and below the column and 25 px beside it, less than the 30 px between cards so the next one does not
+//   peek in; phones 20 px, the screen's edge), its cards equally tall; phones: the post's title and
 //   date on the left (the date alone until 12 Dec); neither page scrolls sideways;
 // - curriculum cards: white with a line, no shadow, line or button; 30 / 20 px inside; since 10 Dec, evening, the title,
 //   the text and the row 40 px apart on every size (12/18 semibold, 5 px apart, semibold separators; before: the row
@@ -84,7 +85,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
           gutter: parseFloat(getComputedStyle(document.querySelector('.news-more')).paddingLeft),
         };
       });
-      const px = phone ? 20 : 40;
+      const px = phone ? 20 : 25;
       check(near(g.pad[0], 40, 0.1) && near(g.pad[2], 40, 0.1) && near(g.pad[1], px, 0.1) && near(g.pad[3], px, 0.1)
         && near(g.cards[0].left, g.gutter, 0.6) && near(g.vp.left, g.gutter - px, 0.6),
         `post ${name}: the row's window reaches 40 px above and below the cards and ${px} px beside the column, the first card on the column's edge`,

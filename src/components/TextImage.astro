@@ -2,9 +2,10 @@
 // Figma "Text + Bild": statement and text on the left (indented 90 px), photograph on the right (580 × 440).
 // iPad: portrait photograph (298 × 420); phone: photograph on top (350 × 249). Crops: Sanity (the photo's crop and
 // focus point, and an optional own portrait crop for the iPad layout), each size rendered at its frame's proportions
-// so the frame shows exactly that crop (7 Dec). With motion the title rises a little into place, and the photograph's
-// frame too, as they reach the screen (data-appear, motion.ts; the client, 10 Dec); while the page scrolls, the frame
-// also drifts a little (data-drift, global.css "Text + Bild"): two motions, hence the frame's holder.
+// so the frame shows exactly that crop (7 Dec). The title and text stand still, in place as soon as they are on screen
+// (the client, 12 Dec); with motion the photograph's frame rises into place as it reaches the screen (data-appear,
+// motion.ts), and while the page scrolls it drifts a little (data-drift, global.css "Text + Bild"): two motions, hence
+// the frame's holder.
 import Picture from './Picture.astro';
 import type { PhotoImg } from '../cms/site';
 import { spaceStyle, type Space } from '../lib/space';
@@ -20,7 +21,7 @@ const { title, text, image, alt, space = { d: [60, 60], p: [40, 40] } } = Astro.
 <section class="tb sp gutter" style={spaceStyle(space)}>
   <div class="tb__grid">
     <div class="tb__text">
-      <h2 class="h1" data-appear>{title}</h2>
+      <h2 class="h1">{title}</h2>
       <p class="b2">{text}</p>
     </div>
     <div data-appear>

@@ -5,13 +5,15 @@
 // - home ("iPad Testimonials", "Phone Testimonials"): the quotes on iPads (two in view, 342 px, 30 apart) and phones
 //   (one), 40 px above and below them: the line 80 px below the title, the quote 30 px below the line, the name 40 px
 //   below the quote, the green arrows 40 px below the longest name; a swipe turns them; the Academy page keeps its
-//   quotes on desktop only;
+//   quotes on desktop only (since 12 Dec the row scrolls, a swipe moves it, and lines take no room: the quote 30 px
+//   below the line's top);
 // - Expertise: "Kundenrezensionen lesen" on phones (and iPads) too, 40 px below the text;
 // - the menu of iPads and phones ("Phone Drop-down"): the section titles (18/27) 20 px apart, each with a chevron 30 px
 //   after it that shows its links 20 px below and 20 px in (16/24, PRS Academy's 30 px further in); 30 px below them
 //   the foot between two hairlines: globe, "DE" and chevron (the three languages unroll 20 px below, in line with the
 //   globe, the current one green) and Kontakt at the other end; everything closed again when the menu reopens;
-// - news: the post's arrows green, 50 px, 15 px apart (the one that cannot move grey); on phones the card's title
+// - news: the post's arrows green, 50 px, 15 px apart (the one that cannot move white with a green chevron, 12 Dec);
+//   on phones the card's title
 //   30 px below its kind (20 before), the card 10 px taller so the date stays 51 px below the title.
 // Updated to the revision of 11 Dec, 17:19–21:44 UTC: the name 30 px below the quote (12/18 no longer trimmed); the
 // Academy page's own quotes on every screen; on phones the news card's kind and date take their full 18 px line, the
@@ -68,15 +70,19 @@ const TRIM = () => {
     const q = await p.evaluate(() => {
       const T = window.__t, sec = document.querySelector('.quotes');
       if (!sec || !sec.checkVisibility()) return null;
-      const all = [...sec.querySelectorAll('.quote')], shown = all.filter((x) => !x.inert);
+      const v = sec.querySelector('.quotes__track').getBoundingClientRect();
+      const all = [...sec.querySelectorAll('.quote')], shown = all.filter((x) => { const r = x.getBoundingClientRect(); return r.left >= v.left - 1 && r.right <= v.right + 1; });
       const title = T(document.querySelector('#kunden h2'));
       const line = shown[0].querySelector('.line').getBoundingClientRect(), text = T(shown[0].querySelector('.quote__text')), by = T(shown[0].querySelector('.quote__by'));
       const nav = sec.querySelector('.quotes__nav'), arrows = [...nav.querySelectorAll('.arrow')];
       const longest = Math.max(...all.map((x) => T(x.querySelector('.quote__by')).bottom));
       return {
         n: shown.length, w: shown.map((x) => Math.round(x.getBoundingClientRect().width)), gap: shown.length > 1 ? shown[1].getBoundingClientRect().left - shown[0].getBoundingClientRect().right : 0,
-        title: line.top - title.bottom, line: text.top - line.bottom, text: by.top - text.bottom, arrows: arrows[0].getBoundingClientRect().top - longest,
-        green: arrows.every((a) => a.getBoundingClientRect().width === 50 && getComputedStyle(a, '::before').backgroundColor === 'rgb(94, 138, 104)'),
+        title: line.top - title.bottom, line: text.top - line.top, text: by.top - text.bottom, arrows: arrows[0].getBoundingClientRect().top - longest,
+        // at the start the left arrow cannot move the row: white (with a green chevron); the right one green
+        green: arrows.every((a) => a.getBoundingClientRect().width === 50) && arrows[0].getAttribute('aria-disabled') === 'true'
+          && getComputedStyle(arrows[0], '::before').backgroundColor === 'rgb(255, 255, 255)' && arrows[1].getAttribute('aria-disabled') === 'false'
+          && getComputedStyle(arrows[1], '::before').backgroundColor === 'rgb(94, 138, 104)',
         after: document.querySelector('.clients').getBoundingClientRect().top - nav.getBoundingClientRect().bottom,
       };
     });
@@ -85,16 +91,24 @@ const TRIM = () => {
       check(q?.n === (phone ? 1 : 2) && (phone ? near(q.w[0], 350, 2) : near(q.w[0], 342, 1) && near(q.gap, 30, 1)),
         `${name}: the quotes shown, ${phone ? 'one 350 px' : 'two of 342 px, 30 apart'}`, q && `${q.n}: ${q.w} / ${q.gap}`);
       check(q && near(q.title, 80, 1) && near(q.line, 30, 1) && near(q.text, 30, 1) && near(q.arrows, 40, 1) && near(q.after, 40, 1) && q.green,
-        `${name}: quotes 80 px below the title, the quote 30 px below the line, the name 30 below it, the green arrows 40 below the longest name and 40 above the logos`,
+        `${name}: quotes 80 px below the title, the quote 30 px below the line, the name 30 below it, the arrows 40 below the longest name and 40 above the logos (at the start the left one white, the right one green)`,
         q && [q.title, q.line, q.text, q.arrows, q.after].map((x) => x.toFixed(1)).join(' '));
-      const by = () => p.evaluate(() => document.querySelector('.quote:not([inert]) .quote__by').textContent);
-      const first = await by();
-      await p.evaluate(() => {
-        const el = document.querySelector('.quotes__viewport'), r = el.getBoundingClientRect(), y = r.top + r.height / 2;
-        const t = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
-        el.dispatchEvent(new TouchEvent('touchstart', { touches: [t(r.left + 250)], changedTouches: [t(r.left + 250)], bubbles: true }));
-        el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(r.left + 90)], bubbles: true }));
+      // the first quote in view, then a finger's swipe to the left over the row (a real touch gesture)
+      const by = () => p.evaluate(() => {
+        const v = document.querySelector('.quotes__track').getBoundingClientRect();
+        return [...document.querySelectorAll('.quotes .quote')].find((x) => x.getBoundingClientRect().left >= v.left - 1)?.querySelector('.quote__by').textContent ?? '';
       });
+      const first = await by();
+      const at = await p.evaluate(() => {
+        const el = document.querySelector('.quotes__track');
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      });
+      const cdp = await ctx.newCDPSession(p), y = Math.round(at.y), x0 = Math.round(at.x + 100);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y }] });
+      for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 - i * 22, y }] }); await p.waitForTimeout(16); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await p.waitForTimeout(1000);
       const next = await by();
       check(next !== first, `${name}: a swipe to the left brings the next quote`, `${first.split(',')[0]} → ${next.split(',')[0]}`);
@@ -182,10 +196,11 @@ const TRIM = () => {
     await p.goto(post, { waitUntil: 'networkidle' });
     const na = await p.evaluate(() => {
       const bs = [...document.querySelectorAll('.news-more__nav .arrow')], r = bs.map((x) => x.getBoundingClientRect());
-      return { w: r.map((x) => x.width), gap: r[1].left - r[0].right, prev: [bs[0].disabled, getComputedStyle(bs[0], '::before').backgroundColor], next: [bs[1].disabled, getComputedStyle(bs[1], '::before').backgroundColor, getComputedStyle(bs[1]).color] };
+      const state = (x) => [x.getAttribute('aria-disabled'), getComputedStyle(x, '::before').backgroundColor, getComputedStyle(x).color];
+      return { w: r.map((x) => x.width), gap: r[1].left - r[0].right, prev: state(bs[0]), next: state(bs[1]) };
     });
-    check(na.w.every((x) => x === 50) && near(na.gap, 15, 0.5) && na.next.join() === `false,${GREEN},${WHITE}` && na.prev.join() === `true,${WHITE}`,
-      `${name}: a post's arrows 50 px, 15 apart, green with a white chevron (at the start the left one grey)`, JSON.stringify(na));
+    check(na.w.every((x) => x === 50) && near(na.gap, 15, 0.5) && na.next.join() === `false,${GREEN},${WHITE}` && na.prev.join() === `true,${WHITE},${GREEN}`,
+      `${name}: a post's arrows 50 px, 15 apart, green with a white chevron (at the start the left one white with a green chevron)`, JSON.stringify(na));
     await ctx.close();
   }
   await b.close();

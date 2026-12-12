@@ -1,18 +1,21 @@
 ---
-// Moving line illustrations for the three service fields:
+// Moving line illustrations for the picture slots the design leaves empty (illustrations.ts):
 //  models    → Galton board: Monte Carlo draws settling into a distribution
 //  products  → process flow: particles routed through data → model → product → report
 //  standards → validation: a model path checked against a tolerance band, breaches flagged and corrected
+//  workshop  → the Academy's 16 hours: a model refined from its mean to a curve with its band of uncertainty
+//  seminar   → the Academy's 3 hours: points without order sorted into groups, one round an hour
+// Under the label "Abb. n — name" (12 Dec: in the site's small text, like the picture captions).
 // Decoration: the card's title and text beside it say what it is about, so screen readers skip it.
 import { getContent, type Locale } from '../i18n';
 interface Props {
-  kind: 'models' | 'products' | 'standards';
+  kind: 'models' | 'products' | 'standards' | 'workshop' | 'seminar';
   index: number;
   lang: Locale;
 }
 const { kind, index, lang } = Astro.props;
 const c = getContent(lang);
-const labels = kind === 'products' ? c.ui.flow : kind === 'standards' ? c.ui.band : [];
+const labels = kind === 'models' ? [] : kind === 'products' ? c.ui.flow : kind === 'standards' ? c.ui.band : c.ui.course[kind];
 ---
 <div class="illo card__media" aria-hidden="true">
   <canvas data-illo={kind} data-labels={JSON.stringify(labels)}></canvas>

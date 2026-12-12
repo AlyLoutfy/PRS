@@ -29,8 +29,8 @@ src/
 ├── components/         the Figma components (Header, Hero, Footer, EnquiryForm, NewsArticle, NewsCard, Picture, …)
 ├── styles/global.css   all styles: tokens first, one block per component, the iPad and phone layouts last
 ├── scripts/            behaviour, one module per part of the site, loaded by main.ts (header, search, hero, motion,
-│                       pictures, filters, carousels, reading, event; shared helpers in dom.ts); the enquiry form
-│                       (form.ts), the service illustrations (illustrations.ts) and the Studio's preview (preview.ts)
+│                       pictures, filters, carousels, to-top, event; shared helpers in dom.ts); the enquiry form
+│                       (form.ts), the moving illustrations (illustrations.ts) and the Studio's preview (preview.ts)
 ├── cms/                the build-time Sanity loader (site.ts), Portable Text to HTML (portable-text.ts), and a news
 │                       post's pictures, videos and files as HTML (news-html.ts, shared with the preview)
 ├── content.ts, data/   the loaded content as the pages use it (team, courses, offices, clients, news)
@@ -100,11 +100,13 @@ and the event — have an *Image description* for screen readers and search engi
 the Studio warns while neither is done. The hero pictures and team photos only decorate (their text says what they
 show), the paintings are described by their caption, the two home page photos by their own *Image description* fields.
 
-**The upcoming event** (Studio: *Upcoming event*) shows as a small tab at the bottom left of every page, which opens
-into the file's *Event Banner* (its date, title and *Mehr erfahren*; a cross folds it again), and as a card on the
-home page under *Aktuelles* and on the PRS Academy and Lehrplan pages, until its *End*: from then on visitors'
-browsers hide it, and the nightly build takes it off the pages. With a *Start*, the folded tab shows the dates in
-short ("27 Nov – 7 Dec").
+**The upcoming event** (Studio: *Upcoming event*) comes in open at the bottom left of every page as the file's *Event
+Banner* (its date, title and *Mehr erfahren*), and shows as a card on the home page under *Aktuelles* and on the PRS
+Academy and Lehrplan pages, until its *End*: from then on visitors' browsers hide it, and the nightly build takes it
+off the pages. Its cross takes it off every page for that visitor, except the PRS Academy page, where it stays as a
+small tab that opens it again (the client, 12 Dec). With a *Start*, the tab shows the dates in short ("27 Nov – 07
+Dez"). While there is no upcoming event, the home page's *Aktuelles* shows the latest news instead, without pictures,
+with the same arrows as the testimonials.
 
 **Changing the Studio** (fields, menu): `studio/schemaTypes/` and `studio/structure.ts`. Run it locally with
 `npm --prefix studio install`, then `npm --prefix studio run dev` (http://localhost:3333). Changes to `studio/` on
@@ -199,30 +201,33 @@ each section's spacing per layout is set where the page uses it (`src/lib/space.
 Figma revision a value comes from; the revisions are listed in [CHANGELOG.md](CHANGELOG.md). The hourly Figma sync
 is described in `tools/figma-sync/README.md`.
 
-**Motion** (picked from the proposals on 10 Dec, adjusted in the client's review the same day): on arrival, the
-hero's first title and text are there on the slide's colour and its picture appears on that colour right after; each
-next slide comes in as its colour over the one before, its picture appears on it, then its title rises into place and
-its text follows a moment later. Cards rise in, slowly and one after another, as they come on screen (news, About us,
-curriculum); on the home and Expertise pages a card's hairline is there from the start and its texts fade in
-(`?m7=vertical` after an address shows the second way in that browser tab, the card unrolling from its line;
-`?m7=horizontal` goes back); the figures roll up digit by digit from 0, like a counter; the home
-page's big titles and its two big photos, and a news post's picture, rise a little into place as they come on screen
-(a picture's frame moves; the picture in it never zooms); a card lifts when pointed at or reached with the keyboard,
-and nothing else about it changes; arrows move on when pointed at; a desktop drop-down unrolls, its links arriving one
-after another; the team's portraits, the curriculum's topics and the news posts glide to their new places when sorted or
-filtered; the pages change with a soft fade where the browser can (Chrome, Edge, Safari), and the new page's heading
-and first lines rise into place. Lines next to titles never move. All of it only with JavaScript and where the
+**Motion** (picked from the proposals on 10 Dec, timed as the client described on 12 Dec): on arrival, the hero's
+first title and text are there on the slide's colour and its picture appears on that colour right after; each next
+slide fades in over the one before (1.25 s), its picture appears on it, then its title rises into place (after 1.2 s)
+and its text follows (after 1.4 s). Headings and introductions stay where they are; cards come in one after another,
+a quarter of a second apart, fading in as they rise into place (home, Expertise, About us, news, curriculum); the
+figures roll up digit by digit from 0, like a counter, slowly; the home page's two big photos and a news post's
+picture rise a little into place as they come on screen (a picture's frame moves; the picture in it never zooms); a
+card lifts when pointed at or reached with the keyboard, and nothing else about it changes; arrows move on when
+pointed at; a desktop drop-down unrolls, its links arriving one after another; the team's portraits, the curriculum's
+topics and the news posts glide to their new places when sorted or filtered; the pages change with a soft fade where
+the browser can (Chrome, Edge, Safari). Lines next to titles never move. All of it only with JavaScript and where the
 visitor's system allows motion; otherwise everything is simply there. The Lehrplan page shows its topics as cards or
-as a list (the visitor's choice is remembered in the browser).
+as a list (the visitor's choice is remembered in the browser); a module opened from the Academy page is marked with a
+green outline.
 
-**Header, search, reading** (10 Dec): the bar, 60 px high, stays at the top of the window (the client's wish), without
-a line under it; on a news post a small label under the bar says how many minutes are left. On desktop, *Expertise*
+**Sliders** (testimonials, the news under a post, the home page's news): the arrows move one card at a time and stop
+at the ends (the client, 12 Dec: no endless loop); an arrow that cannot move is white with a green chevron and line,
+one that can is green. Swiping and the trackpad move the row as well (`carousels.ts`, `data-slider`).
+
+**Header, search** (10 Dec): the bar, 60 px high, stays at the top of the window (the client's wish), without a line
+under it. On desktop, *Expertise*
 and *Über uns* each open a small white box under the bar when pointed at (a tap on touch screens, Enter with the
 keyboard), and the language opens one with the three languages (the client's drop-downs of 10 Dec, evening). *PRS
 Academy* is followed by a chevron: its three links show only once it is pressed (`MenuLinks.astro`, `header.ts`). On
 iPads and phones the bar has the magnifier and the menu; the menu opens under the bar with each section's title over a
 hairline and its links, PRS Academy's behind the same chevron, then the three languages. The search opens as a
-palette in the middle of the screen, from the magnifier or with Ctrl K / ⌘ K. A page starts loading while the pointer
+palette in the middle of the screen, from the magnifier. A page starts loading while the pointer
 rests on a link to it, or the link has the keyboard's focus (not on slow connections or with data saving on;
 `astro.config.mjs`).
 
@@ -233,8 +238,11 @@ OpenStreetMap-Mitwirkende" below it, as in the file). Nothing is loaded from Goo
 Maps opens with the office's address.
 
 **Where the design was open or inconsistent:**
-- Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations
-  (desktop home and the Expertise page; the iPad and phone home show the services without pictures, as designed).
+- Picture placeholders: the file's empty pictures of the three service fields and of the Academy's workshop and
+  seminar show moving drawings after their titles (`Illustration.astro`, `illustrations.ts`; the client, 12 Dec:
+  "look at the Title and create a fitting animated grafic"), with their words in the site's 12 px text; the
+  Academy's give way to pictures set in the Studio. The iPad and phone home show the services without pictures, as
+  designed. Portraits without a photo stay grey.
   The two cards of *Unsere Arbeitsweise* on the home page show two paintings with their captions (Massys, *The
   Moneylender and His Wife*; Bruegel, *Children's Games*), as the desktop home frame does since 10 Dec, evening; they
   are the home page's own in the Studio (*Home page › How we work › Painting*), and a card without one shows the line
@@ -276,9 +284,8 @@ Maps opens with the office's address.
 - Figures (10 Dec, evening): the file sets the first figure's label in 12/18 and the other two in 18/27; all three are
   18/27.
 - News cards (10 Dec, evening): the file labels every card "News"; each card shows its post's kind (Studio: the
-  post's *Categories*, the first one other than News: Interview, Publikation, Workshop; "News" otherwise). The file writes the cards'
-  dates without the period ("07 Dezember 2026") and a post's own date with it ("7. Dezember 2026"); the site does
-  the same (search results like the cards). On the phone card the file sets the date 30 px from the side, its label
+  post's *Categories*, the first one other than News: Interview, Publikation, Workshop; "News" otherwise). Dates are
+  written the same way everywhere, "07 Dezember 2026" (the client, 12 Dec). On the phone card the file sets the date 30 px from the side, its label
   and title 20 px; all three are 20 px.
 - 2 Dec: the iPad home frame lists "Standards & Regulierung" twice; the second service stays "Produkte & Prozesse".
   The new frame of hero picture 2 carries the text of picture A; the slide keeps its own text. The phone Academy
@@ -304,24 +311,23 @@ AVIF looks the same (the site's pictures compared side by side, 10 Dec) and the 
 
 1. **Hosting:** the GitHub Pages site is a preview; see *Deployment* for the production build. On the new address,
    set the repository variable `SANITY_STUDIO_SITE_URL` to it, so the Studio's Preview tab shows the site there.
-2. **Enquiry form:** connect a form service (see *Enquiry form*); until then enquiries go through the visitor's
-   e-mail app.
-3. **Logo:** Figma only holds a raster logo; ask for the SVG master.
-4. **Photography:** confirm the photographer and usage rights of the hero pictures (credited on the legal page).
-5. **Client logos:** confirm permission to show them.
-6. **Legal:** PRS provides the privacy policy (Studio: *Imprint & privacy*). The text in Figma is the old site's and
+2. **Enquiry form:** the client wants the form linked to their e-mail (12 Dec). It needs the receiving address and a
+   form service account (see *Enquiry form*); until then enquiries go through the visitor's e-mail app.
+3. **Logo:** Figma only holds a raster logo, and the file sent on 12 Dec is a PNG; the SVG master is still to come.
+4. **Legal:** PRS provides the privacy policy (Studio: *Imprint & privacy*). The text in Figma is the old site's and
    no longer fits: it names Visitor Analytics cookies, comments and likes, an events app and Mailchimp, and says no
    third party handles the contact form. The form's consent sentence should match the final policy. PRS should also
    check the imprint's German and Spanish wording, the English and Spanish picture credits and the English and Spanish
    texts of the news page's introduction, the Academy's curriculum and the web design credit (translated from the
    file's German).
-7. **LinkedIn profiles:** in the Studio, *Team* → person → *LinkedIn profile*; until then the LinkedIn logo opens the
-   PRS company page.
-8. **Pictures still missing in Figma:** the Academy formats' placeholders and Rebeca Juárez's portrait. Each can be
-   added in the Studio.
-9. **Track record:** decide whether "Leistungsüberblick ansehen" gets its own page; it opens the Expertise page now.
-10. **Green and contrast:** the style-guide green `#5E8A68` reaches 3.95 : 1 against white, below the 4.5 : 1 that
-    WCAG AA asks for small text (white labels on green, green text on white). A slightly darker green (for example
-    `#557D5E`, 4.7 : 1) would pass; the site keeps the style-guide colour until that is decided.
-11. **Visitor numbers:** choose the service (the site is prepared for Plausible, see *Visitor numbers*) and name it
-    in the privacy policy.
+5. **LinkedIn profiles and e-mail addresses:** the client is sending them; in the Studio, *Team* → person →
+   *LinkedIn profile*. Until then the LinkedIn logo opens the PRS company page.
+6. **Paintings:** the client is sending the names for the captions (Studio: each page's *Painting* fields).
+7. **Pictures still missing:** the portraits of Oscar Cerdán and Guido Monteverde (grey until set in the Studio) and
+   the Academy formats' pictures (moving drawings until then).
+8. **Visitor numbers:** choose the service (the site is prepared for Plausible, see *Visitor numbers*) and name it
+   in the privacy policy.
+
+Settled on 12 Dec: the rights to the hero and all other photos and the permission to show the client logos are
+confirmed; the style-guide green `#5E8A68` stays (3.95 : 1 against white, below the 4.5 : 1 WCAG AA asks for small
+text; `#557D5E` would reach 4.7 : 1); there is no "Leistungsüberblick" page (its button is gone from the design).

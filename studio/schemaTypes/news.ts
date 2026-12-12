@@ -1,5 +1,8 @@
 // News: the posts of the news page (Website → News). Unlike the pages, these are many documents: editors create,
-// publish, unpublish and delete them. A post is not translated: its one text is shown unchanged on the German,
+// publish, unpublish and delete them. The form is the article template (the client, 12 Dec): a title, its web address,
+// an optional picture and the text (subheadings, paragraphs, links and more); the date is filled in with the moment
+// the post is created and the reading time is counted by the website. Each post has its own address
+// (…/news/web-address/); shared on LinkedIn, the link shows the title and the picture (or the PRS picture). A post is not translated: its one text is shown unchanged on the German,
 // English and Spanish site; "Language of the post" tells browsers and screen readers which language it is in.
 // The texts of the news page itself (title, introduction) are in German, English and Spanish: the singleton
 // "newsPage" (in documents.ts' list, so it has a fixed id and cannot be deleted).
@@ -51,6 +54,8 @@ export const news = defineType({
   title: 'News post',
   type: 'document',
   icon: DocumentTextIcon,
+  // the basics first (title, web address, picture, text); the rest is filled in or optional (the client, 12 Dec)
+  fieldsets: [{name: 'more', title: 'Date, language and more', options: {collapsible: true, collapsed: true}}],
   fields: [
     defineField({
       name: 'title',
@@ -68,54 +73,11 @@ export const news = defineType({
       validation: (r) => r.required(),
     }),
     defineField({
-      name: 'date',
-      title: 'Date',
-      type: 'datetime',
-      description:
-        'Shown with the post. The news page lists the newest post first. A date in the future keeps the post off the website until then: it appears within the hour after.',
-      options: {dateFormat: 'DD.MM.YYYY', timeFormat: 'HH:mm'},
-      initialValue: () => new Date().toISOString(),
-      validation: (r) => r.required(),
-    }),
-    defineField({
-      name: 'author',
-      title: 'Author (optional)',
-      type: 'string',
-      description: 'Shown next to the date, e.g. “Stéphane Gartenmann”.',
-    }),
-    defineField({
-      name: 'lang',
-      title: 'Language of the post',
-      type: 'string',
-      description:
-        'The language the post is written in. Posts are not translated: the same text appears on the German, English and Spanish website.',
-      options: {list: POST_LANGUAGES, layout: 'radio', direction: 'horizontal'},
-      initialValue: 'en',
-      validation: (r) => r.required(),
-    }),
-    defineField({
-      name: 'topic',
-      title: 'Topic',
-      type: 'string',
-      description:
-        'The buttons above the posts on the news page show the posts of one topic. Without a topic, the post shows only under “All”.',
-      options: {list: NEWS_TOPICS, layout: 'radio', direction: 'horizontal'},
-    }),
-    defineField({
-      name: 'categories',
-      title: 'Categories (optional)',
-      type: 'array',
-      description:
-        'The old blog’s categories. The post’s card shows the first one other than News (News when there is none), and the site’s search finds a post by them, in the visitor’s language.',
-      of: [defineArrayMember({type: 'string'})],
-      options: {list: NEWS_CATEGORIES, layout: 'grid'},
-    }),
-    defineField({
       name: 'mainImage',
       title: 'Main picture (optional)',
       type: 'image',
       description:
-        'Shown on the news page, in landscape format (397 × 281); choose the visible part with the crop tool. Empty: a grey area. To show a picture in the post itself, add it to the text below.',
+        'Shown on the news page, in landscape format (397 × 281), and when the post’s link is shared, e.g. on LinkedIn (1200 × 627); choose the visible part with the crop tool. Empty: a grey area, and a shared link shows the PRS picture. To show a picture in the post itself, add it to the text below.',
       options: {hotspot: true},
       fields: pictureWords(false),
       validation: describedRule,
@@ -259,6 +221,54 @@ export const news = defineType({
           },
         }),
       ],
+    }),
+    defineField({
+      fieldset: 'more',
+      name: 'date',
+      title: 'Date',
+      type: 'datetime',
+      description:
+        'Shown with the post. The news page lists the newest post first. A date in the future keeps the post off the website until then: it appears within the hour after.',
+      options: {dateFormat: 'DD.MM.YYYY', timeFormat: 'HH:mm'},
+      initialValue: () => new Date().toISOString(),
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      fieldset: 'more',
+      name: 'author',
+      title: 'Author (optional)',
+      type: 'string',
+      description: 'Shown next to the date, e.g. “Stéphane Gartenmann”.',
+    }),
+    defineField({
+      fieldset: 'more',
+      name: 'lang',
+      title: 'Language of the post',
+      type: 'string',
+      description:
+        'The language the post is written in. Posts are not translated: the same text appears on the German, English and Spanish website.',
+      options: {list: POST_LANGUAGES, layout: 'radio', direction: 'horizontal'},
+      initialValue: 'en',
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      fieldset: 'more',
+      name: 'topic',
+      title: 'Topic',
+      type: 'string',
+      description:
+        'The buttons above the posts on the news page show the posts of one topic. Without a topic, the post shows only under “All”.',
+      options: {list: NEWS_TOPICS, layout: 'radio', direction: 'horizontal'},
+    }),
+    defineField({
+      fieldset: 'more',
+      name: 'categories',
+      title: 'Categories (optional)',
+      type: 'array',
+      description:
+        'The old blog’s categories. The post’s card shows the first one other than News (News when there is none), and the site’s search finds a post by them, in the visitor’s language.',
+      of: [defineArrayMember({type: 'string'})],
+      options: {list: NEWS_CATEGORIES, layout: 'grid'},
     }),
   ],
   orderings: [{title: 'Date, newest first', name: 'dateDesc', by: [{field: 'date', direction: 'desc'}]}],

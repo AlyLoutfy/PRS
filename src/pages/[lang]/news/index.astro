@@ -9,6 +9,7 @@ import Base from '../../../layouts/Base.astro';
 import Intro from '../../../components/Intro.astro';
 import NewsCard from '../../../components/NewsCard.astro';
 import EventCard from '../../../components/EventCard.astro';
+import FilterChips from '../../../components/FilterChips.astro';
 import { spaceStyle } from '../../../lib/space';
 import { getContent, staticLangPaths, type Locale } from '../../../i18n';
 import { news, posts } from '../../../data/news';
@@ -33,12 +34,7 @@ const [one, many] = c.news.count;
   {posts.length ? (
     <div class="news-list" data-filter>
       {topics.length > 1 && (
-        <div class="chips news-list__chips gutter" role="group" aria-label={c.news.topics.label} data-chips hidden>
-          <button class="chip" type="button" aria-pressed="true" data-chip="">{c.news.topics.all}</button>
-          {topics.map((t) => (
-            <button class="chip" type="button" aria-pressed="false" data-chip={t.key}>{t.label}</button>
-          ))}
-        </div>
+        <FilterChips class="news-list__chips gutter" label={c.news.topics.label} all={{ label: c.news.topics.all }} items={topics} />
       )}
       <p class="sr-only" role="status" data-filter-status data-one={one} data-many={many}></p>
       <section class="news-grid gutter" aria-label={p.title} data-rise>

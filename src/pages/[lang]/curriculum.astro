@@ -10,6 +10,7 @@ import Intro from '../../components/Intro.astro';
 import Button from '../../components/Button.astro';
 import Icon from '../../components/Icon.astro';
 import EventCard from '../../components/EventCard.astro';
+import FilterChips from '../../components/FilterChips.astro';
 import { spaceStyle } from '../../lib/space';
 import { getContent, enquiry, staticLangPaths, type Locale } from '../../i18n';
 import { courses } from '../../data/courses';
@@ -33,12 +34,7 @@ const [one, many] = c.ui.view.count;
   <section class="courses sp gutter" style={spaceStyle({ d: [0, 0] })} aria-label={k.label} data-courses data-filter>
     <div class="courses__bar" data-courses-bar hidden>
       {areas.length > 1 && (
-        <div class="chips" role="group" aria-label={c.ui.areas.label} data-chips hidden>
-          <button class="chip" type="button" aria-pressed="true" data-chip="">{c.ui.areas.all}<small>{courses.length}</small></button>
-          {areas.map((a) => (
-            <button class="chip" type="button" aria-pressed="false" data-chip={a.key}>{a.label}<small>{a.n}</small></button>
-          ))}
-        </div>
+        <FilterChips label={c.ui.areas.label} all={{ label: c.ui.areas.all, n: courses.length }} items={areas} />
       )}
       <div class="courses__view" role="group" aria-label={c.ui.view.label}>
         <button type="button" aria-pressed="true" data-view="grid">{c.ui.view.grid}</button>
@@ -53,7 +49,7 @@ const [one, many] = c.ui.view.count;
           <p class="card__text">{course.text[lang]}</p>
           <p class="course__meta"><span>{c.ui.format[course.format]}</span><i aria-hidden="true">|</i><span>{course.hours} {c.ui.format.hours}</span></p>
           <span class="course__go move-on"><Icon name="caret-right" /><Icon name="caret-right" /></span>
-          <a class="card-link__a" href={enquiry(lang, course.title[lang], 'academy')} aria-label={`${c.buttons.course}: ${course.title[lang]}`}></a>
+          <a class="card-link__a" href={enquiry(lang, course.title[lang])} aria-label={`${c.buttons.course}: ${course.title[lang]}`}></a>
         </article>
       ))}
     </div>
@@ -66,6 +62,6 @@ const [one, many] = c.ui.view.count;
   {/* 90 px above (150 before 9 Dec) and below on desktop and iPad (below: 60 before 8 Dec, evening) */}
   <Intro label={k.enquiry.label} largeLabel space={{ d: [90, 120], p: [120, 90] }}>
     <p class="intro__text">{k.enquiry.text}</p>
-    <Button href={enquiry(lang, c.curriculum.title, 'academy')} label={c.buttons.enquiry} />
+    <Button href={enquiry(lang, c.curriculum.title)} label={c.buttons.enquiry} />
   </Intro>
 </Base>

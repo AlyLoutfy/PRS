@@ -117,12 +117,6 @@ const de = {
   form: {
     topicDefault: 'Allgemeine Anfrage',
     about: 'Ich interessiere mich für «{topic}».',
-    /** topic first (proposal 5.4.3, 10 Dec): the choice above the boxes, and what each choice asks */
-    choice: { question: 'Worum geht es?', expertise: 'Expertise', academy: 'PRS Academy', other: 'Etwas anderes' },
-    services: 'Leistungen',
-    course: 'Thema',
-    courseChoose: 'Thema wählen',
-    participants: 'Teilnehmende',
     firstName: 'Vorname',
     lastName: 'Nachname',
     email: 'E-Mail',
@@ -146,7 +140,7 @@ const de = {
       copied: 'Kopiert',
     },
     failure: 'Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie direkt an',
-    mailFields: { name: 'Name', company: 'Firma', email: 'E-Mail', choice: 'Anliegen', services: 'Leistungen', course: 'Thema', participants: 'Teilnehmende' },
+    mailFields: { name: 'Name', company: 'Firma', email: 'E-Mail' },
   },
   // not in Figma
   legal: {

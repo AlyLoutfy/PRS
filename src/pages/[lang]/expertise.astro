@@ -32,7 +32,7 @@ const x = c.expertise;
           <Illustration kind={s.key} index={i + 1} lang={lang} />
           <div class="card__body">
             <p class="card__text">{s.text}</p>
-            <ul class="card__list">
+            <ul class="card__list" role="list">
               {s.bullets.map((b) => <li>{b}</li>)}
             </ul>
           </div>

@@ -86,11 +86,6 @@ const es: Interface = {
   form: {
     topicDefault: 'Consulta general',
     about: 'Me interesa «{topic}».',
-    choice: { question: '¿De qué se trata?', expertise: 'Expertise', academy: 'PRS Academy', other: 'Otro asunto' },
-    services: 'Servicios',
-    course: 'Tema',
-    courseChoose: 'Elija un tema',
-    participants: 'Participantes',
     firstName: 'Nombre',
     lastName: 'Apellidos',
     email: 'Correo electrónico',
@@ -114,7 +109,7 @@ const es: Interface = {
       copied: 'Copiado',
     },
     failure: 'Lamentablemente, algo no ha funcionado. Inténtelo de nuevo o escriba directamente a',
-    mailFields: { name: 'Nombre', company: 'Empresa', email: 'Correo', choice: 'Asunto', services: 'Servicios', course: 'Tema', participants: 'Participantes' },
+    mailFields: { name: 'Nombre', company: 'Empresa', email: 'Correo' },
   },
   legal: {
     imprint: 'Aviso legal',

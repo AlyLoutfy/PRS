@@ -86,11 +86,6 @@ const en: Interface = {
   form: {
     topicDefault: 'General enquiry',
     about: 'I am interested in “{topic}”.',
-    choice: { question: 'What is it about?', expertise: 'Expertise', academy: 'PRS Academy', other: 'Something else' },
-    services: 'Services',
-    course: 'Topic',
-    courseChoose: 'Choose a topic',
-    participants: 'Participants',
     firstName: 'First name',
     lastName: 'Last name',
     email: 'Email',
@@ -114,7 +109,7 @@ const en: Interface = {
       copied: 'Copied',
     },
     failure: 'Something went wrong. Please try again or write directly to',
-    mailFields: { name: 'Name', company: 'Company', email: 'Email', choice: 'About', services: 'Services', course: 'Topic', participants: 'Participants' },
+    mailFields: { name: 'Name', company: 'Company', email: 'Email' },
   },
   legal: {
     imprint: 'Legal notice',

@@ -12,8 +12,13 @@ last applied state and the changes are built into the site, checked, committed a
   new applied state (`baseline.json.gz`, `state.json`), committed together with the site changes.
 - `figdiff.py` (texts, fonts, pictures per frame), `figprops.py` (spacing and text properties by node),
   `figeffective.py` (text styles after per-character overrides), `figgaps.py` (space above and below each section),
-  `figinspect.py` (one section's layers with positions), `figtexts.py` (the frames' texts for `checks/gaps.cjs`)
+  `figinspect.py` (one section's layers with positions), `figtexts.py` (the frames' texts for `checks/gaps.cjs`),
+  `figaudit.py` (every text and picture box of the web design frames with its style, for `checks/audit.cjs`)
   — Python 3, run with `-I`.
+- `checks/audit.cjs <base url> <audit.json> [frame id …]` — the 1:1 comparison of each page with its frame (12 Dec):
+  every text of the frame looked up on the page and compared (font, size, line height, weight, colour, underline,
+  position of its capitals), the pictures listed in order; prints only what differs (`OUT=<file>` also writes JSON).
+  Differences that remain on purpose are listed in the main README (*Where the design was open or inconsistent*).
 - `checks/` — the browser checks used after each update (behaviour of the intro, hero, captions and team links;
   accessibility with axe-core, and `a11ycheck.cjs` for the search, the open menus, the team portraits and the news
   downloads; links in `dist/`; screenshots; measurements at 1440, 834 and 390 px, among them the

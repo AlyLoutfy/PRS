@@ -85,14 +85,16 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
       height: Math.round(ft.getBoundingClientRect().height * 10) / 10,
     };
   });
-  // Figma (cap tops from the top line; the lines are 1 px here, 0.6 px there, and Figma rounds each trimmed text box up
-  // by up to 0.4 px): offices names 30, 310, 446, lines 74, 354, 490, height 532 (a blank line between the head office's
-  // address and its phone since 11 Dec, evening: 24 px more); footer links 30, 72, 114, LinkedIn 156, height 272.6
+  // Figma (cap tops from the top of the band's line, which takes no room there and here since 12 Dec; Figma rounds each
+  // trimmed text box to a whole pixel, the site keeps its 13.6 or 11.6 px, so the site runs up to 0.4 px short per text
+  // and about 2 px at the band's end): offices names 30, 310, 446, lines 74, 354, 490, height 532 (a blank line between
+  // the head office's address and its phone since 11 Dec, evening: 24 px more); footer links 30, 72, 114, LinkedIn 156,
+  // height 272.6
   const near = (x, y) => Math.abs(x - y) <= 2.5;
   const all = (xs, ys) => xs.length === ys.length && xs.every((x, i) => near(x, ys[i]));
-  check(all(f.names, [31, 310.4, 446.4]) && all(f.lines, [74.4, 354.4, 490.4]) && near(f.officesHeight, 532.4) && f.officeFonts === '18px/27px 16px/24px',
+  check(all(f.names, [30, 310, 446]) && all(f.lines, [74, 354, 490]) && near(f.officesHeight, 532) && f.officeFonts === '18px/27px 16px/24px',
     'phone offices band: as "Phone Kontakt"', JSON.stringify({ names: f.names, lines: f.lines, h: f.officesHeight, fonts: f.officeFonts }));
-  check(all(f.links, [31, 73, 115, 156]) && near(f.height, 273.4) && f.font === '16px/24px',
+  check(all(f.links, [30, 72, 114, 156]) && near(f.height, 272.6) && f.font === '16px/24px',
     'phone footer: as "Phone Footer"', JSON.stringify({ links: f.links, h: f.height, font: f.font }));
 
   // 5. event tab: folds away at the offices band / footer, comes back above them; opens and folds

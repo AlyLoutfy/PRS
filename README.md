@@ -164,15 +164,15 @@ that the site runs on a domain of PRS (the preview runs on github.io).
 `src/components/EnquiryForm.astro` and `src/scripts/form.ts`. Every "anfragen" button of the site leads to the form
 on the contact page (`#anfrage`) with the subject filled in. It works in three ways, so no enquiry is lost:
 
-The form first asks what the enquiry is about (10 Dec): *Expertise* shows the services to tick, *PRS Academy* the
-curriculum's topics and the number of participants, *Etwas anderes* only the boxes; a link from an Academy page
-chooses PRS Academy and its topic.
+The form is the one of Figma *Kontakt* (12 Dec): first and last name, e-mail *, company, message *, the consent box
+and *Nachricht senden*. The subject of the button that led to it goes into the e-mail subject and the message's first
+line. The button looks like every other button, but fills green under the pointer only once the fields marked * and
+the consent box are filled (the client's wish of 3 Dec; `form.ts` sets `data-ready` on the form); pressing it before
+names what is missing.
 
 1. With `PUBLIC_LEAD_ENDPOINT` set at build time, it POSTs JSON to that address:
-   `{ topic, about, services, course, participants, firstName, lastName, name, email, company, message, consent,
-   language, page, submittedAt, _subject }` (`about` is `expertise`, `academy`, `other` or null; `services`, `course`
-   and `participants` are filled for their choice only; `name` is both names together, `_subject` the e-mail subject
-   for form services). Any 2xx answer counts as sent.
+   `{ topic, firstName, lastName, name, email, company, message, consent, language, page, submittedAt, _subject }`
+   (`name` is both names together, `_subject` the e-mail subject for form services). Any 2xx answer counts as sent.
 2. Without it (today), it opens the visitor's e-mail app with the enquiry written out, and the page says so.
 3. Without JavaScript, the browser sends the form itself as an e-mail (`mailto:`).
 
@@ -226,10 +226,11 @@ palette in the middle of the screen, from the magnifier or with Ctrl K / ⌘ K. 
 rests on a link to it, or the link has the keyboard's focus (not on slow connections or with data saving on;
 `astro.config.mjs`).
 
-**Map** (contact page, 10 Dec): beside the form (below it on iPads and phones), a drawing of the streets around the
-Zug office from OpenStreetMap data in the site's colours, the lake in blue (`public/map/`, made with
-`node tools/map/office-map.mjs`; credited "© OpenStreetMap contributors"). Nothing is loaded from Google until it is clicked; then Google Maps opens
-with the office's address.
+**Map** (contact page): the file's picture box beside the address (below it on iPads and phones) is a placeholder; it
+holds a drawing of the streets around the Zug office from OpenStreetMap data in the site's colours, the lake in blue,
+with a green pin on the office (`public/map/`, made with `node tools/map/office-map.mjs`; credited "©
+OpenStreetMap-Mitwirkende" below it, as in the file). Nothing is loaded from Google until it is clicked; then Google
+Maps opens with the office's address.
 
 **Where the design was open or inconsistent:**
 - Grey picture placeholders stay grey boxes, except the three service fields, which show the moving illustrations
@@ -238,7 +239,18 @@ with the office's address.
   Moneylender and His Wife*; Bruegel, *Children's Games*), as the desktop home frame does since 10 Dec, evening; they
   are the home page's own in the Studio (*Home page › How we work › Painting*), and a card without one shows the line
   drawings of cylinders (proposal A3).
-- Red text where the file has it: the Academy testimonials and the contact page introduction (2 Dec).
+- Lines take no room, as in Figma: what follows a hairline starts at its top (cards, the offices band, list rows 58 px
+  apart, the footer). Figma rounds each text box to whole pixels; the site keeps the exact heights, so a block of
+  several texts can end up to about 2 px higher than in the file.
+- Long words break with a hyphen (the client's wish of 3 Dec), so some texts take a line less than in the file, where
+  they don't (the Expertise and curriculum introductions, a few titles). The breaks follow the page's language.
+- Curriculum cards are as high as their text, rows 60 px apart as in the file's grid; the file draws the cards
+  shorter than their text, so its rows look about 30 px apart.
+- Chips (news, curriculum): none is chosen at first, as in the file; a second press on the chosen one shows all again.
+  Phones put two on a row, rows 10 px apart (the file's later rows are 15 and 16 px apart).
+- Lists use the font's own dot, centred in the indent, as the file draws them (Expertise, news posts, legal page).
+- Legal page: only the e-mail address is underlined, as in the file. The file also underlines the picture sources
+  (Wikimedia Commons, The Met, Städel); they stay plain text, as the Studio holds no addresses for them.
 - Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and two home photos next to the
   text by about 7 % (*Genau in der Methode* on desktop, *Für alle, die Risiken tragen* on phones). They are shown
   undistorted with the same framing.
@@ -270,9 +282,7 @@ with the office's address.
   and title 20 px; all three are 20 px.
 - 2 Dec: the iPad home frame lists "Standards & Regulierung" twice; the second service stays "Produkte & Prozesse".
   The new frame of hero picture 2 carries the text of picture A; the slide keeps its own text. The phone Academy
-  figures use 16 px semibold for all three labels (the file has one at 18 px regular). The phone contact frame still
-  has the earlier "Kontakt aufnehmen" button and white offices; phones show the designed form and the offices band
-  like the desktop. iPad buttons stay 44 px high (55 px in the file).
+  figures use 16 px semibold for all three labels (the file has one at 18 px regular).
 - iPad home (1 Dec): "Mehr erfahren" under the introduction (→ Über uns) and under both cards of *Unsere
   Arbeitsweise* (→ Expertise, → Academy). The desktop and phone frames don't have them, so they show on iPads only.
 

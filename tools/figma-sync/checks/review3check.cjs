@@ -1,6 +1,6 @@
-// Review of 3 Dec: hero (calmer change, stops on hover, swipe on touch screens), contact form button (grey until
-// the * fields are filled), search (basic words), the event at the end of the home page, team photos (grey square
-// without a photo), hyphenation, painting captions on touch screens.
+// Review of 3 Dec: hero (calmer change, stops on hover, swipe on touch screens), contact form button (green under the
+// pointer only once the * fields are filled; grey until then before 12 Dec), search (basic words), the event at the
+// end of the home page, team photos (grey square without a photo), hyphenation, painting captions on touch screens.
 // usage: node review3check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
 const base = process.argv[2];
@@ -117,25 +117,17 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const hy = await p.evaluate(() => getComputedStyle(document.querySelector('.h1, .h2, .h4')).hyphens);
   check(hy === 'auto', 'titles hyphenate long words', hy);
 
-  // contact form: grey button until the * fields are filled
+  // contact form: the button as every button (grey until the * fields were filled, 3 Dec – 12 Dec); under the pointer
+  // it fills green only once they are filled (3 Dec); pressing it names what is missing
   await p.goto(base + '/de/contact/', { waitUntil: 'networkidle' });
-  const state = () => p.evaluate(() => document.querySelector('[data-form-submit]').getAttribute('aria-disabled'));
-  const s0 = await state();
+  const btnColor = await p.evaluate(() => getComputedStyle(document.querySelector('[data-form-submit]')).color);
   await p.hover('[data-form-submit]');
   await p.waitForTimeout(300);
   const hoverBg = await p.evaluate(() => getComputedStyle(document.querySelector('[data-form-submit]'), '::before').backgroundColor);
-  await p.fill('#f-email', 'test@example.com');
-  await p.fill('#f-message', 'Hallo');
-  const s1 = await state();
-  await p.check('#f-consent');
-  const s2 = await state();
-  // ticking the box scrolls it into view smoothly (about 25 px); the pointer goes to the button once that has settled
-  await p.waitForTimeout(600);
-  await p.hover('[data-form-submit]');
-  await p.waitForTimeout(300);
-  const hoverBg2 = await p.evaluate(() => getComputedStyle(document.querySelector('[data-form-submit]'), '::before').backgroundColor);
-  check(s0 === 'true' && s1 === 'true' && s2 === 'false' && hoverBg === 'rgb(255, 255, 255)' && hoverBg2 === 'rgb(94, 138, 104)',
-    'form: button grey (no green) until e-mail, message and consent are filled', `${s0}/${s1}/${s2}, hover ${hoverBg} → ${hoverBg2}`);
+  await p.click('[data-form-submit]');
+  const missing = await p.evaluate(() => [...document.querySelectorAll('.field__error')].filter((e) => !e.hidden).length);
+  check(btnColor === 'rgb(94, 138, 104)' && hoverBg === 'rgb(255, 255, 255)' && missing === 3,
+    'form: button green, not filled on hover while fields with * are empty; pressing it names the three missing fields', `${btnColor}, hover ${hoverBg}, ${missing} missing`);
 
   // search: basic words
   // words of the site's lasting texts ("IFRS", tried until 10 Dec, was only in the event's text, which leaves with the event)

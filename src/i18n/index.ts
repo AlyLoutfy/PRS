@@ -47,10 +47,7 @@ export function staticLangPaths() {
   return locales.map((lang) => ({ params: { lang } }));
 }
 
-/**
- * Link to the enquiry form on the contact page with the subject filled in, e.g. "Workshop (16 Stunden)"; `about`: the
- * choice the form opens with (proposal 5.4.3: a topic of the curriculum is then chosen in its list; form.ts).
- */
-export function enquiry(lang: Locale, subject: string, about?: 'expertise' | 'academy'): string {
-  return `${href(lang, 'contact')}?${about ? `bereich=${about}&` : ''}thema=${encodeURIComponent(subject)}#anfrage`;
+/** Link to the enquiry form on the contact page with the subject filled in, e.g. "Workshop (16 Stunden)" (form.ts). */
+export function enquiry(lang: Locale, subject: string): string {
+  return `${href(lang, 'contact')}?thema=${encodeURIComponent(subject)}#anfrage`;
 }

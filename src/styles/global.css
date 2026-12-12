@@ -71,7 +71,6 @@ main:focus { outline: none; }
 .b3 { font-size: 18px; line-height: 1.5; }                                                    /* B3 */
 .b4 { font-size: 12px; line-height: 1.5; font-weight: 600; }                                  /* labels and dates: 12/18 semibold (10 Dec, evening; 14/21 since 9 Dec, 16/24 before), not trimmed */
 .b6 { font-size: 12px; line-height: 1.6; }                                                    /* B6 */
-.is-red { color: var(--red); } /* red text exactly where the design has it (placeholder texts) */
 
 /* Vertical trim (Figma "leading trim: cap height", 2 Dec): a text's box runs from the top of its capitals to its
    baseline, so every space in the design is measured between capitals and baselines. A line adds about
@@ -84,7 +83,7 @@ main:focus { outline: none; }
    margins do not collapse. */
 .h1, .h2, .h4, .b2, .b3, .intro__label, .intro__text, .intro__list, .card__text, .card__list, .quote__text,
 .member__lines > p, .office__lines, .menu__title, .menu__contact, .links a, .lang__label,
-.search input, .topics__no, .topics__title, .courses__view button, .form__label, .office-map__credit { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
+.search input, .topics__no, .topics__title, .courses__view button, .contact-head__lines, .office-map__credit { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 /* long words break with a hyphen where the line is too short (3 Dec, review; especially the titles), in the
    page's language; only words of 10 letters or more, at least 4 letters on each side of the break */
 .h1, .h2, .h4, .b2, .b3, .intro__text, .card__text, .card__list, .quote__text, .office__lines, .member__lines, .form__result,
@@ -93,7 +92,8 @@ main:focus { outline: none; }
 }
 
 /* ------------------------------------------------------------------ hairline */
-.line { display: block; width: 100%; border-top: var(--hair); }
+/* takes no room, as Figma's lines: what follows starts at its top (the cards' titles, the quotes, the client logos) */
+.line { display: block; width: 100%; border-top: var(--hair); margin-bottom: calc(-1 * var(--line-w)); }
 
 /* ------------------------------------------------------------------ button (Figma "Button") */
 /* Rest: white pill 50 px high (9 Dec; 44 before) with 30 px to the sides, 0.6 px green outline, green label 16/24. One
@@ -110,13 +110,10 @@ main:focus { outline: none; }
   transition: background-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
 }
 @media (hover: hover) {
-  .btn:not([aria-disabled='true']):hover { color: var(--white); }
-  .btn:not([aria-disabled='true']):hover::before { background: var(--green); box-shadow: inset 0 0 0 1px var(--green); transform: scale(1.025, 1.1); }
+  .btn:hover { color: var(--white); }
+  .btn:hover::before { background: var(--green); box-shadow: inset 0 0 0 1px var(--green); transform: scale(1.025, 1.1); }
 }
-.btn:not([aria-disabled='true']):active::before { transform: scale(1.01, 1.04); }
-/* inactive (the contact form until the fields with * are filled, 3 Dec): grey like the arrows that cannot be pressed */
-.btn[aria-disabled='true'] { color: var(--muted); cursor: default; }
-.btn[aria-disabled='true']::before { box-shadow: inset 0 0 0 1px var(--muted); }
+.btn:active::before { transform: scale(1.01, 1.04); }
 .btn:focus-visible { outline: none; }
 .btn:focus-visible::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 0 2px var(--white), 0 0 0 4px var(--green); }
 
@@ -492,14 +489,20 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
    20 from 9 Dec, 12:49 to 23:47 UTC). Where the iPad and phone stack the home page's services, the line is a separator
    below each (below). */
 .card { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
-.card > .line { margin-bottom: -10px; }
+.card > .line { margin-bottom: calc(-10px - var(--line-w)); }
 .card__body { display: flex; flex-direction: column; gap: 30px; }
 @media (min-width: 1100px) {
   .cards--six { row-gap: 64px; } /* the frames are 4 px taller than the cards with a button */
 }
 .card__media { aspect-ratio: 397 / 281; }
 .card__text { font-size: 18px; line-height: 1.5; font-weight: 300; } /* light since 3 Dec */
-.card__list { font-size: 18px; line-height: 1.5; font-weight: 300; padding-left: 27px; list-style: disc; }
+.card__list { font-size: 18px; line-height: 1.5; font-weight: 300; padding-left: 27px; }
+/* bullets: the font's own dot, centred in the indent, as Figma draws its lists (Expertise; the browser's disc was
+   larger and further left). The lists say role="list", so they stay lists for screen readers without a marker. */
+:is(.card__list, .news-prose ul, .legal__text ul) > li { position: relative; }
+:is(.card__list, .news-prose ul, .legal__text ul) > li::before {
+  content: '•'; content: '•' / ''; position: absolute; right: 100%; width: var(--bullet-w, 27px); text-align: center;
+}
 .card__cta { align-self: flex-start; }
 
 /* painting with the Figma caption ("Title, Painter, Year"); on hover (Figma "Photo Hoover") a 60 px shade along the
@@ -614,13 +617,13 @@ main > .clients:last-child { padding-bottom: 120px; }
    evening, on phones too: the title, the text and the format row, 40 px apart (the row 20 px below the title before);
    30 px from the top and bottom edges, 20 px from the sides (the line included). The row: format | hours, 5 px apart
    (10 before), all 12/18 semibold (14/21 before) and trimmed like a text. Desktop: a grid of three columns, rows 60 px
-   apart; the cards of a row are as tall as the tallest (in the file each card is as tall as its text, which leaves the
-   frames of a row uneven), the room this leaves above the row, so the rows line up; phones: 40 px apart. */
+   apart (the file's grid); each card as tall as its own text, at the top of its row, as in the file (12 Dec; until
+   then the cards of a row were as tall as the tallest); phones: 40 px apart. */
 .course {
   display: flex; flex-direction: column; gap: 40px; align-items: stretch; scroll-margin-top: 24px;
   padding: 30.6px 20.6px; background: var(--white); box-shadow: inset 0 0 0 var(--line-w) var(--line-c);
 }
-.course .card__text { flex-grow: 1; }
+@media (min-width: 640px) { .courses .cards { align-items: start; } }
 .course__meta { display: flex; align-items: center; gap: 5px; font-size: 12px; line-height: 18px; font-weight: 600; }
 .course__meta i { font-style: normal; }
 .course:target .h4 { color: var(--green); }
@@ -641,8 +644,8 @@ main > .clients:last-child { padding-bottom: 120px; }
 .courses.is-list .cards { display: block; border-top: var(--hair); }
 .courses.is-list .course {
   display: grid; grid-template-columns: minmax(0, 1fr) 77px 76px 77px; column-gap: 30px; align-items: center;
-  padding: 20px 0; background: none; box-shadow: none; border-bottom: var(--hair);
-}
+  padding: calc(20px - var(--line-w)) 0 20px; background: none; box-shadow: none; border-bottom: var(--hair);
+} /* 20 px from the top of the line above, as in the file, where the lines take no room: rows 58 px apart */
 .courses.is-list .course__meta { display: contents; }
 .courses.is-list :is(.course__meta i, .card__text) { display: none; }
 .courses.is-list .course .h4 { font-size: 20px; line-height: 1.4; }
@@ -655,12 +658,18 @@ main > .clients:last-child { padding-bottom: 120px; }
 @media (hover: hover) and (pointer: fine) { .courses.is-list .card-link:hover .h4 { color: var(--green); } }
 
 /* ------------------------------------------------------------------ chips (Figma "Small Button", 12 Dec) */
-/* The filters of the news page and the curriculum (filters.ts; proposals 4.1.2 and 5.1.5, 10 Dec) and the choices of
-   the contact form (5.4.3): white pills 40 px high with the buttons' green line, 20 px to the sides, 10 px apart, the
-   name 12/18 in green (the form's 16/24) and, on the curriculum, its number of topics 5 px after it (12/18 light). The
-   chosen one green with white text, as a button pointed at (the file shows none chosen); pointed at, the others' line
-   turns fully green. On every screen the chips go on to a new row where the line ends ("Phone Filter Lehrplan"). */
+/* The filters of the news page and the curriculum (filters.ts; proposals 4.1.2 and 5.1.5, 10 Dec): white pills 40 px
+   high with the buttons' green line, 20 px to the sides, 10 px apart, the name 12/18 in green and, on the curriculum,
+   its number of topics 5 px after it (12/18 light). None chosen at first, as in the file ("Alle" chosen until 12 Dec);
+   the chosen one green with white text, as a button pointed at; pointed at, the others' line turns fully green. Larger
+   screens: one row that goes on to a new one where the line ends. Phones: two on a row, rows 10 px apart, as the file
+   ("Phone Filter Lehrplan", the news page's too; its later rows have 15 and 16 px between the chips, 10 used). */
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chips__row { display: contents; }
+@media (max-width: 639px) {
+  .chips { flex-direction: column; align-items: flex-start; }
+  .chips__row { display: flex; flex-wrap: wrap; gap: 10px; }
+}
 .chip {
   position: relative; display: inline-flex; align-items: baseline; gap: 5px; min-height: 40px; border-radius: 100px;
   padding: calc(11px + var(--trim-up, 0em)) 20px calc(11px - var(--trim-up, 0em));
@@ -669,12 +678,9 @@ main > .clients:last-child { padding-bottom: 120px; }
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease); -webkit-tap-highlight-color: transparent;
 }
 .chip small { font-size: inherit; font-weight: 300; }
-/* the form's choices: the box (radio or tick box) is the whole pill, unseen */
-.chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: inherit; opacity: 0; appearance: none; cursor: pointer; }
-.chip:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 3px; }
-.chip:is([aria-pressed='true'], :has(input:checked)) { background: var(--green); color: var(--white); box-shadow: inset 0 0 0 1px var(--green); }
+.chip[aria-pressed='true'] { background: var(--green); color: var(--white); box-shadow: inset 0 0 0 1px var(--green); }
 @media (hover: hover) {
-  .chip:not([aria-pressed='true'], :has(input:checked)):hover { box-shadow: inset 0 0 0 1px var(--green); }
+  .chip:not([aria-pressed='true']):hover { box-shadow: inset 0 0 0 1px var(--green); }
 }
 .news-list__chips { margin-bottom: 40px; }
 @media (max-width: 639px) {
@@ -708,7 +714,7 @@ main > .clients:last-child { padding-bottom: 120px; }
   background: var(--white); box-shadow: inset 0 0 0 var(--line-w) var(--line-c);
 }
 .event__label { padding-inline: 20.6px; }
-.event__body { display: flex; flex-direction: column; gap: 30px; margin-top: 20px; padding: 30px 20.6px 0; border-top: var(--hair); }
+.event__body { display: flex; flex-direction: column; gap: 30px; margin-top: 20px; padding: calc(30px - var(--line-w)) 20.6px 0; border-top: var(--hair); } /* 30 px from the line's top: Figma's line takes no room */
 
 /* ------------------------------------------------------------------ team (Figma "Team" / "Team Member") */
 .team { display: flow-root; padding-inline: clamp(24px, 3.264vw, 47px); } /* flow-root: the filter's pull-up stays inside */
@@ -771,9 +777,11 @@ main > .clients:last-child { padding-bottom: 120px; }
 }
 
 /* ------------------------------------------------------------------ offices (Figma "Kontakt") + footer */
-.offices { background: var(--grey); border-top: var(--hair); padding-top: 30px; padding-bottom: 30px; }
 /* the office names 18/27, the lines 16/24 light, the band as high as its content (desktop and iPad since 3 Dec,
-   afternoon; phones too since 4 Dec, 20:25 UTC) */
+   afternoon; phones too since 4 Dec, 20:25 UTC). The top line is drawn over the band and takes no space, as Figma's
+   line: the names' capitals 30 px below it. */
+.offices { position: relative; background: var(--grey); padding-top: 30px; padding-bottom: 30px; }
+.offices::before { content: ''; position: absolute; inset: 0 0 auto; border-top: var(--hair); }
 .offices__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
 .office { display: flex; flex-direction: column; gap: 30px; }
 .office .h4 { font-size: 18px; line-height: 1.5; }
@@ -817,11 +825,12 @@ main > .clients:last-child { padding-bottom: 120px; }
 .legal__text > * + * { margin-top: 1lh; }
 .legal__text > :first-child { margin-top: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)); }
 .legal__text > :last-child { margin-bottom: calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
-.legal__text ul { list-style: disc; padding-left: 20px; }
+.legal__text ul { padding-left: 20px; --bullet-w: 20px; }
 .legal__text ol { list-style: decimal; padding-left: 20px; }
 .legal__text strong { font-weight: 600; }
 .legal__text a { text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s var(--ease); }
 .legal__text .legal__contact a { text-decoration: none; } /* whole lines, as in the offices band */
+.legal__text .legal__mail { text-decoration: underline; text-underline-offset: 3px; } /* the address only, as in the file */
 @media (hover: hover) { .legal__text a:hover { color: var(--green); } }
 .legal__note { color: var(--ink-soft); }
 .legal__uid { white-space: nowrap; }
@@ -852,7 +861,9 @@ main > .clients:last-child { padding-bottom: 120px; }
    videos below, one below the other, 40 px apart (9 Dec, 11:01 UTC; 30, phones 20 before) in a centred column of
    610 px (phones 350), in their own proportions */
 .news-post__head { display: flex; flex-direction: column; align-items: flex-start; }
-.news-post__title { font-size: 18px; line-height: 1.5; font-weight: 400; margin-top: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)); margin-bottom: 1lh; }
+/* the blank line after the title as the file sets it: the date's capitals 49.5 px below the title's (51 with a full
+   27 px line), so the head is 76 px high as there and the text below it on phones where it is */
+.news-post__title { font-size: 18px; line-height: 1.5; font-weight: 400; margin-top: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)); margin-bottom: calc(1lh - 1.5px); }
 .news-post__time { font-size: 12px; line-height: 1.5; margin-bottom: calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 /* while the visitor scrolls through the text, the minutes left in a small pill under the bar at the right (the
    cards' frame and soft shadow); it fades once the scrolling stops, and says "Gelesen" in green at the end (reading.ts) */
@@ -872,7 +883,7 @@ main > .clients:last-child { padding-bottom: 120px; }
 .news-prose > :is(ul, ol) > li:first-child { margin-top: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)); }
 .news-prose > :is(ul, ol) > li:last-child { margin-bottom: calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 .news-prose li + li { margin-top: 10px; }
-.news-prose ul { list-style: disc; padding-left: 27px; }
+.news-prose ul { padding-left: 27px; }
 .news-prose ol { list-style: decimal; padding-left: 27px; }
 .news-prose strong { font-weight: 600; }
 .news-prose a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; transition: color 0.2s var(--ease); }
@@ -1019,7 +1030,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .trio { display: flex; flex-direction: column; gap: 40px; }
   .trio .card { text-align: center; }
   .trio .card > :not(.line) { width: min(100%, 415px); margin-inline: auto; }
-  .trio .card .line { order: 1; width: auto; margin-inline: calc(30px - var(--gutter)); margin-bottom: 0; }
+  .trio .card .line { order: 1; width: auto; margin-inline: calc(30px - var(--gutter)); margin-bottom: calc(-1 * var(--line-w)); }
   .trio .card .illo { display: none; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quote { flex-basis: calc((100% - 30px) / 2); } /* two quotes side by side, 30 px apart ("iPad Testimonials", 11 Dec) */
@@ -1034,10 +1045,10 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   /* offices one below the other; footer: the links, a hairline, the copyright (Figma "iPad Kontakt", "iPad Footer") */
   .offices__grid { grid-template-columns: 1fr; gap: 80px; } /* 80 px apart (9 Dec; 60 before) */
   .footer__row { flex-direction: column-reverse; align-items: stretch; gap: 0; padding: 0; }
-  .footer__links { flex-direction: column; align-items: flex-start; padding: 30px var(--gutter); }
+  .footer__links { flex-direction: column; align-items: flex-start; padding: calc(30px - var(--line-w)) var(--gutter) 30px; } /* 30 px from the line's top */
   .footer__links a:not(.footer__linkedin) { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); } /* trimmed: 30 px between the links */
   .footer__linkedin { translate: none; } /* 30 px below the last link */
-  .footer__copy { padding: calc(30px - (1lh - 1cap) / 2 + var(--trim-up, 0em)) var(--gutter) calc(30px - (1lh - 1cap) / 2 - var(--trim-up, 0em)); border-top: var(--hair); } /* 30 px (3 Dec) */
+  .footer__copy { padding: calc(30px - (1lh - 1cap) / 2 + var(--trim-up, 0em) - var(--line-w)) var(--gutter) calc(30px - (1lh - 1cap) / 2 - var(--trim-up, 0em)); border-top: var(--hair); } /* 30 px from each line (3 Dec) */
 }
 
 /* ================================================================== phone: < 640 px (phone frames, 390 px) */
@@ -1077,7 +1088,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
 
   /* the list ("Phone Liste Lehrplan"): the title over the row of the card (format | hours), 20 px apart; the chevron
      at the right, 32 px from them */
-  .courses.is-list .course { grid-template-columns: auto auto minmax(0, 1fr) 32px; column-gap: 5px; row-gap: 20px; padding: 20px 0; }
+  .courses.is-list .course { grid-template-columns: auto auto minmax(0, 1fr) 32px; column-gap: 5px; row-gap: 20px; }
   .courses.is-list .course .h4 { grid-column: 1 / 4; }
   .courses.is-list .course__meta i { display: block; }
   .courses.is-list .course__go { grid-column: 4; grid-row: 1 / 3; justify-self: end; }
@@ -1092,11 +1103,14 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .offices__grid { display: flex; flex-direction: column; gap: 80px; } /* 80 px (9 Dec; 60 before) */
 }
 
-/* ------------------------------------------------------------------ enquiry form (Figma "Kontakt Forumular", 2 Dec) */
-/* in the text column of the introduction above it: boxes 53 px high with the field name inside (16/24 light, 18/27
-   before 11 Dec, evening; the boxes' corners rounded by 4 px since then, the tick box's too), 40 px apart (the two
-   names side by side, 30 px apart), the consent box 40 px below, the button 40 px below that (9 Dec, 11:01 UTC; 60, 30
-   and 30 px before) */
+/* ------------------------------------------------------------------ enquiry form (Figma "Kontakt", "Phone Kontakt") */
+/* in the text column of the introduction above it, 610 px wide: boxes 53 px high (the message's 150) with a 0.6 px
+   line, corners rounded by 4 px and the field name inside (16/24 light), 40 px apart (the two names side by side,
+   30 px apart; phones: one below the other), the consent box 40 px below, the button 40 px below that. Nothing else:
+   no topic to choose (proposal 5.4.3, 10–12 Dec), as the client asked for the form as designed (12 Dec). The button
+   looks as every button of the site (grey until the fields with * were filled, 3 Dec – 12 Dec) and fills green under
+   the pointer only once they are (the client, 3 Dec; form.ts sets data-ready); pressed before, it names what is
+   missing. */
 .contact-form .form { grid-column: 2; }
 .contact-form { scroll-margin-top: 40px; } /* #anfrage: the form 40 px below the bar */
 .form { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; width: 100%; max-width: 610px; } /* 610 px (2 Dec, evening) */
@@ -1110,8 +1124,8 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
 }
 .field__input::placeholder { color: var(--ink); opacity: 1; }
 /* 150 px high, its name 22 px below the top edge (11 Dec, evening); grows with the text (form.ts where field-sizing
-   is not supported) */
-textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; padding-block: 16px; resize: vertical; field-sizing: content; }
+   is not supported), with no handle to pull (none in the file) */
+textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; padding-block: 16px; resize: none; field-sizing: content; }
 .field__input:focus { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
 .has-error .field__input { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
 .field__error { font-size: 14px; line-height: 1.5; color: var(--red); }
@@ -1130,72 +1144,37 @@ textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; paddi
 .consent a { text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s var(--ease); }
 @media (hover: hover) { .consent a:hover { color: var(--green); } }
 .consent .field__error { grid-column: 2; margin-top: 8px; }
+@media (hover: hover) {
+  .form:not([data-ready]) [data-form-submit]:hover { color: var(--green); }
+  .form:not([data-ready]) [data-form-submit]:hover::before { background: var(--white); box-shadow: inset 0 0 0 1px var(--hair-green); transform: none; }
+}
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form__result { align-self: stretch; padding: 24px 0 0; border-top: var(--hair); display: flex; flex-direction: column; gap: 12px; align-items: flex-start; font-size: 18px; line-height: 1.5; }
 .form__result a { text-decoration: underline; text-underline-offset: 3px; }
 .form__result:focus { outline: none; }
-/* Topic first (proposal 5.4.3, 10 Dec): "Worum geht es?" (18/27) and its three choices as pills (16/24) 20 px below,
-   40 px above the boxes. A choice opens its part below it, unrolling (0.45 s), also without JavaScript: Expertise the
-   services as pills to tick, PRS Academy the topics (a box like the others, the site's chevron at its right; the topic's
-   format and hours below it in green, 12/18 semibold) beside a box for the number of participants. A closed part takes
-   no room; the parts reach 5 px beyond the column, so that nothing cuts off the focus rings. */
-.form__group { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
-.form__label { font-size: 18px; line-height: 1.5; }
-.form .chip { gap: 0; padding: calc(9px + var(--trim-up, 0em)) 20px calc(9px - var(--trim-up, 0em)); font-size: 16px; }
-.form__more {
-  align-self: stretch; display: grid; grid-template-rows: 0fr; margin: -40px -5px 0; visibility: hidden;
-  transition: grid-template-rows 0.45s var(--ease-out), margin 0.45s var(--ease-out), visibility 0s linear 0.45s;
-}
-.form__clip { min-height: 0; overflow: hidden; }
-.form__more .form__group { align-items: stretch; padding: 5px; }
-.form:has(input[name='about'][value='expertise']:checked) .form__more[data-about='expertise'],
-.form:has(input[name='about'][value='academy']:checked) .form__more[data-about='academy'] {
-  grid-template-rows: 1fr; margin-block: -5px; visibility: visible;
-  transition: grid-template-rows 0.45s var(--ease-out), margin 0.45s var(--ease-out);
-}
-.form__row--course { grid-template-columns: minmax(0, 1fr) 190px; }
-.field__select {
-  padding-right: 45px; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
-  background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 12 7'%3E%3Cpath d='m0 0 5 5 5-5' fill='none' stroke='%2335342f' stroke-width='1.6' stroke-linecap='square'/%3E%3C/svg%3E") no-repeat right 15px center / 12px 7px;
-}
-.form__meta { margin-top: 2px; font-size: 12px; line-height: 1.5; font-weight: 600; color: var(--green); }
-input.field__input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
-input.field__input[type='number']::-webkit-inner-spin-button, input.field__input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-
 @media (max-width: 639px) {
   .form__row { grid-template-columns: 1fr; row-gap: 40px; } /* one box below the other, 40 px apart ("Phone Kontakt", 11 Dec, evening) */
 }
 
-/* ------------------------------------------------------------------ contact: address and map (Figma "Map", 11 Dec, evening) */
-/* The top of the contact page: in the introduction's text column the head office's lines (the introduction's text
-   style) and, 30 px to their right, the map, both 290 px wide; iPads: the map 60 px below the address, phones 90 px,
-   as wide as the column (Figma "Phone Kontakt").
-   The map (OfficeMap.astro; the client, 10 Dec): the streets around the Zug office, framed by a hairline, 290 × 205
-   (phones 350 × 248: the same shape), the office a green pin (14 px, a white ring) from which a soft ring keeps
-   spreading; "In Google Maps öffnen" in a white pill 15 px from the bottom left corner (14/21, the text in ink, as small
-   text needs more contrast than the style-guide green's 3.95 : 1, README "Before launch"; the arrow green); the credit
-   for the map's data 20 px below it (12/18). Pointed at, the map zooms in 4 % around the pin (0.6 s) and the pill's
-   arrow moves on. */
+/* ------------------------------------------------------------------ contact: address and map (Figma "Kontakt", "Phone Kontakt", 12 Dec) */
+/* The top of the contact page: in the introduction's text column the head office's lines (18/27 light, on every
+   size) and, 30 px to their right, the map, both 290 px wide; iPads: the map 60 px below the address, phones 90 px,
+   as wide as the column.
+   The map (OfficeMap.astro): the file's picture box (290 × 205; phones 350 × 248, the same shape) holds a picture
+   of the streets around the Zug office with a green pin on it (the file's picture is a placeholder); no line around
+   it. The credit for the map's data 20 px below it: 12/18 regular in black, as in the file, the link not underlined.
+   Pointed at, the map zooms in 4 % around the pin (0.6 s); a click opens Google Maps. */
 .contact-head { display: grid; grid-template-columns: repeat(2, minmax(0, 290px)); gap: 30px; align-items: start; }
+.contact-head__lines { font-size: 18px; line-height: 1.5; font-weight: 300; }
 .office-map { display: flex; flex-direction: column; gap: 20px; }
 .office-map__link { position: relative; display: block; overflow: hidden; aspect-ratio: 290 / 205; background: var(--grey); }
-.office-map__link::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 var(--line-w) var(--line-c); pointer-events: none; }
 .office-map__link img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .office-map__pin { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--white), 0 2px 8px rgba(53, 52, 47, 0.3); }
-.office-map__pin::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--green); opacity: 0; }
-.motion .office-map__pin::before { animation: pin-ring 2.4s ease-out 1s infinite; }
-@keyframes pin-ring { from { opacity: 0.45; scale: 1; } to { opacity: 0; scale: 3.4; } }
-.office-map__open {
-  position: absolute; left: 15px; bottom: 15px; display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px;
-  border-radius: 100px; background: var(--white); font-size: 14px; line-height: 1.5;
-  box-shadow: inset 0 0 0 var(--line-w) var(--hair-green), 0 5px 20px rgba(53, 52, 47, 0.1);
-}
-.office-map__open svg { width: 14px; height: auto; color: var(--green); }
 .office-map__link:focus-visible { outline-offset: 3px; }
 .office-map__link:focus-visible img { scale: 1.04; }
 @media (hover: hover) and (pointer: fine) { .office-map__link:hover img { scale: 1.04; } }
-.office-map__credit { font-size: 12px; line-height: 1.5; }
-.office-map__credit a { text-decoration: underline; text-underline-offset: 2px; transition: color 0.2s var(--ease); }
+.office-map__credit { font-size: 12px; line-height: 1.5; font-weight: 400; color: #000; }
+.office-map__credit a { transition: color 0.2s var(--ease); }
 @media (hover: hover) { .office-map__credit a:hover { color: var(--green); } }
 @media (max-width: 1099px) {
   .contact-head { grid-template-columns: minmax(0, 1fr); gap: 60px; }

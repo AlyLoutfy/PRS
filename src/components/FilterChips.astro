@@ -1,0 +1,19 @@
+---
+// The topic chips of the news page and the curriculum (global.css "chips", filters.ts): "Alle" first, then one chip
+// per topic, with its number where one is given. They show once the script runs. Phones put two on a row, as the file
+// does ("Phone Filter Lehrplan"); the rows are plain wrappers that larger screens ignore.
+interface Chip { key: string; label: string; n?: number }
+interface Props { label: string; all: Omit<Chip, 'key'>; items: Chip[]; class?: string }
+const { label, all, items, class: cls } = Astro.props;
+const rows: Chip[][] = [];
+[{ key: '', ...all }, ...items].forEach((c, i) => (i % 2 ? rows[rows.length - 1].push(c) : rows.push([c])));
+---
+<div class:list={['chips', cls]} role="group" aria-label={label} data-chips hidden>
+  {rows.map((row) => (
+    <span class="chips__row">
+      {row.map((c) => (
+        <button class="chip" type="button" aria-pressed={c.key ? 'false' : undefined} data-chip={c.key}>{c.label}{c.n !== undefined && <small>{c.n}</small>}</button>
+      ))}
+    </span>
+  ))}
+</div>

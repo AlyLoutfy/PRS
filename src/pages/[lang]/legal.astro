@@ -47,7 +47,7 @@ const capital = (s: string) => s.charAt(0).toLocaleUpperCase(lang) + s.slice(1);
         <p>{headOffice.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
         <p class="legal__contact">
           {hq.phone && <><a href={telHref(hq.phone)}>{l.phone} {hq.phone}</a><br /></>}
-          <a href={`mailto:${EMAIL}`}>{l.email} {EMAIL}</a>
+          <a href={`mailto:${EMAIL}`}>{l.email} <span class="legal__mail">{EMAIL}</span></a>
         </p>
       </LegalRow>
     )}

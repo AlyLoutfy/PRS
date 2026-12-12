@@ -6,8 +6,9 @@
 //   40 px beyond the column, phones 20 px, the screen's edge), its cards equally tall; phones: the post's title and
 //   date on the left (the date alone until 12 Dec); neither page scrolls sideways;
 // - curriculum cards: white with a line, no shadow, line or button; 30 / 20 px inside; since 10 Dec, evening, the title,
-//   the text and the row 40 px apart on every size, the row at the bottom (12/18 semibold, 5 px apart, semibold
-//   separators; before: the row 20 px below the title (phones 15), 14/21, 10 px apart); one link over the card;
+//   the text and the row 40 px apart on every size (12/18 semibold, 5 px apart, semibold separators; before: the row
+//   20 px below the title (phones 15), 14/21, 10 px apart); since 12 Dec each card as tall as its own text, at the top
+//   of its row (as tall as the tallest before); one link over the card;
 // - the event card: no button, one link over it (its design of 10 Dec, evening: dec9check.cjs);
 // - team: the title and the country 20 px below the name, 12 px apart (phones too). Since 9 Dec, 23:47 UTC the
 //   LinkedIn logo (14 × 14) on the name's right, flush with the card and centred on the name's capitals, and the
@@ -99,16 +100,11 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       const { ctx, p } = await open(o, '/de/curriculum/');
       const g = await p.evaluate(() => {
         const B = window.__box, W = window.__raw;
-        // the text as tall as its lines (in the card it grows, which keeps the row at the bottom)
-        const texts = [...document.querySelectorAll('.course .card__text')];
-        texts.forEach((t) => { t.style.flexGrow = '0'; });
-        const lines = texts.map((t) => B(t));
-        texts.forEach((t) => { t.style.flexGrow = ''; });
-        return [...document.querySelectorAll('.course')].map((c, i) => {
+        return [...document.querySelectorAll('.course')].map((c) => {
           const cs = getComputedStyle(c), meta = c.querySelector('.course__meta'), mcs = getComputedStyle(meta), sep = getComputedStyle(meta.querySelector('i'));
           const link = c.querySelector(':scope > .card-link__a');
           return {
-            box: W(c), title: B(c.querySelector('.h4')), meta: B(meta), text: B(c.querySelector('.card__text')), lines: lines[i],
+            box: W(c), title: B(c.querySelector('.h4')), meta: B(meta), text: B(c.querySelector('.card__text')),
             bg: cs.backgroundColor, shadow: cs.boxShadow, size: mcs.fontSize, lh: mcs.lineHeight, weight: mcs.fontWeight, gap: mcs.columnGap, sepW: sep.fontWeight,
             spans: [...meta.querySelectorAll('span')].map((s) => getComputedStyle(s).fontWeight),
             links: c.querySelectorAll('a').length, cover: link ? JSON.stringify(W(link)) === JSON.stringify(W(c)) : false,
@@ -130,9 +126,12 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       if (desk) {
         const rows = [];
         g.forEach((c, i) => { (rows[Math.floor(i / 3)] ??= []).push(c); });
+        // as Figma "Lehrplan" (827:12065, 12 Dec): each card as tall as its own text, at the top of its row; rows 60 px
+        // apart (the file's grid) below the tallest card of the row above
         check(rows.every((r, i) => !i || near(r[0].box.top - Math.max(...rows[i - 1].map((c) => c.box.bottom)), 60, 0.6))
-          && rows.every((r) => r.every((c) => near(c.box.h, r[0].box.h, 0.5) && near(c.meta.top, r[0].meta.top, 0.5)) && near(Math.min(...r.map((c) => c.meta.top - c.lines.bottom)), 40, 0.6)),
-          'curriculum desktop: rows 60 px apart, the cards of a row as tall as the tallest, their rows on one line, 40 px below the longest text');
+          && rows.every((r) => r.every((c) => near(c.box.top, r[0].box.top, 0.5)))
+          && rows.some((r) => r.some((c) => Math.abs(c.box.h - r[0].box.h) > 10)),
+          'curriculum desktop: rows 60 px apart, each card as tall as its own text, at the top of its row');
       }
       await ctx.close();
     }

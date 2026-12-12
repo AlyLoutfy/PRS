@@ -151,19 +151,17 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
 
   // the menu of phones and iPads: dec11check.cjs ("Phone Drop-down", 11 Dec)
 
-  // contact form (desktop)
+  // contact form (desktop; since 12 Dec only the file's boxes, no topic to choose: contactcheck.cjs)
   {
     const { ctx, p } = await open(sizes[0][1], '/de/contact/');
-    // (the boxes shown: those of the choices are folded away until one is chosen)
     const r = await p.evaluate(() => {
-      const R = window.__r, B = window.__box, f = [...document.querySelectorAll('.field__input')].filter((x) => x.checkVisibility({ visibilityProperty: true })).map((x) => x.getBoundingClientRect());
+      const R = window.__r, f = [...document.querySelectorAll('.field__input')].map((x) => x.getBoundingClientRect());
       const box = document.querySelector('.consent input').getBoundingClientRect(), btn = document.querySelector('.form .btn').getBoundingClientRect();
       const rows = [...new Set(f.map((x) => x.top))].map((t) => f.find((x) => x.top === t));
-      const q = B(document.getElementById('f-about')), pill = document.querySelector('.form .chip').getBoundingClientRect();
-      return { topic: [R(pill.top + scrollY - q.bottom), R(rows[0].top - pill.bottom)], apart: rows.slice(1).map((x, i) => R(x.top - rows[i].bottom)), consent: R(box.top - rows.at(-1).bottom), btn: R(btn.top - box.bottom) };
+      return { apart: rows.slice(1).map((x, i) => R(x.top - rows[i].bottom)), consent: R(box.top - rows.at(-1).bottom), btn: R(btn.top - box.bottom) };
     });
-    check(near(r.topic[0], 20, 1) && near(r.topic[1], 40, 0.1) && r.apart.length >= 3 && r.apart.every((g) => near(g, 40, 0.1)) && near(r.consent, 40, 0.1) && near(r.btn, 40, 0.1),
-      'contact form: the topic\'s pills 20 px below its question and 40 px above the boxes; boxes 40 px apart, consent 40 px below, button 40 px below that', JSON.stringify(r));
+    check(r.apart.length === 3 && r.apart.every((g) => near(g, 40, 0.1)) && near(r.consent, 40, 0.1) && near(r.btn, 40, 0.1),
+      'contact form: boxes 40 px apart, consent 40 px below, button 40 px below that', JSON.stringify(r));
     await ctx.close();
   }
 

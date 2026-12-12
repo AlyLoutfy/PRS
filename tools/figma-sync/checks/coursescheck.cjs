@@ -1,9 +1,10 @@
 // Lehrplan: the Grid / List switch (proposal A4.4, picked 10 Dec) and the areas' chips (4.1.2, second round), as in
 // Figma "Lehrplan" since 12 Dec.
 // - with scripts, a bar above the topics: on the left the chips, a group named "Nach Bereich filtern" starting with
-//   "Alle" and the number of all topics (pressed), on the right the switch, a group named "Ansicht" of two buttons
+//   "Alle" and the number of all topics (none chosen at first since 12 Dec), on the right the switch, a group named "Ansicht" of two buttons
 //   ("Raster", "Liste"), the current one pressed (green); without scripts no bar, the cards as before;
-// - a chip shows only the topics of its area, as many as it says, and the number is announced; "Alle" shows all again;
+// - a chip shows only the topics of its area, as many as it says, and the number is announced; "Alle" or a second
+//   press on the chip shows all again;
 // - "Liste" shows one row per topic between hairlines: number and title, the facts and a caret on one line on
 //   desktops and iPads (title above the facts on phones), no card frame; pointed at, a row does not lift, its title
 //   and caret turn green and the caret moves on (6.1.6: it slips out to the right while a second one takes its place);
@@ -32,13 +33,15 @@ const url = `${base}/de/curriculum/`;
       const all = chips?.querySelector('[data-chip=""]');
       return { shown: !!el.getClientRects().length, n: document.querySelectorAll('.course').length,
         chips: chips?.getClientRects().length ? chips.getAttribute('aria-label') : null, all: all && `${all.textContent}=${all.getAttribute('aria-pressed')}`,
+        pressed: chips?.querySelectorAll('[aria-pressed="true"]').length,
         group: view.getAttribute('aria-label'), buttons: [...view.querySelectorAll('button')].map((x) => `${x.textContent.trim()}=${x.getAttribute('aria-pressed')}`).join(' '),
         colors: [...view.querySelectorAll('button')].map((x) => getComputedStyle(x).color).join(' '),
         list: document.querySelector('.courses').classList.contains('is-list') };
     });
-    check(bar.shown && bar.chips === 'Nach Bereich filtern' && bar.all === `Alle${bar.n}=true` && bar.group === 'Ansicht' && bar.buttons === 'Raster=true Liste=false'
+    // none chosen at first, as in the file (12 Dec): "Alle" is no toggle
+    check(bar.shown && bar.chips === 'Nach Bereich filtern' && bar.all === `Alle${bar.n}=null` && bar.pressed === 0 && bar.group === 'Ansicht' && bar.buttons === 'Raster=true Liste=false'
       && bar.colors === `${GREEN} ${INK}` && !bar.list,
-      `${name}: the bar shows the areas' chips ("Alle" and the number of topics) and the switch, the cards first`, JSON.stringify(bar));
+      `${name}: the bar shows the areas' chips ("Alle" and the number of topics; none chosen) and the switch, the cards first`, JSON.stringify(bar));
 
     // a chip shows the topics of its area, as many as it says, and announces their number; "Alle" shows all again
     const shown = () => p.evaluate(() => [...document.querySelectorAll('.course')].filter((x) => x.getClientRects().length).length);
@@ -49,9 +52,15 @@ const url = `${base}/de/curriculum/`;
     const one = { shown: await shown(), says, pressed: await chip.getAttribute('aria-pressed'), status: await p.textContent('[data-filter-status]') };
     await p.click('[data-chip=""]');
     await p.waitForTimeout(900);
-    const back = await shown();
-    check(one.says > 0 && one.shown === one.says && one.pressed === 'true' && one.status === (one.says === 1 ? '1 Thema' : `${one.says} Themen`) && back === bar.n,
-      `${name}: a chip shows the topics of its area and announces their number; "Alle" shows all again`, JSON.stringify({ ...one, back }));
+    const back = { shown: await shown(), pressed: await chip.getAttribute('aria-pressed') };
+    await chip.click();
+    await p.waitForTimeout(900);
+    await chip.click();
+    await p.waitForTimeout(900);
+    const again = { shown: await shown(), pressed: await chip.getAttribute('aria-pressed') };
+    check(one.says > 0 && one.shown === one.says && one.pressed === 'true' && one.status === (one.says === 1 ? '1 Thema' : `${one.says} Themen`)
+      && back.shown === bar.n && back.pressed === 'false' && again.shown === bar.n && again.pressed === 'false',
+      `${name}: a chip shows the topics of its area and announces their number; "Alle" or a second press shows all again`, JSON.stringify({ ...one, back, again }));
 
     await p.click('[data-view="list"]');
     await p.waitForTimeout(200);

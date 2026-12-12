@@ -10,7 +10,8 @@
 // the topic chips (proposal 5.1.5, 10 Dec) 120/100 px below that (without the card 180/160 px below the text), the cards
 // 40 px below them; 120/90 px above the offices band (11 Dec, evening).
 // A post (12 Dec): on the left of the text, as an introduction's label, the title (18/27 regular) 120/100 px below the
-// bar and level with the text, a blank line below it the date ("08 Juni 2026", 12/18 semibold) and the reading time
+// bar and level with the text, a blank line below it (25.5 px, as the file sets it: the date's capitals 49.5 px below
+// the title's) the date ("08 Juni 2026", 12/18 semibold) and the reading time
 // ("1 Min Lesezeit", 12/18 regular); phones: the text 40 px below the reading time; photos 610/350 px centred 40 px apart
 // (150/140 px below the text), the row of other posts 180/120 px below them in the content column, the 50 px arrows 40 px below it (its
 // tallest card), 15 px apart, 120/90 px above the offices band; the arrows move the row by one card and the space
@@ -136,7 +137,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     check(g.title.font === '18px/27px 400 start' && g.date.font === '12px/18px 600 start' && g.time.font === '12px/18px 400 start'
       && /^\d{2} \S+ \d{4}$/.test(g.date.text) && /^\d+ Min Lesezeit$/.test(g.time.text),
       `${w}: the title 18/27 regular, the date ("08 Juni 2026") 12/18 semibold, the reading time ("1 Min Lesezeit") 12/18 regular`, `${g.title.font} | ${g.date.font} ${g.date.text} | ${g.time.font} ${g.time.text}`);
-    check(near(g.title.t - g.main.t, phone ? 100 : 120, 1) && near(g.title.l, side, 1) && near(g.date.t - g.title.b, 27) && near(g.time.t, g.date.b) && [g.date, g.time].every((x) => near(x.l, g.title.l)),
+    check(near(g.title.t - g.main.t, phone ? 100 : 120, 1) && near(g.title.l, side, 1) && near(g.date.t - g.title.b, 25.5) && near(g.time.t, g.date.b) && [g.date, g.time].every((x) => near(x.l, g.title.l)),
       `${w}: the title ${phone ? 100 : 120} px below the bar at the column's left, a blank line below it the date and the reading time`,
       `${(g.title.t - g.main.t).toFixed(1)} @${g.title.l} / ${(g.date.t - g.title.b).toFixed(1)} / ${(g.time.t - g.date.b).toFixed(1)}`);
     if (phone) check(near(g.paras[0].t - g.time.b, 40), `${w}: the text 40 px below the reading time`, (g.paras[0].t - g.time.b).toFixed(1));

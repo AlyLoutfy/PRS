@@ -3,6 +3,30 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Review of 12 Dec: every page 1:1 with its Figma frames**
+- Contact (the client: "keep it 1:1 how I designed it"; Figma "Kontakt", "Phone Kontakt"): the form as in the file,
+  first and last name, e-mail *, company, message *, the consent box and *Nachricht senden*; the topic choice with
+  its services, curriculum topics and participants is gone (an "anfragen" button still fills in the subject). The
+  address 18/27 light; the map in the file's picture box without its frame, the *In Google Maps öffnen* pill and the
+  spreading ring; the credit 12/18 in black, not underlined; the message box without a handle.
+- Send button (the client, 3 Dec): it looks like every other button and fills green under the pointer only once the
+  fields with * and the consent box are filled (grey until then before).
+- Lines take no room, as in Figma: what follows a hairline starts at its top (cards, the event card's text, the
+  offices band, the phone footer, the curriculum list, whose rows are now 58 px apart).
+- Curriculum cards are as high as their own text, at the top of their row (as high as the row's tallest before).
+- Chips (news, curriculum): none chosen at first, as in the file; a second press on the chosen one shows all again.
+  Phones: two on a row, 10 px apart (`FilterChips.astro`).
+- Lists: the font's own dot, centred in the indent, as the file draws it (the browser's larger disc before):
+  Expertise, news posts, legal page.
+- News post: the blank line under the title as in the file, so the head is 76 px high and the text starts where it
+  does there (2.7 px lower on phones before).
+- Legal page: only the e-mail address underlined.
+- Checks: `dec4check.cjs` and `newscheck.cjs` expect the file's values (offices band, post head), the others the new
+  form and chips; new `checks/audit.cjs` with `figaudit.py` compares each page with its frame text by text.
+- Kept on purpose (README, *Where the design was open or inconsistent*): hyphenation makes some texts a line shorter
+  than in the file; curriculum rows 60 px apart as the file's grid (its cards are drawn shorter than their text);
+  Figma rounds text boxes to whole pixels (up to about 2 px over a block of several texts).
+
 **Revision of 12 Dec (Figma 10:45–12:48 UTC): news page and posts, chips, curriculum bar, credits**
 - News page (Figma "Aktuelles", "Phone Aktuelles"): the introduction's text in place of the red placeholder (Studio:
   News page), then the upcoming event's card as on the home page (while it is on), 120 px above the topic chips

@@ -71,7 +71,7 @@ export function renderPortableText(blocks: Block[], options: RenderOptions = {})
     const content = inline(b, lang?.key);
     if (tag) {
       if (!list) {
-        html += `<${tag}>`;
+        html += tag === 'ul' ? '<ul role="list">' : `<${tag}>`; // the bullet is drawn (global.css): still a list to screen readers
         list = tag;
       }
       html += `<li${attr}>${content}</li>`;

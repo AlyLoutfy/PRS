@@ -1,9 +1,9 @@
 ---
-// Kontakt — Figma 03_Web Design / "Kontakt" and "Phone Kontakt" (11 Dec, evening; Figma "Map"): the label "Kontakt",
-// the head office's address, phone and e-mail address (Studio: "Offices") and beside them the map of the Zug office,
-// which opens Google Maps (the client, 10 Dec; the file's map is a placeholder for it); iPads and phones: the map below
-// the address. Then the enquiry form in the text column (#anfrage; every "anfragen" button of the site leads to it
-// with the subject filled in), then the offices band and the footer as on every page.
+// Kontakt — Figma 03_Web Design / "Kontakt" and "Phone Kontakt" (12 Dec; the client asked for the page exactly as
+// designed): the label "Kontakt", the head office's address, phone and e-mail address (18/27 light; Studio: "Offices")
+// and beside them the map of the Zug office in the file's picture box, which opens Google Maps (the client, 10 Dec);
+// iPads and phones: the map below the address. Then the enquiry form in the text column (#anfrage; every "anfragen"
+// button of the site leads to it with the subject filled in), then the offices band and the footer as on every page.
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
@@ -24,7 +24,7 @@ const head = offices[0];
   {/* 120 px above, 100 below (phones 100 and 100: the map 90 px below the address) */}
   <Intro label={c.form.label} labelTag="h1" space={{ d: [120, 100], p: [100, 100] }}>
     <div class="contact-head">
-      {head && <OfficeLines office={head} lang={lang} email class="intro__text contact-head__lines" />}
+      {head && <OfficeLines office={head} lang={lang} email class="contact-head__lines" />}
       <OfficeMap lang={lang} />
     </div>
   </Intro>

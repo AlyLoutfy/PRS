@@ -3,9 +3,9 @@
 // has it. The Workshop / Seminar pictures are still placeholders in the design (grey boxes here). The design
 // repeats one quote three times as a placeholder; the three client quotes of the home page are shown instead.
 // Since 3 Dec: "Lehrplan ansehen" moved from the page intro to "Unser Lehrplan", which has a text of its own (a red
-// placeholder in the design: the intro text again). Below it the 19 topics, numbered, each under a hairline (Figma
-// "Lehrplan", 9 Dec, 23:47 UTC): two columns of 290 px in the text column (10 and 9 topics), one column on phones
-// ("Phone Lehrplan").
+// placeholder until 12 Dec; the questions the curriculum answers since, Studio: Academy › Curriculum). Below it the
+// 19 topics, numbered, each under a hairline (Figma "Lehrplan", 9 Dec, 23:47 UTC): two columns of 290 px in the text
+// column (10 and 9 topics), one column on phones ("Phone Lehrplan").
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Button from '../../components/Button.astro';
@@ -50,7 +50,7 @@ const columns = [topics.slice(0, half), topics.slice(half)];
   </section>
 
   <Intro label={a.curriculum.title} space={{ d: [180, 90], p: [100, 80] }}>
-    {a.curriculum.text && <p class="intro__text is-red">{a.curriculum.text}</p>}
+    {a.curriculum.text && <p class="intro__text">{a.curriculum.text}</p>}
     <Button href={href(lang, 'curriculum')} label={c.buttons.curriculum} />
   </Intro>
   <section class="topics sp gutter" style={spaceStyle({ d: [0, 150], p: [0, 100] })} aria-label={a.curriculum.title}>

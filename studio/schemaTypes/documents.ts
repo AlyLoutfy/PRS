@@ -38,10 +38,24 @@ const textPhoto = (name: string, title: string, group?: string) =>
 const page = (name: string, title: string, group?: string) =>
   ls(name, title, {description: 'Shown in the browser tab and in search results.', group})
 
+/** a name's link on the legal page (optional): a web address */
+const creditLink = (name: string, title: string) =>
+  defineField({
+    name,
+    title,
+    type: 'url',
+    fieldset: 'credits',
+    description: 'Where the name leads, e.g. a website or an Instagram page (https://…). Optional.',
+    validation: (r) => r.uri({scheme: ['https', 'http']}),
+  })
+
 export const settings = defineType({
   name: 'settings',
   title: 'General settings',
   type: 'document',
+  fieldsets: [
+    {name: 'credits', title: 'Credits on the legal page', options: {collapsible: true, collapsed: false}},
+  ],
   fields: [
     lt('metaDescription', 'Description for search engines', {
       description: 'Shown in search results and when a link is shared, for pages without a description of their own.',
@@ -57,13 +71,29 @@ export const settings = defineType({
     defineField({name: 'linkedin', title: 'PRS LinkedIn page', type: 'url', validation: (r) => r.required()}),
     defineField({
       name: 'photoCredit',
-      title: 'Photography (image credits)',
+      title: 'Photography',
       type: 'string',
-      description: 'Who took the photos; the first line of the photo credit on the imprint page.',
+      fieldset: 'credits',
+      description: 'Who took the photos; the first line of the row “Fotografie”. Empty: no row.',
     }),
+    creditLink('photoCreditUrl', 'Photography: link'),
     ls('photoSubject', 'Photography: what the photos show', {
       required: false,
-      description: 'The second line of the photo credit, e.g. “Alpenfotografien aus dem Wallis, Schweiz.”',
+      fieldset: 'credits',
+      description: 'The second line, e.g. “Alpenfotografien aus dem Wallis, Schweiz.”',
+    }),
+    defineField({
+      name: 'designCredit',
+      title: 'Design',
+      type: 'string',
+      fieldset: 'credits',
+      description: 'Who designed the website, e.g. “G&SH”; the first line of the row “Design”. Empty: no row.',
+    }),
+    creditLink('designCreditUrl', 'Design: link'),
+    ls('designSubject', 'Design: what they did', {
+      required: false,
+      fieldset: 'credits',
+      description: 'The second line, e.g. “Webdesign und visuelle Identität”.',
     }),
     defineField({
       name: 'buttons',

@@ -3,6 +3,35 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Revision of 12 Dec (Figma 10:45–12:48 UTC): news page and posts, chips, curriculum bar, credits**
+- News page (Figma "Aktuelles", "Phone Aktuelles"): the introduction's text in place of the red placeholder (Studio:
+  News page), then the upcoming event's card as on the home page (while it is on), 120 px above the topic chips
+  (phones 100); the chips without the number of posts.
+- News posts (Figma "Aktuelles Bericht" and its phone frame): the big centred title is gone. On the left of the text,
+  as a page introduction's label, the title (18/27), a blank line, the date as the cards show it (*08 Juni 2026*) and
+  the reading time (*1 Min Lesezeit*, without a period, as in the file), 120 px below the bar (phones 100, the text
+  40 px below the reading time); the pictures 150 px below the text (phones 140).
+- Chips (Figma "Small Button"): 40 px high, 12/18, green on white with a green hairline, the chosen one green; on
+  every screen they go on to a new row where the line ends (phones scrolled them sideways before). The contact
+  form's choices take the same look.
+- Curriculum (Figma "Lehrplan", "Phone Lehrplan", "Phone Liste Lehrplan"): the chips on the left of the bar, *Raster*
+  and *Liste* (16/24, the chosen one green; *Kacheln* before) on the right, level with their first row; phones: the
+  switch 40 px below the chips. The list: the facts in columns from 1055 px, a caret instead of the arrow (green when
+  pointed at); phones: the title above the facts and their separators, the caret on the right.
+- PRS Academy: the curriculum's text (a red placeholder before; Studio: PRS Academy › Curriculum); the topics'
+  numbers 12/18, centred on their titles.
+- Legal page: the photographer's name links to their page, and a new *Design* row credits G&SH for the web design and
+  visual identity, linked as in the file (Studio: General settings › Credits).
+- Team: the filter's bar 40 px above the portraits (30 before), so the portraits sit 10 px lower, as in the file.
+- New English and Spanish texts (news introduction, curriculum, design credit) are translated from the file's German,
+  to be checked by PRS.
+- Kept on purpose: the file's event card is 18.5 px taller because its placeholder event has longer texts (the card
+  grows with the event); on phones a post's text starts 2.7 px lower than in the file, which measures the 12/18
+  reading time with the 18/27 title's trim (the site keeps the real baseline); the chips are about 1.6 px narrower
+  (text rendering), and *Alle* is shown chosen (the file shows none); the curriculum's introduction takes five lines
+  on phones (six in the file) because the site hyphenates long words; the event banner component only grew on the
+  canvas (313 → 331 px), its contents are unchanged.
+
 **Revision of 11 Dec, evening (Figma 17:19–21:44 UTC): legal page, contact page, partners, Academy quotes**
 - Legal page (new Figma "Impressum, Datenschutz, Bildnachweis" and its phone frame): three sections, each a centred
   title (55 px, 180 px above its first row; iPads and phones 26 px, 140) over rows of a label (18/27) and its text

@@ -1,12 +1,14 @@
 ---
-// News (Aktuelles) — Figma "Aktuelles" and "Phone Aktuelles" (9 Dec, 19:08 UTC): the page introduction (Sanity:
-// "News page"; the text red) and the posts (Sanity: "News"), newest first, as white cards in the content column (95 px
-// from the sides at 1440, phones 20 px), 90 px (phones 100 px) above the offices band: three per row, two on iPads,
-// one on phones. The posts are the same in every language. Above them, once the page's script runs (filters.ts),
-// chips with the posts' topics (proposal 5.1.5, 10 Dec; Studio: News post › Topic), each with its number of posts.
+// News (Aktuelles) — Figma "Aktuelles" and "Phone Aktuelles" (12 Dec): the page introduction (Sanity: "News page"),
+// the upcoming event's card (as on the home page; none when it is off or over), 120 px (phones 100) above the posts
+// (Sanity: "News"), newest first, as white cards in the content column (95 px from the sides at 1440, phones 20 px):
+// three per row, two on iPads, one on phones. The posts are the same in every language. Above them, 40 px from them,
+// once the page's script runs (filters.ts): chips with the posts' topics (Figma "Small Button"; proposal 5.1.5, 10 Dec;
+// Studio: News post › Topic).
 import Base from '../../../layouts/Base.astro';
 import Intro from '../../../components/Intro.astro';
 import NewsCard from '../../../components/NewsCard.astro';
+import EventCard from '../../../components/EventCard.astro';
 import { spaceStyle } from '../../../lib/space';
 import { getContent, staticLangPaths, type Locale } from '../../../i18n';
 import { news, posts } from '../../../data/news';
@@ -19,21 +21,22 @@ const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 const p = news.page[lang];
 // the topics that have posts, in their order; the chips only when there are two or more
-const topics = NEWS_TOPICS.map((t) => ({ key: t, label: c.news.topics[t], n: posts.filter((x) => x.topic === t).length })).filter((t) => t.n > 0);
+const topics = NEWS_TOPICS.filter((t) => posts.some((x) => x.topic === t)).map((t) => ({ key: t, label: c.news.topics[t] }));
 const [one, many] = c.news.count;
 ---
 <Base lang={lang} page="news" title={p.title} description={p.intro.text}>
   <Intro label={p.intro.label} labelTag="h1">
-    <p class="intro__text is-red">{p.intro.text}</p>
+    <p class="intro__text">{p.intro.text}</p>
   </Intro>
+  <EventCard lang={lang} space={{ d: [0, 120], p: [0, 100] }} />
 
   {posts.length ? (
     <div class="news-list" data-filter>
       {topics.length > 1 && (
         <div class="chips news-list__chips gutter" role="group" aria-label={c.news.topics.label} data-chips hidden>
-          <button class="chip" type="button" aria-pressed="true" data-chip="">{c.news.topics.all}<small>{posts.length}</small></button>
+          <button class="chip" type="button" aria-pressed="true" data-chip="">{c.news.topics.all}</button>
           {topics.map((t) => (
-            <button class="chip" type="button" aria-pressed="false" data-chip={t.key}>{t.label}<small>{t.n}</small></button>
+            <button class="chip" type="button" aria-pressed="false" data-chip={t.key}>{t.label}</button>
           ))}
         </div>
       )}

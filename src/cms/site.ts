@@ -39,6 +39,8 @@ export interface PhotoImg { landscape: Img; portrait: Img; phone: Img }
 export interface Painting { img: Img; title: string; artist: string; year: string; credit: string; caption: string }
 /** a row of the legal page: a label on the left, its text (HTML) on the right */
 export interface LegalRow { label: string; html: string }
+/** a credit on the legal page: who (linked to their page when given) and, below, what they did */
+export interface Credit { name: string; href?: string; note?: string }
 
 export interface Copy {
   meta: { description: string };
@@ -101,10 +103,11 @@ export interface Copy {
   contact: { title: string };
   form: { label: string };
   /** the imprint and the privacy policy as rows for the page (none while not written) and as plain text for the
-   *  search; the photo credit's lines; every painting on the site (the headings are the interface's: src/i18n) */
+   *  search; the photographer and the website's designers (none while not entered); every painting on the site (the
+   *  headings are the interface's: src/i18n) */
   legal: {
     title: string; imprintRows: LegalRow[]; privacyRows: LegalRow[]; imprintText: string; privacyText: string;
-    photo: string[]; artworks: Painting[];
+    photo?: Credit; design?: Credit; artworks: Painting[];
   };
 }
 
@@ -311,6 +314,12 @@ async function painting(p: Doc | undefined, assets: Map<string, Asset>, where: s
   return { de: one('de'), en: one('en'), es: one('es') };
 }
 
+/** a credit of the legal page (General settings › Credits): none without a name; a link only of a safe kind */
+function credit(name: unknown, url: unknown, note: string | undefined): Credit | undefined {
+  const who = typeof name === 'string' ? name.trim() : '';
+  return who ? { name: who, href: safeHref(typeof url === 'string' ? url : undefined), note: note || undefined } : undefined;
+}
+
 /* ------------------------------------------------------------------------------------------------ build */
 async function build(): Promise<Site> {
   const list = await query<Doc[]>('*[_id in $ids]', { ids: DOCUMENTS });
@@ -453,7 +462,8 @@ async function build(): Promise<Site> {
         privacyRows: privacy?.length ? portableTextToRows(privacy) : [],
         imprintText: imprint?.length ? portableTextToPlain(imprint) : '',
         privacyText: privacy?.length ? portableTextToPlain(privacy) : '',
-        photo: [d.settings.photoCredit, L(d.settings.photoSubject)].filter(Boolean),
+        photo: credit(d.settings.photoCredit, d.settings.photoCreditUrl, L(d.settings.photoSubject)),
+        design: credit(d.settings.designCredit, d.settings.designCreditUrl, L(d.settings.designSubject)),
         artworks: artworks.map((p) => p[lang]),
       },
     };

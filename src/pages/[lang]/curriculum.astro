@@ -3,8 +3,8 @@
 // card opens the enquiry about its topic (its "Anfrage" button until 9 Dec, 19:08 UTC; the link is named after it).
 // Above them, once the page's script runs (filters.ts): chips with the areas of the topics (proposal 4.1.2, 10 Dec;
 // Studio: Curriculum › Topics, each topic's Area), each with its number of topics, and on the right the switch between
-// the cards and a list of all of them on one screen (A4.4): the same cards in rows of title, format, hours and an arrow
-// (global.css "curriculum list").
+// the cards and a list of all of them on one screen (A4.4): the same cards in rows of title, format, hours and a
+// chevron (global.css "curriculum list"). Both as in the file since 12 Dec ("Lehrplan", "Phone Lehrplan").
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Button from '../../components/Button.astro';
@@ -52,7 +52,7 @@ const [one, many] = c.ui.view.count;
           <h2 class="h4">{course.title[lang]}</h2>
           <p class="card__text">{course.text[lang]}</p>
           <p class="course__meta"><span>{c.ui.format[course.format]}</span><i aria-hidden="true">|</i><span>{course.hours} {c.ui.format.hours}</span></p>
-          <span class="course__go move-on"><Icon name="arrow-right" /><Icon name="arrow-right" /></span>
+          <span class="course__go move-on"><Icon name="caret-right" /><Icon name="caret-right" /></span>
           <a class="card-link__a" href={enquiry(lang, course.title[lang], 'academy')} aria-label={`${c.buttons.course}: ${course.title[lang]}`}></a>
         </article>
       ))}

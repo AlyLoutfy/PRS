@@ -1,7 +1,8 @@
 // Team filter: positions against Figma (8 Dec, 22:29 UTC: "Filter" 137/88 px below the introduction's text, phones
-// 140 px since 9 Dec, 12:49 UTC; the bar 44/52 px above the portraits, which are where they are without it; open: one
-// row of 19 px boxes, 78/73 px apart,
-// the icon 10 px right of the box, the row 30/20 px below the bar's text and 30/40 px above the portraits),
+// 140 px since 9 Dec, 12:49 UTC; the bar 54/52 px above the portraits (44/52 until 12 Dec), which are where they are
+// without it; open: one row of 19 px boxes, 78/73 px apart,
+// the icon 10 px right of the box, the row 30/20 px below the bar's text and 40 px above the portraits (desktop 30
+// until 12 Dec)),
 // the three orders, re-shuffle, keyboard. usage: node filtercheck.cjs <base> [screenshot dir]
 const { chromium } = require('playwright');
 const base = process.argv[2], out = process.argv[3];
@@ -37,7 +38,7 @@ const AZ = ['Lucas Arceo Adaui', 'José Borrego', 'Moja Buholzer', 'Oscar Cerdá
     const top = a.sec + a.secPad;
     check(!a.hidden && a.color === 'rgb(94, 138, 104)' && a.font === '16px 400', `${w}: filter shown, "Filter" 16 px regular, green`, `${a.color} ${a.font}`);
     check(Math.abs(a.below - (phone ? 140 : 137)) < 1 && Math.abs(a.tgH - (phone ? 12 : 14)) < 0.6, `${w}: "Filter" ${phone ? 140 : 137} px below the introduction's text, the bar ${phone ? 12 : 14} px high`, `${a.below.toFixed(1)}, h ${a.tgH}`);
-    check(Math.abs(a.gridTop - a.tgTop - (phone ? 52 : 44)) < 0.6 && Math.abs(a.gridTop - top) < 0.6, `${w}: portraits ${phone ? 52 : 44} px below the bar's top, at the top of the section (Figma)`, `${(a.gridTop - a.tgTop).toFixed(1)} / ${(a.gridTop - top).toFixed(1)}`);
+    check(Math.abs(a.gridTop - a.tgTop - (phone ? 52 : 54)) < 0.6 && Math.abs(a.gridTop - top) < 0.6, `${w}: portraits ${phone ? 52 : 54} px below the bar's top, at the top of the section (Figma)`, `${(a.gridTop - a.tgTop).toFixed(1)} / ${(a.gridTop - top).toFixed(1)}`);
     const closedGrid = a.gridTop + (await p.evaluate(() => scrollY));
     check(Math.abs(a.tgLeft - a.gridLeft) < 0.6, `${w}: "Filter" on the portraits' left edge`, `${a.tgLeft} / ${a.gridLeft}`);
     await p.click('.team-filter__toggle');
@@ -48,7 +49,7 @@ const AZ = ['Lucas Arceo Adaui', 'José Borrego', 'Moja Buholzer', 'Oscar Cerdá
     check(Math.abs(a.inputs[0][1] - (a.tgTop + a.tgH) - (phone ? 20 : 30)) < 0.6, `${w}: the row ${phone ? 20 : 30} px below the bar's text`, (a.inputs[0][1] - (a.tgTop + a.tgH)).toFixed(1));
     check(Math.abs(pitch - (phone ? 73 : 78)) < 0.6 && a.inputs.every((x) => x[2] === 19 && x[3] === 19 && Math.abs(x[1] - a.inputs[0][1]) < 0.1) && a.inputs[0][0] === Math.round(a.tgLeft), `${w}: boxes 19 px in one row, ${phone ? 25 : 30} px between the choices`, `pitch ${pitch}`);
     check(a.icons.every((ic, i) => ic[0] - a.inputs[i][0] === 29 && Math.abs(ic[1] - a.inputs[i][1]) < 0.6), `${w}: icons 10 px right of the boxes`, JSON.stringify(a.icons[0]));
-    check(Math.abs(a.gridTop - a.tgTop - (phone ? 91 : 93)) < 1, `${w}: portraits pushed down by the row (${phone ? 40 : 30} px below it)`, (a.gridTop - a.tgTop).toFixed(1));
+    check(Math.abs(a.gridTop - a.tgTop - (phone ? 91 : 103)) < 1, `${w}: portraits pushed down by the row (40 px below it)`, (a.gridTop - a.tgTop).toFixed(1));
     if (out && w === 1440) await p.screenshot({ path: `${out}/open-1440.png`, clip: { x: 0, y: Math.max(0, a.tgTop - 80), width: 1440, height: 300 } });
     if (out && w === 390) await p.screenshot({ path: `${out}/open-390.png`, clip: { x: 0, y: Math.max(0, a.tgTop - 60), width: 390, height: 260 } });
     // orders
@@ -71,7 +72,7 @@ const AZ = ['Lucas Arceo Adaui', 'José Borrego', 'Moja Buholzer', 'Oscar Cerdá
     check(JSON.stringify(a.names) === JSON.stringify(AZ), `${w}: arrow key to A–Z sorts`);
     await p.click('.team-filter__toggle');
     a = await m();
-    check(a.expanded === 'false' && Math.abs(a.gridTop - a.tgTop - (phone ? 52 : 44)) < 0.6, `${w}: closes again`);
+    check(a.expanded === 'false' && Math.abs(a.gridTop - a.tgTop - (phone ? 52 : 54)) < 0.6, `${w}: closes again`);
     // without JavaScript (no filter) the portraits are in the same place
     const ctx = await b.newContext({ javaScriptEnabled: false, viewport: { width: w, height: h } });
     const q = await ctx.newPage();

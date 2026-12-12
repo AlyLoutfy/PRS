@@ -9,8 +9,8 @@
 //   title and "Übersicht"): a white box framed in the text colour, hanging from the bar's hairline, its links 16/24,
 //   20 px apart and 20 px inside it, in line with the section's name; a chevron 30 px after the link with sub-links
 //   (PRS Academy) only;
-// - footer: the LinkedIn logo as a 14 px vector; Lehrplan's topics numbered 01–19 in a 45 px column (16/24, the
-//   titles 18/27); the event tab's chevron 10 × 5 px (the pop-up's cross 16 px before 10 Dec; the open banner's
+// - footer: the LinkedIn logo as a 14 px vector; Lehrplan's topics numbered 01–19 in a 45 px column (12/18 centred on
+//   the 18/27 titles since 12 Dec; 16/24 before); the event tab's chevron 10 × 5 px (the pop-up's cross 16 px before 10 Dec; the open banner's
 //   cross of that late evening: dec9bcheck.cjs).
 // The event's tab is checked on a build that shows an event; on one without, its chevron is skipped.
 // usage: node dec10check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
@@ -134,12 +134,14 @@ const spansMatch = (got, want) => got.length === want.length && got.every((s, i)
     const t = await p.evaluate(() => {
       const nos = [...document.querySelectorAll('.topics__no')], titles = [...document.querySelectorAll('.topics__title')];
       const font = (e) => `${getComputedStyle(e).fontSize}/${getComputedStyle(e).lineHeight}`;
+      const mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
       return { nos: nos.map((n) => n.textContent.trim()), w: [...new Set(nos.map((n) => n.getBoundingClientRect().width))], fonts: [font(nos[0]), font(titles[0])],
-        gap: titles[0].getBoundingClientRect().left - nos[0].getBoundingClientRect().left, n: titles.length };
+        gap: titles[0].getBoundingClientRect().left - nos[0].getBoundingClientRect().left, n: titles.length,
+        offMid: Math.max(...nos.map((n, i) => Math.abs(mid(n) - mid(titles[i])))) };
     });
     const want = Array.from({ length: 19 }, (_, i) => String(i + 1).padStart(2, '0')).join();
-    check(t.nos.join() === want && t.n === 19 && t.w.length === 1 && t.w[0] === 45 && t.gap === 45 && t.fonts.join(' ') === '16px/24px 18px/27px',
-      'Lehrplan: the topics numbered 01–19 in a 45 px column, 16/24 and 18/27', JSON.stringify({ ...t, nos: `${t.nos[0]}…${t.nos[t.nos.length - 1]}` }));
+    check(t.nos.join() === want && t.n === 19 && t.w.length === 1 && t.w[0] === 45 && t.gap === 45 && t.fonts.join(' ') === '12px/18px 18px/27px' && t.offMid <= 0.5,
+      'Lehrplan: the topics numbered 01–19 in a 45 px column, 12/18 centred on the 18/27 titles', JSON.stringify({ ...t, nos: `${t.nos[0]}…${t.nos[t.nos.length - 1]}` }));
     await ctx.close();
   }
 

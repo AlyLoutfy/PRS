@@ -1,13 +1,13 @@
 import de from './de';
 import en from './en';
 import es from './es';
-import { defaultLocale, formatCardDate, formatDate, locales, type Locale, type PageSlug } from './config';
+import { defaultLocale, formatCardDate, locales, type Locale, type PageSlug } from './config';
 import { withBase } from '../lib/url';
 import { site } from '../content';
 import type { Interface } from './de';
 import type { Copy } from '../cms/site';
 
-export { defaultLocale, formatCardDate, formatDate, locales, type Locale, type PageSlug };
+export { defaultLocale, formatCardDate, locales, type Locale, type PageSlug };
 
 /** Interface texts (src/i18n) and page content (Sanity) of one language. */
 export type Content = Interface & Copy;

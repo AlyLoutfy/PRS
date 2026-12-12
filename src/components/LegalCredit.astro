@@ -1,0 +1,12 @@
+---
+// A credit in the picture credits (Figma "Impressum, Datenschutz, Bildnachweis", 12 Dec): the name, underlined as a
+// link to the person's page when there is one (opens in a new tab), and below it what they did.
+import type { Credit } from '../cms/site';
+
+interface Props { credit: Credit }
+const { credit } = Astro.props;
+---
+<p>
+  {credit.href ? <a href={credit.href} target="_blank" rel="noopener">{credit.name}</a> : credit.name}
+  {credit.note && <><br />{credit.note}</>}
+</p>

@@ -3,8 +3,8 @@
 //   (before: the title, the date 20 px below it and the picture 40 px below that, 30 px from the top and bottom, rows
 //   60 px apart, the last card 90 px above the offices band, phones 100); here what it leaves: on desktop a card
 //   lifts when pointed at; a post's row of other posts keeps room for a lifted card (the scrolling window reaches
-//   40 px beyond the column, phones 20 px, the screen's edge), its cards equally tall; phones: the post's date on the
-//   left; neither page scrolls sideways;
+//   40 px beyond the column, phones 20 px, the screen's edge), its cards equally tall; phones: the post's title and
+//   date on the left (the date alone until 12 Dec); neither page scrolls sideways;
 // - curriculum cards: white with a line, no shadow, line or button; 30 / 20 px inside; since 10 Dec, evening, the title,
 //   the text and the row 40 px apart on every size, the row at the bottom (12/18 semibold, 5 px apart, semibold
 //   separators; before: the row 20 px below the title (phones 15), 14/21, 10 px apart); one link over the card;
@@ -77,7 +77,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
         const W = window.__raw;
         const track = document.querySelector('.news-more__track'), cs = getComputedStyle(track);
         return {
-          align: getComputedStyle(document.querySelector('.news-post .intro__label')).textAlign,
+          align: [...document.querySelectorAll('.news-post__head > *')].map((e) => getComputedStyle(e).textAlign).join(' '),
           pad: [cs.paddingTop, cs.paddingLeft, cs.paddingBottom, cs.paddingRight].map(parseFloat),
           vp: W(track), cards: [...track.querySelectorAll('.news-tile')].map((t) => W(t)),
           gutter: parseFloat(getComputedStyle(document.querySelector('.news-more')).paddingLeft),
@@ -89,7 +89,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
         `post ${name}: the row's window reaches 40 px above and below the cards and ${px} px beside the column, the first card on the column's edge`,
         JSON.stringify({ pad: g.pad, card: g.cards[0].left, gutter: g.gutter }));
       check(g.cards.every((c) => near(c.h, g.cards[0].h, 0.5)), `post ${name}: the row's cards equally tall`);
-      if (phone) check(/^(start|left)$/.test(g.align), 'post phone: the date on the left', g.align);
+      if (phone) check(/^((start|left) ?){3}$/.test(g.align), 'post phone: the title, the date and the reading time on the left', g.align);
       check((await wide(p)) <= 0, `post ${name}: no sideways scrolling`);
       await ctx.close();
     }

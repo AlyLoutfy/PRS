@@ -56,8 +56,9 @@ tools/
 The content lives in the Sanity project **`d4iofbqd`** (dataset `production`) and is edited in the Studio: page
 texts in German, English and Spanish side by side, pictures with their crop and focus point, the team, the
 curriculum, the upcoming event, testimonials, client logos, offices, news, the Impressum and Datenschutz texts (each
-subheading starts a row of the legal page), the picture credits (each painting's *Image credit*), button labels and
-the search engine description. Layout, design, menus and interface texts (`src/i18n`) stay in the
+subheading starts a row of the legal page), the picture credits (each painting's *Image credit*; the photographer and
+the web design, with what they made and a link each, under *General settings › Credits*), button labels and the search
+engine description. Layout, design, menus and interface texts (`src/i18n`) stay in the
 code, so editing cannot break the design. Missing English or Spanish texts fall back to German.
 
 **How content reaches the site.** The site stays static. At build time `src/cms/site.ts` reads the published content
@@ -66,10 +67,11 @@ site as AVIF and WebP (`/_astro/…`, see *Pictures* under *Design*), so visitor
 which starts `.github/workflows/pages.yml`; about two minutes later the change is online. If Sanity cannot be
 reached, the build stops and the previous deployment stays online.
 
-**News.** `/<lang>/news/` lists the posts, newest first, with buttons above them that show the posts of one topic
-(*News › Topic*); each post has its own page, `/<lang>/news/<web address>/`. Posts are not translated: the same text
-appears on every language's site, marked with the language it is written in. A post's page shows its text with the
-time it takes to read, then its pictures, galleries and videos in their order. Don't change the web address of a
+**News.** `/<lang>/news/` shows the upcoming event's card (while it is on) and lists the posts, newest first, with
+buttons above them that show the posts of one topic (*News › Topic*); each post has its own page,
+`/<lang>/news/<web address>/`. Posts are not translated: the same text appears on every language's site, marked with
+the language it is written in. A post's page shows its title, date and the time it takes to read on the left of its
+text, then its pictures, galleries and videos in their order. Don't change the web address of a
 published post: links to it would break.
 
 **Preview.** A news post opens in the Studio with two tabs, *Editor* and *Preview*. The preview shows the post as its
@@ -300,8 +302,9 @@ AVIF looks the same (the site's pictures compared side by side, 10 Dec) and the 
 6. **Legal:** PRS provides the privacy policy (Studio: *Imprint & privacy*). The text in Figma is the old site's and
    no longer fits: it names Visitor Analytics cookies, comments and likes, an events app and Mailchimp, and says no
    third party handles the contact form. The form's consent sentence should match the final policy. PRS should also
-   check the imprint's German and Spanish wording and the English and Spanish picture credits (translated from the
-   file).
+   check the imprint's German and Spanish wording, the English and Spanish picture credits and the English and Spanish
+   texts of the news page's introduction, the Academy's curriculum and the web design credit (translated from the
+   file's German).
 7. **LinkedIn profiles:** in the Studio, *Team* → person → *LinkedIn profile*; until then the LinkedIn logo opens the
    PRS company page.
 8. **Pictures still missing in Figma:** the Academy formats' placeholders and Rebeca Juárez's portrait. Each can be

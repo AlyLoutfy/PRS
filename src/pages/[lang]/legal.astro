@@ -6,12 +6,14 @@
 //   «PRS», gives way to the company's full name), then the Studio's text ("Imprint & privacy").
 // - Privacy policy: the Studio's text. In both texts each subheading starts a row; while a text is empty, a note
 //   says that it will follow.
-// - Picture credits: the photographer (Studio: "General settings") and every painting on the site with its credit
-//   line (Studio: each painting's "Image credit"), by painter.
+// - Picture credits: the photographer (Studio: "General settings" › Credits), every painting on the site with its
+//   credit line (Studio: each painting's "Image credit"), by painter, and the website's designers (12 Dec; Studio:
+//   "General settings" › Credits). A credit's name is underlined as a link to the person's page when one is given.
 // The sections' titles are h2 under the page's own heading, which only assistive technology announces.
 import Base from '../../layouts/Base.astro';
 import TitleBlock from '../../components/TitleBlock.astro';
 import LegalRow from '../../components/LegalRow.astro';
+import LegalCredit from '../../components/LegalCredit.astro';
 import { spaceStyle, type Space } from '../../lib/space';
 import { getContent, staticLangPaths, type Locale } from '../../i18n';
 import { offices, EMAIL, telHref } from '../../data/offices';
@@ -63,11 +65,7 @@ const capital = (s: string) => s.charAt(0).toLocaleUpperCase(lang) + s.slice(1);
 
   <TitleBlock title={l.credits} id="bildnachweis" space={title} />
   <div class="legal sp gutter" style={spaceStyle(lastRows)}>
-    {l.photo.length > 0 && (
-      <LegalRow label={l.photos}>
-        <p>{l.photo.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
-      </LegalRow>
-    )}
+    {l.photo && <LegalRow label={l.photos}><LegalCredit credit={l.photo} /></LegalRow>}
     <LegalRow label={l.paintings}>
       {l.artworks.map((a) => (
         <p>
@@ -76,5 +74,6 @@ const capital = (s: string) => s.charAt(0).toLocaleUpperCase(lang) + s.slice(1);
         </p>
       ))}
     </LegalRow>
+    {l.design && <LegalRow label={l.designers}><LegalCredit credit={l.design} /></LegalRow>}
   </div>
 </Base>

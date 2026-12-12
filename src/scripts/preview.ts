@@ -7,7 +7,7 @@
 import { renderPortableText, portableTextToPlain, type Block } from '../cms/portable-text';
 import { MEDIA, newsFileLink, newsMedia, readingMinutes, type Part, type PostPicture } from '../cms/news-html';
 import { DATASET, PROJECT_ID } from '../cms/project';
-import { formatDate, isLocale, type Locale } from '../i18n/config';
+import { formatCardDate, isLocale, type Locale } from '../i18n/config';
 import { $ } from './dom';
 
 /** the Studio online, and on the computer of whoever works on it (cd studio && npm run dev) */
@@ -69,7 +69,7 @@ function show(post: Post) {
   const date = post.date && !Number.isNaN(Date.parse(post.date)) ? post.date : '';
   const media = newsMedia(body.filter((b) => MEDIA.has(b._type)), picture, { appear: false });
   if (title) { title.textContent = post.title ?? ''; title.lang = lang; }
-  if (time) { time.dateTime = date; time.textContent = date && formatDate(texts.lang, date); }
+  if (time) { time.dateTime = date; time.textContent = date && formatCardDate(texts.lang, date); }
   if (minutesLabel) minutesLabel.textContent = texts.time.replace('{n}', String(minutes));
   if (prose) prose.lang = lang;
   write(prose, renderPortableText(body.filter((b) => !MEDIA.has(b._type)) as Block[], { custom: file }));

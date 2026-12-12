@@ -126,6 +126,7 @@ const es: Interface = {
     email: 'Correo electrónico',
     photos: 'Fotografía',
     paintings: 'Obras de arte',
+    designers: 'Diseño',
   },
   news: {
     more: 'Más novedades',

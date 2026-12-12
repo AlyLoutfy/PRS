@@ -46,18 +46,18 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     const intros = [...document.querySelectorAll('.intro')];
     const first = intros[0], cur = document.querySelector('.topics').previousElementSibling;
     const lists = [...document.querySelectorAll('.topics__list')];
-    const red = cur.querySelector('.intro__text');
+    const text = cur.querySelector('.intro__text');
     return {
       firstBtn: [...first.querySelectorAll('.btn')].filter((e) => e.checkVisibility()).length,
       curBtn: [...cur.querySelectorAll('.btn')].filter((e) => e.checkVisibility()).map((e) => e.getAttribute('href')),
-      red: red && getComputedStyle(red).color,
+      color: text && getComputedStyle(text).color,
       list: lists.map((u) => [u.children.length, Math.round(u.getBoundingClientRect().left), Math.round(u.getBoundingClientRect().width), getComputedStyle(u).listStyleType,
         [...u.children].every((li) => getComputedStyle(li, '::before').borderTopStyle === 'solid'), getComputedStyle(u, '::after').display]),
       item: lists[0] && Math.round(lists[0].children[0].getBoundingClientRect().height),
     };
   });
-  check(ac.firstBtn === 0 && ac.curBtn.length === 1 && /\/de\/curriculum\/$/.test(ac.curBtn[0]) && ac.red === 'rgb(191, 71, 44)',
-    'Academy: "Lehrplan ansehen" under "Unser Lehrplan" with its (red) text, none in the page intro', JSON.stringify(ac));
+  check(ac.firstBtn === 0 && ac.curBtn.length === 1 && /\/de\/curriculum\/$/.test(ac.curBtn[0]) && ac.color === 'rgb(53, 52, 47)',
+    'Academy: "Lehrplan ansehen" under "Unser Lehrplan" with its text (in ink since 12 Dec; a red placeholder before), none in the page intro', JSON.stringify(ac));
   check(ac.list.length === 2 && ac.list[0][0] === 10 && ac.list[1][0] === 9 && ac.list[0][1] === 415 && ac.list[1][1] === 735 && ac.list.every((l) => l[2] === 290 && l[3] === 'none' && l[4] && l[5] === 'block') && ac.item === 33,
     'Academy: the 19 topics in two columns of 290 px (415 / 735 px, 10 + 9), each under a hairline, 33 px apart', JSON.stringify([ac.list, ac.item]));
 
@@ -144,7 +144,7 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     lists: [...document.querySelectorAll('.topics__list')].map((u) => [Math.round(u.getBoundingClientRect().left), Math.round(u.getBoundingClientRect().width), getComputedStyle(u, '::after').display]),
   }));
   check(pa.introBtn === 0 && pa.curVisible === 2 && pa.lists.length === 2 && pa.lists.every((l) => l[0] === 20 && l[1] === 350) && pa.lists[0][2] === 'none' && pa.lists[1][2] === 'block',
-    'phone Academy: no button in the page intro; "Unser Lehrplan" with its red text and button; the topics in one column under hairlines', JSON.stringify(pa));
+    'phone Academy: no button in the page intro; "Unser Lehrplan" with its text and button; the topics in one column under hairlines', JSON.stringify(pa));
   await p.goto(base + '/de/expertise/', { waitUntil: 'networkidle' });
   check(await visible(p, '#kunden .btn') === 1, 'phone Expertise: the reviews button (the quotes are on phones too since 11 Dec)');
   await p.close();

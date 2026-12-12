@@ -1,11 +1,12 @@
-// Lehrplan: the Grid / List switch (proposal A4.4, picked 10 Dec) and the areas' chips (4.1.2, second round).
+// Lehrplan: the Grid / List switch (proposal A4.4, picked 10 Dec) and the areas' chips (4.1.2, second round), as in
+// Figma "Lehrplan" since 12 Dec.
 // - with scripts, a bar above the topics: on the left the chips, a group named "Nach Bereich filtern" starting with
 //   "Alle" and the number of all topics (pressed), on the right the switch, a group named "Ansicht" of two buttons
-//   ("Kacheln", "Liste"), the current one pressed (dark); without scripts no bar, the cards as before;
+//   ("Raster", "Liste"), the current one pressed (green); without scripts no bar, the cards as before;
 // - a chip shows only the topics of its area, as many as it says, and the number is announced; "Alle" shows all again;
-// - "Liste" shows one row per topic between hairlines: number and title, the facts and a green arrow on one line on
+// - "Liste" shows one row per topic between hairlines: number and title, the facts and a caret on one line on
 //   desktops and iPads (title above the facts on phones), no card frame; pointed at, a row does not lift, its title
-//   turns green and its arrow moves on (6.1.6: it slips out to the right while a second one takes its place);
+//   and caret turn green and the caret moves on (6.1.6: it slips out to the right while a second one takes its place);
 // - the choice is kept for the next visit (local storage) and the buttons say which is on; a link to one topic always
 //   shows the cards, where that topic is marked, without changing the stored choice.
 // usage: node coursescheck.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
@@ -14,6 +15,7 @@ const base = process.argv[2];
 let bad = 0;
 const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${info ? ` (${info})` : ''}`); };
 const near = (x, y, t = 1) => Math.abs(x - y) <= t;
+const GREEN = 'rgb(94, 138, 104)', INK = 'rgb(53, 52, 47)';
 const url = `${base}/de/curriculum/`;
 
 (async () => {
@@ -31,9 +33,11 @@ const url = `${base}/de/curriculum/`;
       return { shown: !!el.getClientRects().length, n: document.querySelectorAll('.course').length,
         chips: chips?.getClientRects().length ? chips.getAttribute('aria-label') : null, all: all && `${all.textContent}=${all.getAttribute('aria-pressed')}`,
         group: view.getAttribute('aria-label'), buttons: [...view.querySelectorAll('button')].map((x) => `${x.textContent.trim()}=${x.getAttribute('aria-pressed')}`).join(' '),
+        colors: [...view.querySelectorAll('button')].map((x) => getComputedStyle(x).color).join(' '),
         list: document.querySelector('.courses').classList.contains('is-list') };
     });
-    check(bar.shown && bar.chips === 'Nach Bereich filtern' && bar.all === `Alle${bar.n}=true` && bar.group === 'Ansicht' && bar.buttons === 'Kacheln=true Liste=false' && !bar.list,
+    check(bar.shown && bar.chips === 'Nach Bereich filtern' && bar.all === `Alle${bar.n}=true` && bar.group === 'Ansicht' && bar.buttons === 'Raster=true Liste=false'
+      && bar.colors === `${GREEN} ${INK}` && !bar.list,
       `${name}: the bar shows the areas' chips ("Alle" and the number of topics) and the switch, the cards first`, JSON.stringify(bar));
 
     // a chip shows the topics of its area, as many as it says, and announces their number; "Alle" shows all again
@@ -63,10 +67,10 @@ const url = `${base}/de/curriculum/`;
     const oneLine = name !== 'phone';
     check(list.pressed === 'false true' && list.stored === 'list' && list.rows === bar.n && list.shadow === 'none' && list.line === '1px' && !list.text,
       `${name}: "Liste" shows one row per topic between hairlines, no frame, no text; the choice is stored`, JSON.stringify(list));
-    check(list.arrow[0] === 14 && list.arrow[1] === 'rgb(94, 138, 104)' && (oneLine
+    check(list.arrow[0] === 5 && list.arrow[1] === INK && (oneLine
       ? near(list.title, list.rowMid, 2) && near(list.facts, list.rowMid, 2) && near(list.arrowMid, list.rowMid, 2)
       : list.titleBelow > 0 && near(list.arrowMid, list.rowMid, 2)),
-      `${name}: ${oneLine ? 'title, facts and the green arrow on one line' : 'the title above the facts, the green arrow at the right'}`, JSON.stringify(list));
+      `${name}: ${oneLine ? 'title, facts and the caret on one line' : 'the title above the facts, the caret at the right'}`, JSON.stringify(list));
 
     if (name === 'desktop') {
       const row = p.locator('.course').nth(2);
@@ -74,10 +78,10 @@ const url = `${base}/de/curriculum/`;
       await p.waitForTimeout(400);
       const h = await row.evaluate((r) => {
         const go = r.querySelector('.course__go'), box = go.getBoundingClientRect(), [out, inn] = [...go.querySelectorAll('svg')].map((s) => s.getBoundingClientRect().left - box.left);
-        return { translate: getComputedStyle(r).translate, shadow: getComputedStyle(r).boxShadow, title: getComputedStyle(r.querySelector('.h4')).color, out: Math.round(out), in: Math.round(inn), width: Math.round(box.width) };
+        return { translate: getComputedStyle(r).translate, shadow: getComputedStyle(r).boxShadow, title: getComputedStyle(r.querySelector('.h4')).color, go: getComputedStyle(go).color, out: Math.round(out), in: Math.round(inn), width: Math.round(box.width) };
       });
-      check(h.translate === 'none' && h.shadow === 'none' && h.title === 'rgb(94, 138, 104)' && h.out >= h.width && Math.abs(h.in) <= 1,
-        'desktop: a row pointed at stays in place, its title turns green, its arrow moves on', JSON.stringify(h));
+      check(h.translate === 'none' && h.shadow === 'none' && h.title === GREEN && h.go === GREEN && h.out >= h.width && Math.abs(h.in) <= 1,
+        'desktop: a row pointed at stays in place, its title and caret turn green, the caret moves on', JSON.stringify(h));
     }
 
     await p.reload({ waitUntil: 'networkidle' });

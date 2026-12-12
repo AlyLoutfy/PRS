@@ -84,10 +84,11 @@ main:focus { outline: none; }
    margins do not collapse. */
 .h1, .h2, .h4, .b2, .b3, .intro__label, .intro__text, .intro__list, .card__text, .card__list, .quote__text,
 .member__lines > p, .office__lines, .menu__title, .menu__contact, .links a, .lang__label,
-.search input, .topics__no, .topics__title, .news-post__time, .form__label, .office-map__credit { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
+.search input, .topics__no, .topics__title, .courses__view button, .form__label, .office-map__credit { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 /* long words break with a hyphen where the line is too short (3 Dec, review; especially the titles), in the
    page's language; only words of 10 letters or more, at least 4 letters on each side of the break */
-.h1, .h2, .h4, .b2, .b3, .intro__text, .card__text, .card__list, .quote__text, .office__lines, .member__lines, .form__result {
+.h1, .h2, .h4, .b2, .b3, .intro__text, .card__text, .card__list, .quote__text, .office__lines, .member__lines, .form__result,
+.news-post__title {
   hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4;
 }
 
@@ -443,16 +444,17 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .intro__list { font-size: 18px; line-height: 1.5; font-weight: 300; } /* names one per line, 18/27 light (About: partners, 11 Dec, evening) */
 /* the Academy's 19 topics (Figma "Lehrplan", "Lehrplan Auflistung", 9 Dec, 23:47 UTC): in the text column, two columns
    of 290 px, 30 px apart (10 and 9 topics, numbered through); each topic under a hairline, 10 px from it to the
-   capitals and from the baseline to the next hairline, which also closes each column; the number (16/24) in a 45 px
-   column before the title (18/27), their capitals level. iPads and phones: one column ("Phone Lehrplan"). */
+   capitals and from the baseline to the next hairline, which also closes each column; the number (12/18 since 12 Dec;
+   16/24 with the capitals level before) in a 45 px column before the title (18/27), centred on the title's lines.
+   iPads and phones: one column ("Phone Lehrplan"). */
 .topics__cols { grid-column: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 290px)); column-gap: 30px; align-items: start; }
 .topics__list { position: relative; }
 .topics__list li { position: relative; display: flex; }
 .topics__list li::before, .topics__list::after { content: ''; position: absolute; left: 0; right: 0; border-top: var(--hair); }
 .topics__list li::before { top: 0; }
 .topics__list::after { bottom: 0; }
-.topics__list a { flex: 1; display: flex; align-items: flex-start; padding-block: 10px; transition: color 0.2s var(--ease); }
-.topics__no { flex: none; width: 45px; font-size: 16px; line-height: 1.5; }
+.topics__list a { flex: 1; display: flex; align-items: center; padding-block: 10px; transition: color 0.2s var(--ease); }
+.topics__no { flex: none; width: 45px; font-size: 12px; line-height: 1.5; }
 .topics__title { min-width: 0; font-size: 18px; line-height: 1.5; }
 @media (hover: hover) { .topics__list a:hover { color: var(--green); } }
 
@@ -623,59 +625,61 @@ main > .clients:last-child { padding-bottom: 120px; }
 .course__meta i { font-style: normal; }
 .course:target .h4 { color: var(--green); }
 .course__go { display: none; }
-/* Above the cards, 40 px from them: the areas' chips on the left (proposal 4.1.2, 10 Dec; "chips", below), and at the
-   right a pill with "Kacheln" and "Liste" (proposal A4.4; 14/21, the chosen one dark). Phones: the chips in a row that
-   scrolls sideways, the pill below them on the right.
-   The list: the same cards as rows between hairlines, all 19 on about one screen: the title (serif 20/28), the format
-   and the hours (12/18 semibold) in columns of 130 and 100 px, 30 px apart, and a green arrow; 22 px above and below. A
-   row does not lift: pointed at, its title turns green and its arrow moves on (proposal 6.1.6). Phones: the format and
-   the hours below the title. */
+/* Above the cards, 40 px from them (Figma "Lehrplan", 12 Dec; proposals 4.1.2 and A4.4, 10 Dec): the areas' chips on
+   the left ("chips", below) and at the right "Raster" and "Liste" (16/24, trimmed, 20 px apart, the chosen one green),
+   level with the chips' first row. Phones ("Phone Filter Lehrplan"): the chips on rows, the switch 40 px below them.
+   The list (the file's second "Lehrplan" frames): the same cards as rows between hairlines, all 19 on about one
+   screen, 20 px above and below each: the title (serif 20/28) and at the right a block of 290 px with the format and
+   the hours (12/18 semibold) and a chevron (5 × 10 px) at its end, 30 px apart. A row does not lift: pointed at, its
+   title and chevron turn green and the chevron moves on (proposal 6.1.6). Phones: "Seminar | 3 Stunden" 20 px below
+   the title, the chevron at the right, level with the middle of the row. */
 .courses__bar { display: flex; align-items: flex-start; gap: 20px 30px; margin-bottom: 40px; }
-.courses__view { flex: none; margin-left: auto; display: flex; padding: 3px; border-radius: 100px; box-shadow: inset 0 0 0 var(--line-w) var(--line-c); }
-.courses__view button { padding: 3px 16px; border-radius: 100px; font-size: 14px; line-height: 1.5; transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
-.courses__view [aria-pressed='true'] { background: var(--ink); color: var(--white); }
+.courses__view { flex: none; display: flex; align-items: center; gap: 20px; min-height: 40px; margin-left: auto; }
+.courses__view button { font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); }
+.courses__view [aria-pressed='true'] { color: var(--green); }
 @media (hover: hover) { .courses__view [aria-pressed='false']:hover { color: var(--green); } }
 .courses.is-list .cards { display: block; border-top: var(--hair); }
 .courses.is-list .course {
-  display: grid; grid-template-columns: minmax(0, 1fr) 130px 100px 14px; column-gap: 30px; align-items: center;
-  padding: 22px 0; background: none; box-shadow: none; border-bottom: var(--hair);
+  display: grid; grid-template-columns: minmax(0, 1fr) 77px 76px 77px; column-gap: 30px; align-items: center;
+  padding: 20px 0; background: none; box-shadow: none; border-bottom: var(--hair);
 }
 .courses.is-list .course__meta { display: contents; }
 .courses.is-list :is(.course__meta i, .card__text) { display: none; }
 .courses.is-list .course .h4 { font-size: 20px; line-height: 1.4; }
-.courses.is-list .course__go { display: inline-grid; color: var(--green); }
+.courses.is-list .course__go { display: inline-grid; justify-self: end; transition: color 0.3s var(--ease); }
+.courses.is-list .card-link:has(.card-link__a:focus-visible) .course__go { color: var(--green); }
+@media (hover: hover) and (pointer: fine) { .courses.is-list .card-link:hover .course__go { color: var(--green); } }
 .courses.is-list .card-link:is(:hover, :has(.card-link__a:focus-visible)) { translate: none; }
 .courses.is-list .course .h4 { transition: color 0.3s var(--ease); }
 .courses.is-list .card-link:has(.card-link__a:focus-visible) .h4 { color: var(--green); }
 @media (hover: hover) and (pointer: fine) { .courses.is-list .card-link:hover .h4 { color: var(--green); } }
 
-/* ------------------------------------------------------------------ chips (proposals 4.1.2, 5.1.5 and 5.4.3, 10 Dec) */
-/* The filters of the curriculum and the news page (filters.ts) and the choices of the contact form: pills with a
-   hairline (14/21; the form's 16/24), the filters' numbers in grey; the chosen one dark with white text, like the
-   curriculum's switch; pointed at, the others turn green. Phones: the filters in one row across the screen that
-   scrolls sideways (room above and below it for the focus ring). */
+/* ------------------------------------------------------------------ chips (Figma "Small Button", 12 Dec) */
+/* The filters of the news page and the curriculum (filters.ts; proposals 4.1.2 and 5.1.5, 10 Dec) and the choices of
+   the contact form (5.4.3): white pills 40 px high with the buttons' green line, 20 px to the sides, 10 px apart, the
+   name 12/18 in green (the form's 16/24) and, on the curriculum, its number of topics 5 px after it (12/18 light). The
+   chosen one green with white text, as a button pointed at (the file shows none chosen); pointed at, the others' line
+   turns fully green. On every screen the chips go on to a new row where the line ends ("Phone Filter Lehrplan"). */
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .chip {
-  position: relative; display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 16px; border-radius: 100px;
-  font-size: 14px; line-height: 1.5; white-space: nowrap; cursor: pointer; box-shadow: inset 0 0 0 var(--line-w) var(--line-c);
+  position: relative; display: inline-flex; align-items: baseline; gap: 5px; min-height: 40px; border-radius: 100px;
+  padding: calc(11px + var(--trim-up, 0em)) 20px calc(11px - var(--trim-up, 0em));
+  background: var(--white); color: var(--green); font-size: 12px; line-height: 1.5; white-space: nowrap; cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--hair-green);
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease); -webkit-tap-highlight-color: transparent;
 }
-.chip small { font-size: inherit; color: var(--ink-soft); transition: color 0.2s var(--ease); }
+.chip small { font-size: inherit; font-weight: 300; }
 /* the form's choices: the box (radio or tick box) is the whole pill, unseen */
 .chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: inherit; opacity: 0; appearance: none; cursor: pointer; }
 .chip:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 3px; }
-.chip:is([aria-pressed='true'], :has(input:checked)) { background: var(--ink); color: var(--white); box-shadow: inset 0 0 0 var(--line-w) var(--ink); }
-.chip:is([aria-pressed='true'], :has(input:checked)) small { color: rgba(255, 255, 255, 0.6); }
+.chip:is([aria-pressed='true'], :has(input:checked)) { background: var(--green); color: var(--white); box-shadow: inset 0 0 0 1px var(--green); }
 @media (hover: hover) {
-  .chip:not([aria-pressed='true'], :has(input:checked)):hover { color: var(--green); box-shadow: inset 0 0 0 1px var(--hair-green); }
+  .chip:not([aria-pressed='true'], :has(input:checked)):hover { box-shadow: inset 0 0 0 1px var(--green); }
 }
 .news-list__chips { margin-bottom: 40px; }
 @media (max-width: 639px) {
-  :is(.courses__bar, .news-list) > .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-block: 5px; }
-  :is(.courses__bar, .news-list) > .chips::-webkit-scrollbar { display: none; }
-  .courses__bar > .chips { margin: -5px calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
-  .news-list > .chips { margin-block: -5px 35px; }
-  .courses__bar { flex-direction: column; align-items: stretch; }
+  .courses__bar { flex-direction: column; gap: 40px; }
+  .courses__view { min-height: 0; margin-left: 0; }
 }
 
 /* ------------------------------------------------------------------ arrows that move on (proposal 6.1.6, 10 Dec) */
@@ -729,14 +733,14 @@ main > .clients:last-child { padding-bottom: 120px; }
 /* ------------------------------------------------------------------ team filter (Figma "Filter", "Filter Container", 8 Dec) */
 /* "Filter ▾" (16 px, green; the arrow 10 × 5 px, 1.6 px, 30 px to its right) on the portraits' left edge. Since
    8 Dec, 22:29 UTC it sits in the introduction's space below: its text 137 px below the introduction's text (phone
-   140 px since 9 Dec, 12:49 UTC; 88 before), the bar 30 px (phone 40 px) above the portraits, which stay where they
-   are without it (the filter is pulled up by its own height: 44 px; phone 52 px, which the section adds above the
-   portraits). Open ("Filter Container" 1440 × 49): the three
-   choices in one row, 30 px (phone 20 px) below the bar's text and 30 px (phone 40 px) above the portraits, 30 px
+   140 px since 9 Dec, 12:49 UTC; 88 before), the bar 40 px (30 until 12 Dec; phone 40 px) above the portraits, which
+   stay where they are without it (the filter is pulled up by its own height: 54 px; phone 52 px, which the section
+   adds above the portraits). Open ("Filter Container" 1440 × 49): the three
+   choices in one row, 30 px (phone 20 px) below the bar's text and 40 px above the portraits, as the bar, 30 px
    apart (phone 25: 53 px wide in the file, 20 px apart); each a 19 px box (0.6 px green line, corners 2 px; ticked:
    green with a white tick, like the contact form's box) with its 19 px icon 10 px to the right.
    Phone: Figma "Phone" (Variant23 closed, Variant24 open). */
-.team-filter { display: flex; flex-direction: column; align-items: flex-start; max-width: 1346px; margin: -44px auto 30px; } /* no line box around the button */
+.team-filter { display: flex; flex-direction: column; align-items: flex-start; max-width: 1346px; margin: -54px auto 40px; } /* no line box around the button */
 .team-filter__toggle {
   display: flex; align-items: center; gap: 30px; height: 14px; font-size: 16px; line-height: 1.5; font-weight: 400; color: var(--green);
 }
@@ -841,15 +845,15 @@ main > .clients:last-child { padding-bottom: 120px; }
 .news-tile__foot { display: flex; margin-top: auto; padding-top: 10px; } /* with the gap: at least 40 px below the title */
 .news-empty { grid-column: 2; }
 
-/* a post: the title centred (at most 722 px wide); the date as an introduction's label, the text 22/33 light in
-   its column (iPads and phones 18/27), its paragraphs 30 px apart; the pictures and videos below, one below the
-   other, 40 px apart (9 Dec, 11:01 UTC; 30, phones 20 before) in a centred column of 610 px (phones 350), in their
-   own proportions */
-.news-post__head .h1 { max-width: 722px; margin-inline: auto; }
-/* below the date, the time the text takes to read (proposal 5.2.1, 10 Dec): the labels' 12/18 semibold, grey, 15 px
-   below it */
-.news-post__when { display: flex; flex-direction: column; align-items: flex-start; gap: 15px; }
-.news-post__time { font-size: 12px; line-height: 1.5; font-weight: 600; color: var(--ink-soft); }
+/* a post (Figma "Aktuelles Bericht", 12 Dec): as an introduction's label, the title (18/27; the big centred title
+   above until 12 Dec), a blank line, the date (12/18 semibold, as the cards') and right below it the time the text
+   takes to read (12/18; proposal 5.2.1, 10 Dec), one text in the file, trimmed at the title's capitals and the last
+   baseline; the text 22/33 light in its column (iPads and phones 18/27), its paragraphs 30 px apart; the pictures and
+   videos below, one below the other, 40 px apart (9 Dec, 11:01 UTC; 30, phones 20 before) in a centred column of
+   610 px (phones 350), in their own proportions */
+.news-post__head { display: flex; flex-direction: column; align-items: flex-start; }
+.news-post__title { font-size: 18px; line-height: 1.5; font-weight: 400; margin-top: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)); margin-bottom: 1lh; }
+.news-post__time { font-size: 12px; line-height: 1.5; margin-bottom: calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 /* while the visitor scrolls through the text, the minutes left in a small pill under the bar at the right (the
    cards' frame and soft shadow); it fades once the scrolling stops, and says "Gelesen" in green at the end (reading.ts) */
 .read-left {
@@ -907,8 +911,8 @@ main > .clients:last-child { padding-bottom: 120px; }
   .news-prose p, .news-prose li, .news-prose h3 { font-size: 18px; }
 }
 @media (max-width: 639px) {
-  /* the topic chips, or the cards, 160 px below the introduction's text */
-  .news-list { padding-top: 20px; }
+  /* the topic chips, or the cards, 160 px below the introduction's text (100 below the event card when it is on) */
+  .intro + .news-list { padding-top: 20px; }
   .news-grid { grid-template-columns: minmax(0, 1fr); row-gap: 40px; padding-bottom: 90px; }
   /* the kind and the date take their full 18 px line (11 Dec, evening) while the file's phone card keeps its texts where
      they were: the title 40 px below the top of the kind's line, the date's line 46.5 px below the title and 25.5 px
@@ -1071,8 +1075,9 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .clients__track { padding-left: 20px; }
   .to-top { right: 20px; bottom: 20px; } /* the phone's 20 px edges */
 
-  /* the list: the title over the row of the card (format | hours), the arrow at the right */
-  .courses.is-list .course { grid-template-columns: auto auto minmax(0, 1fr) 30px; column-gap: 5px; row-gap: 15px; padding: 20px 0; }
+  /* the list ("Phone Liste Lehrplan"): the title over the row of the card (format | hours), 20 px apart; the chevron
+     at the right, 32 px from them */
+  .courses.is-list .course { grid-template-columns: auto auto minmax(0, 1fr) 32px; column-gap: 5px; row-gap: 20px; padding: 20px 0; }
   .courses.is-list .course .h4 { grid-column: 1 / 4; }
   .courses.is-list .course__meta i { display: block; }
   .courses.is-list .course__go { grid-column: 4; grid-row: 1 / 3; justify-self: end; }
@@ -1136,7 +1141,7 @@ textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; paddi
    no room; the parts reach 5 px beyond the column, so that nothing cuts off the focus rings. */
 .form__group { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .form__label { font-size: 18px; line-height: 1.5; }
-.form .chip { gap: 0; padding: 9px 20px; font-size: 16px; }
+.form .chip { gap: 0; padding: calc(9px + var(--trim-up, 0em)) 20px calc(9px - var(--trim-up, 0em)); font-size: 16px; }
 .form__more {
   align-self: stretch; display: grid; grid-template-rows: 0fr; margin: -40px -5px 0; visibility: hidden;
   transition: grid-template-rows 0.45s var(--ease-out), margin 0.45s var(--ease-out), visibility 0s linear 0.45s;
@@ -1241,10 +1246,10 @@ input.field__input[type='number']::-webkit-inner-spin-button, input.field__input
 ::view-transition-new(root) { animation: vt-in 0.25s linear both; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }
-.arrive [data-arrive] :is(.intro__label, .news-post__head .h1, .news-post__time, .intro__body > :nth-child(-n + 4)) {
+.arrive [data-arrive] :is(.intro__label, .news-post__head > *, .intro__body > :nth-child(-n + 4)) {
   animation: arrive 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(150ms + var(--k, 0) * 85ms) backwards;
 }
-.arrive [data-arrive] .news-post__time { --k: 1; }
+.arrive [data-arrive] .news-post__head > :not(:first-child) { --k: 1; }
 .arrive [data-arrive] .intro__body > :nth-child(1) { --k: 1; }
 .arrive [data-arrive] .intro__body > :nth-child(2) { --k: 2; }
 .arrive [data-arrive] .intro__body > :nth-child(3) { --k: 3; }

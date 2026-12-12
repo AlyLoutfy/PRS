@@ -47,7 +47,7 @@ export function searchIndex(lang: Locale): SearchItem[] {
     })),
     page(c.footer.imprint, c.legal.imprintText, href(lang, 'legal', 'impressum'), c.legal.title),
     page(c.footer.privacy, c.legal.privacyText, href(lang, 'legal', 'datenschutz'), c.legal.title),
-    page(c.footer.credits, join(...c.legal.photo, ...c.legal.artworks.flatMap((p) => [p.title, p.artist, p.year, p.credit])), href(lang, 'legal', 'bildnachweis'), c.legal.title),
+    page(c.footer.credits, join(...[c.legal.photo, c.legal.design].flatMap((k) => (k ? [k.name, k.note] : [])), ...c.legal.artworks.flatMap((p) => [p.title, p.artist, p.year, p.credit])), href(lang, 'legal', 'bildnachweis'), c.legal.title),
     ...courses.map((co) => ({ g: 'courses' as const, t: co.title[lang], d: co.text[lang], u: href(lang, 'curriculum', co.id), m: `${c.ui.format[co.format]} · ${co.hours} ${c.ui.format.hours}` })),
     ...team.map((p) => ({ g: 'people' as const, t: p.name, d: join(personTitle(p, lang), c.ui.countries[p.country]), u: href(lang, 'team'), m: c.ui.countries[p.country] })),
   ];

@@ -1,15 +1,15 @@
 ---
-// A news post's article — Figma "Aktuelles Bericht" and its phone frame (8 Dec): the title centred ("Aktuelles
-// Titel", H1, phones H2), the date on the left of the text (as a page introduction's label and text) and below it the
-// time the text takes to read, then the pictures and videos one below the other in a centred column of 610 px (phones
-// the full width). While the visitor scrolls through the text, the bar's line follows it and a small label says how
-// many minutes are left (proposals 2.3.1 and 5.2.1, reading.ts). The post is not translated: its title and text carry
-// its own language (lang), the rest the site's.
+// A news post's article — Figma "Aktuelles Bericht" and its phone frame (12 Dec): on the left of the text, as a page
+// introduction's label, the title, a blank line, the date (as the cards have it) and the time the text takes to read
+// (the big centred title above, "Aktuelles Titel", until 12 Dec); then the pictures and videos one below the other in
+// a centred column of 610 px (phones the full width). While the visitor scrolls through the text, the bar's line
+// follows it and a small label says how many minutes are left (proposals 2.3.1 and 5.2.1, reading.ts). The post is not
+// translated: its title and text carry its own language (lang), the rest the site's.
 // On the post's page (news/[slug].astro) and on the Studio's preview (preview.astro), which writes the post being
 // edited into it (scripts/preview.ts).
 import { spaceStyle } from '../lib/space';
 import { readingMinutes } from '../cms/news-html';
-import { getContent, formatDate, type Locale } from '../i18n';
+import { getContent, formatCardDate, type Locale } from '../i18n';
 import type { NewsPost } from '../cms/site';
 
 interface Props {
@@ -22,14 +22,12 @@ const c = getContent(lang);
 const minutes = readingMinutes(post.text);
 ---
 <article class="news-post" data-arrive>
-  {/* phones: 100 px below the bar, 140 above the date (10 Dec, evening; 40 and 120 before) */}
-  <div class="title-block news-post__head sp gutter" style={spaceStyle({ d: [120, 180], p: [100, 140] })}>
-    <h1 class="h1" lang={post.lang}>{post.title}</h1>
-  </div>
-  <div class="intro sp gutter" style={spaceStyle({ d: [0, 150], p: [0, 80] })}>
+  {/* 120 px below the bar, 150 above the pictures (phones 100 and 140; 12 Dec) */}
+  <div class="intro sp gutter" style={spaceStyle({ d: [120, 150], p: [100, 140] })}>
     <div class="intro__row">
-      <div class="news-post__when">
-        <p class="intro__label"><time datetime={post.date}>{post.date && formatDate(lang, post.date)}</time></p>
+      <div class="news-post__head">
+        <h1 class="news-post__title" lang={post.lang}>{post.title}</h1>
+        <p class="b4"><time datetime={post.date}>{post.date && formatCardDate(lang, post.date)}</time></p>
         <p class="news-post__time">{c.news.read.time.replace('{n}', String(minutes))}</p>
       </div>
       <div class="intro__body news-prose" lang={post.lang} set:html={post.html} data-read />

@@ -35,8 +35,9 @@ export type AboutCta = (typeof ABOUT_CTAS)[number];
 const oneOf = <T extends string>(list: readonly T[], v: unknown): T | undefined => (list as readonly unknown[]).includes(v) ? (v as T) : undefined;
 /** photograph next to a text: landscape crop, the portrait crop the iPad layout uses, and the phone's wider crop */
 export interface PhotoImg { landscape: Img; portrait: Img; phone: Img }
-/** credit: where the painting hangs and where the picture comes from (the picture credits on the legal page) */
-export interface Painting { img: Img; title: string; artist: string; year: string; credit: string; caption: string }
+/** credit: where the painting hangs and where the picture comes from (the picture credits on the legal page);
+ *  source: the page the picture comes from, linked from the credit's last words */
+export interface Painting { img: Img; title: string; artist: string; year: string; credit: string; source?: string; caption: string }
 /** a row of the legal page: a label on the left, its text (HTML) on the right */
 export interface LegalRow { label: string; html: string }
 /** a credit on the legal page: who (linked to their page when given) and, below, what they did */
@@ -324,8 +325,9 @@ async function painting(p: Doc | undefined, assets: Map<string, Asset>, where: s
   const img = await render(p?.image, assets, CARD);
   if (!p || !img) throw new Error(`${where} has no painting.`);
   const title = each(p.title), artist = each(p.artist), year = each(p.year), credit = each(p.credit);
+  const source = safeHref(typeof p.source === 'string' ? p.source : undefined);
   const one = (l: Locale): Painting => ({
-    img, title: title[l], artist: artist[l], year: year[l], credit: credit[l] ?? '',
+    img, title: title[l], artist: artist[l], year: year[l], credit: credit[l] ?? '', source,
     caption: [title[l], artist[l], year[l]].filter(Boolean).join(', '),
   });
   return { de: one('de'), en: one('en'), es: one('es') };

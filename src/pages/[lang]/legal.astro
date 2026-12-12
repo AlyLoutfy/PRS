@@ -2,13 +2,13 @@
 // Impressum, Datenschutz, Bildnachweis (Figma "Impressum, Datenschutz, Bildnachweis" and its phone frame, 11 Dec,
 // evening): three sections, each a centred title (180 px above its first row on desktop) over rows of a label and
 // its text, 60 px apart (LegalRow); the last row 120 px above the offices band (phones 60, as in the file).
-// - Imprint: the head office first (the first of the Studio's "Offices"; its first address line, the short name
-//   «PRS», gives way to the company's full name), then the Studio's text ("Imprint & privacy").
-// - Privacy policy: the Studio's text. In both texts each subheading starts a row; while a text is empty, a note
-//   says that it will follow.
+// - Imprint and privacy policy: the Studio's texts ("Imprint & privacy"), each subheading starting a row. Since
+//   12 Dec, evening, both are the file's text 1:1, the current website's (the client: to discuss with PRS), the
+//   registered office included; while a text is empty, a note says that it will follow.
 // - Picture credits: the photographer (Studio: "General settings" › Credits), every painting on the site with its
 //   credit line (Studio: each painting's "Image credit"), by painter, and the website's designers (12 Dec; Studio:
-//   "General settings" › Credits). A credit's name is underlined as a link to the person's page when one is given.
+//   "General settings" › Credits). A credit's name is underlined as a link to the person's page when one is given;
+//   a painting's source (the credit's last words, e.g. "Wikimedia Commons") to the page its picture comes from.
 // The sections' titles are h2 under the page's own heading, which only assistive technology announces.
 import Base from '../../layouts/Base.astro';
 import TitleBlock from '../../components/TitleBlock.astro';
@@ -16,7 +16,6 @@ import LegalRow from '../../components/LegalRow.astro';
 import LegalCredit from '../../components/LegalCredit.astro';
 import { spaceStyle, type Space } from '../../lib/space';
 import { getContent, staticLangPaths, type Locale } from '../../i18n';
-import { offices, EMAIL, telHref } from '../../data/offices';
 
 export function getStaticPaths() {
   return staticLangPaths();
@@ -24,33 +23,30 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 const l = c.legal;
-const hq = offices.at(0);
 const [open, close] = c.ui.quotes;
 const title: Space = { d: [120, 180], t: [60, 40], p: [60, 40] };
 const rows: Space = { d: [0, 60], t: [100, 60], p: [100, 60] };
 const lastRows: Space = { d: [0, 120], t: [100, 120], p: [100, 60] };
-const headOffice = hq ? [c.meta.company, ...(hq.address ?? []).slice(1), hq.country?.[lang]].filter(Boolean) : [];
-/** the Swiss company number (UID, CHE-123.456.789) on one line: browsers would break it after "CHE-" */
-const keepUid = (html: string) => html.replace(/CHE-\d{3}\.\d{3}\.\d{3}/g, '<span class="legal__uid">$&</span>');
+/** the Swiss company number (UID, CHE-123.456.789) on one line: browsers would break it after "CHE-". Only in the
+ *  text: tags are passed over whole, so a link's address with the number (the register entry's) stays as it is. */
+const keepUid = (html: string) =>
+  html.replace(/(<[^>]*>)|CHE-\d{3}\.\d{3}\.\d{3}/g, (m, tag?: string) => tag ?? `<span class="legal__uid">${m}</span>`);
 /** a painting's title in quotation marks; a closing remark in brackets, e.g. "(Ausschnitt)", stays outside them */
 const quoted = (t: string) => t.replace(/^(.*?)(\s*\([^()]*\))?$/, `${open}$1${close}$2`);
 /** a credit begins with a capital ("workshop of Robert Campin", as the captions have it, starts the line here) */
 const capital = (s: string) => s.charAt(0).toLocaleUpperCase(lang) + s.slice(1);
+/** a credit line split around its source, the words after its last full stop ("… (CC0). The Metropolitan Museum of
+ *  Art"): [before, source, after]; a line without a full stop is all source */
+const aroundSource = (line: string) => {
+  const [, before = '', source = line, after = ''] = line.match(/^(.*\.\s+)?(.+?)(\.?)$/s) ?? [];
+  return [before, source, after] as const;
+};
 ---
 <Base lang={lang} page="legal" title={l.title}>
   <h1 class="sr-only">{l.title}</h1>
 
   <TitleBlock title={l.imprint} id="impressum" space={title} />
   <div class="legal sp gutter" style={spaceStyle(rows)}>
-    {hq && (
-      <LegalRow label={l.office}>
-        <p>{headOffice.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
-        <p class="legal__contact">
-          {hq.phone && <><a href={telHref(hq.phone)}>{l.phone} {hq.phone}</a><br /></>}
-          <a href={`mailto:${EMAIL}`}>{l.email} <span class="legal__mail">{EMAIL}</span></a>
-        </p>
-      </LegalRow>
-    )}
     {l.imprintRows.length
       ? l.imprintRows.map((r) => <LegalRow label={r.label} html={keepUid(r.html)} />)
       : <LegalRow><p class="legal__note">{l.placeholder}</p></LegalRow>}
@@ -67,12 +63,19 @@ const capital = (s: string) => s.charAt(0).toLocaleUpperCase(lang) + s.slice(1);
   <div class="legal sp gutter" style={spaceStyle(lastRows)}>
     {l.photo && <LegalRow label={l.photos}><LegalCredit credit={l.photo} /></LegalRow>}
     <LegalRow label={l.paintings}>
-      {l.artworks.map((a) => (
-        <p>
-          {capital([a.artist, a.title && quoted(a.title), a.year].filter(Boolean).join(', '))}
-          {a.credit && a.credit.split('\n').map((line) => <><br />{line}</>)}
-        </p>
-      ))}
+      {l.artworks.map((a) => {
+        const lines = a.credit ? a.credit.split('\n') : [];
+        const [before, source, after] = aroundSource(lines.at(-1) ?? '');
+        return (
+          <p>
+            {capital([a.artist, a.title && quoted(a.title), a.year].filter(Boolean).join(', '))}
+            {lines.slice(0, -1).map((line) => <><br />{line}</>)}
+            {lines.length > 0 && (a.source
+              ? <><br />{before}<a href={a.source} target="_blank" rel="noopener">{source}</a>{after}</>
+              : <><br />{lines.at(-1)}</>)}
+          </p>
+        );
+      })}
     </LegalRow>
     {l.design && <LegalRow label={l.designers}><LegalCredit credit={l.design} /></LegalRow>}
   </div>

@@ -74,8 +74,8 @@ const FIG = {
       `${name}: "Kontakt" 18/27 regular, the address 18/27 light in 7 lines`, `${g.label.font}; ${g.address.font}, ${g.address.lines} lines`);
     check(g.credit.font === `12px/18px 400 ${BLACK}` && g.credit.deco === 'none' && g.credit.text === '© OpenStreetMap-Mitwirkende',
       `${name}: the map's credit 12/18 regular in black, the link not underlined`, `${g.credit.font}, ${g.credit.deco}`);
-    check(g.map.frame === 'none' && g.map.on.join() === 'img,office-map__pin' && g.extra === 0 && g.resize === 'none',
-      `${name}: no line around the map and nothing on it but the pin; no topic to choose; no handle on the message box`, `${g.map.frame}; ${g.map.on.join()}; ${g.extra} extra; resize ${g.resize}`);
+    check(g.map.frame === 'none' && g.map.on.join() === 'img' && g.extra === 0 && g.resize === 'none',
+      `${name}: no line around the map and nothing on it (no pin since 12 Dec); no topic to choose; no handle on the message box`, `${g.map.frame}; ${g.map.on.join()}; ${g.extra} extra; resize ${g.resize}`);
     check(g.button.color === GREEN && /94, 138, 104/.test(g.button.ring) && g.button.disabled === null,
       `${name}: the button green from the start`, `${g.button.color}, ${g.button.ring}`);
     if (f) {

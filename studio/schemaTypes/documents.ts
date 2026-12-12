@@ -29,8 +29,9 @@ const textPhoto = (name: string, title: string, group?: string) =>
         description:
           'Its own portrait crop (298 × 420) for iPads. Empty: the focus point of the photo above decides the crop.',
       }),
-      ls('alt', 'Image description', {
-        description: 'For screen readers and search engines: what does the photo show?',
+      ls('alt', 'Photo title', {
+        description:
+          'Shown bottom left on the photo when pointed at (on phones and iPads when touched), like the paintings’ titles, and read out by screen readers: the place and the photographer, e.g. “Gletscherspalten auf dem Glacier de Pièce bei Arolla, Wallis, Timothé Beuret”.',
       }),
     ],
   })
@@ -648,7 +649,7 @@ export const legal = defineType({
     page('title', 'Page title'),
     lb('imprint', 'Imprint', {
       description:
-        'After the head office (its address, phone and e-mail come from the first office). Each subheading starts a row: the subheading on the left, the text below it on the right, e.g. “Verwaltungsrat” and the names. Empty: a note says that the text will follow.',
+        'Each subheading starts a row: the subheading on the left, the text below it on the right, e.g. “Registered Office” and the address. Empty: a note says that the text will follow.',
     }),
     lb('privacy', 'Privacy policy', {
       description:

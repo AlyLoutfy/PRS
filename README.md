@@ -56,8 +56,9 @@ tools/
 The content lives in the Sanity project **`d4iofbqd`** (dataset `production`) and is edited in the Studio: page
 texts in German, English and Spanish side by side, pictures with their crop and focus point, the team, the
 curriculum, the upcoming event, testimonials, client logos, offices, news, the Impressum and Datenschutz texts (each
-subheading starts a row of the legal page), the picture credits (each painting's *Image credit*; the photographer and
-the web design, with what they made and a link each, under *General settings › Credits*), button labels and the search
+subheading starts a row of the legal page), the picture credits (each painting's *Image credit* and the link to its
+source; the photographer and the web design, with what they made and a link each, under *General settings ›
+Credits*), button labels and the search
 engine description. Layout, design, menus and interface texts (`src/i18n`) stay in the
 code, so editing cannot break the design. Missing English or Spanish texts fall back to German.
 
@@ -98,7 +99,8 @@ topic's *Area* (Risk models, Calibration, Solvency, Reserving, Reinsurance); wit
 *All* only. Pictures that carry meaning — a news post's, the home page's *How we work* cards, the PRS Academy formats
 and the event — have an *Image description* for screen readers and search engines, or are ticked *Only decorates*;
 the Studio warns while neither is done. The hero pictures and team photos only decorate (their text says what they
-show), the paintings are described by their caption, the two home page photos by their own *Image description* fields.
+show), the paintings are described by their caption, the two home page photos by their *Photo title*, which shows on
+the photo as a painting's caption does: when pointed at, and on phones and iPads when touched (the client, 12 Dec).
 
 **The upcoming event** (Studio: *Upcoming event*) comes in open at the bottom left of every page as the file's *Event
 Banner* (its date, title and *Mehr erfahren*), and shows as a card on the home page under *Aktuelles* and on the PRS
@@ -233,9 +235,9 @@ rests on a link to it, or the link has the keyboard's focus (not on slow connect
 
 **Map** (contact page): the file's picture box beside the address (below it on iPads and phones) is a placeholder; it
 holds a drawing of the streets around the Zug office from OpenStreetMap data in the site's colours, the lake in blue,
-with a green pin on the office (`public/map/`, made with `node tools/map/office-map.mjs`; credited "©
-OpenStreetMap-Mitwirkende" below it, as in the file). Nothing is loaded from Google until it is clicked; then Google
-Maps opens with the office's address.
+without a pin (the client, 12 Dec; `public/map/`, made with `node tools/map/office-map.mjs`; credited "©
+OpenStreetMap-Mitwirkende" below it, as in the file). Nothing is loaded from Google until the map or the address is
+clicked; then Google Maps opens with the office's address.
 
 **Where the design was open or inconsistent:**
 - Picture placeholders: the file's empty pictures of the three service fields and of the Academy's workshop and
@@ -252,19 +254,18 @@ Maps opens with the office's address.
   several texts can end up to about 2 px higher than in the file.
 - Long words break with a hyphen (the client's wish of 3 Dec), so some texts take a line less than in the file, where
   they don't (the Expertise and curriculum introductions, a few titles). The breaks follow the page's language.
-- Curriculum cards are as high as their text, rows 60 px apart as in the file's grid; the file draws the cards
-  shorter than their text, so its rows look about 30 px apart.
 - Chips (news, curriculum): none is chosen at first, as in the file; a second press on the chosen one shows all again.
-  Phones put two on a row, rows 10 px apart (the file's later rows are 15 and 16 px apart).
 - Lists use the font's own dot, centred in the indent, as the file draws them (Expertise, news posts, legal page).
-- Legal page: only the e-mail address is underlined, as in the file. The file also underlines the picture sources
-  (Wikimedia Commons, The Met, Städel); they stay plain text, as the Studio holds no addresses for them.
+- Legal page: the imprint and privacy policy are the file's text 1:1 (12 Dec, evening), the current website's in
+  English, on all three language sites until PRS settles them; the links the file underlines are underlined, the
+  picture sources (Wikimedia Commons, The Met, Städel) link to the pages their pictures come from (Studio: each
+  painting's *Link to the picture's source*).
 - Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and two home photos next to the
   text by about 7 % (*Genau in der Methode* on desktop, *Für alle, die Risiken tragen* on phones). They are shown
   undistorted with the same framing.
 - Copy: Rebeca Juárez is "Aktuarin" (Figma: "Aktuar"); the phone Academy frame repeats the Expertise introduction, so
   the Academy text is used; "Unsere Angebot" → "Unser Angebot"; the Academy testimonials in Figma are three copies of
-  one quote, so the three real ones are shown.
+  one quote, so the three real ones are shown; the phone Academy's "ahre PRS Academy" is "Jahre PRS Academy".
 - Testimonials: on the home page on every screen (iPads and phones since 11 Dec: *iPad Testimonials*, *Phone
   Testimonials*); the Academy page shows them on desktop only, as its phone frame leaves them out.
 - Menu of iPads and phones (*Phone Drop-down*, 11 Dec): the file draws it with every section and PRS Academy's links
@@ -281,15 +282,16 @@ Maps opens with the office's address.
 - Menu of iPads and phones (10 Dec, evening): the file shows no language switch on iPads and phones any more, so the
   menu ends with the three languages, to keep the site's languages reachable there. *Kontakt* is not in it, as in the
   file (desktop has it in the bar).
-- Figures (10 Dec, evening): the file sets the first figure's label in 12/18 and the other two in 18/27; all three are
-  18/27.
+- Figures: the labels are B5 16/24 on every screen (the client, 12 Dec); the desktop home frame still sets "gegründet
+  in Zug" in 12/18 semibold.
+- Header: the bar is 60 px high everywhere; the phone *Aktuelles*, legal and one news post frame keep an older 50 px
+  copy of it (its bar inside is 60 px).
 - News cards (10 Dec, evening): the file labels every card "News"; each card shows its post's kind (Studio: the
   post's *Categories*, the first one other than News: Interview, Publikation, Workshop; "News" otherwise). Dates are
   written the same way everywhere, "07 Dezember 2026" (the client, 12 Dec). On the phone card the file sets the date 30 px from the side, its label
   and title 20 px; all three are 20 px.
 - 2 Dec: the iPad home frame lists "Standards & Regulierung" twice; the second service stays "Produkte & Prozesse".
-  The new frame of hero picture 2 carries the text of picture A; the slide keeps its own text. The phone Academy
-  figures use 16 px semibold for all three labels (the file has one at 18 px regular).
+  The new frame of hero picture 2 carries the text of picture A; the slide keeps its own text.
 - iPad home (1 Dec): "Mehr erfahren" under the introduction (→ Über uns) and under both cards of *Unsere
   Arbeitsweise* (→ Expertise, → Academy). The desktop and phone frames don't have them, so they show on iPads only.
 
@@ -311,23 +313,27 @@ AVIF looks the same (the site's pictures compared side by side, 10 Dec) and the 
 
 1. **Hosting:** the GitHub Pages site is a preview; see *Deployment* for the production build. On the new address,
    set the repository variable `SANITY_STUDIO_SITE_URL` to it, so the Studio's Preview tab shows the site there.
-2. **Enquiry form:** the client wants the form linked to their e-mail (12 Dec). It needs the receiving address and a
-   form service account (see *Enquiry form*); until then enquiries go through the visitor's e-mail app.
-3. **Logo:** Figma only holds a raster logo, and the file sent on 12 Dec is a PNG; the SVG master is still to come.
-4. **Legal:** PRS provides the privacy policy (Studio: *Imprint & privacy*). The text in Figma is the old site's and
-   no longer fits: it names Visitor Analytics cookies, comments and likes, an events app and Mailchimp, and says no
-   third party handles the contact form. The form's consent sentence should match the final policy. PRS should also
-   check the imprint's German and Spanish wording, the English and Spanish picture credits and the English and Spanish
-   texts of the news page's introduction, the Academy's curriculum and the web design credit (translated from the
-   file's German).
-5. **LinkedIn profiles and e-mail addresses:** the client is sending them; in the Studio, *Team* → person →
-   *LinkedIn profile*. Until then the LinkedIn logo opens the PRS company page.
-6. **Paintings:** the client is sending the names for the captions (Studio: each page's *Painting* fields).
-7. **Pictures still missing:** the portraits of Oscar Cerdán and Guido Monteverde (grey until set in the Studio) and
-   the Academy formats' pictures (moving drawings until then).
-8. **Visitor numbers:** choose the service (the site is prepared for Plausible, see *Visitor numbers*) and name it
+2. **Enquiry form:** enquiries are to reach solutions@prs-zug.com (the client, 12 Dec). It needs a form service
+   account for that address and its endpoint in `PUBLIC_LEAD_ENDPOINT` (see *Enquiry form*); until then enquiries go
+   through the visitor's e-mail app.
+3. **Logo:** the site shows the client's SVG of 12 Dec (`public/brand/prs-logo.svg`). Its letters were live text in a
+   font browsers don't have (Berthold Akzidenz Grotesk), so they are traced from the original; an SVG with the text
+   converted to outlines would replace them.
+4. **Legal:** the imprint and privacy policy are the current website's English text, for the client to discuss with
+   PRS (12 Dec); PRS provides the final text in the three languages (Studio: *Imprint & privacy*). The current text
+   names Visitor Analytics cookies (two of its links are dead), comments and likes with Gravatar, Mailchimp and an
+   events app, which the new site doesn't use, and says no third party handles the contact form. The form's consent
+   sentence should match the final policy. PRS should also check the English and Spanish picture credits and the
+   English and Spanish texts of the news page's introduction, the Academy's curriculum and the web design credit
+   (translated from the file's German).
+5. **Pictures still missing:** the portraits of Oscar Cerdán and Guido Monteverde (grey until set in the Studio; the
+   client sends them later) and the Academy formats' pictures (moving drawings until then).
+6. **Visitor numbers:** choose the service (the site is prepared for Plausible, see *Visitor numbers*) and name it
    in the privacy policy.
 
 Settled on 12 Dec: the rights to the hero and all other photos and the permission to show the client logos are
 confirmed; the style-guide green `#5E8A68` stays (3.95 : 1 against white, below the 4.5 : 1 WCAG AA asks for small
-text; `#557D5E` would reach 4.7 : 1); there is no "Leistungsüberblick" page (its button is gone from the design).
+text; `#557D5E` would reach 4.7 : 1); there is no "Leistungsüberblick" page (its button is gone from the design). The
+client set the LinkedIn profiles, e-mail addresses, painting titles and photo titles in the Studio (11 Dec), and
+confirmed the reading time on news posts, six posts on the home page's *Aktuelles*, hyphenation in all texts, the
+Lehrplan's cards and spacing, the testimonials' fixed arrows and the chips 10 px apart.

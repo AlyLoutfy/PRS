@@ -69,6 +69,7 @@ main:focus { outline: none; }
 .b2 { font-size: 22px; line-height: 1.5; font-weight: 300; }                                  /* B2, light */
 .b3 { font-size: 18px; line-height: 1.5; }                                                    /* B3 */
 .b4 { font-size: 12px; line-height: 1.5; font-weight: 600; }                                  /* labels and dates: 12/18 semibold (10 Dec, evening; 14/21 since 9 Dec, 16/24 before), not trimmed */
+.b5 { font-size: 16px; line-height: 1.5; }                                                    /* B5 16/150 % */
 .b6 { font-size: 12px; line-height: 1.6; }                                                    /* B6 */
 
 /* Vertical trim (Figma "leading trim: cap height", 2 Dec): a text's box runs from the top of its capitals to its
@@ -80,12 +81,12 @@ main:focus { outline: none; }
    separators, buttons and picture captions keep their full line height, and so, since 11 Dec (evening), do the 12/18
    semibold labels and dates (.b4, quote names, course meta). Trimmed texts sit in flex or grid containers, where these
    margins do not collapse. */
-.h1, .h2, .h4, .b2, .b3, .intro__label, .intro__text, .intro__list, .card__text, .card__list, .quote__text,
+.h1, .h2, .h4, .b2, .b3, .b5, .intro__label, .intro__text, .intro__list, .card__text, .card__list, .quote__text,
 .member__lines > p, .office__lines, .menu__title, .menu__contact, .links a, .lang__label,
 .search input, .topics__no, .topics__title, .courses__view button, .contact-head__lines, .office-map__credit { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 /* long words break with a hyphen where the line is too short (3 Dec, review; especially the titles), in the
    page's language; only words of 10 letters or more, at least 4 letters on each side of the break */
-.h1, .h2, .h4, .b2, .b3, .intro__text, .card__text, .card__list, .quote__text, .office__lines, .member__lines, .form__result,
+.h1, .h2, .h4, .b2, .b3, .b5, .intro__text, .card__text, .card__list, .quote__text, .office__lines, .member__lines, .form__result,
 .news-post__title {
   hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4;
 }
@@ -155,7 +156,10 @@ html { scroll-padding-top: var(--bar-h); }
   height: var(--bar-h); padding: 15px 47px; border-bottom: 1px solid var(--ink); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   background: var(--white); position: relative; z-index: 2;
 }
-.bar__logo { justify-self: start; display: block; width: 83px; height: 30px; }
+/* no ring or box around the logo, not on focus either (the client, 12 Dec): the back-to-top button hands the focus to
+   it, which phones showed with the green ring; no grey flash on a tap either */
+.bar__logo { justify-self: start; display: block; width: 83px; height: 30px; -webkit-tap-highlight-color: transparent; }
+.bar__logo:focus { outline: none; }
 .bar__logo img { width: 83px; height: 30px; }
 .bar__nav { display: flex; gap: 30px; font-size: 18px; line-height: 1.5; }
 /* desktop: Expertise and Über uns open their box; the open one is green. A name reaches from the top of the bar to its
@@ -409,14 +413,15 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .hero__dot:focus-visible { outline: 2px solid var(--white); outline-offset: 0; }
 
 /* ------------------------------------------------------------------ intro (first visit) */
-/* A white screen with only the logo: the mark's two bars slide together along the diagonal, the wordmark wipes
-   in, the logo lifts away and the screen opens upwards. Once per visit (sessionStorage), never with reduced
+/* A white screen with only the logo (public/brand/prs-logo.svg, as the header's: the client's SVG of 12 Dec, its
+   lettering traced from the logo, since the file sets it in a font browsers lack): the mark's two bars slide together
+   along the diagonal, the wordmark wipes in, the logo lifts away and the screen opens upwards. Once per visit (sessionStorage), never with reduced
    motion or when arriving at an anchor (Base.astro). */
 .intro-screen {
   position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--white); pointer-events: none;
   animation: intro-open 0.95s cubic-bezier(0.87, 0, 0.13, 1) 1.9s forwards;
 }
-.intro-screen__logo { position: relative; width: min(300px, 56vw); aspect-ratio: 4096 / 1470; animation: intro-lift 0.6s cubic-bezier(0.55, 0.085, 0.68, 0.53) 1.75s forwards; }
+.intro-screen__logo { position: relative; width: min(300px, 56vw); aspect-ratio: 1842.818 / 661.519; animation: intro-lift 0.6s cubic-bezier(0.55, 0.085, 0.68, 0.53) 1.75s forwards; }
 .intro-screen__logo > span { position: absolute; inset: 0; background: var(--logo) center / 100% 100% no-repeat; }
 .intro-screen__a { clip-path: polygon(0% 0%, 36.162% 0%, -0.365% 100%); animation: intro-a 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
 .intro-screen__b { clip-path: polygon(36.162% 0%, 36.162% 100%, -0.365% 100%); animation: intro-b 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.21s both; }
@@ -505,23 +510,24 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 }
 .card__cta { align-self: flex-start; }
 
-/* painting with the Figma caption ("Title, Painter, Year"); on hover (Figma "Photo Hoover") a 60 px shade along the
-   bottom (ink, clear at its top, 74 % at the edge) and the caption on it */
+/* painting with the Figma caption ("Title, Painter, Year"), and the photos beside a text ("Text + Bild") with theirs:
+   the place and the photographer (the client, 12 Dec; not the heroes'). On hover (Figma "Photo Hoover") a 60 px
+   shade along the bottom (ink, clear at its top, 74 % at the edge) and the caption on it */
 .pic { position: relative; overflow: hidden; background: var(--tone, var(--tile)); aspect-ratio: 397 / 281; }
 .pic img { width: 100%; height: 100%; object-fit: cover; }
 /* both hidden until the pointer is on the picture; on phones and iPads while a finger is on it, or after a tap (pictures.ts) */
-.pic::after {
+.pic::after, .photo:has(figcaption)::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; pointer-events: none;
   background: linear-gradient(to bottom, rgba(53, 52, 47, 0), rgba(53, 52, 47, 0.74));
   opacity: 0; transition: opacity 0.35s var(--ease);
 }
-.pic figcaption {
+:is(.pic, .photo) figcaption {
   position: absolute; z-index: 1; left: 10px; right: 10px; bottom: 10px; color: var(--white); font-size: 12px; line-height: 1.5;
   opacity: 0; transform: translateY(8px); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
 }
-.pic.is-shown::after, .pic.is-shown figcaption { opacity: 1; transform: none; }
+:is(.pic, .photo).is-shown::after, :is(.pic, .photo).is-shown figcaption { opacity: 1; transform: none; }
 @media (hover: hover) and (pointer: fine) {
-  .pic:hover::after, .pic:hover figcaption { opacity: 1; transform: none; }
+  :is(.pic, .photo):hover::after, :is(.pic, .photo):hover figcaption { opacity: 1; transform: none; }
 }
 /* grey box where the design still has a placeholder image */
 .placeholder { aspect-ratio: 397 / 281; background: var(--tile); }
@@ -591,7 +597,8 @@ main > .clients:last-child { padding-bottom: 120px; }
 
 /* ------------------------------------------------------------------ figures (Figma "Zahlen") */
 /* The label 40 px below the figure, as in the file (the client, 10 Dec, evening: without the hairline between them
-   that proposal 3.1.1 put there that day). With motion the figures roll into place (proposal M3) once their band is
+   that proposal 3.1.1 put there that day), in B5 16/24 on every device (the client, 12 Dec, evening; 18/27 before;
+   the file's desktop home page still has "gegründet in Zug" at 12/18 semibold). With motion the figures roll into place (proposal M3) once their band is
    35 % on screen: 2.4 s, slowing down smoothly as they reach their value (the client, 12 Dec; 1.2 s before), the
    digits 90 ms apart. motion.ts
    puts each digit in a slot as wide as the digit (the font's figures differ in width), with a column of 0–9 centred
@@ -625,7 +632,8 @@ main > .clients:last-child { padding-bottom: 120px; }
    evening, on phones too: the title, the text and the format row, 40 px apart (the row 20 px below the title before);
    30 px from the top and bottom edges, 20 px from the sides (the line included). The row: format | hours, 5 px apart
    (10 before), all 12/18 semibold (14/21 before) and trimmed like a text. Desktop: a grid of three columns, rows 60 px
-   apart (the file's grid); each card as tall as its own text, at the top of its row, as in the file (12 Dec; until
+   apart (the file's grid; since 12 Dec, evening, the file draws the cards as tall as their text too, and the client
+   confirmed the spacing); each card as tall as its own text, at the top of its row, as in the file (12 Dec; until
    then the cards of a row were as tall as the tallest); phones: 40 px apart. */
 .course {
   display: flex; flex-direction: column; gap: 40px; align-items: stretch; scroll-margin-top: 24px;
@@ -673,8 +681,8 @@ main > .clients:last-child { padding-bottom: 120px; }
    high with the buttons' green line, 20 px to the sides, 10 px apart, the name 12/18 in green and, on the curriculum,
    its number of topics 5 px after it (12/18 light). None chosen at first, as in the file ("Alle" chosen until 12 Dec);
    the chosen one green with white text, as a button pointed at; pointed at, the others' line turns fully green. Larger
-   screens: one row that goes on to a new one where the line ends. Phones: two on a row, rows 10 px apart, as the file
-   ("Phone Filter Lehrplan", the news page's too; its later rows have 15 and 16 px between the chips, 10 used). */
+   screens: one row that goes on to a new one where the line ends. Phones: two on a row, rows and chips 10 px apart,
+   as the file ("Phone Filter Lehrplan", the news page's too; 12 Dec, evening, where its 15 and 16 px went to 10). */
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .chips__row { display: contents; }
 @media (max-width: 639px) {
@@ -840,8 +848,6 @@ main > .clients:last-child { padding-bottom: 120px; }
 .legal__text ol { list-style: decimal; padding-left: 20px; }
 .legal__text strong { font-weight: 600; }
 .legal__text a { text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s var(--ease); }
-.legal__text .legal__contact a { text-decoration: none; } /* whole lines, as in the offices band */
-.legal__text .legal__mail { text-decoration: underline; text-underline-offset: 3px; } /* the address only, as in the file */
 @media (hover: hover) { .legal__text a:hover { color: var(--green); } }
 .legal__note { color: var(--ink-soft); }
 .legal__uid { white-space: nowrap; }
@@ -1160,15 +1166,14 @@ textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; paddi
    size) and, 30 px to their right, the map, both 290 px wide; iPads: the map 60 px below the address, phones 90 px,
    as wide as the column.
    The map (OfficeMap.astro): the file's picture box (290 × 205; phones 350 × 248, the same shape) holds a picture
-   of the streets around the Zug office with a green pin on it (the file's picture is a placeholder); no line around
-   it. The credit for the map's data 20 px below it: 12/18 regular in black, as in the file, the link not underlined.
-   Pointed at, the map zooms in 4 % around the pin (0.6 s); a click opens Google Maps. */
+   of the streets around the Zug office, centred on it, without a pin since 12 Dec (the client; the file's picture is a
+   placeholder); no line around it. The credit for the map's data 20 px below it: 12/18 regular in black, as in the
+   file, the link not underlined. Pointed at, the map zooms in 4 % around its centre (0.6 s); a click opens Google Maps. */
 .contact-head { display: grid; grid-template-columns: repeat(2, minmax(0, 290px)); gap: 30px; align-items: start; }
 .contact-head__lines { font-size: 18px; line-height: 1.5; font-weight: 300; }
 .office-map { display: flex; flex-direction: column; gap: 20px; }
 .office-map__link { position: relative; display: block; overflow: hidden; aspect-ratio: 290 / 205; background: var(--grey); }
 .office-map__link img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.office-map__pin { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--white), 0 2px 8px rgba(53, 52, 47, 0.3); }
 .office-map__link:focus-visible { outline-offset: 3px; }
 .office-map__link:focus-visible img { scale: 1.04; }
 @media (hover: hover) and (pointer: fine) { .office-map__link:hover img { scale: 1.04; } }

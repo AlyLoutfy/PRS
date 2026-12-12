@@ -5,9 +5,10 @@ const base = process.argv[2];
 const pages = ['/de/', '/de/expertise/', '/de/about/', '/de/team/', '/de/academy/', '/de/curriculum/', '/de/contact/', '/de/legal/', '/en/', '/es/academy/',
   // the news page and a post with a picture, a gallery and passages in another language (since 8 Dec)
   '/de/news/', '/en/news/praktikumserfahrung-von-theo/'];
-// known and open (README, "Before launch", "Green and contrast"): the style-guide green on white is 3.95 : 1. The
-// button labels have it too; axe cannot see their background (a pseudo-element) and does not list them.
-const known = [['color-contrast', '.team-filter__label']];
+// known and settled (README, "Before launch", settled on 12 Dec): the style-guide green on white is 3.95 : 1, the
+// team filter's label and the chips' (news, curriculum) included. The button labels have it too; axe cannot see their
+// background (a pseudo-element) and does not list them.
+const known = [['color-contrast', '.team-filter__label'], ['color-contrast', '[data-chip']];
 (async () => {
   const b = await chromium.launch();
   const summary = {};
@@ -34,5 +35,5 @@ const known = [['color-contrast', '.team-filter__label']];
   await b.close();
   for (const [k, list] of Object.entries(summary)) { console.log('\n' + k); list.slice(0, 4).forEach((l) => console.log('  ' + l)); if (list.length > 4) console.log('  … ' + (list.length - 4) + ' more'); }
   if (!Object.keys(summary).length) console.log('no violations');
-  for (const [k, list] of Object.entries(knownSeen)) console.log(`known (README, Before launch, "Green and contrast"): ${k} on ${list.length} page views, e.g. ${list[0].split(' :: ')[0]}`);
+  for (const [k, list] of Object.entries(knownSeen)) console.log(`known (README, Before launch, settled on 12 Dec: the green stays): ${k} on ${list.length} page views, e.g. ${list[0].split(' :: ')[0]}`);
 })();

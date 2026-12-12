@@ -211,6 +211,14 @@ export const painting = defineType({
       description:
         'Shown under the painting in the picture credits (imprint page): where it hangs and where the picture comes from, e.g. “Kunstmuseum Basel, Inv.-Nr. 319. Aufnahme von … (Public Domain Mark 1.0). Wikimedia Commons”.',
     }),
+    defineField({
+      name: 'source',
+      title: 'Link to the picture’s source',
+      type: 'url',
+      description:
+        'Optional: the page the picture comes from (https://…), e.g. on Wikimedia Commons or the museum’s website. In the picture credits, the words after the image credit’s last full stop (e.g. “Wikimedia Commons”) become this link.',
+      validation: (r) => r.uri({scheme: ['https', 'http']}),
+    }),
   ],
   preview: {
     select: {title: 'title.de', artist: 'artist.de', year: 'year.de', media: 'image'},

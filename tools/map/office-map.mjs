@@ -1,6 +1,6 @@
 // Draws the map at the top of the contact page (src/components/OfficeMap.astro) from OpenStreetMap data: the streets,
 // buildings, green spaces and water around the Zug office, in the site's colours, as an SVG file in public/map/,
-// centred on the office (the page puts the pin on the middle). Nothing is fetched when a page is visited; run it again
+// centred on the office. Nothing is fetched when a page is visited; run it again
 // when the office moves or the area changes:
 //
 //   node tools/map/office-map.mjs

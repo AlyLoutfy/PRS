@@ -3,6 +3,26 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Client answers of 12 Dec, evening, and the Figma revision of 12 Dec, 12:48–20:49 UTC**
+- Logo: the client's SVG in the bar and on the intro screen (`public/brand/prs-logo.svg`; the PNGs are gone), sharp
+  at every size. Its letters were live text in a font browsers don't have, so they are traced from the original. No
+  ring or box around it, not on focus either (the back-to-top button hands the focus to it, which phones showed with
+  the green ring), and no grey flash on a tap.
+- Figures: the labels B5 16/24 on every device (the file and the client; 18/27 before).
+- Legal page 1:1 with the file: the imprint and the privacy policy are the current website's text, with its rows and
+  links, in the Studio for all three languages; the generated head-office row and the placeholder are gone. Each
+  painting's source (Wikimedia Commons, The Met, Städel) links to the page its picture comes from (Studio: new field
+  *Link to the picture's source*). The company number stays on one line, the register link's address untouched.
+- Photos: the two home page photos show their title bottom left when pointed at (on phones and iPads when touched),
+  as the paintings do (Studio: the field is now *Photo title*); the heroes don't.
+- Contact: the map without its pin; it and the address still open Google Maps.
+- Testimonials: Mariano Villamor's quote in the file's wording.
+- Studio content: the *Über uns* story painting cropped as in the file; the Rembrandt "(Ausschnitt)"; Vermeer's *Der
+  Geograf* spelled as the Städel does.
+- Unchanged on the site: Lehrplan cards as high as their text (now so in the file, and confirmed by the client); chips
+  10 px apart (now everywhere in the file).
+- Checks: `gaps` reads the labels' new class; `contactcheck` expects the map without a pin.
+
 **Client answers of 12 Dec: event banner, dates, motion, sliders, news posts, drawings**
 - Event banner: it comes in open as the visitor starts scrolling. Its cross (or Escape) removes it on every page and
   the site remembers that for this event; on PRS Academy it folds to the small tab instead and stays. The tab's dates in short

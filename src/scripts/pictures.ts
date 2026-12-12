@@ -1,14 +1,14 @@
-// Painting captions on phones and iPads (3 Dec, review): the title of a painting shows while a finger rests on it and
-// a moment after, or for a few seconds after a tap; scrolling across a picture does not show it (the browser cancels
-// the touch). (How the big pictures come in: motion.ts.)
+// Picture captions on phones and iPads (3 Dec, review): the title of a painting, or of a photo beside a text (12 Dec),
+// shows while a finger rests on it and a moment after, or for a few seconds after a tap; scrolling across a picture
+// does not show it (the browser cancels the touch). (How the big pictures come in: motion.ts.)
 import { $$ } from './dom';
 
-$$('.pic').forEach((pic) => {
+$$('.pic, .photo').forEach((pic) => {
   if (!pic.querySelector('figcaption')) return;
   let showTimer = 0;
   let hideTimer = 0;
   const show = () => {
-    $$('.pic.is-shown').forEach((other) => other !== pic && other.classList.remove('is-shown'));
+    $$('.is-shown:is(.pic, .photo)').forEach((other) => other !== pic && other.classList.remove('is-shown'));
     pic.classList.add('is-shown');
   };
   pic.addEventListener('pointerdown', (e) => {

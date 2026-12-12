@@ -1,5 +1,5 @@
 // Checks for the review comments of 1 Dec: logo intro (once per visit, not with reduced motion or at an anchor),
-// hero (the first slide's text first, then its picture; on a change the picture first, then the text), painting
+// hero (the first slide's text first, then its picture; on a change the picture first, then the title), painting
 // captions on hover, team e-mail and LinkedIn links.
 // usage: node dec2check.cjs <base url of the site, e.g. http://127.0.0.1:4400>
 const { chromium } = require('playwright');
@@ -33,13 +33,18 @@ const ok = (cond, msg) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
     });
     ok(!after.el && !after.cls, `intro removed after it played (${JSON.stringify({ el: after.el, cls: after.cls })})`);
     ok(after.op === '1' && after.pic > 0.9, `hero: its picture in after the intro (${JSON.stringify({ op: after.op, pic: after.pic })})`);
-    // change slide: text leaves, the next slide's text comes in a little after its picture
+    // change slide: text leaves, the next slide's title comes in after its picture, 1.2 s after the change (the
+    // client's timings, 12 Dec; global.css delays it, so the slide is marked is-in at once)
     await page.click('.hero__dot[data-dot="1"]');
+    const slide = () => page.evaluate(() => {
+      const s = document.querySelector('.hero__slide.is-active');
+      return { active: [...document.querySelectorAll('.hero__slide')].indexOf(s), title: +getComputedStyle(s.querySelector('.hero__title')).opacity };
+    });
     await page.waitForTimeout(150);
-    const sw0 = await page.evaluate(() => ({ active: [...document.querySelectorAll('.hero__slide')].findIndex((s) => s.classList.contains('is-active')), in: [...document.querySelectorAll('.hero__slide')].findIndex((s) => s.classList.contains('is-in')) }));
+    const sw0 = await slide();
     await page.waitForTimeout(1700);
-    const sw1 = await page.evaluate(() => ({ active: [...document.querySelectorAll('.hero__slide')].findIndex((s) => s.classList.contains('is-active')), in: [...document.querySelectorAll('.hero__slide')].findIndex((s) => s.classList.contains('is-in')), op: getComputedStyle(document.querySelector('.hero__slide.is-active .hero__title')).opacity }));
-    ok(sw0.active === 1 && sw0.in === -1 && sw1.in === 1 && sw1.op === '1', `slide change: picture first, then text (${JSON.stringify([sw0, sw1])})`);
+    const sw1 = await slide();
+    ok(sw0.active === 1 && sw0.title < 0.1 && sw1.active === 1 && sw1.title === 1, `slide change: picture first, then the title (${JSON.stringify([sw0, sw1])})`);
     // next page in the same visit: no intro
     await page.goto(base + '/de/about/', { waitUntil: 'domcontentloaded' });
     const next = await page.evaluate(() => ({ el: !!document.querySelector('[data-intro]'), cls: document.documentElement.classList.contains('is-intro') }));

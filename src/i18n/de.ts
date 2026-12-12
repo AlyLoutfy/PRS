@@ -150,11 +150,8 @@ const de = {
     privacy: 'Datenschutz',
     credits: 'Bildnachweis',
     placeholder: 'Platzhalter: Der rechtsverbindliche Text wird von PRS bereitgestellt.',
-    // the rows' labels (Figma "Impressum, Datenschutz, Bildnachweis", 11 Dec, evening): the head office, its phone
-    // and e-mail; the photographer; the paintings; the website's designers (12 Dec)
-    office: 'Sitz',
-    phone: 'Telefon',
-    email: 'E-Mail',
+    // the picture credits' labels (Figma "Impressum, Datenschutz, Bildnachweis", 11 Dec, evening): the photographer;
+    // the paintings; the website's designers (12 Dec). The imprint's and privacy policy's come with their texts.
     photos: 'Fotografie',
     paintings: 'Kunstwerke',
     designers: 'Design',

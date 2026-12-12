@@ -1,11 +1,11 @@
 ---
 // The map at the top of the contact page (Figma "Kontakt", "Phone Kontakt", 12 Dec: a picture box, its picture a
 // placeholder): the streets around the Zug office, drawn from OpenStreetMap data in the site's colours (public/map/,
-// tools/map/office-map.mjs), with a green pin on the office, and the credit 20 px below it. It is a picture of the
-// site's own, so nothing is loaded from Google or anyone else until it is clicked or tapped: then Google Maps opens in
+// tools/map/office-map.mjs), centred on the office, without a pin (the client, 12 Dec), and the credit 20 px below
+// it. It is a picture of the site's own, so nothing is loaded from Google or anyone else until it is clicked or tapped: then Google Maps opens in
 // a new tab, searching the office's address (as the address beside it does, OfficeLines.astro `map`). 290 × 205 px
 // beside the address on desktop; iPads and phones: below it, as wide as the column. Pointed at with a mouse, the map
-// zooms in a little around the pin.
+// zooms in a little around the office.
 import { getContent, type Locale } from '../i18n';
 import { offices, mapsHref, mapsPlace } from '../data/offices';
 import { withBase } from '../lib/url';
@@ -20,7 +20,6 @@ const gmaps = mapsHref(place);
   <div class="office-map">
     <a class="office-map__link" href={gmaps} target="_blank" rel="noopener" aria-label={`${c.ui.map.open}: ${place}`}>
       <img src={withBase('/map/zug.svg')} width="510" height="360" alt="" decoding="async" />
-      <span class="office-map__pin" aria-hidden="true"></span>
     </a>
     <p class="office-map__credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">{c.ui.map.credit}</a></p>
   </div>

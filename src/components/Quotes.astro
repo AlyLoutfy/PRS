@@ -2,7 +2,8 @@
 // Figma "Testimonials": three quotes side by side with the two round arrows below ("Arrow … Green"); "iPad
 // Testimonials" two, "Phone Testimonials" one (11 Dec). The row scrolls sideways and the arrows move it by one quote, to
 // its ends (carousels.ts; the client, 12 Dec): an arrow that cannot move it is white with a green ring, as both are
-// while all quotes are in view or without the script.
+// while all quotes are in view or without the script. The row takes the keyboard's focus, so the arrow keys scroll it
+// as well.
 // Below each quote who said it (11 Dec, evening): the person in semibold, then the rest of the line ("Name, role,
 // company": from the first comma) regular; the PRS Academy's quotes (`items`) name who said it in semibold and the
 // occasion on a second line, regular. Without `items`: the home page's testimonials (Studio: "Testimonials").
@@ -19,7 +20,7 @@ const quotes = (items ?? c.testimonials).map((q) => {
 });
 ---
 <section class:list={['quotes sp gutter', extra]} style={spaceStyle(space)} data-slider aria-roledescription="carousel" aria-label={label}>
-  <ul class="quotes__track" data-slider-row>
+  <ul class="quotes__track" data-slider-row tabindex="0">
     {quotes.map((q) => (
       <li class="quote">
         <span class="line"></span>

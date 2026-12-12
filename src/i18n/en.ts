@@ -68,6 +68,7 @@ const en: Interface = {
         page: 'about',
         links: [
           { label: 'Our team', page: 'team' },
+          { label: 'Our partners', page: 'about', hash: 'partner' },
           { label: 'News', page: 'news' },
         ],
       },
@@ -120,9 +121,11 @@ const en: Interface = {
     privacy: 'Privacy',
     credits: 'Image credits',
     placeholder: 'Placeholder: PRS will provide the legally binding text.',
-    photos: 'Photography (home page)',
-    paintings: 'Paintings',
-    paintingsNote: 'All paintings are in the public domain.',
+    office: 'Registered Office',
+    phone: 'Phone',
+    email: 'Email',
+    photos: 'Photography',
+    paintings: 'Artworks',
   },
   news: {
     more: 'More news',

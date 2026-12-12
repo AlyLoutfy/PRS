@@ -38,7 +38,7 @@ export function searchIndex(lang: Locale): SearchItem[] {
     ...a.formats.map((fm) => page(fm.title, fm.text, href(lang, 'academy'), a.title)),
     ...(e.show ? [page(e.title, join(e.label, e.date, e.format && c.ui.format[e.format], e.text, c.ui.news), href(lang, 'academy', 'veranstaltung'), join(e.label, e.date))] : []),
     page(k.title, join(k.label, k.text, k.enquiry.label, k.enquiry.text), href(lang, 'curriculum')),
-    page(c.contact.title, join(f.label, f.intro, EMAIL, f.firstName, f.lastName, f.email, f.company, f.message, f.submit), href(lang, 'contact', 'anfrage')),
+    page(c.contact.title, join(f.label, EMAIL, f.firstName, f.lastName, f.email, f.company, f.message, f.submit), href(lang, 'contact', 'anfrage')),
     ...offices.map((o) => page(o.name[lang], join(...(o.address ?? []), o.country?.[lang], o.phone, EMAIL), href(lang, 'contact'), c.contact.title)),
     page(news.page[lang].title, join(news.page[lang].intro.label, news.page[lang].intro.text), href(lang, 'news')),
     ...posts.map((p) => ({
@@ -47,7 +47,7 @@ export function searchIndex(lang: Locale): SearchItem[] {
     })),
     page(c.footer.imprint, c.legal.imprintText, href(lang, 'legal', 'impressum'), c.legal.title),
     page(c.footer.privacy, c.legal.privacyText, href(lang, 'legal', 'datenschutz'), c.legal.title),
-    page(c.footer.credits, join(...c.legal.artworks.flatMap((p) => [p.title, p.artist, p.year, p.collection])), href(lang, 'legal', 'bildnachweis'), c.legal.title),
+    page(c.footer.credits, join(...c.legal.photo, ...c.legal.artworks.flatMap((p) => [p.title, p.artist, p.year, p.credit])), href(lang, 'legal', 'bildnachweis'), c.legal.title),
     ...courses.map((co) => ({ g: 'courses' as const, t: co.title[lang], d: co.text[lang], u: href(lang, 'curriculum', co.id), m: `${c.ui.format[co.format]} · ${co.hours} ${c.ui.format.hours}` })),
     ...team.map((p) => ({ g: 'people' as const, t: p.name, d: join(personTitle(p, lang), c.ui.countries[p.country]), u: href(lang, 'team'), m: c.ui.countries[p.country] })),
   ];

@@ -206,11 +206,10 @@ export const painting = defineType({
     ls('title', 'Title of the work'),
     ls('artist', 'Artist'),
     ls('year', 'Year', {description: 'e.g. “1566” or “c. 1668–1670”.'}),
-    defineField({
-      name: 'collection',
-      title: 'Collection / museum',
-      type: 'string',
-      description: 'Shown in the image credits (on the imprint page).',
+    lt('credit', 'Image credit', {
+      required: false,
+      description:
+        'Shown under the painting in the picture credits (imprint page): where it hangs and where the picture comes from, e.g. “Kunstmuseum Basel, Inv.-Nr. 319. Aufnahme von … (Public Domain Mark 1.0). Wikimedia Commons”.',
     }),
   ],
   preview: {

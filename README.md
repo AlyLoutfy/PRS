@@ -55,8 +55,9 @@ tools/
 
 The content lives in the Sanity project **`d4iofbqd`** (dataset `production`) and is edited in the Studio: page
 texts in German, English and Spanish side by side, pictures with their crop and focus point, the team, the
-curriculum, the upcoming event, testimonials, client logos, offices, news, the Impressum and Datenschutz texts,
-button labels and the search engine description. Layout, design, menus and interface texts (`src/i18n`) stay in the
+curriculum, the upcoming event, testimonials, client logos, offices, news, the Impressum and Datenschutz texts (each
+subheading starts a row of the legal page), the picture credits (each painting's *Image credit*), button labels and
+the search engine description. Layout, design, menus and interface texts (`src/i18n`) stay in the
 code, so editing cannot break the design. Missing English or Spanish texts fall back to German.
 
 **How content reaches the site.** The site stays static. At build time `src/cms/site.ts` reads the published content
@@ -296,7 +297,11 @@ AVIF looks the same (the site's pictures compared side by side, 10 Dec) and the 
 3. **Logo:** Figma only holds a raster logo; ask for the SVG master.
 4. **Photography:** confirm the photographer and usage rights of the hero pictures (credited on the legal page).
 5. **Client logos:** confirm permission to show them.
-6. **Legal:** the form's consent sentence should match the final privacy policy.
+6. **Legal:** PRS provides the privacy policy (Studio: *Imprint & privacy*). The text in Figma is the old site's and
+   no longer fits: it names Visitor Analytics cookies, comments and likes, an events app and Mailchimp, and says no
+   third party handles the contact form. The form's consent sentence should match the final policy. PRS should also
+   check the imprint's German and Spanish wording and the English and Spanish picture credits (translated from the
+   file).
 7. **LinkedIn profiles:** in the Studio, *Team* → person → *LinkedIn profile*; until then the LinkedIn logo opens the
    PRS company page.
 8. **Pictures still missing in Figma:** the Academy formats' placeholders and Rebeca Juárez's portrait. Each can be

@@ -1,10 +1,10 @@
 ---
-// The map beside the contact form (the client, 10 Dec): the streets around the Zug office, drawn from OpenStreetMap
-// data in the site's colours (public/map/, tools/map/office-map.mjs), with a green pin on the office. It is a picture
-// of the site's own, so nothing is loaded from Google or anyone else until it is clicked: then Google Maps opens in a
-// new tab, searching the office's address. Desktop: a column of 290 × 360 px beside the form that stays in view while
-// the form scrolls; iPads and phones: below the form, 3 : 2. Pointed at, the map zooms in a little around the pin and
-// the label's arrow moves on (as the site's other arrows).
+// The map at the top of the contact page (the client, 10 Dec; Figma "Map", 11 Dec, evening): the streets around the
+// Zug office, drawn from OpenStreetMap data in the site's colours (public/map/, tools/map/office-map.mjs), with a green
+// pin on the office, and the credit 20 px below it. It is a picture of the site's own, so nothing is loaded from Google
+// or anyone else until it is clicked: then Google Maps opens in a new tab, searching the office's address. 290 × 205 px
+// beside the address on desktop; iPads and phones: below it, as wide as the column. Pointed at, the map zooms in a
+// little around the pin and the label's arrow moves on (as the site's other arrows).
 import Icon from './Icon.astro';
 import { getContent, type Locale } from '../i18n';
 import { offices } from '../data/offices';
@@ -21,10 +21,7 @@ const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURICompon
 {place && (
   <div class="office-map">
     <a class="office-map__link" href={gmaps} target="_blank" rel="noopener" aria-label={`${c.ui.map.open}: ${place}`}>
-      <picture>
-        <source media="(max-width: 1099px)" srcset={withBase('/map/zug-wide.svg')} width="540" height="360" />
-        <img src={withBase('/map/zug-tall.svg')} width="290" height="360" alt="" loading="lazy" decoding="async" />
-      </picture>
+      <img src={withBase('/map/zug.svg')} width="510" height="360" alt="" decoding="async" />
       <span class="office-map__pin" aria-hidden="true"></span>
       <span class="office-map__open" aria-hidden="true">{c.ui.map.open}<span class="move-on"><Icon name="arrow-right" /><Icon name="arrow-right" /></span></span>
     </a>

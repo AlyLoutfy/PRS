@@ -19,8 +19,6 @@ export interface Block {
 export interface RenderOptions {
   /** HTML for a block that is not text (a picture, a gallery …); nothing for unknown types */
   custom?: (block: Block) => string | undefined;
-  /** the HTML level of the Studio's first subheading level: 2 (default), or 3 where the text sits under an h2 */
-  headingLevel?: 2 | 3;
 }
 
 /** the language of the whole block, when every span carries the same "language" mark */
@@ -56,7 +54,6 @@ function inline(block: Block, skip?: string): string {
 }
 
 export function renderPortableText(blocks: Block[], options: RenderOptions = {}): string {
-  const h = options.headingLevel ?? 2;
   let html = '';
   let list: 'ul' | 'ol' | null = null;
   for (const b of blocks) {
@@ -79,7 +76,7 @@ export function renderPortableText(blocks: Block[], options: RenderOptions = {})
       }
       html += `<li${attr}>${content}</li>`;
     } else if (b.style === 'h2' || b.style === 'h3') {
-      const level = b.style === 'h2' ? h : h + 1;
+      const level = b.style === 'h2' ? 2 : 3;
       html += `<h${level} class="h4"${attr}>${content}</h${level}>`;
     } else html += `<p${attr}>${content}</p>`;
   }
@@ -95,4 +92,16 @@ export function portableTextToPlain(blocks: Block[]): string {
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** rich text as rows of a label and its text (the legal page): each subheading starts a row and labels the blocks
+ *  that follow it; blocks before the first subheading form a row without a label */
+export function portableTextToRows(blocks: Block[]): { label: string; html: string }[] {
+  const rows: { label: string; blocks: Block[] }[] = [];
+  for (const b of blocks) {
+    if (b._type === 'block' && (b.style === 'h2' || b.style === 'h3')) rows.push({ label: portableTextToPlain([b]), blocks: [] });
+    else if (rows.length) rows[rows.length - 1].blocks.push(b);
+    else rows.push({ label: '', blocks: [b] });
+  }
+  return rows.map((r) => ({ label: r.label, html: renderPortableText(r.blocks) }));
 }

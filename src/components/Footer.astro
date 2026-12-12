@@ -1,8 +1,9 @@
 ---
 // Figma "Kontakt" (the three offices on grey, above the footer on every page) and "Footer".
 import Icon from './Icon.astro';
+import OfficeLines from './OfficeLines.astro';
 import { getContent, href, type Locale } from '../i18n';
-import { offices, EMAIL, telHref } from '../data/offices';
+import { offices } from '../data/offices';
 import { COMPANY_LINKEDIN } from '../data/team';
 
 interface Props {
@@ -19,12 +20,7 @@ const c = getContent(lang);
       {offices.map((o, i) => (
         <div class="office">
           <h2 class="h4">{o.name[lang]}</h2>
-          <p class="office__lines">
-            {o.address && o.address.map((l) => <>{l}<br /></>)}
-            {o.country && <>{o.country[lang]}<br /></>}
-            {o.phone && <a href={telHref(o.phone)}>T {o.phone}</a>}
-            {i === 0 && <><br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></>}
-          </p>
+          <OfficeLines office={o} lang={lang} email={i === 0} class="office__lines" />
         </div>
       ))}
     </div>

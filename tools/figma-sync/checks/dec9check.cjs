@@ -14,6 +14,8 @@
 // Updated on 10 Dec: the back-to-top button waits 10 px above the event tab where the tab would reach it (phones);
 // that evening the event card of Figma "Kommende Veranstaltung" (below), on the home page too, under "Aktuelles";
 // later that evening, on phones, PRS Academy and Lehrplan put it 100 px below the topics and 120 above the enquiry.
+// Updated on 11 Dec, evening: the home page's card ends the page 120 px above the offices band (phones 90), and on
+// PRS Academy the page's own quotes follow it, 90 px below it (phones 100).
 // usage: node dec9check.cjs <base url> [screenshot dir]
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -45,7 +47,7 @@ const sizes = [
   // 20 px below it, 30 px further the format, the title, the text and the date (12/18 semibold labels), 30 px apart
   // (phones 40, 23 px from the sides), 30 px above the bottom edge; one link over the card, to the enquiry
   const spaces = {
-    '/de/': { desktop: [60, 90], iPad: [40, 60], phone: [40, 60] },
+    '/de/': { desktop: [60, 120], iPad: [40, 120], phone: [40, 90] },
     // phones: 100 px below the topics and 120 above the enquiry, from the sections around the card (10 Dec, evening)
     '/de/academy/': { desktop: [60, 90], iPad: [60, 90], phone: [0, 0] },
     '/de/curriculum/': { desktop: [150, 60], iPad: [150, 60], phone: [100, 0] },
@@ -100,10 +102,14 @@ const sizes = [
           const shown = (n, dir) => { while (n && getComputedStyle(n).display === 'none') n = n[dir]; return n; };
           const prev = shown(s.previousElementSibling, 'previousElementSibling'), next = shown(s.nextElementSibling, 'nextElementSibling');
           const last = Math.max(...[...prev.querySelectorAll('.course, .topics__list li')].map((x) => x.getBoundingClientRect().bottom));
-          const t = next.querySelector('.intro__label'), r1 = (x) => Math.round(x * 10) / 10;
+          const r1 = (x) => Math.round(x * 10) / 10;
+          // PRS Academy: its quotes follow the card (their line); Lehrplan: the enquiry (its trimmed label)
+          if (next.matches('.quotes')) return { above: r1(er.top - last), below: r1(next.querySelector('.line').getBoundingClientRect().top - er.bottom), quotes: true };
+          const t = next.querySelector('.intro__label');
           return { above: r1(er.top - last), below: r1(t.getBoundingClientRect().top - parseFloat(getComputedStyle(t).marginTop) - er.bottom) };
         });
-        check(near(g.above, 100) && near(g.below, 120), `event ${path} (phone): 100 px below the topics, 120 above the enquiry's label`, JSON.stringify(g));
+        const below = g.quotes ? 100 : 120;
+        check(near(g.above, 100) && near(g.below, below), `event ${path} (phone): 100 px below the topics, ${below} above ${g.quotes ? 'the quotes' : "the enquiry's label"}`, JSON.stringify(g));
       }
       if (out && name !== 'iPad' && path === '/de/academy/') {
         await p.evaluate(() => document.querySelector('.event-section').scrollIntoView({ behavior: 'instant', block: 'center' }));

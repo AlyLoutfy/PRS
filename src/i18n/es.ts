@@ -68,6 +68,7 @@ const es: Interface = {
         page: 'about',
         links: [
           { label: 'Nuestro equipo', page: 'team' },
+          { label: 'Nuestros socios', page: 'about', hash: 'partner' },
           { label: 'Novedades', page: 'news' },
         ],
       },
@@ -120,9 +121,11 @@ const es: Interface = {
     privacy: 'Privacidad',
     credits: 'Créditos de las imágenes',
     placeholder: 'Texto provisional: PRS proporcionará el texto jurídicamente vinculante.',
-    photos: 'Fotografía (página de inicio)',
-    paintings: 'Pinturas',
-    paintingsNote: 'Todas las pinturas son de dominio público.',
+    office: 'Domicilio social',
+    phone: 'Teléfono',
+    email: 'Correo electrónico',
+    photos: 'Fotografía',
+    paintings: 'Obras de arte',
   },
   news: {
     more: 'Más novedades',

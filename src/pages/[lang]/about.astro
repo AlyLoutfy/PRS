@@ -1,7 +1,8 @@
 ---
 // Über uns — Figma 03_Web Design / "Über uns" and "Phone Über uns": six cards. "PRS Academy kennenlernen" (since
 // 3 Dec) leads to the Academy, "Expertise ansehen" to the Expertise page, "Aktuelles lesen" to the news page (since
-// 8 Dec; before, the PRS LinkedIn page).
+// 8 Dec; before, the PRS LinkedIn page). Then the partners (11 Dec, evening): an introduction with their names, one per
+// line, 180 px below the cards (phones 120) and 120 px above the offices (phones 90); the menu "Über uns" leads to it.
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Painting from '../../components/Painting.astro';
@@ -28,7 +29,7 @@ const ctas: Record<AboutCta, { href: string; label: string }> = {
     <p class="intro__text">{a.intro.text}</p>
   </Intro>
 
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 94], p: [0, 80] })} aria-label={a.title}>
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 4], p: [0, 0] })} aria-label={a.title}>
     <div class="cards cards--six" data-rise>
       {a.cards.map((card) => (
         <article class="card" id={card.key}>
@@ -41,4 +42,12 @@ const ctas: Record<AboutCta, { href: string; label: string }> = {
       ))}
     </div>
   </section>
+
+  {a.partners.names.length > 0 && (
+    <Intro label={a.partners.label} id="partner" space={{ d: [180, 120], p: [120, 90] }}>
+      <ul class="intro__list">
+        {a.partners.names.map((name) => <li>{name}</li>)}
+      </ul>
+    </Intro>
+  )}
 </Base>

@@ -1,16 +1,17 @@
 // News pages against Figma "Aktuelles", "Phone Aktuelles", "Aktuelles Bericht" and its phone frame (cards of 10 Dec,
 // evening): white cards with a line and no shadow (397 px at 1440, in the content column 95 px from the sides, 30 px
 // apart; iPads two per row, phones one, 20 px from the sides): the picture across the top, the post's kind 30 px below
-// it, the title 30 px below that (phones 20), the date ("07 Dezember 2026") 30 px above the bottom edge, at least 40 px
-// below the title (phones 51) and on desktop and iPads 217 px or more below the picture (the file's 396 × 528 card);
+// it, the title 30 px below that (phones 22: 40 below the top of the kind's full line, 11 Dec, evening), the date
+// ("07 Dezember 2026") 30 px above the bottom edge (phones: its line 25.5), at least 40 px below the title (phones
+// 46.5: its letters 51) and on desktop and iPads 217 px or more below the picture (the file's 396 × 528 card);
 // the texts 30 px from the sides (phones 20); no line, text or button: one link over the card, named after the title;
 // the cards of a row equally tall, their dates on one line; rows 60 px apart (phones 40); below the introduction
-// (180 px below its text, phones 160) the topic chips (proposal 5.1.5, 10 Dec), the cards 40 px below them; 60/80 px
-// above the offices band.
+// (180 px below its text, phones 160) the topic chips (proposal 5.1.5, 10 Dec), the cards 40 px below them; 120/90 px
+// above the offices band (11 Dec, evening).
 // A post: the title centred 120/100 px below the bar, the date level with the text (phones: 140 px below the title, its
 // reading time 15 px below it, the text 40 px below that), photos 610/350 px centred 40 px apart (150/80 px below the
 // text), the row of other posts 180/120 px below them in the content column, the 50 px arrows 40 px below it (its
-// tallest card), 15/10 px apart, 90/80 px above the offices band; the arrows move the row by one card and the space
+// tallest card), 15 px apart, 120/90 px above the offices band; the arrows move the row by one card and the space
 // after it; the cards' focus ring is not cut off by the row's window.
 // usage: node newscheck.cjs <base> (e.g. http://127.0.0.1:8766/PRS); OUT=<dir> for the screenshots
 const { chromium } = require('playwright');
@@ -78,11 +79,14 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     // kind 30 px below it, the title 30 px (phones 20) below that, the texts 30 px (phones 20) from the side, the date
     // 30 px above the bottom, 40 px or more below the title (phones 51) and, on desktop and iPads, 217 px or more below
     // the picture; the frame only the line (one inset shadow over the card), no shadow
-    const inX = phone ? 20 : 30, kindTitle = 30; // the phone's 20 px went on 11 Dec
+    // phones (11 Dec, evening): the kind and the date take their full 18 px line while the file's phone card keeps its
+    // letters in place: the title 40 px below the top of the kind's line, the date's line 46.5 px below the title and
+    // 25.5 px above the bottom
+    const inX = phone ? 20 : 30, kindTitle = phone ? 22 : 30, dateBottom = phone ? 25.5 : 30, titleDate = 46.5;
     // (in the row of other posts the cards are as tall as the tallest, so there a phone's date may stand lower)
     const inner = (tiles, row = false) => tiles.every((t) => near(t.pic.t, t.box.t) && near(t.pic.l, t.box.l) && near(t.pic.w, t.box.w) && near(t.pic.h, t.pic.w * 281 / 397, 1)
       && near(t.kind.t - t.pic.b, 30) && near(t.title.t - t.kind.b, kindTitle) && [t.kind, t.title, t.date].every((x) => near(x.l - t.box.l, inX))
-      && near(t.box.b - t.date.b, 30) && (phone ? (row ? t.date.t - t.title.b > 50.4 : near(t.date.t - t.title.b, 51)) : t.date.t - t.title.b > 39.4 && t.date.b - t.pic.b > 216.4)
+      && near(t.box.b - t.date.b, dateBottom) && (phone ? (row ? t.date.t - t.title.b > titleDate - 0.6 : near(t.date.t - t.title.b, titleDate)) : t.date.t - t.title.b > 39.4 && t.date.b - t.pic.b > 216.4)
       && /^\d{2} \S+ \d{4}$/.test(t.date.text) && t.kind.text.length > 0 && t.bg === 'rgb(255, 255, 255)'
       && t.shadow === 'none' && /inset/.test(t.frame) && t.frame.split(/,(?![^(]*\))/).length === 1);
     // side by side: the cards equally tall, their pictures and dates on one line; at 1440 a row whose titles take three
@@ -98,7 +102,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     check(g.tiles.length > 0 && g.chips?.h > 0 && near(g.chips.t - g.intro.text.b, phone ? 160 : 180, 1) && near(t0.box.t - g.chips.b, 40, 1),
       `${w}: the topic chips ${phone ? 160 : 180} px below the introduction's text, the first cards 40 px below them`, g.chips && `${(g.chips.t - g.intro.text.b).toFixed(1)} / ${(t0.box.t - g.chips.b).toFixed(1)}`);
     check(g.tiles.slice(0, per).every((t, i) => near(t.box.w, tw, 1) && near(t.box.l, side + i * (tw + 30), 1)), `${w}: ${per} tile${per > 1 ? 's' : ''} per row, ${tw.toFixed(1)} px${per > 1 ? ', 30 px apart' : ''}, ${side.toFixed(1)} px from the sides`, g.tiles.slice(0, per).map((t) => `${t.box.w.toFixed(1)}@${t.box.l.toFixed(1)}`).join(', '));
-    check(inner(g.tiles), `${w}: every card white with a line and no shadow: the picture across the top, the kind 30 px below it, the title ${kindTitle} px below that, the date "07 Dezember 2026" 30 px above the bottom and ${phone ? '51' : '40 or more'} px below the title${phone ? '' : ', 217 px or more below the picture'}; the texts ${inX} px from the side`,
+    check(inner(g.tiles), `${w}: every card white with a line and no shadow: the picture across the top, the kind 30 px below it, the title ${kindTitle} px below that, the date "07 Dezember 2026" ${dateBottom} px above the bottom and ${phone ? titleDate : '40 or more'} px below the title${phone ? '' : ', 217 px or more below the picture'}; the texts ${inX} px from the side`,
       JSON.stringify({ pic: [t0.pic.t - t0.box.t, t0.pic.w - t0.box.w].map((v) => v.toFixed(1)), kind: [(t0.kind.t - t0.pic.b).toFixed(1), t0.kind.text], title: (t0.title.t - t0.kind.b).toFixed(1), side: (t0.title.l - t0.box.l).toFixed(1), titleDate: (t0.date.t - t0.title.b).toFixed(1), picDate: (t0.date.b - t0.pic.b).toFixed(1), bottom: (t0.box.b - t0.date.b).toFixed(1), date: t0.date.text, frame: t0.frame, shadow: t0.shadow }));
     const rows = []; for (let i = 0; i < g.tiles.length; i += per) rows.push(g.tiles.slice(i, i + per));
     check(rows.every((r) => lined(r)), `${w}: in each row the cards equally tall${w === 1440 ? ' (528 px with titles of three lines or fewer)' : ''}, their pictures and dates on one line`,
@@ -107,7 +111,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     check(rows.slice(1).every((row, i) => near(row[0].box.t - lowest(rows[i]), rowGap)), `${w}: rows ${rowGap} px apart`, rows.slice(1).map((row, i) => (row[0].box.t - lowest(rows[i])).toFixed(1)).join(' '));
     check(g.tiles.every((t) => t.links === 1 && t.link && near(t.link.t, t.box.t) && near(t.link.h, t.box.h) && near(t.link.w, t.box.w) && t.label === t.titleText && !t.extra),
       `${w}: no line, text or button; one link over the whole card, named after its title (the title is not a link)`);
-    check(near(g.offices.t - lowest(rows[rows.length - 1]), phone ? 80 : 60), `${w}: offices band ${phone ? 80 : 60} px below the last row`, (g.offices.t - lowest(rows[rows.length - 1])).toFixed(1));
+    check(near(g.offices.t - lowest(rows[rows.length - 1]), phone ? 90 : 120), `${w}: offices band ${phone ? 90 : 120} px below the last row`, (g.offices.t - lowest(rows[rows.length - 1])).toFixed(1));
     // the frames on screen: a strip across the first row, 15 px below the pictures, meets only their side lines
     await noBanner(p);
     let sy = await bring(p, t0.box.t);
@@ -139,7 +143,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     // the row is as high as its tallest card, in view or not, so the arrows stay put while it moves
     const [a1, a2] = g.arrows, rowEnd = g.vp.b - 40, tallest = Math.max(...g.tiles.map((t) => t.box.b)), gap = 40;
     // 15 px apart on every screen (the phone's 10 px went on 11 Dec)
-    check(near(rowEnd, tallest) && g.tiles.every((t) => near(t.box.b, tallest)) && near(a1.t - rowEnd, gap) && near(a2.l - a1.r, 15) && near(g.offices.t - a1.b, phone ? 80 : 90) && near((a1.l + a2.r) / 2, w / 2, 1) && a1.w === 50, `${w}: the cards equally tall; arrows 50 px, ${gap} px below the row, 15 px apart, centred, ${phone ? 80 : 90} px above the offices`, `${(a1.t - rowEnd).toFixed(1)} ${(a2.l - a1.r).toFixed(1)} ${(g.offices.t - a1.b).toFixed(1)} x ${a1.l}/${a2.l}`);
+    check(near(rowEnd, tallest) && g.tiles.every((t) => near(t.box.b, tallest)) && near(a1.t - rowEnd, gap) && near(a2.l - a1.r, 15) && near(g.offices.t - a1.b, phone ? 90 : 120) && near((a1.l + a2.r) / 2, w / 2, 1) && a1.w === 50, `${w}: the cards equally tall; arrows 50 px, ${gap} px below the row, 15 px apart, centred, ${phone ? 90 : 120} px above the offices`, `${(a1.t - rowEnd).toFixed(1)} ${(a2.l - a1.r).toFixed(1)} ${(g.offices.t - a1.b).toFixed(1)} x ${a1.l}/${a2.l}`);
     // the file's pair of 50 px arrows, 15 px apart, centred (662.5 / 727.5 at 1440, 137.5 / 202.5 at 390)
     if (w === 1440 || w === 390) check(near(a1.l, w === 1440 ? 662.5 : 137.5) && near(a2.l, w === 1440 ? 727.5 : 202.5), `${w}: arrows centred where the file has them (${w === 1440 ? '662.5, 727.5' : '137.5, 202.5'})`, `${a1.l} ${a2.l}`);
     const more = g.tiles.length > per;

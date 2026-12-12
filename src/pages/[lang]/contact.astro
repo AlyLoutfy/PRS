@@ -1,13 +1,15 @@
 ---
-// Kontakt — Figma 03_Web Design / "Kontakt" (2 Dec, 16:16 UTC): the label "Kontakt" and the introduction in red,
-// then the enquiry form in the text column (#anfrage; every "anfragen" button of the site leads here with the subject
-// filled in), then the offices band and the footer as on every page. The phone frame still shows the earlier design
-// (a "Kontakt aufnehmen" button and the offices on white); phones get the form one box below the other. Beside the form
-// on desktop, below it on iPads and phones: the map of the Zug office, which opens Google Maps (the client, 10 Dec).
+// Kontakt — Figma 03_Web Design / "Kontakt" and "Phone Kontakt" (11 Dec, evening; Figma "Map"): the label "Kontakt",
+// the head office's address, phone and e-mail address (Studio: "Offices") and beside them the map of the Zug office,
+// which opens Google Maps (the client, 10 Dec; the file's map is a placeholder for it); iPads and phones: the map below
+// the address. Then the enquiry form in the text column (#anfrage; every "anfragen" button of the site leads to it
+// with the subject filled in), then the offices band and the footer as on every page.
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
+import OfficeLines from '../../components/OfficeLines.astro';
 import OfficeMap from '../../components/OfficeMap.astro';
+import { offices } from '../../data/offices';
 import { getContent, staticLangPaths, type Locale } from '../../i18n';
 import { spaceStyle } from '../../lib/space';
 
@@ -16,15 +18,20 @@ export function getStaticPaths() {
 }
 const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
+const head = offices[0];
 ---
 <Base lang={lang} page="contact" title={c.contact.title}>
-  <Intro label={c.form.label} labelTag="h1" id="anfrage" space={{ d: [120, 90], p: [100, 60] }}>
-    <p class="intro__text is-red">{c.form.intro}</p>
+  {/* 120 px above, 100 below (phones 100 and 100: the map 90 px below the address) */}
+  <Intro label={c.form.label} labelTag="h1" space={{ d: [120, 100], p: [100, 100] }}>
+    <div class="contact-head">
+      {head && <OfficeLines office={head} lang={lang} email class="intro__text contact-head__lines" />}
+      <OfficeMap lang={lang} />
+    </div>
   </Intro>
-  <div class="contact-form sp gutter" style={spaceStyle({ d: [0, 90], p: [0, 60] })}>
+  {/* 120 px above the offices (phones 90) */}
+  <div class="contact-form sp gutter" id="anfrage" style={spaceStyle({ d: [0, 120], p: [0, 90] })}>
     <div class="intro__row">
       <EnquiryForm lang={lang} />
-      <OfficeMap lang={lang} />
     </div>
   </div>
 </Base>

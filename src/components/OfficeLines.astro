@@ -1,0 +1,20 @@
+---
+// An office's lines (Figma "Kontakt" and "Map"): its address and country, a blank line (11 Dec, evening), its phone
+// and, with `email`, the general e-mail address (Studio: "General settings"). In the offices band above the footer and
+// at the top of the contact page.
+import { EMAIL, telHref } from '../data/offices';
+import type { Office } from '../cms/site';
+import type { Locale } from '../i18n';
+interface Props { office: Office; lang: Locale; email?: boolean; class: string }
+const { office: o, lang, email = false, class: cls } = Astro.props;
+const address = [...(o.address ?? []), ...(o.country ? [o.country[lang]] : [])];
+const contact = [
+  ...(o.phone ? [{ href: telHref(o.phone), text: `T ${o.phone}` }] : []),
+  ...(email ? [{ href: `mailto:${EMAIL}`, text: EMAIL }] : []),
+];
+---
+<p class={cls}>
+  {address.map((l) => <>{l}<br /></>)}
+  {address.length > 0 && contact.length > 0 && <br />}
+  {contact.map((l, i) => <>{i > 0 && <br />}<a href={l.href}>{l.text}</a></>)}
+</p>

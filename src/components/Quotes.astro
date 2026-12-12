@@ -3,21 +3,29 @@
 // ("Arrow … Green"); "iPad Testimonials" two, "Phone Testimonials" one (11 Dec). The arrows move the row by one quote,
 // round and round (carousels.ts), so they also turn the quotes that fit on the screen; on touch screens a swipe does the
 // same. Without the script, or with fewer than two quotes, the arrows are grey.
+// Below each quote who said it (11 Dec, evening): the person in semibold, then the rest of the line ("Name, role,
+// company": from the first comma) regular; the PRS Academy's quotes (`items`) name who said it in semibold and the
+// occasion on a second line, regular. Without `items`: the home page's testimonials (Studio: "Testimonials").
 import Icon from './Icon.astro';
 import { spaceStyle, type Space } from '../lib/space';
 import { getContent, type Locale } from '../i18n';
-interface Props { lang: Locale; label: string; red?: boolean; space?: Space; class?: string }
-const { lang, label, red = false, space = { d: [60, 60] }, class: extra } = Astro.props;
+import type { Testimonial } from '../cms/site';
+interface Props { lang: Locale; label: string; items?: Testimonial[]; space?: Space; class?: string }
+const { lang, label, items, space = { d: [60, 60] }, class: extra } = Astro.props;
 const c = getContent(lang);
+const quotes = (items ?? c.testimonials).map((q) => {
+  const comma = q.context ? -1 : q.by.indexOf(',');
+  return { ...q, name: comma < 0 ? q.by : q.by.slice(0, comma), rest: comma < 0 ? '' : q.by.slice(comma) };
+});
 ---
 <section class:list={['quotes sp gutter', extra]} style={spaceStyle(space)} data-quotes aria-roledescription="carousel" aria-label={label}>
   <div class="quotes__viewport">
     <ul class="quotes__track" data-quotes-track>
-      {c.testimonials.map((q) => (
-        <li class:list={['quote', { 'is-red': red }]}>
+      {quotes.map((q) => (
+        <li class="quote">
           <span class="line"></span>
-          <blockquote class:list={['quote__text', { 'is-red': red }]}>“{q.quote}”</blockquote>
-          <p class:list={['quote__by', { 'is-red': red }]}>{q.by}</p>
+          <blockquote class="quote__text">“{q.quote}”</blockquote>
+          <p class="quote__by"><strong>{q.name}</strong>{q.rest}{q.context && <><br />{q.context}</>}</p>
         </li>
       ))}
     </ul>

@@ -8,7 +8,7 @@
 // Only published content is read, without a token (the dataset is public). A failed request stops the build, so
 // a deployment never goes out with missing content; the previous one stays online.
 import { getImage } from 'astro:assets';
-import { renderPortableText, portableTextToPlain, type Block } from './portable-text';
+import { renderPortableText, portableTextToPlain, portableTextToRows, type Block } from './portable-text';
 import { MEDIA, newsMedia, newsFileLink } from './news-html';
 import { PROJECT_ID, DATASET } from './project';
 import { safeHref } from '../lib/html';
@@ -35,12 +35,15 @@ export type AboutCta = (typeof ABOUT_CTAS)[number];
 const oneOf = <T extends string>(list: readonly T[], v: unknown): T | undefined => (list as readonly unknown[]).includes(v) ? (v as T) : undefined;
 /** photograph next to a text: landscape crop, the portrait crop the iPad layout uses, and the phone's wider crop */
 export interface PhotoImg { landscape: Img; portrait: Img; phone: Img }
-export interface Painting { img: Img; title: string; artist: string; year: string; collection: string; caption: string }
+/** credit: where the painting hangs and where the picture comes from (the picture credits on the legal page) */
+export interface Painting { img: Img; title: string; artist: string; year: string; credit: string; caption: string }
+/** a row of the legal page: a label on the left, its text (HTML) on the right */
+export interface LegalRow { label: string; html: string }
 
 export interface Copy {
   meta: { description: string };
   buttons: Record<'more' | 'academy' | 'academyPrs' | 'team' | 'overview' | 'news' | 'academyFull' | 'reviews' | 'curriculum' | 'workshop' | 'seminar' | 'enquiry' | 'course', string>;
-  testimonials: { quote: string; by: string }[];
+  testimonials: Testimonial[];
   event: {
     /** switched on in the Studio and not over yet */
     show: boolean;
@@ -81,6 +84,7 @@ export interface Copy {
     title: string;
     intro: { label: string; text: string };
     cards: { key: string; title: string; text: string; painting: Painting; cta?: AboutCta }[];
+    partners: { label: string; names: string[] };
   };
   team: { title: string; label: string; text: string };
   academy: {
@@ -90,13 +94,18 @@ export interface Copy {
     offer: string;
     formats: { key: 'workshop' | 'seminar'; title: string; text: string; image?: Img; alt: string }[];
     curriculum: { title: string; text: string };
+    testimonials: Testimonial[];
     enquiry: { label: string; text: string };
   };
   curriculum: { title: string; label: string; text: string; enquiry: { label: string; text: string } };
   contact: { title: string };
-  form: { label: string; intro: string };
-  /** the imprint and privacy policy as HTML for the page and as plain text for the search; empty while not written */
-  legal: { title: string; imprintHtml: string; privacyHtml: string; imprintText: string; privacyText: string; artworks: Painting[] };
+  form: { label: string };
+  /** the imprint and the privacy policy as rows for the page (none while not written) and as plain text for the
+   *  search; the photo credit's lines; every painting on the site (the headings are the interface's: src/i18n) */
+  legal: {
+    title: string; imprintRows: LegalRow[]; privacyRows: LegalRow[]; imprintText: string; privacyText: string;
+    photo: string[]; artworks: Painting[];
+  };
 }
 
 export type CountryKey = 'ch' | 'si' | 'mx' | 'pe' | 'ec';
@@ -107,6 +116,8 @@ export const COURSE_AREAS = ['models', 'calibration', 'solvency', 'reserving', '
 export type CourseArea = (typeof COURSE_AREAS)[number];
 export interface Course { id: string; format: 'workshop' | 'seminar'; hours: number; area?: CourseArea; title: Localized; text: Localized }
 export interface Office { name: Localized; address?: string[]; country?: Localized; phone?: string }
+/** a client's words: `by` who said it; `context` the occasion (the PRS Academy's quotes, a second line) */
+export interface Testimonial { quote: string; by: string; context?: string }
 export interface Client { name: string; logo: Img; scale: number }
 
 export interface Site {
@@ -115,7 +126,7 @@ export interface Site {
   courses: Course[];
   offices: Office[];
   clients: Client[];
-  settings: { email: string; linkedin: string; photoCredit: string };
+  settings: { email: string; linkedin: string };
 }
 
 /* ---------------------------------------------------------------------------------------------- fetching */
@@ -280,13 +291,21 @@ async function photo(field: Doc, assets: Map<string, Asset>, where: string): Pro
   return { landscape, portrait, phone };
 }
 
+/** the order of the picture credits (Figma, 11 Dec, evening): by the painter's surname, then by year — the last word
+ *  of the German name without "d. Ä." / "d. J." ("Werkstatt von Robert Campin": Campin; "Rembrandt van Rijn": Rijn) */
+function byPainter(a: Localized<Painting>, b: Localized<Painting>): number {
+  const surname = (p: Painting) => p.artist.replace(/\s+d\.\s*[ÄJ]\.$/u, '').split(/\s+/).at(-1) ?? '';
+  const year = (p: Painting) => Number(p.year.match(/\d{4}/)?.[0] ?? 0);
+  return surname(a.de).localeCompare(surname(b.de), 'de') || year(a.de) - year(b.de);
+}
+
 /** a painting with its caption "Title, Painter, Year" in each language */
 async function painting(p: Doc | undefined, assets: Map<string, Asset>, where: string): Promise<Localized<Painting>> {
   const img = await render(p?.image, assets, CARD);
   if (!p || !img) throw new Error(`${where} has no painting.`);
-  const title = each(p.title), artist = each(p.artist), year = each(p.year);
+  const title = each(p.title), artist = each(p.artist), year = each(p.year), credit = each(p.credit);
   const one = (l: Locale): Painting => ({
-    img, title: title[l], artist: artist[l], year: year[l], collection: p.collection ?? '',
+    img, title: title[l], artist: artist[l], year: year[l], credit: credit[l] ?? '',
     caption: [title[l], artist[l], year[l]].filter(Boolean).join(', '),
   });
   return { de: one('de'), en: one('en'), es: one('es') };
@@ -320,6 +339,11 @@ async function build(): Promise<Site> {
   ]);
   const aboutCards: Doc[] = d.about.cards ?? [];
   const aboutArt = await Promise.all(aboutCards.map((c) => painting(c.painting, assets, `About us › Cards › «${c.title?.de ?? ''}»`)));
+  // picture credits: every painting on the site once (a painting may hang on two pages), by painter
+  const artworks = [...aboutArt, practiceArt, sharedArt, academyArt, homePracticeArt, homeSharedArt]
+    .filter((p): p is Localized<Painting> => !!p)
+    .filter((p, i, all) => all.findIndex((q) => q.de.caption === p.de.caption) === i)
+    .sort(byPainter);
   const members: Doc[] = d.team.members ?? [];
   const portraits = await Promise.all(members.map((m) => render(m.photo, assets, PORTRAIT)));
   const logos = await Promise.all((d.clients.items ?? []).map((c: Doc) => render(c.logo, assets, LOGO)));
@@ -403,6 +427,7 @@ async function build(): Promise<Site> {
         cards: aboutCards.map((c, i) => ({
           key: c._key, title: L(c.title), text: L(c.text), painting: aboutArt[i][lang], cta: oneOf(ABOUT_CTAS, c.cta),
         })),
+        partners: { label: L(d.about.partners?.label) ?? '', names: (d.about.partners?.names ?? []).filter(Boolean) },
       },
       team: { title: L(d.team.title), label: L(d.team.label), text: L(d.team.text) },
       academy: {
@@ -415,22 +440,21 @@ async function build(): Promise<Site> {
           { key: 'seminar' as const, title: L(d.academy.formats?.seminar?.title), text: L(d.academy.formats?.seminar?.text), image: seminarImg, alt: altOf(d.academy.formats?.seminar?.image, lang) },
         ],
         curriculum: L(d.academy.curriculum),
+        testimonials: (d.academy.testimonials ?? []).map((t: Doc) => ({ quote: L(t.quote), by: L(t.by), context: L(t.context) || undefined })),
         enquiry: L(d.academy.enquiry),
       },
       curriculum: { title: L(d.curriculum.title), label: L(d.curriculum.label), text: L(d.curriculum.text), enquiry: L(d.curriculum.enquiry) },
       contact: { title: L(d.contact.title) },
-      form: { label: L(d.contact.formLabel), intro: L(d.contact.formIntro) },
+      form: { label: L(d.contact.formLabel) },
       legal: {
         title: L(d.legal.title),
-        // the texts sit under the page's own headings (h2), so their subheadings are h3
-        imprintHtml: imprint?.length ? renderPortableText(imprint, { headingLevel: 3 }) : '',
-        privacyHtml: privacy?.length ? renderPortableText(privacy, { headingLevel: 3 }) : '',
+        // each subheading of the Studio's texts starts a row (its label)
+        imprintRows: imprint?.length ? portableTextToRows(imprint) : [],
+        privacyRows: privacy?.length ? portableTextToRows(privacy) : [],
         imprintText: imprint?.length ? portableTextToPlain(imprint) : '',
         privacyText: privacy?.length ? portableTextToPlain(privacy) : '',
-        // picture credits: every painting on the site, in page order, once each (a painting may hang on two pages)
-        artworks: [...aboutArt, practiceArt, sharedArt, academyArt, homePracticeArt, homeSharedArt]
-          .flatMap((p) => (p ? [p[lang]] : []))
-          .filter((p, i, all) => all.findIndex((q) => q.caption === p.caption && q.collection === p.collection) === i),
+        photo: [d.settings.photoCredit, L(d.settings.photoSubject)].filter(Boolean),
+        artworks: artworks.map((p) => p[lang]),
       },
     };
   };
@@ -451,7 +475,7 @@ async function build(): Promise<Site> {
       name: each(o.name), address: o.address?.length ? o.address : undefined, country: o.country ? each(o.country) : undefined, phone: o.phone || undefined,
     })),
     clients: (d.clients.items ?? []).flatMap((c: Doc, i: number) => (logos[i] ? [{ name: c.name, logo: logos[i]!, scale: c.scale ?? 1 }] : [])),
-    settings: { email: d.settings.email, linkedin, photoCredit: d.settings.photoCredit ?? '' },
+    settings: { email: d.settings.email, linkedin },
   };
 }
 

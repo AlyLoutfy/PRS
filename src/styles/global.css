@@ -54,8 +54,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 /* where the iPad frame differs from the desktop and phone frames (home: "Mehr erfahren" buttons, 1 Dec) */
 @media (min-width: 1100px), (max-width: 639px) { .only-tablet { display: none !important; } }
-@media (min-width: 640px) and (max-width: 1099px) { .not-tablet { display: none !important; } }
-@media (max-width: 1099px) { .only-desktop { display: none !important; } }
 .skip-link { position: absolute; left: 16px; top: -60px; z-index: 100; background: var(--white); padding: 10px 16px; border: var(--hair); transition: top 0.2s; }
 .skip-link:focus-visible { top: 12px; }
 /* for keyboard users on computers only: on phones and iPads Safari can move the focus to it by itself, which showed
@@ -66,14 +64,14 @@ main:focus { outline: none; }
 [hidden] { display: none !important; }
 
 /* ------------------------------------------------------------------ type (01_Style Guide) */
-.h1 { font-family: var(--serif); font-weight: 450; font-size: 55px; line-height: 1.25; }     /* H1 55/125 % (2 Dec, afternoon) */
+.h1 { font-family: var(--serif); font-weight: 450; font-size: 55px; line-height: 1.15; }     /* H1 55/115 % (11 Dec, evening; 125 % before) */
 .h2 { font-family: var(--serif); font-weight: 450; font-size: 26px; line-height: 1.4; }      /* H2 26/140 % */
 .h4 { font-family: var(--serif); font-weight: 450; font-size: 20px; line-height: 1.4; }      /* H4 20/140 % */
 .b2 { font-size: 22px; line-height: 1.5; font-weight: 300; }                                  /* B2, light */
 .b3 { font-size: 18px; line-height: 1.5; }                                                    /* B3 */
-.b4 { font-size: 12px; line-height: 1.5; font-weight: 600; }                                  /* labels and dates: 12/18 semibold (10 Dec, evening; 14/21 since 9 Dec, 16/24 before) */
+.b4 { font-size: 12px; line-height: 1.5; font-weight: 600; }                                  /* labels and dates: 12/18 semibold (10 Dec, evening; 14/21 since 9 Dec, 16/24 before), not trimmed */
 .b6 { font-size: 12px; line-height: 1.6; }                                                    /* B6 */
-.is-red { color: var(--red); } /* red text exactly where the design has it (Academy testimonials, contact page) */
+.is-red { color: var(--red); } /* red text exactly where the design has it (placeholder texts) */
 
 /* Vertical trim (Figma "leading trim: cap height", 2 Dec): a text's box runs from the top of its capitals to its
    baseline, so every space in the design is measured between capitals and baselines. A line adds about
@@ -81,11 +79,12 @@ main:focus { outline: none; }
    the last line. The licensed fonts set their capitals slightly above the middle of the line (Suisse Intl by
    0.0535 em, SangBleu Republic by 0.0245 em, from their metrics): Base.astro sets that as --trim-up when they are
    there, and the trim moves by it (exact; the stand-ins Inter and Source Serif 4 need none). As in the file, the 20 px labels, the
-   separators, buttons and picture captions keep their full line height. Trimmed texts sit in flex or grid
-   containers, where these margins do not collapse. */
-.h1, .h2, .h4, .b2, .b3, .b4, .intro__label, .intro__text, .card__text, .card__list, .quote__text, .quote__by,
+   separators, buttons and picture captions keep their full line height, and so, since 11 Dec (evening), do the 12/18
+   semibold labels and dates (.b4, quote names, course meta). Trimmed texts sit in flex or grid containers, where these
+   margins do not collapse. */
+.h1, .h2, .h4, .b2, .b3, .intro__label, .intro__text, .intro__list, .card__text, .card__list, .quote__text,
 .member__lines > p, .office__lines, .menu__title, .menu__contact, .links a, .lang__label,
-.search input, .topics__no, .topics__title, .course__meta, .news-post__time, .form__label { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
+.search input, .topics__no, .topics__title, .news-post__time, .form__label, .office-map__credit { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 /* long words break with a hyphen where the line is too short (3 Dec, review; especially the titles), in the
    page's language; only words of 10 letters or more, at least 4 letters on each side of the break */
 .h1, .h2, .h4, .b2, .b3, .intro__text, .card__text, .card__list, .quote__text, .office__lines, .member__lines, .form__result {
@@ -441,6 +440,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .intro__label--20 { font-size: 20px; margin-block: 0; } /* not trimmed in the file */
 .intro__body { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; } /* text to button 40 px (9 Dec; 30 before) */
 .intro__text { font-size: 22px; line-height: 1.5; font-weight: 300; }
+.intro__list { font-size: 18px; line-height: 1.5; font-weight: 300; } /* names one per line, 18/27 light (About: partners, 11 Dec, evening) */
 /* the Academy's 19 topics (Figma "Lehrplan", "Lehrplan Auflistung", 9 Dec, 23:47 UTC): in the text column, two columns
    of 290 px, 30 px apart (10 and 9 topics, numbered through); each topic under a hairline, 10 px from it to the
    capitals and from the baseline to the next hairline, which also closes each column; the number (16/24) in a 45 px
@@ -552,13 +552,13 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 /* ------------------------------------------------------------------ testimonials (Figma "Testimonials") */
 .quotes__viewport { overflow: hidden; }
 .quotes__track { display: flex; gap: 30px; transition: transform 0.6s var(--ease-out); }
-/* the quote 30 px below the line, the name 40 px below the quote (12/18 semibold since 10 Dec, evening; 14/21 before)
-   and the arrows 40 px below the longest name (9 Dec; 30 px and 16/24 before) */
-.quote { flex: 0 0 calc((100% - 60px) / 3); display: flex; flex-direction: column; gap: 40px; }
-.quote > .line { margin-bottom: -10px; }
+/* the quote 30 px below the line, the name 30 px below the quote (11 Dec, evening; 40 before) and the arrows 40 px
+   below the longest name (9 Dec). The name line 12/18, not trimmed: the person in semibold, the rest regular (or, on
+   the PRS Academy page, who said it in semibold and the occasion below it in regular) */
+.quote { flex: 0 0 calc((100% - 60px) / 3); display: flex; flex-direction: column; gap: 30px; }
 .quote__text { font-size: 18px; line-height: 1.5; }
-.quote__by { font-size: 12px; line-height: 1.5; font-weight: 600; }
-.quote.is-red .line { border-top-color: var(--red); }
+.quote__by { font-size: 12px; line-height: 1.5; }
+.quote__by strong { font-weight: 600; }
 .quotes__nav { display: flex; justify-content: center; gap: 15px; padding-top: 40px; }
 
 /* ------------------------------------------------------------------ client logos (Figma "Kunden"), auto-scrolling */
@@ -573,6 +573,9 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 /* the keyboard's focus stops the row too; its ring inside the row, which reaches the screen's edges on iPads and phones */
 .clients__strip:focus-visible { outline-offset: -2px; }
 .clients__strip:focus-visible .clients__track { animation-play-state: paused; }
+/* the logos ending a page (the home page without its event, or once the event has ended and event.ts removed it):
+   120 px above the offices band, as every page's last section (phones 90; 11 Dec, evening) */
+main > .clients:last-child { padding-bottom: 120px; }
 
 /* ------------------------------------------------------------------ figures (Figma "Zahlen") */
 /* The label 40 px below the figure, as in the file (the client, 10 Dec, evening: without the hairline between them
@@ -771,8 +774,8 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .office { display: flex; flex-direction: column; gap: 30px; }
 .office .h4 { font-size: 18px; line-height: 1.5; }
 .office__lines { font-size: 16px; line-height: 1.5; font-weight: 300; }
-.office__lines a { transition: color 0.2s var(--ease); }
-@media (hover: hover) { .office__lines a:hover { color: var(--green); } }
+:is(.office__lines, .contact-head__lines) a { transition: color 0.2s var(--ease); }
+@media (hover: hover) { :is(.office__lines, .contact-head__lines) a:hover { color: var(--green); } }
 .footer { background: var(--grey); }
 /* one row between two full-width hairlines (desktop); links above the copyright line on iPads and phones */
 .footer__row {
@@ -801,15 +804,23 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .to-top.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s linear, transform 0.25s var(--ease-out), translate 0.45s var(--ease-out); }
 @media (hover: hover) { .to-top:hover::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 5px rgba(0, 0, 0, 0.1); } }
 
-/* ------------------------------------------------------------------ legal page (not in Figma) */
-.prose { max-width: 823px; }
-.prose :is(h2, h3) { margin-top: 60px; margin-bottom: 0; } /* not trimmed */
-.prose :is(h2, h3):first-child { margin-top: 0; }
-.prose p, .prose li { margin-top: 15px; font-size: 18px; line-height: 1.5; }
-.prose ol { list-style: decimal; padding-left: 24px; }
-.prose a { text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s var(--ease); }
-@media (hover: hover) { .prose a:hover { color: var(--green); } }
-.prose .note { color: var(--ink-soft); }
+/* ------------------------------------------------------------------ legal page (Figma "Impressum, Datenschutz, Bildnachweis", 11 Dec, evening) */
+/* rows of a label and its text (the "Einleitung" grid, LegalRow.astro), 60 px apart; the text 16/24 light, trimmed
+   like the design's texts, with a blank line between paragraphs as in the file */
+.legal { display: flex; flex-direction: column; gap: 60px; }
+.legal__text { font-size: 16px; line-height: 1.5; font-weight: 300; overflow-wrap: break-word; }
+.legal__text:first-child { grid-column: 2; } /* a row without a label */
+.legal__text > * + * { margin-top: 1lh; }
+.legal__text > :first-child { margin-top: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)); }
+.legal__text > :last-child { margin-bottom: calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
+.legal__text ul { list-style: disc; padding-left: 20px; }
+.legal__text ol { list-style: decimal; padding-left: 20px; }
+.legal__text strong { font-weight: 600; }
+.legal__text a { text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s var(--ease); }
+.legal__text .legal__contact a { text-decoration: none; } /* whole lines, as in the offices band */
+@media (hover: hover) { .legal__text a:hover { color: var(--green); } }
+.legal__note { color: var(--ink-soft); }
+.legal__uid { white-space: nowrap; }
 
 /* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 10 Dec, evening) */
 /* Cards ("Aktuelles", 396 × 528 px at 1440; "Phone Aktuelles", 350 px): white, with a 0.6 px line drawn over the
@@ -818,12 +829,12 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
    bottom edge; the texts 30 px from the sides (phones 20; the file's phone date stands 30 px in, out of line with the
    title above it, so it keeps the texts' 20). The file's texts take a fixed 217 px below the picture with the date at
    its foot: so does the site (at least 40 px between the title and the date when the title takes more lines than the
-   file's three), and the cards of a row are as tall as the tallest, their dates in line. Phones: the date 51 px below
-   the title. No line, text or button: the whole card opens the post (see "cards that open a page"). The news page:
+   file's three), and the cards of a row are as tall as the tallest, their dates in line. Phones: the date's letters
+   51 px below the title. No line, text or button: the whole card opens the post (see "cards that open a page"). The news page:
    three per row in the content column (95 px from the sides at 1440; iPads two, phones one), 30 px apart, the rows
-   60 px apart (phones 40), straight below the introduction (phones 20 px more), 60 px (phones 80 px) above the offices
-   band. */
-.news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 60px 30px; padding-bottom: 60px; }
+   60 px apart (phones 40), straight below the introduction (phones 20 px more), 120 px (phones 90 px) above the
+   offices band (11 Dec, evening; 60 and 80 before). */
+.news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 60px 30px; padding-bottom: 120px; }
 .news-tile { display: flex; flex-direction: column; min-width: 0; padding-bottom: 30px; background: var(--white); }
 .news-tile::after { content: ''; position: absolute; inset: 0; z-index: 1; box-shadow: inset 0 0 0 var(--line-w) var(--line-c); pointer-events: none; }
 .news-tile__text { flex: 1 0 auto; display: flex; flex-direction: column; gap: 30px; min-height: 217px; padding: 30px 30px 0; }
@@ -876,8 +887,8 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 /* the other posts under a post: one row of cards ("Aktuelles Blog"), three in view (iPads two, phones one), in the
    content column as on the news page, 30 px apart, 180 px below the post's photos (phones 120; 120 before 10 Dec,
    evening); it scrolls sideways (snapping to the cards; no scroll bar) and the two arrows below ("Left and Right",
-   green with a white chevron since 11 Dec: 15 px apart, 40 px below the cards, 90 px above the offices band; phones
-   80) move it by one card; at either end the arrow that cannot move it is grey.
+   green with a white chevron since 11 Dec: 15 px apart, 40 px below the cards, 120 px above the offices band; phones
+   90, since 11 Dec, evening) move it by one card; at either end the arrow that cannot move it is grey.
    The cards of the row are as tall as the tallest, so the arrows stay put while it moves. The scrolling window reaches 40 px beyond the column on every side (phones 20 px, the screen's edge), so it
    does not cut off a lifted card or its focus ring; the cards still snap to the column's edge. */
 .news-more { padding: 60px var(--gutter) 0; }
@@ -889,7 +900,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 }
 .news-more__track::-webkit-scrollbar { display: none; }
 .news-more__track > .news-tile { scroll-snap-align: start; }
-.news-more__nav { display: flex; justify-content: center; gap: 15px; padding: 40px 0 90px; }
+.news-more__nav { display: flex; justify-content: center; gap: 15px; padding: 40px 0 120px; }
 @media (max-width: 1099px) {
   .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .news-more__track { grid-auto-columns: calc((100% - 30px) / 2); }
@@ -898,12 +909,16 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 @media (max-width: 639px) {
   /* the topic chips, or the cards, 160 px below the introduction's text */
   .news-list { padding-top: 20px; }
-  .news-grid { grid-template-columns: minmax(0, 1fr); row-gap: 40px; padding-bottom: 80px; }
-  .news-tile__text { min-height: 0; padding-inline: 20px; }
-  .news-tile__foot { padding-top: 21px; } /* with the gap: the date 51 px below the title */
+  .news-grid { grid-template-columns: minmax(0, 1fr); row-gap: 40px; padding-bottom: 90px; }
+  /* the kind and the date take their full 18 px line (11 Dec, evening) while the file's phone card keeps its texts where
+     they were: the title 40 px below the top of the kind's line, the date's line 46.5 px below the title and 25.5 px
+     above the bottom (its letters 51 and 30 px away, as before) */
+  .news-tile { padding-bottom: 25.5px; }
+  .news-tile__text { min-height: 0; padding-inline: 20px; gap: 22px; }
+  .news-tile__foot { padding-top: 24.5px; }
   .news-more { padding-top: 0; }
   .news-more__track { --pad-x: 20px; grid-auto-columns: 100%; }
-  .news-more__nav { padding-bottom: 80px; }
+  .news-more__nav { padding-bottom: 90px; }
 }
 
 /* ------------------------------------------------------------------ event tab (proposals A1.2 and M13, 10 Dec) */
@@ -991,7 +1006,8 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   /* text column indented 30 px, 44 px to the portrait photo (298 × 420) */
   .tb__grid { grid-template-columns: minmax(0, 372fr) minmax(0, 298fr); column-gap: 44px; }
   .tb__text { padding-left: 30px; }
-  .tb .h1 { font-size: 26px; line-height: 1.4; }
+  .tb .h1 { font-size: 35px; line-height: 44px; } /* 35/44 and the text 18 px, as on phones (iPad, 11 Dec, evening; 26/36.4 and 22 px before) */
+  .tb .b2 { font-size: 18px; }
   .photo { aspect-ratio: 298 / 420; margin-right: 0; }
 
   /* the three services as text, each with a hairline below (30 px from the edges), no pictures (iPad frame, 2 Dec);
@@ -1032,8 +1048,6 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   /* the text sits 60 px above the circles, the circles 30 px above the bottom (2 Dec) */
   .hero__text { left: 22px; right: 21px; bottom: 100px; width: auto; }
   .hero__title { font-size: 35px; line-height: 44px; } /* 35/44 (2 Dec, evening) */
-  .tb .h1 { font-size: 35px; line-height: 44px; }
-  .tb .b2 { font-size: 18px; }
   .hero__sub { text-shadow: 1px 1px 0 var(--ink); }
   .hero__dots { bottom: 23px; }
 
@@ -1053,6 +1067,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
 
   .quote { flex-basis: 100%; } /* one quote at a time ("Phone Testimonials", 11 Dec) */
   .clients__rule { padding-inline: 20px; }
+  main > .clients:last-child { padding-bottom: 90px; }
   .clients__track { padding-left: 20px; }
   .to-top { right: 20px; bottom: 20px; } /* the phone's 20 px edges */
 
@@ -1073,30 +1088,32 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
 }
 
 /* ------------------------------------------------------------------ enquiry form (Figma "Kontakt Forumular", 2 Dec) */
-/* in the text column of the introduction above it: boxes 53 px high with the field name inside, 40 px apart (the
-   two names side by side, 30 px apart), the consent box 40 px below, the button 40 px below that (9 Dec, 11:01 UTC;
-   60, 30 and 30 px before) */
+/* in the text column of the introduction above it: boxes 53 px high with the field name inside (16/24 light, 18/27
+   before 11 Dec, evening; the boxes' corners rounded by 4 px since then, the tick box's too), 40 px apart (the two
+   names side by side, 30 px apart), the consent box 40 px below, the button 40 px below that (9 Dec, 11:01 UTC; 60, 30
+   and 30 px before) */
 .contact-form .form { grid-column: 2; }
+.contact-form { scroll-margin-top: 40px; } /* #anfrage: the form 40 px below the bar */
 .form { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; width: 100%; max-width: 610px; } /* 610 px (2 Dec, evening) */
 .form__fields { align-self: stretch; display: flex; flex-direction: column; gap: 40px; }
 .form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
 .field { display: flex; flex-direction: column; gap: 8px; }
 .field__input {
-  display: block; width: 100%; height: 53px; margin: 0; padding: 0 15px; border: var(--hair); border-radius: 0;
-  background: var(--white); color: var(--ink); font: inherit; font-size: 18px; line-height: 1.5; font-weight: 300; outline: none;
+  display: block; width: 100%; height: 53px; margin: 0; padding: 0 15px; border: var(--hair); border-radius: 4px;
+  background: var(--white); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; font-weight: 300; outline: none;
   appearance: none; transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 .field__input::placeholder { color: var(--ink); opacity: 1; }
-/* 150 px high, its name 21 px below the top edge (2 Dec, evening); grows with the text (form.ts where field-sizing is
-   not supported) */
-textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; padding-block: 14px; resize: vertical; field-sizing: content; }
+/* 150 px high, its name 22 px below the top edge (11 Dec, evening); grows with the text (form.ts where field-sizing
+   is not supported) */
+textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; padding-block: 16px; resize: vertical; field-sizing: content; }
 .field__input:focus { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
 .has-error .field__input { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
 .field__error { font-size: 14px; line-height: 1.5; color: var(--red); }
 /* a 20 px square with a 1 px line, the text 15 px to its right and centred on it; ticked: green with a white tick */
-.consent { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 15px; align-items: start; font-size: 18px; line-height: 1.5; font-weight: 300; }
+.consent { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 15px; align-items: start; font-size: 16px; line-height: 1.5; font-weight: 300; }
 .consent input {
-  appearance: none; width: 20px; height: 20px; margin: 0; border: 1px solid var(--ink); border-radius: 0; background: var(--white);
+  appearance: none; width: 20px; height: 20px; margin: 0; border: 1px solid var(--ink); border-radius: 4px; background: var(--white);
   cursor: pointer; transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
 .consent input:checked {
@@ -1141,20 +1158,22 @@ input.field__input[type='number'] { -moz-appearance: textfield; appearance: text
 input.field__input[type='number']::-webkit-inner-spin-button, input.field__input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
 @media (max-width: 639px) {
-  .form__fields, .form__row { grid-template-columns: 1fr; gap: 30px; } /* one box below the other (no phone frame yet) */
+  .form__row { grid-template-columns: 1fr; row-gap: 40px; } /* one box below the other, 40 px apart ("Phone Kontakt", 11 Dec, evening) */
 }
 
-/* ------------------------------------------------------------------ office map (the client, 10 Dec) */
-/* The streets around the Zug office (OfficeMap.astro), framed by a hairline, the office a green pin (14 px, a white ring)
-   from which a soft ring keeps spreading; "In Google Maps öffnen" in a white pill 15 px from the bottom left corner
-   (14/21, the text in ink, as small text needs more contrast than the style-guide green's 3.95 : 1, README "Before
-   launch"; the arrow green); the credit for the map's data below it (12/19, grey). Pointed at, the map zooms in 4 %
-   around the pin (0.6 s) and the pill's arrow moves on. Desktop: the 290 px column beside the form, 290 × 360, staying
-   in view 30 px below the bar while the form scrolls; iPads: below the form in its column; phones: below the form; both
-   3 : 2, 60 px below the button. */
-.office-map { display: flex; flex-direction: column; gap: 10px; }
-.contact-form .office-map { grid-column: 1; grid-row: 1; align-self: start; position: sticky; top: calc(var(--bar-h) + 30px); }
-.office-map__link { position: relative; display: block; overflow: hidden; aspect-ratio: 290 / 360; background: var(--grey); }
+/* ------------------------------------------------------------------ contact: address and map (Figma "Map", 11 Dec, evening) */
+/* The top of the contact page: in the introduction's text column the head office's lines (the introduction's text
+   style) and, 30 px to their right, the map, both 290 px wide; iPads: the map 60 px below the address, phones 90 px,
+   as wide as the column (Figma "Phone Kontakt").
+   The map (OfficeMap.astro; the client, 10 Dec): the streets around the Zug office, framed by a hairline, 290 × 205
+   (phones 350 × 248: the same shape), the office a green pin (14 px, a white ring) from which a soft ring keeps
+   spreading; "In Google Maps öffnen" in a white pill 15 px from the bottom left corner (14/21, the text in ink, as small
+   text needs more contrast than the style-guide green's 3.95 : 1, README "Before launch"; the arrow green); the credit
+   for the map's data 20 px below it (12/18). Pointed at, the map zooms in 4 % around the pin (0.6 s) and the pill's
+   arrow moves on. */
+.contact-head { display: grid; grid-template-columns: repeat(2, minmax(0, 290px)); gap: 30px; align-items: start; }
+.office-map { display: flex; flex-direction: column; gap: 20px; }
+.office-map__link { position: relative; display: block; overflow: hidden; aspect-ratio: 290 / 205; background: var(--grey); }
 .office-map__link::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 var(--line-w) var(--line-c); pointer-events: none; }
 .office-map__link img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .office-map__pin { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--white), 0 2px 8px rgba(53, 52, 47, 0.3); }
@@ -1170,15 +1189,14 @@ input.field__input[type='number']::-webkit-inner-spin-button, input.field__input
 .office-map__link:focus-visible { outline-offset: 3px; }
 .office-map__link:focus-visible img { scale: 1.04; }
 @media (hover: hover) and (pointer: fine) { .office-map__link:hover img { scale: 1.04; } }
-.office-map__credit { font-size: 12px; line-height: 1.6; color: var(--ink-soft); }
+.office-map__credit { font-size: 12px; line-height: 1.5; }
 .office-map__credit a { text-decoration: underline; text-underline-offset: 2px; transition: color 0.2s var(--ease); }
 @media (hover: hover) { .office-map__credit a:hover { color: var(--green); } }
 @media (max-width: 1099px) {
-  .contact-form .office-map { grid-column: 2; grid-row: auto; position: static; margin-top: 60px; }
-  .office-map__link { aspect-ratio: 3 / 2; }
+  .contact-head { grid-template-columns: minmax(0, 1fr); gap: 60px; }
 }
 @media (max-width: 639px) {
-  .contact-form .office-map { margin-top: 20px; } /* 60 px below the button, with the column's 40 */
+  .contact-head { gap: 90px; }
 }
 
 /* ------------------------------------------------------------------ motion (proposals M1, M7, M8, 10 Dec; 2.4.2, round 2; the client's review, 10 Dec) */

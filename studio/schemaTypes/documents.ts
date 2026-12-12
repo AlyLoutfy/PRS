@@ -59,7 +59,11 @@ export const settings = defineType({
       name: 'photoCredit',
       title: 'Photography (image credits)',
       type: 'string',
-      description: 'Who took the photos of the home page; shown in the image credits.',
+      description: 'Who took the photos; the first line of the photo credit on the imprint page.',
+    }),
+    ls('photoSubject', 'Photography: what the photos show', {
+      required: false,
+      description: 'The second line of the photo credit, e.g. “Alpenfotografien aus dem Wallis, Schweiz.”',
     }),
     defineField({
       name: 'buttons',
@@ -339,6 +343,23 @@ export const about = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'partners',
+      title: 'Partners',
+      type: 'object',
+      description: 'After the cards; the menu “About us” leads to it.',
+      options: collapsible,
+      fields: [
+        ls('label', 'Title', {description: 'On the left, e.g. “Unsere Partner”.'}),
+        defineField({
+          name: 'names',
+          title: 'Partners',
+          type: 'array',
+          description: 'One per line, as each partner writes its name (the same in every language). Drag to change the order.',
+          of: [defineArrayMember({type: 'string'})],
+        }),
+      ],
+    }),
   ],
   preview: {prepare: () => ({title: 'About us'})},
 })
@@ -462,6 +483,25 @@ export const academy = defineType({
         ls('label', 'Small title', {description: NOT_SHOWN}),
       ],
     }),
+    defineField({
+      name: 'testimonials',
+      title: 'Testimonials',
+      type: 'array',
+      description: 'The academy’s quotes, below the event. Drag to change the order.',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'testimonial',
+          title: 'Testimonial',
+          fields: [
+            lt('quote', 'Quote', {description: 'Without quotation marks: the website adds them.'}),
+            ls('by', 'Who said it', {description: 'First line, in semibold, e.g. “Jacques Burri, damals CEO von Peak Re AG”.'}),
+            ls('context', 'Occasion', {description: 'Second line, e.g. “Inhouse-Workshop”.', required: false}),
+          ],
+          preview: {select: {title: 'by.de', subtitle: 'quote.de'}},
+        }),
+      ],
+    }),
     labelText('enquiry', 'Enquiry (end of the page)'),
   ],
   preview: {prepare: () => ({title: 'PRS Academy'})},
@@ -560,8 +600,11 @@ export const contact = defineType({
   type: 'document',
   fields: [
     page('title', 'Page title'),
-    ls('formLabel', 'Title of the contact page', {description: 'On the left of the introduction, e.g. “Contact”.'}),
-    lt('formIntro', 'Introduction of the contact page', {description: 'Text above the enquiry form (red, as in the design).'}),
+    ls('formLabel', 'Title of the contact page', {description: 'On the left of the address, e.g. “Kontakt”.'}),
+    lt('formIntro', 'Introduction of the contact page', {
+      description: `${NOT_SHOWN} (Since 11 Dec the page opens with the address and the map.)`,
+      required: false,
+    }),
   ],
   preview: {prepare: () => ({title: 'Contact'})},
 })
@@ -573,9 +616,13 @@ export const legal = defineType({
   fields: [
     page('title', 'Page title'),
     lb('imprint', 'Imprint', {
-      description: 'Below the company name, address, phone and e-mail. Empty: a note says that the text will follow.',
+      description:
+        'After the head office (its address, phone and e-mail come from the first office). Each subheading starts a row: the subheading on the left, the text below it on the right, e.g. “Verwaltungsrat” and the names. Empty: a note says that the text will follow.',
     }),
-    lb('privacy', 'Privacy policy', {description: 'Empty: a note says that the text will follow.'}),
+    lb('privacy', 'Privacy policy', {
+      description:
+        'Each subheading starts a row, as in the imprint: the subheading on the left, the text below it on the right. Empty: a note says that the text will follow.',
+    }),
   ],
   preview: {prepare: () => ({title: 'Imprint & privacy'})},
 })
@@ -646,13 +693,16 @@ export const testimonials = defineType({
       name: 'items',
       title: 'Testimonials',
       type: 'array',
-      description: 'Shown on the home page and on the PRS Academy page. Drag to change the order.',
+      description: 'Shown on the home page (the PRS Academy page has its own). Drag to change the order.',
       of: [
         defineArrayMember({
           type: 'object',
           name: 'testimonial',
           title: 'Testimonial',
-          fields: [lt('quote', 'Quote'), ls('by', 'Person, role, company')],
+          fields: [
+            lt('quote', 'Quote', {description: 'Without quotation marks: the website adds them.'}),
+            ls('by', 'Person, role, company', {description: 'The person (up to the first comma) is shown in semibold.'}),
+          ],
           preview: {select: {title: 'by.de', subtitle: 'quote.de'}},
         }),
       ],

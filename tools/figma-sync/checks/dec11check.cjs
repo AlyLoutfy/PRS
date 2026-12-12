@@ -13,6 +13,9 @@
 //   globe, the current one green) and Kontakt at the other end; everything closed again when the menu reopens;
 // - news: the post's arrows green, 50 px, 15 px apart (the one that cannot move grey); on phones the card's title
 //   30 px below its kind (20 before), the card 10 px taller so the date stays 51 px below the title.
+// Updated to the revision of 11 Dec, 17:19–21:44 UTC: the name 30 px below the quote (12/18 no longer trimmed); the
+// Academy page's own quotes on every screen; on phones the news card's kind and date take their full 18 px line, the
+// title 22 px below the kind's line and the date's line 46.5 px below the title (the letters where they were).
 // usage: node dec11check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
 const base = process.argv[2];
@@ -81,8 +84,8 @@ const TRIM = () => {
     else {
       check(q?.n === (phone ? 1 : 2) && (phone ? near(q.w[0], 350, 2) : near(q.w[0], 342, 1) && near(q.gap, 30, 1)),
         `${name}: the quotes shown, ${phone ? 'one 350 px' : 'two of 342 px, 30 apart'}`, q && `${q.n}: ${q.w} / ${q.gap}`);
-      check(q && near(q.title, 80, 1) && near(q.line, 30, 1) && near(q.text, 40, 1) && near(q.arrows, 40, 1) && near(q.after, 40, 1) && q.green,
-        `${name}: quotes 80 px below the title, the quote 30 px below the line, the name 40 below it, the green arrows 40 below the longest name and 40 above the logos`,
+      check(q && near(q.title, 80, 1) && near(q.line, 30, 1) && near(q.text, 30, 1) && near(q.arrows, 40, 1) && near(q.after, 40, 1) && q.green,
+        `${name}: quotes 80 px below the title, the quote 30 px below the line, the name 30 below it, the green arrows 40 below the longest name and 40 above the logos`,
         q && [q.title, q.line, q.text, q.arrows, q.after].map((x) => x.toFixed(1)).join(' '));
       const by = () => p.evaluate(() => document.querySelector('.quote:not([inert]) .quote__by').textContent);
       const first = await by();
@@ -166,15 +169,15 @@ const TRIM = () => {
     check(rb && rb.h === 50 && /\/de\/#kunden$/.test(rb.href) && (!phone || near(rb.gap, 40, 1)), `${name}: Expertise shows "Kundenrezensionen lesen"${phone ? ', 40 px below the text' : ''}`, rb && `${rb.gap.toFixed(1)} ${rb.href}`);
     await p.goto(`${base}/de/academy/`, { waitUntil: 'networkidle' });
     const aq = await p.evaluate(() => !!document.querySelector('.quotes')?.checkVisibility());
-    check(aq === desk, `${name}: the Academy page's quotes ${desk ? 'shown' : 'hidden'}`);
+    check(aq, `${name}: the Academy page's quotes shown`);
 
-    // news: the card's kind → title (the card 10 px taller, so on phones the date stays 51 px below the title); a post's arrows
+    // news: the card's kind → title (phones: 22 px below the kind's full line, the date's line 46.5 px below the title); a post's arrows
     await p.goto(`${base}/de/news/`, { waitUntil: 'networkidle' });
     const card = await p.evaluate(() => {
       const t = document.querySelector('.news-tile'), [kind, title] = t.querySelector('.news-tile__text').children, date = t.querySelector('.news-tile__foot .b4');
       return [window.__t(title).top - window.__t(kind).bottom, window.__t(date).top - window.__t(title).bottom];
     });
-    check(near(card[0], 30, 1) && (!phone || near(card[1], 51, 1)), `${name}: news cards: the title 30 px below the kind${phone ? ', the date 51 px below the title' : ''}`, card.map((v) => v.toFixed(1)).join(' / '));
+    check(near(card[0], phone ? 22 : 30, 1) && (!phone || near(card[1], 46.5, 1)), `${name}: news cards: the title ${phone ? 22 : 30} px below the kind${phone ? ', the date 46.5 px below the title' : ''}`, card.map((v) => v.toFixed(1)).join(' / '));
     const post = await p.evaluate(() => document.querySelector('.news-grid a')?.href);
     await p.goto(post, { waitUntil: 'networkidle' });
     const na = await p.evaluate(() => {

@@ -76,10 +76,10 @@ const x = c.expertise;
     </div>
   </section>
 
-  <Intro label={x.clients.title} id="kunden" space={{ d: [150, 120], p: [120, 100] }}>
+  <Intro label={x.clients.title} id="kunden" space={{ d: [180, 120], p: [120, 100] }}>
     <p class="intro__text">{x.clients.text}</p>
     {/* to the client quotes on the home page (on phones too since 11 Dec, 40 px below the text) */}
     <Button href={href(lang, '', 'kunden')} label={c.buttons.reviews} />
   </Intro>
-  <Clients label={x.clients.title} space={{ d: [60, 90], p: [0, 80] }} />
+  <Clients label={x.clients.title} space={{ d: [60, 120], p: [0, 90] }} /> {/* 120 px above the offices (phones 90; 11 Dec, evening) */}
 </Base>

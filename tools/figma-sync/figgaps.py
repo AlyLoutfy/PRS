@@ -33,4 +33,4 @@ print(f"{'section':26s} {'old h/top/bottom':>20s}   {'new h/top/bottom':>20s}")
 for i in range(max(len(a), len(b))):
     x = a[i] if i < len(a) else ('', '', '', ''); y = b[i] if i < len(b) else ('', '', '', '')
     mark = '' if x[0] == y[0] and x[2:] == y[2:] else '   <<' if x[0] == y[0] else '   (different section)'
-    print(f"{str(y[0] or x[0])[:26]:26s} {str(x[0])[:12]:>12s} {x[1]}/{x[2]}/{x[3]:<6}  {str(y[0])[:12]:>12s} {y[1]}/{y[2]}/{y[3]}{mark}")
+    print(f"{str(y[0] or x[0])[:26]:26s} {str(x[0])[:12]:>12s} {x[1]}/{x[2]}/{str(x[3]):<6}  {str(y[0])[:12]:>12s} {y[1]}/{y[2]}/{y[3]}{mark}")

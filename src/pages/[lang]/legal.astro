@@ -1,14 +1,20 @@
 ---
-// Impressum, Datenschutz, Bildnachweis — not in Figma; set in the design's "Einleitung" style. The imprint and
-// privacy texts come from the Studio ("Imprint & privacy"); while they are empty, a note says the text will follow.
-// The imprint opens with the company and its head office (the first of the Studio's "Offices", whose first address
-// line, its short name «PRS», gives way to the company's full name). The picture credits list the photographer
-// (Studio: "General settings") and every painting on the site.
+// Impressum, Datenschutz, Bildnachweis (Figma "Impressum, Datenschutz, Bildnachweis" and its phone frame, 11 Dec,
+// evening): three sections, each a centred title (180 px above its first row on desktop) over rows of a label and
+// its text, 60 px apart (LegalRow); the last row 120 px above the offices band (phones 60, as in the file).
+// - Imprint: the head office first (the first of the Studio's "Offices"; its first address line, the short name
+//   «PRS», gives way to the company's full name), then the Studio's text ("Imprint & privacy").
+// - Privacy policy: the Studio's text. In both texts each subheading starts a row; while a text is empty, a note
+//   says that it will follow.
+// - Picture credits: the photographer (Studio: "General settings") and every painting on the site with its credit
+//   line (Studio: each painting's "Image credit"), by painter.
+// The sections' titles are h2 under the page's own heading, which only assistive technology announces.
 import Base from '../../layouts/Base.astro';
-import Intro from '../../components/Intro.astro';
+import TitleBlock from '../../components/TitleBlock.astro';
+import LegalRow from '../../components/LegalRow.astro';
+import { spaceStyle, type Space } from '../../lib/space';
 import { getContent, staticLangPaths, type Locale } from '../../i18n';
 import { offices, EMAIL, telHref } from '../../data/offices';
-import { site } from '../../content';
 
 export function getStaticPaths() {
   return staticLangPaths();
@@ -17,23 +23,58 @@ const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 const l = c.legal;
 const hq = offices.at(0);
+const [open, close] = c.ui.quotes;
+const title: Space = { d: [120, 180], t: [60, 40], p: [60, 40] };
+const rows: Space = { d: [0, 60], t: [100, 60], p: [100, 60] };
+const lastRows: Space = { d: [0, 120], t: [100, 120], p: [100, 60] };
+const headOffice = hq ? [c.meta.company, ...(hq.address ?? []).slice(1), hq.country?.[lang]].filter(Boolean) : [];
+/** the Swiss company number (UID, CHE-123.456.789) on one line: browsers would break it after "CHE-" */
+const keepUid = (html: string) => html.replace(/CHE-\d{3}\.\d{3}\.\d{3}/g, '<span class="legal__uid">$&</span>');
+/** a painting's title in quotation marks; a closing remark in brackets, e.g. "(Ausschnitt)", stays outside them */
+const quoted = (t: string) => t.replace(/^(.*?)(\s*\([^()]*\))?$/, `${open}$1${close}$2`);
+/** a credit begins with a capital ("workshop of Robert Campin", as the captions have it, starts the line here) */
+const capital = (s: string) => s.charAt(0).toLocaleUpperCase(lang) + s.slice(1);
 ---
 <Base lang={lang} page="legal" title={l.title}>
-  <Intro label={l.title} labelTag="h1">
-    <div class="prose">
-      <h2 class="h2" id="impressum">{l.imprint}</h2>
-      <p>{c.meta.company}{hq?.address && <><br />{hq.address.slice(1).join(', ')}</>}{hq?.country && <><br />{hq.country[lang]}</>}</p>
-      <p>{hq?.phone && <><a href={telHref(hq.phone)}>T {hq.phone}</a><br /></>}<a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
-      {l.imprintHtml ? <Fragment set:html={l.imprintHtml} /> : <p class="note">{l.placeholder}</p>}
-      <h2 class="h2" id="datenschutz">{l.privacy}</h2>
-      {l.privacyHtml ? <Fragment set:html={l.privacyHtml} /> : <p class="note">{l.placeholder}</p>}
-      <h2 class="h2" id="bildnachweis">{l.credits}</h2>
-      {site.settings.photoCredit && <p>{l.photos}: {site.settings.photoCredit}</p>}
-      <p>{l.paintings} ({l.paintingsNote})</p>
-      <ol>
-        {/* "Artist, Title, Year — Collection", leaving out what is not filled in */}
-        {l.artworks.map((a) => <li>{[a.artist, a.title && <i>{a.title}</i>, a.year].filter(Boolean).map((part, i) => <>{i > 0 && ', '}{part}</>)}{a.collection && ` — ${a.collection}`}</li>)}
-      </ol>
-    </div>
-  </Intro>
+  <h1 class="sr-only">{l.title}</h1>
+
+  <TitleBlock title={l.imprint} id="impressum" space={title} />
+  <div class="legal sp gutter" style={spaceStyle(rows)}>
+    {hq && (
+      <LegalRow label={l.office}>
+        <p>{headOffice.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
+        <p class="legal__contact">
+          {hq.phone && <><a href={telHref(hq.phone)}>{l.phone} {hq.phone}</a><br /></>}
+          <a href={`mailto:${EMAIL}`}>{l.email} {EMAIL}</a>
+        </p>
+      </LegalRow>
+    )}
+    {l.imprintRows.length
+      ? l.imprintRows.map((r) => <LegalRow label={r.label} html={keepUid(r.html)} />)
+      : <LegalRow><p class="legal__note">{l.placeholder}</p></LegalRow>}
+  </div>
+
+  <TitleBlock title={l.privacy} id="datenschutz" space={title} />
+  <div class="legal sp gutter" style={spaceStyle(rows)}>
+    {l.privacyRows.length
+      ? l.privacyRows.map((r) => <LegalRow label={r.label} html={r.html} />)
+      : <LegalRow><p class="legal__note">{l.placeholder}</p></LegalRow>}
+  </div>
+
+  <TitleBlock title={l.credits} id="bildnachweis" space={title} />
+  <div class="legal sp gutter" style={spaceStyle(lastRows)}>
+    {l.photo.length > 0 && (
+      <LegalRow label={l.photos}>
+        <p>{l.photo.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
+      </LegalRow>
+    )}
+    <LegalRow label={l.paintings}>
+      {l.artworks.map((a) => (
+        <p>
+          {capital([a.artist, a.title && quoted(a.title), a.year].filter(Boolean).join(', '))}
+          {a.credit && a.credit.split('\n').map((line) => <><br />{line}</>)}
+        </p>
+      ))}
+    </LegalRow>
+  </div>
 </Base>

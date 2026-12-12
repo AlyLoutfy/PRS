@@ -3,6 +3,41 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Revision of 11 Dec, evening (Figma 17:19–21:44 UTC): legal page, contact page, partners, Academy quotes**
+- Legal page (new Figma "Impressum, Datenschutz, Bildnachweis" and its phone frame): three sections, each a centred
+  title (55 px, 180 px above its first row; iPads and phones 26 px, 140) over rows of a label (18/27) and its text
+  (16/24 light) 60 px apart; phones: the text 40 px under its label. Imprint: the head office (company, address,
+  *Telefon*, *E-Mail*), then *Verwaltungsrat*, *Geschäftsleitung* and *Handelsregister* (Studio: Imprint & privacy;
+  each subheading there starts a row). Picture credits: *Fotografie* (the photographer and, new, what the photos
+  show) and *Kunstwerke*, every painting by painter with its new credit line (Studio: each painting's *Image credit*,
+  which replaces *Collection / museum*).
+- Kept on purpose: the file's privacy text is the old site's policy and describes things this site does not do
+  (Visitor Analytics cookies, comments and likes, Gravatar, an events app, Mailchimp; it also says no third party
+  handles the contact form), so *Datenschutz* keeps its note until PRS provides the current text. The file's
+  English imprint wording is translated for the German and Spanish pages (to be checked by PRS, as the English and
+  Spanish credit lines).
+- Contact (Figma "Map"): the page opens with the head office's lines and e-mail next to the map (290 px each, 30
+  apart; the map 290 × 205 with its OpenStreetMap credit 12/18 below); iPads and phones: one below the other, 60 / 90
+  px apart. The form below (#anfrage): 16/24 text in boxes with 4 px corners (the tick box too), the message's name
+  22 px below its top; phones: one box per row, 40 px apart. The file's map picture is an empty placeholder, so the
+  site keeps its own map (now one file).
+- About: *Unsere Partner*, the seven partner companies one per line (18/27 light), 180 px below the cards (phones
+  120), and a link to it in the menu's *Über uns* group (Studio: About us › Partners).
+- PRS Academy: its own three client quotes on every screen (the home page's placeholders in red on desktop only
+  before), who said it in semibold and the occasion below it (Studio: PRS Academy › Quotes; English and Spanish
+  translated, to be checked by PRS), 90 px below the event card (phones 100).
+- Quotes: the name 30 px below the quote (40 before); the person in semibold, the rest of the line regular.
+- Titles: 55 px with a 115 % line height (125 % before), also the figures and the post titles; iPads: the
+  text-with-photo sections' titles 35/44 and texts 18 px, as on phones. The 12/18 semibold labels and dates are no
+  longer trimmed; on phones the news card keeps its letters where they were.
+- Every page's last section 120 px above the offices band (phones 90, the team page's 110). Offices band: a blank
+  line between the head office's address and its phone; its links turn green on hover.
+- Kept on purpose: the figures' labels stay 18 px regular (*gegründet in Zug* is 12/18 in the file); the buttons'
+  weight (it changes from frame to frame); the phone contact address in the text colour (red in the file) and the
+  map credit 12/18 (18/27 on the phone frame) with its link underlined; the phone event card grows with its texts
+  (the file's fixed 414 px card overflows its padding); the phone legal page ends 60 px above the offices band, as
+  in its frame.
+
 **Revision of 11 Dec (Figma 09:20–15:23 UTC): quotes on iPads and phones, the new phone menu**
 - Home, iPads and phones (Figma "iPad Testimonials", "Phone Testimonials"): the client quotes now sit between *Unsere
   Kunden* and the logos, 40 px above and below them: two side by side on iPads (342 px, 30 apart), one on phones, with

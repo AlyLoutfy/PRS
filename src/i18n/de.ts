@@ -72,6 +72,7 @@ const de = {
     // these groups; on iPads and phones each section's title leads to its page. "PRS Academy" leads to the Academy section
     // of the Expertise page; the chevron after it shows its three links (`subs`): "PRS Academy kennenlernen" (the Academy
     // page), "Lehrplan" and "Kommende Veranstaltung", the event at the end of the home page, only while it is shown.
+    // "Unsere Partner" (11 Dec, evening) leads to the partners at the end of the About page.
     groups: [
       {
         title: 'Expertise',
@@ -95,6 +96,7 @@ const de = {
         page: 'about',
         links: [
           { label: 'Unser Team', page: 'team' },
+          { label: 'Unsere Partner', page: 'about', hash: 'partner' },
           { label: 'Aktuelles', page: 'news' },
         ],
       },
@@ -152,9 +154,13 @@ const de = {
     privacy: 'Datenschutz',
     credits: 'Bildnachweis',
     placeholder: 'Platzhalter: Der rechtsverbindliche Text wird von PRS bereitgestellt.',
-    photos: 'Fotografie (Startseite)',
-    paintings: 'Gemälde',
-    paintingsNote: 'Alle Gemälde sind gemeinfrei.',
+    // the rows' labels (Figma "Impressum, Datenschutz, Bildnachweis", 11 Dec, evening): the head office, its phone
+    // and e-mail; the photographer; the paintings
+    office: 'Sitz',
+    phone: 'Telefon',
+    email: 'E-Mail',
+    photos: 'Fotografie',
+    paintings: 'Kunstwerke',
   },
   // the news page and the posts (the posts themselves are not translated; their language is set in Sanity)
   news: {

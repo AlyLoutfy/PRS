@@ -1,0 +1,11 @@
+---
+// A row of the legal page (Figma "Einleitung" in "Impressum, Datenschutz, Bildnachweis", 11 Dec, evening): its label
+// on the left (18/27, a subheading), its text on the right (16/24 light); on phones the text 40 px under its label.
+// html: the text as HTML (the Studio's rich text), otherwise the slot. Without a label the text keeps its column.
+interface Props { label?: string; html?: string }
+const { label, html } = Astro.props;
+---
+<div class="intro__row legal__row">
+  {label && <h3 class="intro__label">{label}</h3>}
+  {html ? <div class="legal__text" set:html={html} /> : <div class="legal__text"><slot /></div>}
+</div>

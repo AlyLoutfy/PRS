@@ -2,11 +2,11 @@
 // Figma "Titel": centred section title, 55 px (iPad and phone 26 px), in a 242 px band on desktop (the trimmed title
 // 120 px below its top and 80 px above its end; iPad and phone 60 / 40 since 10 Dec, evening: 128 / 48, 60 / 20 and
 // 40 / 20 before). With motion the title rises a little into place as it reaches the screen (data-appear, motion.ts;
-// the client, 10 Dec).
-import { spaceStyle } from '../lib/space';
-interface Props { title: string; id?: string }
-const { title, id } = Astro.props;
+// the client, 10 Dec). space: another band where a frame sets one (the legal page: 180 px below the title).
+import { spaceStyle, type Space } from '../lib/space';
+interface Props { title: string; id?: string; space?: Space }
+const { title, id, space = { d: [120, 80], t: [60, 40], p: [60, 40] } } = Astro.props;
 ---
-<div class="title-block sp gutter" style={spaceStyle({ d: [120, 80], t: [60, 40], p: [60, 40] })} id={id}>
+<div class="title-block sp gutter" style={spaceStyle(space)} id={id}>
   <h2 class="h1" data-appear>{title}</h2>
 </div>

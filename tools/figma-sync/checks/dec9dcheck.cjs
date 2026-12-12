@@ -185,10 +185,12 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
         };
       });
       const want = name === 'iPad'
-        ? { intro: [120, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 90], event: [40, 60] }
-        : { intro: [100, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 80], event: [40, 60] };
+        ? { intro: [120, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 90], event: [40, 120] }
+        : { intro: [100, 80], stats: [80, 80], services: [40, 40], method: [40, 40], trio: [40, 80], duo: [40, 40], audience: [40, 80], clients: [40, 80], event: [40, 90] };
       const t = [60, 40], titles = s.event ? 4 : 3;
-      if (!s.event) delete want.event;
+      // the page's last section 120 px above the offices band (phones 90; 11 Dec, evening): the event's, or without one
+      // the logos'
+      if (!s.event) { want.clients[1] = want.event[1]; delete want.event; }
       const wrong = Object.entries(want).filter(([k, v]) => s[k][0] !== v[0] || s[k][1] !== v[1]).map(([k]) => `${k} ${s[k].join('/')}`);
       check(!wrong.length, `home ${name}: sections ${Object.entries(want).map(([k, v]) => `${k} ${v.join('/')}`).join(', ')}`, wrong.join('; '));
       check(s.titles.length === titles && s.titles.every((x) => x[0] === t[0] && x[1] === t[1]), `home ${name}: the ${titles} titles ${t.join(' / ')} px`, s.titles.map((x) => x.join('/')).join(' '));

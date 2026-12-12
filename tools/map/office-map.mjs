@@ -1,7 +1,7 @@
-// Draws the map beside the contact form (src/components/OfficeMap.astro) from OpenStreetMap data: the streets,
-// buildings, green spaces and water around the Zug office, in the site's colours, as SVG files in public/map/ — a tall
-// one for the desktop column and a wide one for iPads and phones, each centred on the office (the page puts the pin on
-// the middle). Nothing is fetched when a page is visited; run it again when the office moves or the area changes:
+// Draws the map at the top of the contact page (src/components/OfficeMap.astro) from OpenStreetMap data: the streets,
+// buildings, green spaces and water around the Zug office, in the site's colours, as an SVG file in public/map/,
+// centred on the office (the page puts the pin on the middle). Nothing is fetched when a page is visited; run it again
+// when the office moves or the area changes:
 //
 //   node tools/map/office-map.mjs
 //
@@ -13,10 +13,10 @@ import { fileURLToPath } from 'node:url';
 
 /** Raingässli 1, 6300 Zug (Nominatim) */
 const OFFICE = { lat: 47.1674831, lon: 8.5153752 };
-/** the files: their size in SVG units (twice the CSS pixels of the frame they fill) and metres per unit */
+/** the files: their size in SVG units and metres per unit. Figma "Map" (11 Dec, evening): 290 × 205 px on desktop,
+    350 × 248 on phones (the column's width on iPads), drawn at about twice that on phones */
 const MAPS = [
-  { file: 'zug-tall.svg', w: 580, h: 720, m: 0.9 }, // desktop: the 290 px column beside the form
-  { file: 'zug-wide.svg', w: 1080, h: 720, m: 0.7 }, // iPads and phones: below the form, 3 : 2
+  { file: 'zug.svg', w: 1020, h: 720, m: 0.7 },
 ];
 const SERVERS = ['https://overpass.osm.ch/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 /** the water blue since the client's review of 10 Dec (a green-grey before, which made the lake look green) */

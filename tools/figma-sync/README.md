@@ -10,7 +10,8 @@ last applied state and the changes are built into the site, checked, committed a
   on a View seat — on a refusal the time to try again is stored in `state.json`).
 - `figma.mjs baseline <dir>` / `figma.mjs applied <dir>` — unpack the applied state / make `<dir>/nodes.json` the
   new applied state (`baseline.json.gz`, `state.json`), committed together with the site changes.
-- `figdiff.py` (texts, fonts, pictures per frame), `figprops.py` (spacing and text properties by node),
+- `figdiff.py` (texts, fonts, pictures per frame), `figprops.py` (spacing and text properties by node, layers added
+  or removed, and each layer's look: fills, strokes, shadows, line weight, corners, opacity),
   `figeffective.py` (text styles after per-character overrides), `figgaps.py` (space above and below each section),
   `figinspect.py` (one section's layers with positions), `figtexts.py` (the frames' texts for `checks/gaps.cjs`),
   `figaudit.py` (every text and picture box of the web design frames with its style, for `checks/audit.cjs`)

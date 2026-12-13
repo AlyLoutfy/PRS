@@ -384,7 +384,7 @@ html { scroll-padding-top: var(--bar-h); }
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 80%, rgba(0, 0, 0, 0.3) 100%),
     linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.7) 100%);
 }
-.hero__text { position: absolute; z-index: 1; left: var(--gutter); bottom: 160px; width: min(610px, 100% - 2 * var(--gutter)); display: flex; flex-direction: column; gap: 40px; } /* 40 px from title to text (9 Dec; 30 before), all sizes */
+.hero__text { position: absolute; z-index: 1; left: var(--gutter); bottom: 157px; width: min(610px, 100% - 2 * var(--gutter)); display: flex; flex-direction: column; gap: 40px; } /* 40 px from title to text (9 Dec; 30 before), all sizes; the text's foot 90 px above the circles' row, 157 above the picture's (13 Dec, 17:47 UTC: the row 7 px high; 160 before) */
 .hero__title { color: var(--white); }
 /* the text of a slide leads to its page (4 Dec; title and subtitle as one link since the evening). On hover both turn
    the pale green of the circles (the site's green would sink into the photographs); a white focus ring around them */
@@ -403,23 +403,29 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .js .hero__slide.is-first.is-in .hero__title { transition-delay: 0s; }
 .js .hero__slide.is-first.is-in .hero__sub { transition-delay: 0.2s; }
 .motion .hero__slide.is-waiting :is(.hero__title, .hero__sub) { opacity: 0; translate: 0 15px; transition: none; }
-.hero__sub { text-shadow: 1px 1px 0 var(--ink); }
-/* Figma "Scroll Circles" (11 Dec): the current picture a dot of 10 px (half-transparent white without a line since
-   13 Dec; solid white before), the others white rings of 7 px (1 px line), 10 px apart on one middle line; the row's
-   foot 60 px above the picture's (phones 30). Each button reaches 5 px past its circle on either side and 7 px above
-   and below the row, so the circles keep their 10 px apart. */
-.hero__dots { position: absolute; z-index: 3; left: 50%; bottom: 53px; transform: translateX(-50%); display: flex; align-items: center; }
+/* the file's shadow on every device: 1 px down and right, black, blurred 1 px (13 Dec, 16:03 UTC; not blurred and in
+   the text colour before, iPads 1.45 px from an early scaled frame) */
+.hero__sub { text-shadow: 1px 1px 1px #000; }
+/* Figma "Scroll Circles" (13 Dec, 17:47 UTC): three circles of 7 px, 10 px apart on one middle line, the current
+   picture's white, the others white rings (1 px line); the current one was a white dot of 10 px before (half-
+   transparent from 11:35 to 16:03 UTC). The row's foot 60 px above the picture's (phones 30). Each button reaches
+   5 px past its circle on either side and 8.5 px above and below the row (24 px high, the smallest target WCAG 2.2
+   asks for), so the circles keep their 10 px apart. Centred by margins, not by a shift: the 51 px row starts half a
+   pixel off the grid, which browsers round for laid-out boxes but not for shifted ones, and the 1 px rings would blur
+   on screens of one pixel per point. */
+.hero__dots { position: absolute; z-index: 3; left: 0; right: 0; bottom: 51.5px; width: fit-content; margin-inline: auto; display: flex; align-items: center; }
 .hero__dot { position: relative; display: grid; place-items: center; height: 24px; padding-inline: 5px; }
 /* the slide's time (the client, 12 Dec, night): a thin white line closes clockwise around the current circle, from
    12 o'clock, evenly over the slide's 8 s like a clock (hero.ts draws it); 3 px clear of the dot, 6 px of the
-   neighbours'. Not with reduced motion, as the slides then don't change by themselves. */
-.hero__ring { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; rotate: -90deg; overflow: visible; pointer-events: none; }
+   neighbours' (15 px across since the dot is 7 px; 18 around the 10 px dot before). Not with reduced motion, as the
+   slides then don't change by themselves. */
+.hero__ring { position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; rotate: -90deg; overflow: visible; pointer-events: none; }
 .hero__ring circle { fill: none; stroke: var(--white); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .hero__dot::before {
   content: ''; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--white);
-  transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+  transition: background-color 0.3s ease;
 }
-.hero__dot[aria-current='true']::before { width: 10px; height: 10px; background: rgb(255 255 255 / 50%); box-shadow: none; }
+.hero__dot[aria-current='true']::before { background: var(--white); }
 @media (hover: hover) { .hero__dot:not([aria-current='true']):hover::before { background: #dfe8e1; } }
 .hero__dot:focus-visible { outline: 2px solid var(--white); outline-offset: 0; }
 
@@ -1035,7 +1041,6 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .hero { height: clamp(600px, 77.94vw, 705px); } /* 650 px at 834 (2 Dec, 16:40) */
   /* like desktop (iPad hero, 1 Dec): 47 px title, the text 641 px wide */
   .hero__text { width: min(641px, 100% - 2 * var(--gutter)); }
-  .hero__sub { text-shadow: 1.45px 1.45px 0 var(--ink); }
 
   .intro__row { grid-template-columns: minmax(0, 193fr) minmax(0, 415fr); width: 89.36%; }
   .intro__text, .hero__sub { font-size: 18px; } /* 18/27 light on iPads and phones (2 Dec, evening) */
@@ -1085,10 +1090,9 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .sp { padding-top: var(--sp-pt, var(--sp-tt, var(--sp-dt, 0px))); padding-bottom: var(--sp-pb, var(--sp-tb, var(--sp-db, 0px))); }
 
   /* the text sits 60 px above the circles, the circles 30 px above the bottom (2 Dec) */
-  .hero__text { left: 22px; right: 21px; bottom: 100px; width: auto; }
+  .hero__text { left: 22px; right: 21px; bottom: 97px; width: auto; } /* 97: 60 + the row's 7 px + 30 (100 until 13 Dec) */
   .hero__title { font-size: 35px; line-height: 44px; } /* 35/44 (2 Dec, evening) */
-  .hero__sub { text-shadow: 1px 1px 0 var(--ink); }
-  .hero__dots { bottom: 23px; }
+  .hero__dots { bottom: 21.5px; }
 
   .intro__row { display: flex; flex-direction: column; gap: 40px; width: auto; } /* 40 px (9 Dec; 30 before) */
   .intro--tailored .intro__label, .intro__label--20 { font-size: 18px; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }

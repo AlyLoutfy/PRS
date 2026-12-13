@@ -3,6 +3,20 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Figma revision of 13 Dec, 16:03–17:47 UTC, and two changes of the one before**
+- Hero (*Scroll Circles*): three circles of 7 px, 10 px apart, the current slide's white, the other two white rings
+  (the current one was a white dot of 10 px; half-transparent from 11:35 to 16:03 UTC). The row stays 60 px above
+  the hero's foot (phones 30), and the text 90 px above the row (phones 60), so the text sits 3 px lower. The thin
+  line that closes around the current circle keeps its 3 px gap, so it is 15 px across now (18 before). The row is
+  centred so that the 1 px rings fall on whole pixels; on screens of one pixel per point they had blurred.
+- Hero text (part of the 15:20–16:03 UTC revision, missed in its update): the subtitle's shadow as in the file on
+  every device, black, 1 px down and right, blurred 1 px (in the text colour and not blurred before; iPads 1.45 px
+  from an early frame). The same revision had made the current circle solid white again.
+- The sync's comparison now also lists the look of each layer (fills, strokes, shadows, corners, opacity) and layers
+  added or removed (`figprops.py`), which is how those two had gone unseen.
+- Checks: `dec11check` (the circles, the text's place and its shadow); a close-up of the circles at one pixel per
+  point, before and after.
+
 **Figma revision of 13 Dec, 15:20–16:03 UTC**
 - Home, desktop (*Zahlen*): *gegründet in Zug* in B5 16/24 regular like the other two labels (12/18 semibold
   before); the three figures now line up, and the band is 6 px shorter (274 px). iPads and phones had it so already.

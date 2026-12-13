@@ -1,8 +1,8 @@
 // Revision of 11 Dec, 09:20–15:23 UTC:
 // - the bar's line a full 1 px in the text colour (0.6 px before);
-// - hero ("Scroll Circles"): the current picture a dot of 10 px (since 13 Dec half-transparent white without a line),
-//   the others white rings of 7 px, 10 px apart, the row's foot 60 px above the hero's (phones 30), the text 90 px
-//   above it (phones 60);
+// - hero ("Scroll Circles", as of 13 Dec, 17:47 UTC): three circles of 7 px, the current picture's white, the others
+//   white rings, 10 px apart, the row's foot 60 px above the hero's (phones 30), the text 90 px above it (phones 60),
+//   its shadow as in the file (since 13 Dec, 16:03 UTC); the row centred by layout, so its rings stay sharp at 1x;
 // - home ("iPad Testimonials", "Phone Testimonials"): the quotes on iPads (two in view, 342 px, 30 apart) and phones
 //   (one), 40 px above and below them: the line 80 px below the title, the quote 30 px below the line, the name 40 px
 //   below the quote, the green arrows 40 px below the longest name; a swipe turns them; the Academy page keeps its
@@ -59,14 +59,20 @@ const TRIM = () => {
         const s = getComputedStyle(d, '::before'), r = d.getBoundingClientRect(), pad = parseFloat(getComputedStyle(d).paddingLeft);
         return { w: parseFloat(s.width), bg: s.backgroundColor, ring: s.boxShadow, left: r.left + pad, mid: r.top + r.height / 2 - box.top };
       });
-      return { dots, h: box.height, text: box.bottom - window.__t(document.querySelector('.hero__slide .hero__sub')).bottom };
+      const row = document.querySelector('.hero__dots'), rr = row.getBoundingClientRect();
+      return { dots, h: box.height, text: box.bottom - window.__t(document.querySelector('.hero__slide .hero__sub')).bottom,
+        shadow: getComputedStyle(document.querySelector('.hero__slide .hero__sub')).textShadow,
+        rowMid: rr.left + rr.width / 2 - box.left, rowShift: getComputedStyle(row).transform, w: box.width };
     });
     const [d0, d1, d2] = hero.dots;
-    check(d0.w === 10 && d0.bg === 'rgba(255, 255, 255, 0.5)' && d0.ring === 'none' && d1.w === 7 && d2.w === 7 && d1.bg === 'rgba(0, 0, 0, 0)' && d1.ring === `${WHITE} 0px 0px 0px 1px inset`,
-      `${name}: hero circles: the current one half-transparent white 10 px without a line, the others white rings 7 px`, hero.dots.map((d) => `${d.w} ${d.bg} ${d.ring}`).join(' | '));
-    check(near(d1.left - d0.left - 10, 10, 0.6) && near(d2.left - d1.left - 7, 10, 0.6), `${name}: hero circles 10 px apart`);
-    check(near(hero.h - (d0.mid + 5), phone ? 30 : 60, 0.6) && near(hero.text, phone ? 100 : 160, 1),
-      `${name}: hero circles ${phone ? 30 : 60} px above the bottom, the text ${phone ? 60 : 90} above them`, `${(hero.h - d0.mid - 5).toFixed(1)}, ${hero.text.toFixed(1)}`);
+    check(hero.dots.every((d) => d.w === 7) && d0.bg === WHITE && d1.bg === 'rgba(0, 0, 0, 0)' && d2.bg === 'rgba(0, 0, 0, 0)' && d1.ring === `${WHITE} 0px 0px 0px 1px inset`,
+      `${name}: hero circles all 7 px: the current one white, the others white rings`, hero.dots.map((d) => `${d.w} ${d.bg} ${d.ring}`).join(' | '));
+    check(near(d1.left - d0.left - 7, 10, 0.6) && near(d2.left - d1.left - 7, 10, 0.6), `${name}: hero circles 10 px apart`);
+    check(near(hero.h - (d0.mid + 3.5), phone ? 30 : 60, 0.6) && near(hero.text, phone ? 97 : 157, 1),
+      `${name}: hero circles ${phone ? 30 : 60} px above the bottom, the text ${phone ? 60 : 90} above them`, `${(hero.h - d0.mid - 3.5).toFixed(1)}, ${hero.text.toFixed(1)}`);
+    check(hero.shadow === 'rgb(0, 0, 0) 1px 1px 1px', `${name}: the hero's text with the file's shadow (black, 1 px down and right, 1 px blur)`, hero.shadow);
+    // a shift would leave the 51 px row half a pixel off the grid, unrounded, and blur its 1 px rings at 1x
+    check(near(hero.rowMid, hero.w / 2, 0.01) && hero.rowShift === 'none', `${name}: hero circles centred by layout, not shifted`, `${hero.rowMid} of ${hero.w}, ${hero.rowShift}`);
 
     // the quotes on the home page
     const q = await p.evaluate(() => {

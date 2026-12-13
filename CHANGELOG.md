@@ -3,6 +3,10 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Figma revision of 13 Dec, 17:47–20:28 UTC**
+- Only the desktop *Lehrplan* frame's export setting changed (PNG at 6× instead of 3×), which concerns images
+  exported from Figma, not the page; the site stays as it is. No team photos changed.
+
 **Figma revision of 13 Dec, 16:03–17:47 UTC, and two changes of the one before**
 - Hero (*Scroll Circles*): three circles of 7 px, 10 px apart, the current slide's white, the other two white rings
   (the current one was a white dot of 10 px; half-transparent from 11:35 to 16:03 UTC). The row stays 60 px above

@@ -3,6 +3,11 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Figma revision of 13 Dec, 15:20–16:03 UTC**
+- Home, desktop (*Zahlen*): *gegründet in Zug* in B5 16/24 regular like the other two labels (12/18 semibold
+  before); the three figures now line up, and the band is 6 px shorter (274 px). iPads and phones had it so already.
+- Checks: the figures' labels compared with the frame (`audit`); the full set as usual.
+
 **Figma revision of 12 Dec 21:48 – 13 Dec 11:35 UTC**
 - Hero (*Scroll Circles*): the current slide's circle half-transparent white without its line (solid white before),
   on desktop, iPad and phone; the other two stay white rings, and the thin line that closes around the current one

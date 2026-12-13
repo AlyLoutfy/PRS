@@ -620,15 +620,13 @@ main > .clients:last-child { padding-bottom: 120px; }
 
 /* ------------------------------------------------------------------ figures (Figma "Zahlen") */
 /* The label 40 px below the figure, as in the file (the client, 10 Dec, evening: without the hairline between them
-   that proposal 3.1.1 put there that day), in B5 16/24 on every device (the client, 12 Dec, evening; 18/27 before).
-   The file's desktop home page sets its first label, "gegründet in Zug", 12/18 semibold and not trimmed, and centres
-   the figures in their row, so the other two stand 3 px lower; the client keeps the file as it is (12 Dec, night),
-   so the site does too (Stats.astro firstLabelSmall; iPads and phones: B5 like the others). With motion the figures count up
+   that proposal 3.1.1 put there that day), in B5 16/24 on every device (the client, 12 Dec, evening; 18/27 before),
+   the desktop home page's "gegründet in Zug" too since 13 Dec (12/18 semibold before, its row centred, so the other
+   two stood 3 px lower; now the three columns line up and the band is 6 px shorter). With motion the figures count up
    once their band is 35 % on screen (the client, 12 Dec, night: the very first proposal again; motion.ts): the
    counting figure stands over the finished one, which keeps its width hidden, from its right edge, so it grows to
    the left from its last digit and the centred row does not shift. Once still, the figure is plain text again. */
 .stats__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; align-items: center; }
-@media (min-width: 1100px) { .stat__label--small { font-size: 12px; line-height: 1.5; font-weight: 600; margin-block: 0; } }
 .stat { display: flex; flex-direction: column; gap: 40px; text-align: center; }
 .stat__num { font-variant-numeric: tabular-nums lining-nums; }
 .count { position: relative; display: inline-block; vertical-align: top; user-select: none; }

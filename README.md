@@ -323,8 +323,6 @@ clicked; then Google Maps opens with the office's address.
 - Menu of iPads and phones (10 Dec, evening): the file shows no language switch on iPads and phones any more, so the
   menu ends with the three languages, to keep the site's languages reachable there. *Kontakt* is not in it, as in the
   file (desktop has it in the bar).
-- Figures: the labels are B5 16/24 on every screen (the client, 12 Dec); the desktop home frame still sets "gegründet
-  in Zug" in 12/18 semibold.
 - Header: the bar is 60 px high everywhere; the phone *Aktuelles*, legal and one news post frame keep an older 50 px
   copy of it (its bar inside is 60 px).
 - News cards (10 Dec, evening): the file labels every card "News"; each card shows its post's kind (Studio: the
@@ -380,6 +378,7 @@ client set the LinkedIn profiles, e-mail addresses, painting titles and photo ti
 confirmed the reading time on news posts, six posts on the home page's *Aktuelles*, hyphenation in all texts, the
 Lehrplan's cards and spacing, the testimonials' fixed arrows and the chips 10 px apart. In the night they settled the
 form service (free, straight to PRS), the phone header (60 px, as it is), "gegründet in Zug" (12/18 on the desktop
-home, as in Figma) and «Weltbank» (as written). The logo (`public/brand/prs-logo.svg`, the client's SVG of 12 Dec) has
+home, as in Figma then; the file sets it 16/24 like the other figures' labels since 13 Dec) and «Weltbank» (as
+written). The logo (`public/brand/prs-logo.svg`, the client's SVG of 12 Dec) has
 its letters set from the client's font, Berthold Akzidenz Grotesk Medium, as outlines (with the font's kerning, which
 the client's file also used); the font itself is licensed and not in the repository.

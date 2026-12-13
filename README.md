@@ -64,12 +64,15 @@ code, so editing cannot break the design. Missing English or Spanish texts fall 
 
 **One language at a time** (the client, 13 Dec). A page with texts has *German*, *English*, *Spanish* and *All* in the
 bar at its top, next to its menu (on phones one button, *DE*, that opens them). Its texts then show in that language
-only, each under its own name; pictures, dates, links and the like show in every language. *All* shows the three
-under each other, as before, to compare a translation. The choice holds for every page and is remembered in the
+only, each under its own name; pictures, dates, links and the like show in every language. Lists name their items
+in that language too (the rotating pictures, figures, cards, roles, quotes, topics, offices, bullet points), as does
+the line above an opened item. *All* shows the three under each other, as before, to compare a translation. The choice holds for every page and is remembered in the
 browser (German at first); it changes what the form shows, not the content. The Studio's messages show in every
 language: a missing German text, and a missing English or Spanish one (the site shows the German there until it is
 filled). News posts are written in one language and have no switch. The code is `studio/languages.tsx`, used by the
-three text types (`localized()` in `studio/schemaTypes/fields.ts`) and placed in the bar by
+three text types (`localized()` in `studio/schemaTypes/fields.ts`), by the lists' previews (`localePreview()`: write
+a preview's `select` with the German paths, e.g. `title.de`, and it selects and prepares all three; `LocalePreview`,
+the forms' preview component in `studio/sanity.config.ts`, shows the chosen one) and placed in the bar by
 `document.unstable_languageFilter` in `studio/sanity.config.ts`, where Sanity's own language filter goes. Sanity still
 marks that place as unstable, and the deployed Studio updates itself: should an update ever drop it, the forms show
 all three languages again.

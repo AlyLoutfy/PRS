@@ -1,11 +1,9 @@
 // Building blocks for the PRS content model: texts in German, English and Spanish side by side, pictures with
 // a crop and focus point, and paintings with their museum label. The Studio itself is in English.
 import {defineArrayMember, defineField, defineType, type ImageRule, type Rule} from 'sanity'
-import {LANGUAGES, LocaleField, LocaleInput} from '../languages'
+import {filled, LANGUAGES, LocaleField, LocaleInput, localePreview} from '../languages'
 
 type Localized = Partial<Record<(typeof LANGUAGES)[number]['id'], unknown>> | undefined
-const filled = (v: unknown) =>
-  Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? v.trim() !== '' : v != null
 
 /** German is required (where the design needs the text); English and Spanish only warn: the site shows German until they are filled. */
 const localizedRules = (required: boolean) => (rule: Rule) => [
@@ -30,6 +28,8 @@ const localized = (name: string, title: string, field: Record<string, unknown>) 
     options: {collapsible: false},
     components: {field: LocaleField, input: LocaleInput},
     fields: LANGUAGES.map((l) => defineField({name: l.id, title: l.title, ...field} as never)),
+    // as an item of a list (e.g. bullet points): its text
+    preview: localePreview({select: {title: 'de'}}),
   })
 
 export const localeString = localized('localeString', 'Text', {type: 'string'})
@@ -217,14 +217,14 @@ export const painting = defineType({
       validation: (r) => r.uri({scheme: ['https', 'http']}),
     }),
   ],
-  preview: {
+  preview: localePreview({
     select: {title: 'title.de', artist: 'artist.de', year: 'year.de', media: 'image'},
     prepare: ({title, artist, year, media}) => ({
       title: title || 'Painting',
       subtitle: [artist, year].filter(Boolean).join(', '),
       media,
     }),
-  },
+  }),
 })
 
 export const fieldTypes = [localeString, localeText, localeBlock, painting]

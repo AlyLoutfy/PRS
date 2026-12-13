@@ -9,6 +9,9 @@ The Figma revisions and review rounds applied to the site, newest first. The hou
   that opens them). *All* shows the three as before. The choice is remembered in the browser; the content is unchanged.
 - Each text keeps its name, description and messages in every language (a missing German text, a missing English or
   Spanish one). Pictures, dates and links show in every language; news posts, written in one language, have no switch.
+- Lists follow the choice too (after a first check, where the rotating pictures still showed German titles): the
+  pictures, figures, paintings, cards, team roles, quotes, topics, offices and bullet points are named in the chosen
+  language, with the German where a text is empty, and so is the line above an opened item.
 - Should a Sanity update ever drop the place in the bar (an API Sanity marks as unstable), the forms show all three
   languages again.
 - Checks: the local Studio and its build on Sanity 6.28.2, the version the deployed Studio runs; desktop, iPad and

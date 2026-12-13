@@ -4,7 +4,7 @@ import {structureTool} from 'sanity/structure'
 import {visionTool} from '@sanity/vision'
 import {schemaTypes, SINGLETONS} from './schemaTypes'
 import {defaultDocumentNode, structure} from './structure'
-import {LanguageSwitch} from './languages'
+import {LanguageSwitch, LocalePreview} from './languages'
 
 // A page can be edited and published, but not deleted or duplicated.
 const SINGLETON_ACTIONS = new Set(['publish', 'discardChanges', 'restore'])
@@ -27,6 +27,9 @@ export default defineConfig({
     types: schemaTypes,
     templates: (templates) => templates.filter(({schemaType}) => !SINGLETONS.has(schemaType)),
   },
+
+  // lists of items in the forms (pictures, cards, quotes, …) name each item in the language chosen at the top
+  form: {components: {preview: LocalePreview}},
 
   document: {
     actions: (actions, {schemaType}) =>

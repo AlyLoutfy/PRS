@@ -3,7 +3,8 @@
 // shows one language at a time: the switch in the bar at the top of the page (German | English | Spanish | All)
 // chooses which. Pictures, links, dates and the like are the same in every language and always show. "All" shows
 // the three under each other, as before, e.g. to compare a translation. The choice is kept in this browser and
-// applies to every page; the content itself is unchanged (the switch only changes what the form shows).
+// applies to every page; the content itself is unchanged (the switch only changes what the form shows). Lists of
+// items (pictures, cards, quotes, …) name each item in the chosen language too (localePreview, LocalePreview).
 import {
   createContext,
   useCallback,
@@ -23,6 +24,9 @@ import {
   type ObjectFieldProps,
   type ObjectInputProps,
   type ObjectSchemaType,
+  type PreviewConfig,
+  type PreviewProps,
+  type PreviewValue,
   type RenderFieldCallback,
   type SchemaType,
 } from 'sanity'
@@ -33,7 +37,8 @@ export const LANGUAGES = [
   {id: 'es', title: 'Spanish', short: 'ES'},
 ] as const
 
-type Choice = (typeof LANGUAGES)[number]['id'] | 'all'
+type Language = (typeof LANGUAGES)[number]['id']
+type Choice = Language | 'all'
 const CHOICES: readonly {id: Choice; title: string; short: string}[] = [
   ...LANGUAGES,
   {id: 'all', title: 'All', short: 'All'},
@@ -42,6 +47,10 @@ const isChoice = (v: unknown): v is Choice => CHOICES.some((c) => c.id === v)
 
 /** the three text types of fields.ts */
 export const LOCALE_TYPES: ReadonlySet<string> = new Set(['localeString', 'localeText', 'localeBlock'])
+
+/** whether a text (or list) has content */
+export const filled = (v: unknown) =>
+  Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? v.trim() !== '' : v != null
 
 // The choice: one value for the whole Studio, kept in the browser's storage (German until one is chosen).
 const KEY = 'prs-studio-language'
@@ -84,13 +93,66 @@ const useChoice = () => useSyncExternalStore(subscribe, getChoice, (): Choice =>
 // the bar is an API Sanity still marks as unstable, and the deployed Studio updates itself, so should an update ever
 // drop it, the forms show all three languages, as before, rather than one with no way to change it.
 let switchShown = false
-const getSwitchShown = () => switchShown
 
 /** the language the forms show */
-function useFormChoice(): Choice {
-  const choice = useChoice()
-  const shown = useSyncExternalStore(subscribe, getSwitchShown, () => false)
-  return shown ? choice : 'all'
+const getFormChoice = (): Choice => (switchShown ? getChoice() : 'all')
+const useFormChoice = () => useSyncExternalStore(subscribe, getFormChoice, (): Choice => 'all')
+
+// A list item's preview (its line in the list, and its name above it when opened) in each language: the preview
+// carries all three under this key, and LocalePreview shows the chosen one.
+const EACH_LANGUAGE = 'eachLanguage'
+type EachLanguage = Record<Language, PreviewValue>
+/** the selected values, typed as Sanity's own PreviewConfig types them */
+type Selected<S> = Record<keyof S, any>
+
+/** a rich text as plain text, as Sanity's own previews show it */
+const plain = (v: unknown) =>
+  Array.isArray(v) && v.every((b) => b?._type === 'block')
+    ? v.map((b) => (b.children ?? []).map((c: {text?: string}) => c.text ?? '').join('')).join(' ')
+    : v
+
+/**
+ * A preview whose texts follow the language chosen in the bar. `select` names the German texts as usual (paths
+ * ending in "de", e.g. "title.de"); their English and Spanish are selected with them, and the preview is prepared
+ * once per language, with the German where one is empty (as on the site).
+ */
+export function localePreview<S extends Record<string, string>>({
+  select,
+  prepare = (value) => value as PreviewValue,
+}: {
+  select: S
+  prepare?: (value: Selected<S>) => PreviewValue
+}): PreviewConfig {
+  const texts = Object.keys(select).filter((key) => /(^|\.)de$/.test(select[key]))
+  const selectAll: Record<string, string> = {...select}
+  for (const key of texts) for (const {id} of LANGUAGES) selectAll[`${key}:${id}`] = select[key].replace(/de$/, id)
+  return {
+    select: selectAll,
+    prepare: (value) => {
+      const prepared = (language: Language) => {
+        const values = Object.fromEntries(
+          Object.keys(select).map((key) => {
+            const text = texts.includes(key) ? value[`${key}:${language}`] : undefined
+            return [key, plain(filled(text) ? text : value[key])]
+          }),
+        )
+        return prepare(values as Selected<S>)
+      }
+      const each = Object.fromEntries(LANGUAGES.map(({id}) => [id, prepared(id)])) as EachLanguage
+      const choice = getFormChoice()
+      // the item's name where Sanity uses it directly (above an opened item): the language chosen when it was prepared
+      return Object.assign({...each[choice === 'all' ? 'de' : choice]}, {[EACH_LANGUAGE]: each})
+    },
+  }
+}
+
+/** a preview in the forms (registered in sanity.config.ts): one made by localePreview shows the chosen language */
+export function LocalePreview(props: PreviewProps) {
+  const choice = useFormChoice()
+  const {[EACH_LANGUAGE]: each, ...rest} = props as PreviewProps & {[EACH_LANGUAGE]?: EachLanguage}
+  if (!each) return props.renderDefault(props)
+  const {title, subtitle, description} = each[choice === 'all' ? 'de' : choice]
+  return props.renderDefault({...rest, title, subtitle, description})
 }
 
 /** whether a type is one of the text types, or contains one (in its fields, nested objects or lists) */

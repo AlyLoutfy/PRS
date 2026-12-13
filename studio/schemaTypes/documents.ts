@@ -2,6 +2,7 @@
 // offices, settings). Every text is in German, English and Spanish. The layout itself stays in the website
 // code, so nothing here can break the design. The Studio's labels and hints are in English.
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {localePreview} from '../languages'
 import {labelText, lb, ls, lt, picture, titleText} from './fields'
 import {newsPage} from './news'
 
@@ -135,10 +136,10 @@ const stat = defineArrayMember({
     defineField({name: 'suffix', title: 'Suffix', type: 'string', description: 'e.g. “+”'}),
     ls('label', 'Label'),
   ],
-  preview: {
+  preview: localePreview({
     select: {value: 'value', suffix: 'suffix', label: 'label.de'},
     prepare: ({value, suffix, label}) => ({title: `${value ?? ''}${suffix ?? ''}`, subtitle: label}),
-  },
+  }),
 })
 
 export const home = defineType({
@@ -198,7 +199,7 @@ export const home = defineType({
               initialValue: 'none',
             }),
           ],
-          preview: {select: {title: 'title.de', media: 'image'}},
+          preview: localePreview({select: {title: 'title.de', media: 'image'}}),
         }),
       ],
     }),
@@ -370,7 +371,7 @@ export const about = defineType({
               initialValue: 'none',
             }),
           ],
-          preview: {select: {title: 'title.de', media: 'painting.image'}},
+          preview: localePreview({select: {title: 'title.de', media: 'painting.image'}}),
         }),
       ],
     }),
@@ -455,7 +456,7 @@ export const team = defineType({
               description: 'Empty: the LinkedIn icon opens the PRS LinkedIn page.',
             }),
           ],
-          preview: {select: {title: 'name', subtitle: 'title.de', media: 'photo'}},
+          preview: localePreview({select: {title: 'name', subtitle: 'title.de', media: 'photo'}}),
         }),
       ],
     }),
@@ -530,7 +531,7 @@ export const academy = defineType({
             ls('by', 'Who said it', {description: 'First line, in semibold, e.g. “Jacques Burri, damals CEO von Peak Re AG”.'}),
             ls('context', 'Occasion', {description: 'Second line, e.g. “Inhouse-Workshop”.', required: false}),
           ],
-          preview: {select: {title: 'by.de', subtitle: 'quote.de'}},
+          preview: localePreview({select: {title: 'by.de', subtitle: 'quote.de'}}),
         }),
       ],
     }),
@@ -604,7 +605,7 @@ export const curriculum = defineType({
               validation: (r) => r.required(),
             }),
           ],
-          preview: {
+          preview: localePreview({
             select: {title: 'title.de', format: 'format', hours: 'hours', area: 'area'},
             prepare: ({title, format: f, hours, area}) => ({
               title,
@@ -614,7 +615,7 @@ export const curriculum = defineType({
                 COURSE_AREAS.find((x) => x.value === area)?.title ?? 'no area',
               ].join(' · '),
             }),
-          },
+          }),
         }),
       ],
     }),
@@ -718,7 +719,7 @@ export const event = defineType({
       required: false,
     }),
   ],
-  preview: {select: {title: 'title.de', subtitle: 'date.de'}},
+  preview: localePreview({select: {title: 'title.de', subtitle: 'date.de'}}),
 })
 
 export const testimonials = defineType({
@@ -741,7 +742,7 @@ export const testimonials = defineType({
             lt('quote', 'Quote', {description: 'Without quotation marks: the website adds them.'}),
             ls('by', 'Person, role, company', {description: 'The person (up to the first comma) is shown in semibold.'}),
           ],
-          preview: {select: {title: 'by.de', subtitle: 'quote.de'}},
+          preview: localePreview({select: {title: 'by.de', subtitle: 'quote.de'}}),
         }),
       ],
     }),
@@ -818,7 +819,7 @@ export const offices = defineType({
             ls('country', 'Country (below the address)', {required: false}),
             defineField({name: 'phone', title: 'Phone', type: 'string', validation: (r) => r.required()}),
           ],
-          preview: {select: {title: 'name.de', subtitle: 'phone'}},
+          preview: localePreview({select: {title: 'name.de', subtitle: 'phone'}}),
         }),
       ],
     }),

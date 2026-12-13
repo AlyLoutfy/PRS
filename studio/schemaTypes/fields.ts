@@ -1,12 +1,7 @@
 // Building blocks for the PRS content model: texts in German, English and Spanish side by side, pictures with
 // a crop and focus point, and paintings with their museum label. The Studio itself is in English.
 import {defineArrayMember, defineField, defineType, type ImageRule, type Rule} from 'sanity'
-
-export const LANGUAGES = [
-  {id: 'de', title: 'German'},
-  {id: 'en', title: 'English'},
-  {id: 'es', title: 'Spanish'},
-] as const
+import {LANGUAGES, LocaleField, LocaleInput} from '../languages'
 
 type Localized = Partial<Record<(typeof LANGUAGES)[number]['id'], unknown>> | undefined
 const filled = (v: unknown) =>
@@ -26,12 +21,14 @@ const localizedRules = (required: boolean) => (rule: Rule) => [
     .warning(),
 ]
 
+/** a text in the three languages; the form shows the language chosen at the top of the page (../languages.tsx) */
 const localized = (name: string, title: string, field: Record<string, unknown>) =>
   defineType({
     name,
     title,
     type: 'object',
     options: {collapsible: false},
+    components: {field: LocaleField, input: LocaleInput},
     fields: LANGUAGES.map((l) => defineField({name: l.id, title: l.title, ...field} as never)),
   })
 

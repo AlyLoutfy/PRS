@@ -54,13 +54,25 @@ tools/
 ## Content (Sanity)
 
 The content lives in the Sanity project **`d4iofbqd`** (dataset `production`) and is edited in the Studio: page
-texts in German, English and Spanish side by side, pictures with their crop and focus point, the team, the
+texts in German, English and Spanish, pictures with their crop and focus point, the team, the
 curriculum, the upcoming event, testimonials, client logos, offices, news, the Impressum and Datenschutz texts (each
 subheading starts a row of the legal page), the picture credits (each painting's *Image credit* and the link to its
 source; the photographer and the web design, with what they made and a link each, under *General settings ›
 Credits*), button labels and the search
 engine description. Layout, design, menus and interface texts (`src/i18n`) stay in the
 code, so editing cannot break the design. Missing English or Spanish texts fall back to German.
+
+**One language at a time** (the client, 13 Dec). A page with texts has *German*, *English*, *Spanish* and *All* in the
+bar at its top, next to its menu (on phones one button, *DE*, that opens them). Its texts then show in that language
+only, each under its own name; pictures, dates, links and the like show in every language. *All* shows the three
+under each other, as before, to compare a translation. The choice holds for every page and is remembered in the
+browser (German at first); it changes what the form shows, not the content. The Studio's messages show in every
+language: a missing German text, and a missing English or Spanish one (the site shows the German there until it is
+filled). News posts are written in one language and have no switch. The code is `studio/languages.tsx`, used by the
+three text types (`localized()` in `studio/schemaTypes/fields.ts`) and placed in the bar by
+`document.unstable_languageFilter` in `studio/sanity.config.ts`, where Sanity's own language filter goes. Sanity still
+marks that place as unstable, and the deployed Studio updates itself: should an update ever drop it, the forms show
+all three languages again.
 
 **How content reaches the site.** The site stays static. At build time `src/cms/site.ts` reads the published content
 (the dataset is public, no token) and fetches every picture in the sizes the design needs; Astro saves them with the

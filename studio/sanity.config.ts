@@ -4,6 +4,7 @@ import {structureTool} from 'sanity/structure'
 import {visionTool} from '@sanity/vision'
 import {schemaTypes, SINGLETONS} from './schemaTypes'
 import {defaultDocumentNode, structure} from './structure'
+import {LanguageSwitch} from './languages'
 
 // A page can be edited and published, but not deleted or duplicated.
 const SINGLETON_ACTIONS = new Set(['publish', 'discardChanges', 'restore'])
@@ -33,5 +34,7 @@ export default defineConfig({
         ? actions.filter(({action}) => action && SINGLETON_ACTIONS.has(action))
         : actions,
     newDocumentOptions: (options) => options.filter(({templateId}) => !SINGLETONS.has(templateId)),
+    // German | English | Spanish | All at the top of each page with texts: the form shows one language at a time
+    unstable_languageFilter: (previous) => [...previous, LanguageSwitch],
   },
 })

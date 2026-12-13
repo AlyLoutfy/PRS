@@ -3,6 +3,17 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Studio: one language at a time (the client, 13 Dec)**
+- A page's texts no longer list German, English and Spanish under each other: *German*, *English*, *Spanish* and
+  *All* in the bar at the top of each page with texts choose the language its form shows (on phones one *DE* button
+  that opens them). *All* shows the three as before. The choice is remembered in the browser; the content is unchanged.
+- Each text keeps its name, description and messages in every language (a missing German text, a missing English or
+  Spanish one). Pictures, dates and links show in every language; news posts, written in one language, have no switch.
+- Should a Sanity update ever drop the place in the bar (an API Sanity marks as unstable), the forms show all three
+  languages again.
+- Checks: the local Studio and its build on Sanity 6.28.2, the version the deployed Studio runs; desktop, iPad and
+  phone; changes typed in the tests were answered locally, nothing reached Sanity.
+
 **Client feedback and answers of 12 Dec, night, and the Figma revision of 12 Dec, 20:49–21:48 UTC**
 - Hero: the first slide's title and text come first, then its picture fades in behind them (1.6 s); on a first visit
   they start as the intro's screen opens. Changes are smoother: the next slide fades in over the one before (1.6 s,

@@ -1,7 +1,8 @@
 // Revision of 11 Dec, 09:20–15:23 UTC:
 // - the bar's line a full 1 px in the text colour (0.6 px before);
-// - hero ("Scroll Circles"): the current picture a white dot of 10 px, the others white rings of 7 px, 10 px apart, the
-//   row's foot 60 px above the hero's (phones 30), the text 90 px above it (phones 60);
+// - hero ("Scroll Circles"): the current picture a dot of 10 px (since 13 Dec half-transparent white without a line),
+//   the others white rings of 7 px, 10 px apart, the row's foot 60 px above the hero's (phones 30), the text 90 px
+//   above it (phones 60);
 // - home ("iPad Testimonials", "Phone Testimonials"): the quotes on iPads (two in view, 342 px, 30 apart) and phones
 //   (one), 40 px above and below them: the line 80 px below the title, the quote 30 px below the line, the name 40 px
 //   below the quote, the green arrows 40 px below the longest name; a swipe turns them; the Academy page keeps its
@@ -61,8 +62,8 @@ const TRIM = () => {
       return { dots, h: box.height, text: box.bottom - window.__t(document.querySelector('.hero__slide .hero__sub')).bottom };
     });
     const [d0, d1, d2] = hero.dots;
-    check(d0.w === 10 && d0.bg === WHITE && d1.w === 7 && d2.w === 7 && d1.bg === 'rgba(0, 0, 0, 0)' && d1.ring === `${WHITE} 0px 0px 0px 1px inset`,
-      `${name}: hero circles: the current one white 10 px, the others white rings 7 px`, hero.dots.map((d) => `${d.w} ${d.bg} ${d.ring}`).join(' | '));
+    check(d0.w === 10 && d0.bg === 'rgba(255, 255, 255, 0.5)' && d0.ring === 'none' && d1.w === 7 && d2.w === 7 && d1.bg === 'rgba(0, 0, 0, 0)' && d1.ring === `${WHITE} 0px 0px 0px 1px inset`,
+      `${name}: hero circles: the current one half-transparent white 10 px without a line, the others white rings 7 px`, hero.dots.map((d) => `${d.w} ${d.bg} ${d.ring}`).join(' | '));
     check(near(d1.left - d0.left - 10, 10, 0.6) && near(d2.left - d1.left - 7, 10, 0.6), `${name}: hero circles 10 px apart`);
     check(near(hero.h - (d0.mid + 5), phone ? 30 : 60, 0.6) && near(hero.text, phone ? 100 : 160, 1),
       `${name}: hero circles ${phone ? 30 : 60} px above the bottom, the text ${phone ? 60 : 90} above them`, `${(hero.h - d0.mid - 5).toFixed(1)}, ${hero.text.toFixed(1)}`);

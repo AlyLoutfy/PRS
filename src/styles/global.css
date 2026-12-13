@@ -404,9 +404,10 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .js .hero__slide.is-first.is-in .hero__sub { transition-delay: 0.2s; }
 .motion .hero__slide.is-waiting :is(.hero__title, .hero__sub) { opacity: 0; translate: 0 15px; transition: none; }
 .hero__sub { text-shadow: 1px 1px 0 var(--ink); }
-/* Figma "Scroll Circles" (11 Dec): the current picture a white dot of 10 px, the others white rings of 7 px (1 px line),
-   10 px apart on one middle line; the row's foot 60 px above the picture's (phones 30). Each button reaches 5 px past
-   its circle on either side and 7 px above and below the row, so the circles keep their 10 px apart. */
+/* Figma "Scroll Circles" (11 Dec): the current picture a dot of 10 px (half-transparent white without a line since
+   13 Dec; solid white before), the others white rings of 7 px (1 px line), 10 px apart on one middle line; the row's
+   foot 60 px above the picture's (phones 30). Each button reaches 5 px past its circle on either side and 7 px above
+   and below the row, so the circles keep their 10 px apart. */
 .hero__dots { position: absolute; z-index: 3; left: 50%; bottom: 53px; transform: translateX(-50%); display: flex; align-items: center; }
 .hero__dot { position: relative; display: grid; place-items: center; height: 24px; padding-inline: 5px; }
 /* the slide's time (the client, 12 Dec, night): a thin white line closes clockwise around the current circle, from
@@ -416,9 +417,9 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .hero__ring circle { fill: none; stroke: var(--white); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .hero__dot::before {
   content: ''; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--white);
-  transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease;
+  transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
 }
-.hero__dot[aria-current='true']::before { width: 10px; height: 10px; background: var(--white); }
+.hero__dot[aria-current='true']::before { width: 10px; height: 10px; background: rgb(255 255 255 / 50%); box-shadow: none; }
 @media (hover: hover) { .hero__dot:not([aria-current='true']):hover::before { background: #dfe8e1; } }
 .hero__dot:focus-visible { outline: 2px solid var(--white); outline-offset: 0; }
 

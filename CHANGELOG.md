@@ -3,6 +3,14 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Figma revision of 12 Dec 21:48 – 13 Dec 11:35 UTC**
+- Hero (*Scroll Circles*): the current slide's circle half-transparent white without its line (solid white before),
+  on desktop, iPad and phone; the other two stay white rings, and the thin line that closes around the current one
+  over the slide's time is unchanged.
+- An empty text layer in the button of *Kontakt* and *Lehrplan* (desktop and phone) changed its weight; it shows
+  nothing, so the pages stay as they are.
+- Checks: `dec11check` (the current circle's new fill).
+
 **Studio: one language at a time (the client, 13 Dec)**
 - A page's texts no longer list German, English and Spanish under each other: *German*, *English*, *Spanish* and
   *All* in the bar at the top of each page with texts choose the language its form shows (on phones one *DE* button

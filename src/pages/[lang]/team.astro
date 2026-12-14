@@ -33,8 +33,10 @@ const choices = [
 ] as const;
 ---
 <Base lang={lang} page="team" title={t.title} description={t.description}>
-  {/* 190 px below the text on desktop and iPads (the filter's bar takes 54 of them since 12 Dec: 180 and 44 before) */}
-  <Intro label={t.label} labelTag="h1" space={{ d: [120, 190], p: [100, 140] }}>
+  {/* the filter's bar (57 px) in the space below the text: desktop 204 px, its text 148 px below the introduction's
+      text, at least 382 px from the top as every page's introduction (14 Dec, evening; 190 and 137 before); iPads
+      193 px, its text 137 px below as before */}
+  <Intro label={t.label} labelTag="h1" space={{ d: [120, 204], t: [120, 193], p: [100, 140] }} minHeight={382 + 57}>
     <p class="intro__text">{t.text}</p>
   </Intro>
 

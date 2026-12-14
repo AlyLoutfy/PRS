@@ -5,7 +5,7 @@
 // - the cards of a row start on one line (desktop; the file centres the Expertise services and Workshop / Seminar
 //   vertically, which puts the shorter left card 13.5 px lower: kept aligned);
 // - Expertise: a text 30 px above its list (20 until 9 Dec, 23:47 UTC);
-// - phone team page: "Filter" 140 px below the introduction's text, the portraits 40 px below it;
+// - phone team page: the filter ("Sortierung" since 14 Dec, evening) 140 px below the introduction's text, the portraits 40 px below it;
 // - phone Lehrplan: the first topic's card 140 px below the introduction's text (since 10 Dec the bar of the areas'
 //   chips and the Grid / List switch, the topics 40 px below it, as on the news page), the event card 100 px below the
 //   last topic's card (its line and button until 9 Dec, 19:08 UTC).
@@ -94,7 +94,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       const photo = W(document.querySelector('.member__photo'));
       return { filter: R(label.top - text.bottom), photos: R(photo.top - label.bottom), hidden: document.querySelector('[data-team-filter]').hidden };
     });
-    check(!r.hidden && near(r.filter, 140) && near(r.photos, 40), 'phone team: "Filter" 140 px below the introduction, the portraits 40 px below it', JSON.stringify(r));
+    check(!r.hidden && near(r.filter, 140) && near(r.photos, 40), 'phone team: the filter 140 px below the introduction, the portraits 40 px below it', JSON.stringify(r));
     await ctx.close();
   }
   {

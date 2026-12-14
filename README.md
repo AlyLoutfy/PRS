@@ -333,13 +333,24 @@ is clicked; then Google Maps opens with the office's address, in a new tab.
   no longer turn pale green. With the button the text stands 40 px higher, so the hero is at least 600 px high on
   narrow desktops and 640 px on narrow iPads (560 and 600 before): the longest titles keep 50 px or more below the bar.
 - The file's two frames "PRS Prime Re Solutions — Proposals" (500 and 1440 px wide, 14 Dec) are captures of the
-  proposals page, not website frames; they are not applied.
+  proposals page, not website frames; they are not applied. Neither is "Albania: AFSA final phase — PRS Prime Re
+  Solutions" (14 Dec, evening), a capture of the live English post page.
+- Page introductions (14 Dec, evening): every desktop page frame's introduction is 382 px high, whatever its text.
+  The site makes it at least that high (`Intro.astro`), so a longer text, in English or Spanish say, pushes what
+  follows down rather than coming closer to it than 147 px. iPads and phones keep 180 and 140 px below the text.
+- Person icon (14 Dec, evening): the desktop bar shows a person after the magnifier, the phone menu one at the left of
+  its foot. The file does not say what it opens, so it is not on the site until PRS decides.
+- News page (14 Dec, evening): the desktop frame no longer has the upcoming event's card, the phone frame still does.
+  The card is left out on every screen until PRS says otherwise.
+- Team filter: the desktop frame puts the arrow 60 px after "Sortierung", the phone frame 30 px; iPads follow the
+  desktop. "Sort order" and "Ordenar" are ours.
 - Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and two home photos next to the
   text by about 7 % (*Genau in der Methode* on desktop, *Für alle, die Risiken tragen* on phones). They are shown
   undistorted with the same framing.
-- Copy: Rebeca Juárez is "Aktuarin" (Figma: "Aktuar"); the phone Academy frame repeats the Expertise introduction, so
-  the Academy text is used; "Unsere Angebot" → "Unser Angebot"; the Academy testimonials in Figma are three copies of
-  one quote, so the three real ones are shown; the phone Academy's "ahre PRS Academy" is "Jahre PRS Academy".
+- Copy: Rebeca Juárez is "Aktuarin" (Figma: "Aktuar" until 14 Dec, evening; "Aktuarin CONAC" since); the phone
+  Academy frame repeats the Expertise introduction, so the Academy text is used; "Unsere Angebot" → "Unser Angebot";
+  the Academy testimonials in Figma are three copies of one quote, so the three real ones are shown; the phone
+  Academy's "ahre PRS Academy" is "Jahre PRS Academy".
 - Testimonials: on the home page on every screen (iPads and phones since 11 Dec: *iPad Testimonials*, *Phone
   Testimonials*); the Academy page shows them on desktop only, as its phone frame leaves them out.
 - Menu of iPads and phones (*Phone Drop-down*, 11 Dec): the file draws it with every section and PRS Academy's links

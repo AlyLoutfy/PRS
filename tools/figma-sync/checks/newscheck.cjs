@@ -9,9 +9,10 @@
 // paragraph) the introduction 20 px below the title, 16/24 light, three lines at most, and the date 40 px or more
 // below it (phones 46.5) instead of below the title; the cards of a row equally tall, their dates on one line;
 // rows 60 px apart (phones 40); the introduction's text in
-// ink (12 Dec; red as a placeholder before), the upcoming event's card centred 180/140 px below it (when it is on) and
-// the topic chips (proposal 5.1.5, 10 Dec) 120/100 px below that (without the card 180/160 px below the text), the cards
-// 40 px below them; 120/90 px above the offices band (11 Dec, evening).
+// ink (12 Dec; red as a placeholder before), the topic chips (proposal 5.1.5, 10 Dec) 147 px below it on desktop with
+// the introduction at least 382 px high (14 Dec, evening: every page's "Einleitung"; 180 before), 180 on iPads and 160
+// on phones, no event card between them since 14 Dec, evening (Figma "Aktuelles"; 180/140 below the text and 120/100
+// above the chips before), the cards 40 px below the chips; 120/90 px above the offices band (11 Dec, evening).
 // A post in layout A (the client's choice of 14 Dec): in a centred column of 823 px (the page's column on iPads and
 // phones), 120/100 px below the bar the way back to the news page ("Aktuelles", to /de/news/), 40/30 px below it the
 // topic, the date ("08 Juni 2026", 12/18 semibold) and the reading time ("1 Min Lesezeit", 12/18 regular), the title
@@ -79,7 +80,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
       const q = (s) => document.querySelector(s);
       return {
         main: r(q('#main')), offices: r(q('.offices')), tiles,
-        intro: q('.news-grid') ? { text: cap(q('.intro__text')), color: getComputedStyle(q('.intro__text')).color } : null,
+        intro: q('.news-grid') ? { box: r(q('.intro')), text: cap(q('.intro__text')), color: getComputedStyle(q('.intro__text')).color } : null,
         event: q('.event-section') && r(q('.event-section .event')),
         // the chips themselves (on phones their row has room above and below for the focus ring)
         chips: q('.news-list__chips') && (() => { const c = [...document.querySelectorAll('.news-list__chips .chip')].map(r); return { t: Math.min(...c.map((x) => x.t)), b: Math.max(...c.map((x) => x.b)), h: c[0]?.h }; })(),
@@ -134,12 +135,11 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     let g = await geo();
     const t0 = g.tiles[0];
     check(g.intro.color === 'rgb(53, 52, 47)', `${w}: introduction text in ink`, g.intro.color);
-    if (g.event) check(near(g.event.t - g.intro.text.b, phone ? 140 : 180, 1) && near(g.event.l + g.event.w / 2, w / 2, 1),
-      `${w}: the event's card centred, ${phone ? 140 : 180} px below the introduction's text`, `${(g.event.t - g.intro.text.b).toFixed(1)} @${g.event.l.toFixed(1)}`);
-    else console.log(`SKIP  ${w}: the event's card (none on this build)`);
-    const above = g.event ? g.event.b : g.intro.text.b, chipsGap = g.event ? (phone ? 100 : 120) : (phone ? 160 : 180);
-    check(g.tiles.length > 0 && g.chips?.h > 0 && near(g.chips.t - above, chipsGap, 1) && near(t0.box.t - g.chips.b, 40, 1),
-      `${w}: the topic chips ${chipsGap} px below the ${g.event ? "event's card" : "introduction's text"}, the first cards 40 px below them`, g.chips && `${(g.chips.t - above).toFixed(1)} / ${(t0.box.t - g.chips.b).toFixed(1)}`);
+    check(!g.event, `${w}: no event card on the news page`);
+    const chipsGap = phone ? 160 : w < 1100 ? 180 : 147, chipsAt = Math.max(g.intro.text.b + chipsGap, phone || w < 1100 ? 0 : g.intro.box.t + 382);
+    check(g.tiles.length > 0 && g.chips?.h > 0 && near(g.chips.t, chipsAt, 1) && near(t0.box.t - g.chips.b, 40, 1),
+      `${w}: the topic chips ${chipsGap} px below the introduction's text${phone || w < 1100 ? '' : ', 382 px or more below its top'}, the first cards 40 px below them`,
+      g.chips && `${(g.chips.t - g.intro.text.b).toFixed(1)}, ${(g.chips.t - g.intro.box.t).toFixed(1)} / ${(t0.box.t - g.chips.b).toFixed(1)}`);
     check(g.tiles.slice(0, per).every((t, i) => near(t.box.w, tw, 1) && near(t.box.l, side + i * (tw + 30), 1)), `${w}: ${per} tile${per > 1 ? 's' : ''} per row, ${tw.toFixed(1)} px${per > 1 ? ', 30 px apart' : ''}, ${side.toFixed(1)} px from the sides`, g.tiles.slice(0, per).map((t) => `${t.box.w.toFixed(1)}@${t.box.l.toFixed(1)}`).join(', '));
     check(inner(g.tiles), `${w}: every card white with a line and no shadow: the picture across the top, the topic 30 px below it, the title ${kindTitle} px below that, the introduction 20 px below it (16/24 light, three lines at most), the date "07 Dezember 2026" ${dateBottom} px above the bottom and ${phone ? titleDate : '40 or more'} px below the introduction${phone ? '' : ', 217 px or more below the picture'}; the texts ${inX} px from the side`,
       JSON.stringify({ pic: [t0.pic.t - t0.box.t, t0.pic.w - t0.box.w].map((v) => v.toFixed(1)), kind: [(t0.kind.t - t0.pic.b).toFixed(1), t0.kind.text], title: (t0.title.t - t0.kind.b).toFixed(1), intro: t0.intro && [(t0.intro.t - t0.title.b).toFixed(1), t0.intro.lines, t0.intro.font], side: (t0.title.l - t0.box.l).toFixed(1), introDate: t0.intro && (t0.date.t - t0.intro.b).toFixed(1), picDate: (t0.date.b - t0.pic.b).toFixed(1), bottom: (t0.box.b - t0.date.b).toFixed(1), date: t0.date.text, frame: t0.frame, shadow: t0.shadow }));

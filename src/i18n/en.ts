@@ -83,7 +83,7 @@ const en: Interface = {
   },
   mail: { subject: 'Enquiry', event: 'Event' },
   // labels for screen readers on the team page: "CV of <name>", "Email <name>"
-  team: { cvOf: 'CV of', emailTo: 'Email', filter: 'Filter', order: 'Order', random: 'Random order', az: 'Alphabetical (A–Z)', byCountry: 'By country' },
+  team: { cvOf: 'CV of', emailTo: 'Email', filter: 'Sort order', order: 'Order', random: 'Random order', az: 'Alphabetical (A–Z)', byCountry: 'By country' },
   form: {
     topicDefault: 'General enquiry',
     about: 'I am interested in “{topic}”.',

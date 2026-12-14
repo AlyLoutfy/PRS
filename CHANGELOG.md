@@ -3,6 +3,25 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Figma revision of 14 Dec, 17:42–21:44 UTC**
+- Page introductions (desktop): every page's introduction is 382 px high in the file now (Aktuelles, Expertise and
+  PRS Academy were 415, Team 371). One of four lines stands 147 px above what follows (180 before), one of three keeps
+  its 180 (Über uns, Lehrplan). The site makes a page's introduction at least 382 px high on desktop, so the next
+  section starts at the same height on every page; iPads and phones are unchanged (the file has no frames for them).
+- Team: the filter reads "Sortierung" ("Filter" before; English "Sort order", Spanish "Ordenar", ours), its text
+  148 px below the introduction's (137 before), the portraits 204 px below it (190), and on desktop and iPads its arrow
+  60 px after the text (30; phones keep 30). Its text's box is 16 px high for the "g", so the bar is 57 px (54). iPads
+  keep the text 137 px below the introduction's.
+- Team: José Borrego "Aktuar CONAC" and Rebeca Juárez "Aktuarin CONAC" ("Aktuar(in), Mitglied des CONAC" before), in
+  the Studio; in English "Actuary CONAC", in Spanish "Actuario CONAC" and "Actuaria CONAC" (ours, as "Actuary SAV").
+- News page: the upcoming event's card is no longer between the introduction and the posts (the desktop frame; the
+  phone frame still has it). It is left out on every screen: the topic chips 147 px below the introduction's text on
+  desktop, 180 on iPads, 160 on phones. The event stays on the home, PRS Academy and Lehrplan pages and in the banner.
+- Header: "DE" 7 px before its chevron (5 before), in the desktop bar and at the foot of the iPad and phone menu.
+- Not applied: the new person icon after the magnifier (desktop bar) and at the left of the menu's foot (phones), as
+  the file does not say what it opens (asked); the new frame "Albania: AFSA final phase — PRS Prime Re Solutions", a
+  capture of the live English post page.
+
 **The client's answers of 14 Dec, night**
 - Shared links: one picture for every page, the proposals' A, the valley beside "Präzise in der Methode" (the first
   hero photo before). It is the Studio's new *General settings › Picture for shared links*, cut to 1200 × 630 with the

@@ -233,17 +233,18 @@ html { scroll-padding-top: var(--bar-h); }
 .links__subs > li:first-child { margin-top: 20px; }
 
 /* ------------------------------------------------------------------ language (Figma "Navigation", "Drop-down Sprachen") */
-/* Desktop: a globe, the current language 10 px after it and a chevron 5 px after that open the box of the three
-   languages, their names in line with the globe, the current one green. It is a <details>, so it opens without
-   JavaScript too; header.ts closes it on a click elsewhere, with Escape and when a section's box or the search opens.
-   iPads and phones: the same toggle at the foot of the menu (the bar has none since 10 Dec, evening). */
+/* Desktop: a globe, the current language 10 px after it and a chevron 7 px after that (14 Dec, evening; 5 before)
+   open the box of the three languages, their names in line with the globe, the current one green. It is a <details>,
+   so it opens without JavaScript too; header.ts closes it on a click elsewhere, with Escape and when a section's box
+   or the search opens. iPads and phones: the same toggle at the foot of the menu (the bar has none since 10 Dec,
+   evening). */
 .lang { font-size: 16px; line-height: 1.5; }
 .lang__toggle {
   display: flex; align-items: center; padding-block: 6px; margin-block: -6px; /* a taller target, the same layout */
   list-style: none; cursor: pointer; transition: color 0.2s var(--ease); -webkit-tap-highlight-color: transparent;
 }
 .lang__toggle::-webkit-details-marker { display: none; }
-.lang__label { margin-inline: 10px 5px; }
+.lang__label { margin-inline: 10px 7px; }
 .lang__caret { transition: transform 0.2s var(--ease); }
 .lang__menu[open] .lang__toggle, .lang__toggle[aria-expanded='true'] { color: var(--green); }
 .lang__menu[open] .lang__caret, .lang__toggle[aria-expanded='true'] .lang__caret { transform: rotate(180deg); }
@@ -482,6 +483,8 @@ html { scroll-padding-top: var(--bar-h); }
 .sp { padding-top: var(--sp-dt, 0px); padding-bottom: var(--sp-db, 0px); }
 
 /* ------------------------------------------------------------------ "Einleitung": label + text */
+/* a page's opening intro at least 382 px high on desktop (Intro.astro; none on iPads and phones) */
+.intro--page { min-height: var(--intro-min); }
 .intro__row { display: grid; grid-template-columns: 290px minmax(0, 823px); column-gap: 30px; }
 .intro__label { font-size: 18px; line-height: 1.5; }
 .intro__label--20 { font-size: 20px; margin-block: 0; } /* not trimmed in the file */
@@ -800,20 +803,23 @@ main > .clients:last-child { padding-bottom: 120px; }
 @media (hover: hover) { .member__link:hover { color: var(--green); } }
 
 /* ------------------------------------------------------------------ team filter (Figma "Filter", "Filter Container", 8 Dec) */
-/* "Filter ▾" (16 px, green; the arrow 10 × 5 px, 1.6 px, 30 px to its right) on the portraits' left edge. Since
-   8 Dec, 22:29 UTC it sits in the introduction's space below: its text 137 px below the introduction's text (phone
-   140 px since 9 Dec, 12:49 UTC; 88 before), the bar 40 px (30 until 12 Dec; phone 40 px) above the portraits, which
-   stay where they are without it (the filter is pulled up by its own height: 54 px; phone 52 px, which the section
-   adds above the portraits). Open ("Filter Container" 1440 × 49): the three
+/* "Sortierung ▾" ("Filter" until 14 Dec, evening; 16 px, green; the arrow 10 × 5 px, 1.6 px, 61 px to its right,
+   phones 30; 30 everywhere before) on the portraits' left edge. Since 8 Dec, 22:29 UTC it sits in the
+   introduction's space below: its text 148 px below the introduction's text (137 before 14 Dec, evening, and on
+   iPads; phone 140 px since 9 Dec, 12:49 UTC; 88 before), the bar 40 px (30 until 12 Dec; phone 40 px) above the
+   portraits, which stay where they are without it (the filter is pulled up by its own height: 57 px, the text's box
+   16 px high for the "g" and the arrow on its middle; phone 52 px, which the section adds above the portraits).
+   Open ("Filter Container" 1440 × 49): the three
    choices in one row, 30 px (phone 20 px) below the bar's text and 40 px above the portraits, as the bar, 30 px
    apart (phone 25: 53 px wide in the file, 20 px apart); each a 19 px box (0.6 px green line, corners 2 px; ticked:
    green with a white tick, like the contact form's box) with its 19 px icon 10 px to the right.
    Phone: Figma "Phone" (Variant23 closed, Variant24 open). */
-.team-filter { display: flex; flex-direction: column; align-items: flex-start; max-width: 1346px; margin: -54px auto 40px; } /* no line box around the button */
+.team-filter { display: flex; flex-direction: column; align-items: flex-start; max-width: 1346px; margin: -57px auto 40px; } /* no line box around the button */
+/* the file's row: 1 px down, 16 px high, the text's capitals at its top, the arrow on its middle */
 .team-filter__toggle {
-  display: flex; align-items: center; gap: 30px; height: 14px; font-size: 16px; line-height: 1.5; font-weight: 400; color: var(--green);
+  display: flex; align-items: center; gap: 61px; height: 17px; padding-top: 1px; font-size: 16px; line-height: 1.5; font-weight: 400; color: var(--green);
 }
-.team-filter__label { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
+.team-filter__label { align-self: flex-start; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 .team-filter__chevron { display: block; width: 13px; height: 8px; margin-inline: -1.5px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: square; transition: transform 0.2s var(--ease); }
 .team-filter__toggle[aria-expanded='true'] .team-filter__chevron { transform: rotate(180deg); }
 .team-filter__toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
@@ -835,7 +841,7 @@ main > .clients:last-child { padding-bottom: 120px; }
 }
 @media (max-width: 639px) {
   .team-filter { margin-top: -52px; margin-bottom: 40px; }
-  .team-filter__toggle { height: 12px; }
+  .team-filter__toggle { gap: 30px; height: 12px; padding-top: 0; }
   .team-filter__panel { gap: 25px; padding-top: 20px; }
 }
 
@@ -1006,7 +1012,7 @@ main > .clients:last-child { padding-bottom: 120px; }
   .news-post__lead, .news-quote blockquote { font-size: 20px; }
 }
 @media (max-width: 639px) {
-  /* the topic chips, or the cards, 160 px below the introduction's text (100 below the event card when it is on) */
+  /* the topic chips, or the cards, 160 px below the introduction's text */
   .intro + .news-list { padding-top: 20px; }
   .news-grid { grid-template-columns: minmax(0, 1fr); row-gap: 40px; padding-bottom: 90px; }
   /* the kind and the date take their full 18 px line (11 Dec, evening) while the file's phone card keeps its texts where
@@ -1102,6 +1108,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   /* like desktop (iPad hero, 1 Dec): 47 px title, the text 641 px wide */
   .hero__text { width: min(641px, 100% - 2 * var(--gutter)); }
 
+  .intro--page { min-height: 0; }
   .intro__row { grid-template-columns: minmax(0, 193fr) minmax(0, 415fr); width: 89.36%; }
   .intro__text, .hero__sub { font-size: 18px; } /* 18/27 light on iPads and phones (2 Dec, evening) */
   .intro--tailored .intro__label { font-size: 20px; margin-block: 0; } /* 20 px, not trimmed */

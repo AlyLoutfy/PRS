@@ -7,9 +7,9 @@
   ],
   "quietMinutes": 60,
   "applied": {
-    "version": "2432917447588756289",
-    "lastModified": "2026-12-14T17:42:23.225Z",
-    "appliedAt": "2026-12-14T19:57:50.900Z"
+    "version": "2432968257093001006",
+    "lastModified": "2026-12-14T21:44:00.883Z",
+    "appliedAt": "2026-12-14T23:50:51.185Z"
   },
   "tier1BlockedUntil": null,
   "token": "read-only token (file content, metadata, versions) of an account with edit access, since 2 Dec 2026"

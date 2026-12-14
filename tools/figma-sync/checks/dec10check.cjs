@@ -1,6 +1,6 @@
 // Revision of 9 Dec, 20:28–23:47 UTC: the new header and icons.
-// - desktop bar: Kontakt, 30 px, the language menu (globe 19 px, 10 px, "DE", 5 px, caret 10 × 5), 30 px, the
-//   magnifier 16 px, 47 px from the right; since 10 Dec, evening (Figma "iPad Navigation", "Phone"; DE EN ES on iPads
+// - desktop bar: Kontakt, 30 px, the language menu (globe 19 px, 10 px, "DE", 7 px (5 before 14 Dec, evening), caret
+//   10 × 5), 30 px, the magnifier 16 px, 47 px from the right; since 10 Dec, evening (Figma "iPad Navigation", "Phone"; DE EN ES on iPads
 //   and the language menu on phones before): iPads and phones the magnifier and the menu (22 × 14), 20 px apart, 30 px
 //   (phones 20) from the right;
 // - the language menu (desktop; iPads and phones: at the end of their menu, menucheck.cjs): opens under the bar with
@@ -50,7 +50,7 @@ const spansMatch = (got, want) => got.length === want.length && got.every((s, i)
   // the bars (Figma "Navigation" of the home frames)
   const bars = [
     ['desktop', DESK, '.bar__contact, .lang__toggle > svg:first-of-type, .lang__label, .lang__caret, .icon-search svg',
-      [[1193, 1251], [1281, 1300], [1310, 1332], [1337, 1347], [1377, 1393]], 'Kontakt 1193, globe 1281, DE 1310, caret 1337–1347, magnifier 1377–1393'],
+      [[1191, 1249], [1279, 1298], [1308, 1330], [1337, 1347], [1377, 1393]], 'Kontakt 1191, globe 1279, DE 1308, caret 1337–1347, magnifier 1377–1393'],
     ['iPad', IPAD, '.icon-search svg, .icon-menu svg', [[746, 762], [782, 804]], 'magnifier 746–762, menu 782–804'],
     ['phone', PHONE, '.icon-search svg, .icon-menu svg', [[312, 328], [348, 370]], 'magnifier 312–328, menu 348–370'],
   ];

@@ -1,0 +1,23 @@
+---
+// The article's sharing links (06.1: LinkedIn, e-mail, copy link; understated, no plug-ins): plain links that open
+// LinkedIn's share page or the visitor's e-mail program with the article's permanent address, and a button that copies
+// the address (scripts/proposals.ts). Nothing is loaded from LinkedIn until someone clicks. Shared, the article shows
+// its title, introduction and photograph (Base.astro: the page's description and picture).
+import { newsWords } from '../../lib/proposal-news';
+import type { Locale } from '../../i18n';
+
+interface Props { lang: Locale; url: string; title: string; class?: string }
+const { lang, url, title, class: cls } = Astro.props;
+const t = newsWords[lang];
+const linkedin = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+const mail = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`;
+---
+<div class:list={['pshare', cls]}>
+  <span class="pshare__label">{t.share}</span>
+  <ul class="pshare__list" role="list">
+    <li><a href={linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+    <li><a href={mail}>{t.email}</a></li>
+    <li><button type="button" data-copy={url} data-done={t.copied}>{t.copy}</button></li>
+  </ul>
+  <span class="sr-only" role="status" data-copy-status></span>
+</div>

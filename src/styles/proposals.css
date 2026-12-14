@@ -66,10 +66,132 @@
 .pro__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 10px; }
 .pro__stage { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--white); box-shadow: inset 0 0 0 var(--line-w) var(--line-c); }
 .pro__motion { display: none; padding: 15px 20px; background: var(--grey); font-size: 14px; line-height: 1.5; }
+.pro__map { display: block; width: 290px; max-width: calc(100% - 40px); height: auto; }
+.pro__facts { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: var(--hair); font-size: 14px; line-height: 1.5; }
+.pro__facts dt { color: var(--ink-soft); }
+.pro__facts dd { font-weight: 300; }
+/* the news article's versions as plans of their pages; what the Studio needs, in two columns */
+.pro__plan { display: block; width: 100%; height: 100%; }
+.pro__fields { display: flex; flex-direction: column; gap: 30px; max-width: 1143px; padding-top: 30px; }
+.pro__fields-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
+.pro__group { display: flex; flex-direction: column; gap: 10px; }
+.pro__fields > .pro__text { max-width: 823px; }
 @media (prefers-reduced-motion: reduce) { .pro__motion { display: block; } }
 @media (max-width: 1099px) {
-  .pro__grid { grid-template-columns: minmax(0, 1fr); gap: 60px; }
+  .pro__grid, .pro__fields-cols { grid-template-columns: minmax(0, 1fr); gap: 60px; }
   .pro__section { padding-top: 90px; }
+}
+
+/* the contact map's versions (MapProposal.astro): the picture fills the box as today's does; the credits side by side */
+.office-map__link picture { display: contents; }
+.pmap__credit { display: flex; flex-wrap: wrap; column-gap: 0.6em; }
+
+/* ------------------------------------------------------------------ news article (components/proposals/NewsProposal.astro) */
+/* The site's sizes only: titles H1 55/115 % (iPads and phones 35/44, as "Text + Bild"), the introduction H2 26/140 %
+   in A and C (iPads and phones 20) and B2 22/150 % light in B (18), the text as on a post's page (22/33 light, iPads
+   and phones 18/27), labels and dates 12/18 semibold; 120 px between the parts on desktops (phones 100, 90, 60), the
+   text column 823 px. Texts trimmed to their capitals and baselines as everywhere (global.css "vertical trim"). */
+.pnews__head { padding-top: 120px; }
+.pnews__col { width: min(823px, 100%); margin-inline: auto; display: flex; flex-direction: column; align-items: flex-start; }
+.pnews__head .pnews__col, .pnews__intro { gap: 40px; }
+.pnews__intro { display: flex; flex-direction: column; align-items: flex-start; }
+.pnews__back { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); }
+.pnews__caret { scale: -1 1; }
+.pnews__meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 20px; row-gap: 4px; font-size: 12px; line-height: 1.5; }
+.pnews__head .pnews__meta { margin-bottom: -10px; } /* 30 px above the title */
+.pnews__lead a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color 0.2s var(--ease); }
+.pnews__pic { display: block; width: 100%; overflow: hidden; background: var(--tone, var(--tile)); }
+.pnews__pic img { width: 100%; height: 100%; object-fit: cover; }
+.pnews__body { padding-top: 80px; }
+.pnews__body .pnews__col { gap: 80px; }
+.pnews__text { display: flex; flex-direction: column; align-self: stretch; gap: 40px; }
+/* pictures and quotations 60 px from the paragraphs */
+.pnews__fig, .pnews__quote { display: flex; flex-direction: column; gap: 10px; margin-block: 20px; }
+.pnews__caption { color: var(--ink-soft); }
+.pnews__quote { gap: 20px; padding-top: 30px; border-top: var(--hair); }
+.pnews__src { color: var(--ink-soft); }
+@media (hover: hover) {
+  :is(.pnews__back, .pnews__all, .pnews__lead a, .pshare a, .pshare button):hover { color: var(--green); }
+}
+
+/* sharing: plain links in the text colour, underlined */
+.pshare { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 30px; row-gap: 10px; font-size: 16px; line-height: 1.5; }
+.pshare__label { color: var(--ink-soft); }
+.pshare__list { display: flex; flex-wrap: wrap; column-gap: 30px; row-gap: 10px; }
+.pshare :is(a, button) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color 0.2s var(--ease); }
+/* in B they stand in the text's grid: not the text's lists */
+.pshare .pshare__list { padding: 0; }
+.pshare .pshare__list > li { margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; hyphens: manual; }
+.pshare .pshare__list > li::before { content: none; }
+
+/* the other posts: a hairline, their label and the way to all posts, then the row of cards (NewsRow.astro) */
+.pnews__more { padding-top: 120px; }
+.pnews__more-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-top: 30px; border-top: var(--hair); }
+.pnews__all { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); }
+
+/* A: the photograph across the page's column (16:9; phones 3:2), the sharing links under a hairline */
+.pnews--a .pnews__cover { padding-top: 80px; }
+.pnews--a .pnews__cover > .pnews__pic { aspect-ratio: 16 / 9; }
+.pnews--a .pshare { align-self: stretch; padding-top: 30px; border-top: var(--hair); }
+
+/* B: the head as "Text + Bild" (the title's column without its indent); below, the grid of "Einleitung" (290 + 823 px,
+   iPads 193 : 415 of 89 %): date, category, reading time and sharing in the narrow column, beside the first paragraphs;
+   a picture's caption beside its foot, a quotation's source beside its first line */
+.pnews--b .pnews__body { padding-top: 120px; }
+.pnews__grid { display: grid; grid-template-columns: 290px minmax(0, 823px); column-gap: 30px; row-gap: 40px; align-items: start; }
+.pnews__grid > * { grid-column: 2; }
+.pnews__grid > .pnews__side { grid-column: 1; grid-row: 1 / span 4; display: flex; flex-direction: column; align-items: flex-start; gap: 40px; }
+.pnews--b .pnews__side .pnews__meta { flex-direction: column; }
+.pnews--b .pnews__side .pshare { flex-direction: column; align-self: stretch; padding-top: 30px; border-top: var(--hair); }
+.pnews--b .pnews__side .pshare__list { flex-direction: column; row-gap: 6px; }
+.pnews--b :is(.pnews__fig, .pnews__quote) { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; column-gap: 30px; }
+.pnews--b .pnews__fig { align-items: end; }
+.pnews--b :is(.pnews__fig > .pnews__pic, .pnews__quote-text) { grid-column: 2; grid-row: 1; }
+.pnews--b :is(.pnews__caption, .pnews__src) { grid-column: 1; grid-row: 1; }
+
+/* C: the photograph across the screen (the home page's proportions, iPads 834 : 650, phones 4:3), no higher than the
+   screen; the head centred; the text's pictures across the page's column (the body's width: 100cqw) */
+.pnews__hero { aspect-ratio: 1440 / 650; max-height: calc(100svh - var(--bar-h) - 60px); overflow: hidden; background: var(--tone, var(--tile)); }
+.pnews__hero img { width: 100%; height: 100%; object-fit: cover; }
+.pnews--c[data-photo='large'] .pnews__head { padding-top: 40px; }
+.pnews--c .pnews__head > .pnews__col { margin-top: 80px; align-items: center; text-align: center; }
+.pnews--c[data-photo='large'] .pnews__head > .pnews__col { margin-top: 60px; }
+.pnews--c .pnews__head .pnews__pic { margin-bottom: 20px; }
+.pnews--c .pnews__meta { justify-content: center; }
+.pnews--c .pnews__body { padding-top: 100px; container-type: inline-size; }
+.pnews--c .pnews__fig { width: 100cqw; margin-inline: calc((100% - 100cqw) / 2); align-items: center; }
+.pnews--c .pnews__fig > .pnews__pic { margin-inline: auto; }
+.pnews--c :is(.pnews__caption, .pnews__quote) { text-align: center; }
+.pnews--c .pnews__quote { align-items: center; padding-top: 0; border-top: 0; }
+.pnews--c .pshare { align-self: center; justify-content: center; column-gap: 20px; font-size: 12px; }
+.pnews--c .pshare__list { column-gap: 20px; }
+
+@media (max-width: 1099px) {
+  .pnews__title { font-size: 35px; line-height: 44px; }
+  .pnews__lead.h2, .pnews__quote-text { font-size: 20px; }
+  .pnews__lead.b2 { font-size: 18px; }
+  .pnews__grid { grid-template-columns: minmax(0, 193fr) minmax(0, 415fr); width: 89.36%; }
+  .pnews__hero { aspect-ratio: 834 / 650; }
+}
+@media (max-width: 639px) {
+  .pnews__head { padding-top: 100px; }
+  .pnews__head .pnews__col, .pnews__intro { gap: 30px; }
+  .pnews__body, .pnews--a .pnews__cover { padding-top: 60px; }
+  .pnews__body .pnews__col { gap: 60px; }
+  .pnews__more { padding-top: 90px; }
+  .pnews--a .pnews__cover > .pnews__pic { aspect-ratio: 3 / 2; }
+  /* B: the title and introduction above the photograph; the narrow column's parts above the text, in rows */
+  .pnews--b .tb__grid { flex-direction: column; }
+  .pnews--b .pnews__body { padding-top: 60px; }
+  .pnews__grid { display: flex; flex-direction: column; gap: 40px; width: auto; }
+  .pnews__grid > .pnews__side { gap: 20px; padding-bottom: 30px; border-bottom: var(--hair); }
+  .pnews--b .pnews__side .pnews__meta, .pnews--b .pnews__side .pshare, .pnews--b .pnews__side .pshare__list { flex-direction: row; }
+  .pnews--b .pnews__side .pshare { padding-top: 0; border-top: 0; }
+  .pnews--b :is(.pnews__fig, .pnews__quote) { display: flex; }
+  .pnews__hero { aspect-ratio: 4 / 3; }
+  .pnews--c[data-photo='large'] .pnews__head { padding-top: 30px; }
+  .pnews--c .pnews__head > .pnews__col, .pnews--c[data-photo='large'] .pnews__head > .pnews__col { margin-top: 50px; }
+  .pnews--c .pnews__body { padding-top: 60px; }
 }
 
 /* the bar of a proposal shown in its place: which version, the others, again, back to the proposals */
@@ -79,9 +201,11 @@
   font-size: 12px; line-height: 1.5;
 }
 .pbar__label { padding-inline: 10px 4px; white-space: nowrap; }
+/* between the groups of a bar with two (the news article: the version, the photograph) */
+.pbar__sep { align-self: stretch; width: 1px; margin-inline: 4px; background: var(--line-c); }
 .pbar .chip { min-height: 32px; padding-inline: 14px; padding-block: calc(7px + var(--trim-up, 0em)) calc(7px - var(--trim-up, 0em)); }
 .pbar .chip[aria-current] { background: var(--green); color: var(--white); box-shadow: inset 0 0 0 1px var(--green); }
 @media (max-width: 639px) {
-  .pbar { left: 15px; right: 15px; justify-content: center; }
-  .pbar__label { display: none; }
+  .pbar { left: 15px; right: 15px; flex-wrap: wrap; justify-content: center; border-radius: 26px; }
+  .pbar__label, .pbar__sep { display: none; }
 }

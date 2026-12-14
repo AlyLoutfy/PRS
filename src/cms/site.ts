@@ -139,10 +139,10 @@ export interface Site {
 }
 
 /* ---------------------------------------------------------------------------------------------- fetching */
-type Doc = Record<string, any>;
-interface Asset { _id: string; url: string; metadata: { dimensions: { width: number; height: number }; palette?: { dominant?: { background?: string } } } }
+export type Doc = Record<string, any>;
+export interface Asset { _id: string; url: string; metadata: { dimensions: { width: number; height: number }; palette?: { dominant?: { background?: string } } } }
 
-async function query<T>(groq: string, params: Record<string, unknown> = {}): Promise<T> {
+export async function query<T>(groq: string, params: Record<string, unknown> = {}): Promise<T> {
   const url = new URL(API);
   url.searchParams.set('query', groq);
   url.searchParams.set('perspective', 'published');
@@ -168,7 +168,7 @@ function assetRefs(v: unknown, out = new Set<string>()): Set<string> {
 }
 
 /** the image assets the documents use, by id */
-async function loadAssets(docs: Doc[]): Promise<Map<string, Asset>> {
+export async function loadAssets(docs: Doc[]): Promise<Map<string, Asset>> {
   const refs = [...assetRefs(docs)];
   const list = await query<Asset[]>('*[_id in $refs]{_id, url, metadata{dimensions{width, height}, palette{dominant{background}}}}', { refs });
   return new Map(list.map((a) => [a._id, a]));
@@ -191,7 +191,7 @@ function localize(v: any, lang: Locale): any {
 const each = <T = string>(v: any): Localized<T> => ({ de: localize(v, 'de'), en: localize(v, 'en'), es: localize(v, 'es') });
 
 /* --------------------------------------------------------------------------------------------- pictures */
-interface Spec { aspect?: number; widths: number[]; /** WebP's (AVIF: avifQuality) */ quality: number; fit?: 'height'; /** colour under transparent parts (hex without #) */ bg?: string }
+export interface Spec { aspect?: number; widths: number[]; /** WebP's (AVIF: avifQuality) */ quality: number; fit?: 'height'; /** colour under transparent parts (hex without #) */ bg?: string }
 const HERO = {
   desktop: { aspect: 1440 / 650, widths: [960, 1520], quality: 78 },
   ipad: { aspect: 834 / 650, widths: [834, 1520], quality: 78 },
@@ -260,7 +260,8 @@ async function sharePicture(img: Doc | undefined, assets: Map<string, Asset>): P
   return (await getImage({ src, width: SHARE.w, height: SHARE.h, format: 'jpg', quality: 85 })).src;
 }
 
-async function render(img: Doc | undefined, assets: Map<string, Asset>, spec: Spec): Promise<Img | undefined> {
+/** a picture in the sizes `spec` asks for (also the proposals' news article: lib/proposal-news.ts) */
+export async function render(img: Doc | undefined, assets: Map<string, Asset>, spec: Spec): Promise<Img | undefined> {
   const asset = img?.asset?._ref && assets.get(img.asset._ref);
   if (!asset) return undefined;
   const { width: W, height: H } = asset.metadata.dimensions;

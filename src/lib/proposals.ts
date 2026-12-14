@@ -11,8 +11,9 @@ export const proposals = import.meta.env.PUBLIC_NOINDEX === 'true';
 export const versions = ['a', 'b', 'c'] as const;
 export type Version = (typeof versions)[number];
 
-/** a proposal page in each language (none outside the preview); `more` adds its own parameters, e.g. the version */
-export function proposalPaths<T extends Record<string, string>>(more: T[] = [{} as T]) {
+/** a proposal page in each language (none outside the preview); `more` adds its own parameters, e.g. the version
+ *  (undefined: a rest parameter's empty part) */
+export function proposalPaths<T extends Record<string, string | undefined>>(more: T[] = [{} as T]) {
   return proposals ? staticLangPaths().flatMap(({ params }) => more.map((m) => ({ params: { ...params, ...m } }))) : [];
 }
 

@@ -40,6 +40,24 @@ The Figma revisions and review rounds applied to the site, newest first. The hou
     first visit shows it (`/<lang>/proposals/logo/a/` etc., with a bar to switch between them). The logo's own shapes
     (`public/brand/prs-logo.svg`); the square's two sides and the column are drawn from its geometry, the wordmark is
     the file itself. The intro on the site is unchanged.
+  - Contact map (03.1): versions A (a design of our own in the site's colours: grey land, white streets, the lake
+    light blue, parks soft green, the names in Suisse Intl), B (CARTO's Positron, drawn from the free data) and C
+    (OpenStreetMap's own look, simplified and toned down). The same place in each, centred on the address point of
+    Raingässli 1, with the same marker: the logo's square on its corner, in the logo's blue with a white edge. Each is
+    a picture, drawn once from OpenStreetMap data with MapLibre at the three widths it is shown at (290, 350 and
+    500 px; `src/assets/proposals/map/`, WebP, 20–55 KB), so nothing is loaded from a map service. On the contact page
+    as today's map is, with the credits its data and design require (`/<lang>/proposals/map/a/` etc.). The overview
+    sets out each version's data, licences and costs, and those of a map that can be dragged and zoomed.
+  - News article (06.1): versions A (classic editorial), B (architectural grid) and C (image-led) of one post from the
+    Studio, the World Bank workshop in Albania (March 2024): its text, its main photograph and the two other pictures
+    of its gallery, placed in the text, and one of its sentences shown as a quotation (`src/lib/proposal-news.ts`,
+    `components/proposals/News*.astro`; `cms/site.ts` now exports the loader's picture functions it uses, unchanged).
+    Each with the photograph as published, small (as if its file were 640 px wide) and without one
+    (`/<lang>/proposals/news/a/`, `…/a/small/`, `…/a/none/`, with a bar to switch). Sharing: LinkedIn, e-mail and
+    copy link, plain links with no plug-in (copying says so for 2 s, also to screen readers). The overview adds a plan
+    of each page and the fields the Studio needs whichever version is chosen.
+  - A production build leaves all of this out, except the map pictures (about 310 KB), which are copied into it,
+    unlinked, until `src/assets/proposals/` is removed with the proposals.
 
 **Figma revision of 13 Dec 20:28 – 14 Dec 11:04 UTC**
 - Menu, *Über uns*: *Unsere Partner* is now the last of its three links (Unser Team, Aktuelles, Unsere Partner), in

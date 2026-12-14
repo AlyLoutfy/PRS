@@ -32,3 +32,25 @@ if (logos.length) {
 }
 
 $('[data-pintro-reload]')?.addEventListener('click', () => location.reload());
+
+// The news article's "Copy link" (components/proposals/NewsShare.astro): the address to the clipboard, and for two
+// seconds "Link copied" in its place, which screen readers hear too.
+$$<HTMLButtonElement>('[data-copy]').forEach((b) => {
+  const label = b.textContent ?? '';
+  const status = $('[data-copy-status]', b.closest('.pshare') ?? undefined);
+  let timer = 0;
+  b.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(b.dataset.copy ?? location.href);
+    } catch {
+      return; // no clipboard (an old browser, or not allowed): the address stays in the browser's bar
+    }
+    b.textContent = b.dataset.done ?? label;
+    if (status) status.textContent = b.dataset.done ?? '';
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      b.textContent = label;
+      if (status) status.textContent = '';
+    }, 2000);
+  });
+});

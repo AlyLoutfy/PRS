@@ -25,15 +25,17 @@ npm run check     # type check only
 src/
 ├── pages/              /<lang>/… for de, en and es (/ opens /de/), the news posts, the Studio's preview of a post
 │                       (/<lang>/preview/), 404, search.json per language; the proposals for the client to choose
-│                       from (/<lang>/proposals/, on the preview only: lib/proposals.ts, components/proposals/)
+│                       from (/<lang>/proposals/, on the preview only: lib/proposals.ts and proposal-news.ts,
+│                       components/proposals/, the maps' pictures in assets/proposals/)
 ├── layouts/Base.astro  the page frame: head, fonts, visitor numbers, first-visit intro, header, footer, event tab
 ├── components/         the Figma components (Header, Hero, Footer, EnquiryForm, NewsArticle, NewsCard, Picture, …)
 ├── styles/global.css   all styles: tokens first, one block per component, the iPad and phone layouts last
 ├── scripts/            behaviour, one module per part of the site, loaded by main.ts (header, search, hero, motion,
 │                       pictures, filters, carousels, to-top, event; shared helpers in dom.ts); the enquiry form
 │                       (form.ts), the moving illustrations (illustrations.ts) and the Studio's preview (preview.ts)
-├── cms/                the build-time Sanity loader (site.ts), Portable Text to HTML (portable-text.ts), and a news
-│                       post's pictures, videos and files as HTML (news-html.ts, shared with the preview)
+├── cms/                the build-time Sanity loader (site.ts, whose picture functions the proposals' sample article
+│                       also uses), Portable Text to HTML (portable-text.ts), and a news post's pictures, videos and
+│                       files as HTML (news-html.ts, shared with the preview)
 ├── content.ts, data/   the loaded content as the pages use it (team, courses, offices, clients, news)
 ├── i18n/               the languages (config.ts), interface texts in de, en and es (menus, labels, form messages)
 │                       and the URL helpers (index.ts)
@@ -152,7 +154,7 @@ are kept between runs.
 | Variable | Set in | Purpose |
 | --- | --- | --- |
 | `BASE_PATH`, `SITE_URL` | the workflow | serve the site under `/PRS/`; every internal URL goes through `withBase()` (`src/lib/url.ts`) |
-| `PUBLIC_NOINDEX` | the workflow | `noindex` on the preview, so search engines skip it; also builds the proposals (`/<lang>/proposals/`), which a production build leaves out |
+| `PUBLIC_NOINDEX` | the workflow | `noindex` on the preview, so search engines skip it; also builds the proposals (`/<lang>/proposals/`), which a production build leaves out (only the maps' pictures, `src/assets/proposals/`, are still copied into it, unlinked, until they are removed with the proposals) |
 | `PUBLIC_LEAD_ENDPOINT` | repository variable | optional: another address for the enquiry form than FormSubmit's for the PRS address (see *Enquiry form*) |
 | `PUBLIC_ANALYTICS_SCRIPT` | repository variable | visitor numbers (see *Visitor numbers*) |
 | `SANITY_STUDIO_SITE_URL` | repository variable | the site's address for the Studio's Preview tab (see *Content*) |

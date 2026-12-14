@@ -121,6 +121,8 @@ const en: Interface = {
     topics: { label: 'Filter by topic', all: 'All', company: 'Company', projects: 'Projects', research: 'Research & teaching' },
     count: ['1 post', '{n} posts'],
     read: { time: '{n} min read' },
+    share: { label: 'Share', email: 'Email', copy: 'Copy link', copied: 'Link copied' },
+    all: 'All news',
     empty: 'There are no posts at the moment.',
     preview: { title: 'Preview', text: 'The post open in the Studio appears here.' },
   },

@@ -1,11 +1,13 @@
 // The Studio's preview of a news post (proposal 7.4.1, 10 Dec; pages/[lang]/preview.astro). The Studio's "Preview"
 // tab (studio/preview/NewsPreview.tsx) shows this page beside the post being edited and sends it the post as it is,
-// unpublished changes included, each time it changes; this writes it into the page as the post's page will show it,
-// with the same HTML (cms/portable-text.ts, cms/news-html.ts). Only the Studio may send a post (STUDIOS).
-// Its pictures come straight from Sanity's image CDN, in the editor's crop and the sizes the build makes (site.ts,
-// naturalSpec), so that a picture shows as soon as it is uploaded; files link to Sanity's file CDN.
-import { renderPortableText, portableTextToPlain, type Block } from '../cms/portable-text';
-import { MEDIA, newsFileLink, newsMedia, readingMinutes, type Part, type PostPicture } from '../cms/news-html';
+// unpublished changes included, each time it changes; this writes it into the page as the post's page will show it
+// (layout A, 14 Dec; components/NewsArticle.astro), with the same HTML (cms/news-html.ts). Only the Studio may send a
+// post (STUDIOS).
+// Its pictures come straight from Sanity's image CDN, in the editor's crop and the sizes the build makes (site.ts),
+// so that a picture shows as soon as it is uploaded; files link to Sanity's file CDN.
+import { portableTextToPlain, type Block } from '../cms/portable-text';
+import { COVER, TEXT_WIDTHS, coverAcross, newsCover, newsFileLink, newsHtml, readingMinutes, type Part, type PostCover, type PostPicture } from '../cms/news-html';
+import { cropSize, region } from '../cms/crop';
 import { DATASET, PROJECT_ID } from '../cms/project';
 import { formatCardDate, isLocale, type Locale } from '../i18n/config';
 import { $ } from './dom';
@@ -15,42 +17,59 @@ const STUDIOS = ['https://prs-website.sanity.studio', 'http://localhost:3333', '
 const CDN = `https://cdn.sanity.io`;
 
 /** the post as the Studio holds it (studio/schemaTypes/news.ts) */
-interface Post { title?: string; lang?: string; date?: string; body?: Part[] }
+interface Post { title?: string; slug?: { current?: string }; intro?: string; lang?: string; date?: string; topic?: string; mainImage?: Part; body?: Part[] }
 
-/** the page's language and its "{n} min read" (preview.astro) */
-const texts = JSON.parse($('[data-preview-texts]')?.textContent ?? '{}') as { lang: Locale; time: string };
+/** the page's language, its "{n} min read" and the topics' names (preview.astro) */
+const texts = JSON.parse($('[data-preview-texts]')?.textContent ?? '{}') as { lang: Locale; time: string; topics: Record<string, string> };
 // the article's parts (components/NewsArticle.astro)
 const title = $('.news-post h1');
+const lead = $('.news-post__lead');
+const topic = $('.news-post__meta > span.b4');
 const time = $<HTMLTimeElement>('.news-post time');
 const minutesLabel = $('.news-post__time');
-const prose = $('.news-post .news-prose');
-const photos = $('.news-photos');
+const cover = $('.news-post__cover');
+const prose = $('.news-post__text');
+const share = $('[data-share]');
+const shareTo = share && { url: $<HTMLButtonElement>('[data-copy]', share)?.dataset.copy ?? '' };
 
-/** a picture of the text: the editor's crop, 610 px wide (twice that for sharp screens), never wider than the source */
-function picture(img: Part): PostPicture | undefined {
-  // image-<id>-<width>x<height>-<format>; none while it uploads
+/**
+ * A picture in the editor's crop at `aspect` (none: in its own proportions), in the widths wanted but never wider
+ * than the crop allows; its file is image-<id>-<width>x<height>-<format> (none while it uploads)
+ */
+function picture(img: Part, want: number[], aspect?: number): PostPicture | undefined {
   const m = /^image-(\w+)-(\d+)x(\d+)-(\w+)$/.exec(img.asset?._ref ?? '');
   if (!m) return undefined;
   const [W, H] = [Number(m[2]), Number(m[3])];
-  const c = { top: 0, bottom: 0, left: 0, right: 0, ...img.crop };
-  const rect = [c.left * W, c.top * H, (1 - c.left - c.right) * W, (1 - c.top - c.bottom) * H].map(Math.round);
-  const widths = [...new Set([610, 1220].map((w) => Math.min(w, rect[2])))];
+  const { w, h } = cropSize(img, W, H);
+  const ratio = aspect ?? w / h;
+  const rect = region(img, W, H, ratio).join(',');
+  const most = Math.floor(Math.min(w, h * ratio));
+  const widths = [...new Set(want.map((x) => Math.min(x, most)))];
   // the CDN sends AVIF or WebP, whichever the browser shows
-  const url = (w: number) => `${CDN}/images/${PROJECT_ID}/${DATASET}/${m[1]}-${W}x${H}.${m[4]}?rect=${rect.join(',')}&w=${w}&q=82&auto=format`;
+  const url = (x: number) => `${CDN}/images/${PROJECT_ID}/${DATASET}/${m[1]}-${W}x${H}.${m[4]}?rect=${rect}&w=${x}&h=${Math.round(x / ratio)}&fit=crop&q=82&auto=format`;
   const width = widths[widths.length - 1];
   return {
-    src: url(width), srcset: widths.map((w) => `${url(w)} ${w}w`).join(', '), avif: '',
-    width, height: Math.round((width * rect[3]) / rect[2]), tone: 'var(--tile)',
+    src: url(width), srcset: widths.map((x) => `${url(x)} ${x}w`).join(', '), avif: '',
+    width, height: Math.round(width / ratio), tone: 'var(--tile)',
     alt: img.decorative || typeof img.alt !== 'string' ? '' : img.alt.trim(),
   };
 }
 
+/** the main picture at the top, as the build makes it (site.ts, coverOf) */
+function coverOf(img: Part | undefined): PostCover | undefined {
+  const m = /^image-\w+-(\d+)x(\d+)-\w+$/.exec(img?.asset?._ref ?? '');
+  if (!img || !m) return undefined;
+  const { w, h } = cropSize(img, Number(m[1]), Number(m[2]));
+  const caption = typeof img.caption === 'string' ? img.caption : '';
+  if (coverAcross(w, h)) return { across: true, img: picture(img, COVER.wide.widths, COVER.wide.aspect)!, phone: picture(img, COVER.phone.widths, COVER.phone.aspect)!, caption };
+  return { across: false, img: picture(img, TEXT_WIDTHS)!, caption };
+}
+
 /** a file to download in the text: file-<id>-<extension> on Sanity's file CDN (its size is only known once published) */
-function file(block: Block): string | undefined {
-  if (block._type !== 'download') return undefined;
-  const m = /^file-(\w+)-(\w+)$/.exec((block as Part).file?.asset?._ref ?? '');
+function file(block: Part): string {
+  const m = /^file-(\w+)-(\w+)$/.exec(block.file?.asset?._ref ?? '');
   if (!m) return '';
-  return newsFileLink(`${CDN}/files/${PROJECT_ID}/${DATASET}/${m[1]}.${m[2]}`, (block as Part).title || 'Download', ` (${m[2].toUpperCase()})`);
+  return newsFileLink(`${CDN}/files/${PROJECT_ID}/${DATASET}/${m[1]}.${m[2]}`, block.title || 'Download', ` (${m[2].toUpperCase()})`);
 }
 
 // each part is written again only when it changed: a picture or video stays as it is while the text is typed
@@ -61,19 +80,36 @@ function write(el: Element | null, html: string) {
   el.innerHTML = html;
 }
 
+/** the sharing links with the post's address once its web address is filled in (else the news page's) */
+function shareLinks(slug: string | undefined, postTitle: string) {
+  if (!share || !shareTo) return;
+  const url = slug ? new URL(`../news/${encodeURIComponent(slug)}/`, location.href).href : shareTo.url;
+  const linkedin = $<HTMLAnchorElement>('[data-share-linkedin]', share);
+  const mail = $<HTMLAnchorElement>('[data-share-mail]', share);
+  const copy = $<HTMLButtonElement>('[data-copy]', share);
+  if (linkedin) linkedin.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+  if (mail) mail.href = `mailto:?subject=${encodeURIComponent(postTitle)}&body=${encodeURIComponent(url)}`;
+  if (copy) copy.dataset.copy = url;
+}
+
 function show(post: Post) {
   const lang: Locale = isLocale(post.lang) ? post.lang : 'en';
   const body = post.body ?? [];
-  const minutes = readingMinutes(portableTextToPlain(body as Block[]));
   const date = post.date && !Number.isNaN(Date.parse(post.date)) ? post.date : '';
-  const media = newsMedia(body.filter((b) => MEDIA.has(b._type)), picture, { appear: false });
+  const intro = post.intro?.trim() ?? '';
+  const topicName = (post.topic && texts.topics[post.topic]) || '';
+  const main = post.mainImage?.asset?._ref;
+  const c = coverOf(post.mainImage);
   if (title) { title.textContent = post.title ?? ''; title.lang = lang; }
+  if (lead) { lead.textContent = intro; lead.lang = lang; lead.hidden = !intro; }
+  if (topic) { topic.textContent = topicName; topic.hidden = !topicName; }
   if (time) { time.dateTime = date; time.textContent = date && formatCardDate(texts.lang, date); }
-  if (minutesLabel) minutesLabel.textContent = texts.time.replace('{n}', String(minutes));
+  if (minutesLabel) minutesLabel.textContent = texts.time.replace('{n}', String(readingMinutes(portableTextToPlain(body as Block[]))));
+  if (cover) { write(cover, c ? newsCover(c, { appear: false }) : ''); cover.hidden = !c; }
   if (prose) prose.lang = lang;
-  write(prose, renderPortableText(body.filter((b) => !MEDIA.has(b._type)) as Block[], { custom: file }));
-  if (photos) { photos.lang = lang; photos.hidden = !media; }
-  write(photos, media);
+  // the main picture stands above the text: the text leaves it out where it repeats it
+  write(prose, newsHtml(body, { picture: (img) => (img.asset?._ref === main ? undefined : picture(img, TEXT_WIDTHS)), file, appear: false }));
+  shareLinks(post.slug?.current, post.title ?? '');
 }
 
 addEventListener('message', (e: MessageEvent) => {

@@ -1,56 +1,7 @@
-/* The proposal pages (lib/proposals.ts): the client's three versions each of the logo intro, the contact map and the
-   news article, on the preview only. Only these pages load this file. */
+/* The proposals page (lib/proposals.ts; pages/[lang]/proposals/index.astro): the client's open questions, on the
+   preview only. Only this page loads this file. */
 
-/* ------------------------------------------------------------------ logo intro (components/proposals/LogoIntro.astro) */
-/* The logo at the intro's size (global.css "intro"), in the intro's timing: the square fades in (0.05–0.45 s), the
-   column opens and the letters come by 1.95 s, so the logo stands still before it lifts away at 2.2 s and the screen
-   opens (2.35–3.3 s; hero.ts starts the first slide then), as today. Lengths in the mark's units (its square: 661.518
-   wide): the square's centre (330.759, 330.76); the column's middle line runs through (331.725, 331.74) at -44.563°. */
-.pintro { --pi-ease: cubic-bezier(0.65, 0, 0.35, 1); position: relative; display: block; width: min(300px, 56vw); aspect-ratio: 1842.818 / 661.519; }
-.intro-screen__logo > .pintro { width: 100%; }
-.pintro__mark { position: absolute; left: 0; top: 0; height: 100%; aspect-ratio: 1; overflow: visible; fill: #006fb5; }
-.pintro__column { fill: var(--white); transform-box: view-box; }
-/* the letters: the logo file from where the P starts (864.56 of 1842.818), at the logo's size */
-.pintro__word { position: absolute; top: 0; bottom: 0; left: 46.9152%; right: 0; background: var(--logo) right center / 188.378% 100% no-repeat; }
-
-.pintro.is-on .pintro__square { animation: pintro-in 0.4s cubic-bezier(0.33, 1, 0.68, 1) 0.05s both; }
-/* the column grows out of the square's centre (A, C) */
-.pintro--a .pintro__column, .pintro--c .pintro__column { transform-origin: 330.759px 330.76px; }
-/* the sides draw apart from the column's middle line (B) */
-.pintro--b .pintro__column { transform-origin: 331.725px 331.74px; }
-
-/* A: the column 0.5–1.3 s; the letters fade in 1.3–1.95 s */
-.pintro--a.is-on .pintro__column { animation: pintro-grow 0.8s var(--pi-ease) 0.5s both, pintro-done 0s 1.3s forwards; }
-.pintro--a.is-on .pintro__fill { animation: pintro-done 0s 1.3s forwards; }
-.pintro--a.is-on .pintro__word { animation: pintro-fade 0.65s cubic-bezier(0.37, 0, 0.63, 1) 1.3s both; }
-
-/* B: the sides 0.5–1.3 s; the letters uncovered from the left 1.3–1.95 s by a mask whose edge fades over a fifth of
-   their width (the mask 2.2 times their width: covered at 100 %, uncovered at 0) */
-.pintro--b.is-on .pintro__column { animation: pintro-part 0.8s var(--pi-ease) 0.5s both, pintro-done 0s 1.3s forwards; }
-.pintro--b.is-on .pintro__fill { animation: pintro-done 0s 1.3s forwards; }
-.pintro--b .pintro__word {
-  -webkit-mask: linear-gradient(90deg, #000 45.4545%, transparent 54.5455%) 0 0 / 220% 100% no-repeat;
-  mask: linear-gradient(90deg, #000 45.4545%, transparent 54.5455%) 0 0 / 220% 100% no-repeat;
-}
-.pintro--b.is-on .pintro__word { animation: pintro-sweep 0.65s var(--pi-ease) 1.3s both; }
-
-/* C: the column and the letters together, 0.5–1.95 s, on the same curve */
-.pintro--c.is-on .pintro__column { animation: pintro-grow 1.45s var(--pi-ease) 0.5s both, pintro-done 0s 1.95s forwards; }
-.pintro--c.is-on .pintro__fill { animation: pintro-done 0s 1.95s forwards; }
-.pintro--c.is-on .pintro__word { animation: pintro-fade 1.45s var(--pi-ease) 0.5s both; }
-
-@keyframes pintro-in { from { opacity: 0; } }
-@keyframes pintro-grow { from { transform: scale(0); } }
-@keyframes pintro-part {
-  from { transform: rotate(-44.563deg) scaleY(0) rotate(44.563deg); }
-  to { transform: rotate(-44.563deg) scaleY(1) rotate(44.563deg); }
-}
-@keyframes pintro-fade { from { opacity: 0; } }
-@keyframes pintro-sweep { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
-/* once the column has opened, only the two sides are left: the logo's own shapes */
-@keyframes pintro-done { to { visibility: hidden; } }
-
-/* ------------------------------------------------------------------ the proposals page */
+/* ------------------------------------------------------------------ the page */
 .pro { padding-block: 60px 120px; }
 .pro__head { max-width: 823px; display: flex; flex-direction: column; gap: 30px; }
 .pro__section { padding-top: 120px; display: flex; flex-direction: column; gap: 40px; }
@@ -61,151 +12,95 @@
 .pro__note { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
 .pro__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
 .pro__item { display: flex; flex-direction: column; gap: 20px; }
-.pro__item h3 { font-size: 18px; line-height: 1.5; }
-.pro__item p { font-size: 16px; line-height: 1.5; font-weight: 300; }
-.pro__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 10px; }
-.pro__stage { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--white); box-shadow: inset 0 0 0 var(--line-w) var(--line-c); }
-.pro__motion { display: none; padding: 15px 20px; background: var(--grey); font-size: 14px; line-height: 1.5; }
-.pro__map { display: block; width: 290px; max-width: calc(100% - 40px); height: auto; }
-.pro__facts { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: var(--hair); font-size: 14px; line-height: 1.5; }
-.pro__facts dt { color: var(--ink-soft); }
-.pro__facts dd { font-weight: 300; }
-/* the news article's versions as plans of their pages; what the Studio needs, in two columns */
-.pro__plan { display: block; width: 100%; height: 100%; }
-.pro__fields { display: flex; flex-direction: column; gap: 30px; max-width: 1143px; padding-top: 30px; }
-.pro__fields-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
-.pro__group { display: flex; flex-direction: column; gap: 10px; }
-.pro__fields > .pro__text { max-width: 823px; }
-@media (prefers-reduced-motion: reduce) { .pro__motion { display: block; } }
+.pro__item > p:last-child { font-size: 16px; line-height: 1.5; font-weight: 300; }
 @media (max-width: 1099px) {
-  .pro__grid, .pro__fields-cols { grid-template-columns: minmax(0, 1fr); gap: 60px; }
+  .pro__grid { grid-template-columns: minmax(0, 1fr); gap: 60px; }
   .pro__section { padding-top: 90px; }
 }
 
-/* the contact map's versions (MapProposal.astro): the picture fills the box as today's does; the credits side by side */
-.office-map__link picture { display: contents; }
-.pmap__credit { display: flex; flex-wrap: wrap; column-gap: 0.6em; }
+/* ------------------------------------------------------------------ shared links (components/proposals/LinkPreview.astro) */
+/* The three candidates for the picture as radio buttons over their pictures; the one chosen is shown in every example
+   (without :has(), the first). The examples drawn as the networks draw a link, in their own type and colours. */
+.plink__pick { min-width: 0; margin: 0; padding: 0; border: 0; }
+/* floated, the legend takes its place in the flow like any label */
+.plink__pick > legend { float: left; width: 100%; margin-bottom: 20px; padding: 0; }
+.plink__choices { clear: both; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+.plink__choice { position: relative; display: flex; flex-direction: column; gap: 10px; cursor: pointer; }
+.plink__radio { position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
+.plink__thumb { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; margin-bottom: 10px; outline: 1px solid var(--line-c); outline-offset: -1px; transition: outline-color 0.2s var(--ease); }
+.plink__radio:checked ~ .plink__thumb { outline: 2px solid var(--green); outline-offset: 4px; }
+.plink__radio:focus-visible ~ .plink__thumb { outline: 2px solid var(--ink); outline-offset: 4px; }
+.plink__name { font-size: 18px; line-height: 1.5; }
+.plink__tip { color: var(--green); }
+.plink__about { font-size: 14px; line-height: 1.5; font-weight: 300; }
+@media (hover: hover) { .plink__choice:hover .plink__name { color: var(--green); } }
 
-/* ------------------------------------------------------------------ news article (components/proposals/NewsProposal.astro) */
-/* The site's sizes only: titles H1 55/115 % (iPads and phones 35/44, as "Text + Bild"), the introduction H2 26/140 %
-   in A and C (iPads and phones 20) and B2 22/150 % light in B (18), the text as on a post's page (22/33 light, iPads
-   and phones 18/27), labels and dates 12/18 semibold; 120 px between the parts on desktops (phones 100, 90, 60), the
-   text column 823 px. Texts trimmed to their capitals and baselines as everywhere (global.css "vertical trim"). */
-.pnews__head { padding-top: 120px; }
-.pnews__col { width: min(823px, 100%); margin-inline: auto; display: flex; flex-direction: column; align-items: flex-start; }
-.pnews__head .pnews__col, .pnews__intro { gap: 40px; }
-.pnews__intro { display: flex; flex-direction: column; align-items: flex-start; }
-.pnews__back { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); }
-.pnews__caret { scale: -1 1; }
-.pnews__meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 20px; row-gap: 4px; font-size: 12px; line-height: 1.5; }
-.pnews__head .pnews__meta { margin-bottom: -10px; } /* 30 px above the title */
-.pnews__lead a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color 0.2s var(--ease); }
-.pnews__pic { display: block; width: 100%; overflow: hidden; background: var(--tone, var(--tile)); }
-.pnews__pic img { width: 100%; height: 100%; object-fit: cover; }
-.pnews__body { padding-top: 80px; }
-.pnews__body .pnews__col { gap: 80px; }
-.pnews__text { display: flex; flex-direction: column; align-self: stretch; gap: 40px; }
-/* pictures and quotations 60 px from the paragraphs */
-.pnews__fig, .pnews__quote { display: flex; flex-direction: column; gap: 10px; margin-block: 20px; }
-.pnews__caption { color: var(--ink-soft); }
-.pnews__quote { gap: 20px; padding-top: 30px; border-top: var(--hair); }
-.pnews__src { color: var(--ink-soft); }
-@media (hover: hover) {
-  :is(.pnews__back, .pnews__all, .pnews__lead a, .pshare a, .pshare button):hover { color: var(--green); }
+.plink__example { display: flex; flex-direction: column; gap: 20px; padding-top: 30px; border-top: var(--hair); }
+.plink__head, .pcat__head { font-size: 18px; line-height: 1.5; }
+.plink__mocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; align-items: start; }
+.plink__mock { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.plink__mock > div { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.plink__pic { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; background: var(--tile); }
+.plink__pic[data-v] { display: none; }
+.plink:has(#plink-a:checked) .plink__pic[data-v='a'],
+.plink:has(#plink-b:checked) .plink__pic[data-v='b'],
+.plink:has(#plink-c:checked) .plink__pic[data-v='c'] { display: block; }
+@supports not selector(:has(*)) { .plink__pic[data-v='a'] { display: block; } }
+.plink__g-text, .plink__li-title, .plink__wa-title, .plink__wa-text {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 
-/* sharing: plain links in the text colour, underlined */
-.pshare { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 30px; row-gap: 10px; font-size: 16px; line-height: 1.5; }
-.pshare__label { color: var(--ink-soft); }
-.pshare__list { display: flex; flex-wrap: wrap; column-gap: 30px; row-gap: 10px; }
-.pshare :is(a, button) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color 0.2s var(--ease); }
-/* in B they stand in the text's grid: not the text's lists */
-.pshare .pshare__list { padding: 0; }
-.pshare .pshare__list > li { margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; hyphens: manual; }
-.pshare .pshare__list > li::before { content: none; }
+/* Google: a result */
+.plink .plink__google { padding: 20px; background: var(--white); box-shadow: inset 0 0 0 var(--line-w) var(--line-c); font-family: Arial, sans-serif; }
+.plink__g-site { display: flex; align-items: center; gap: 12px; }
+.plink__g-icon { flex: none; width: 28px; height: 28px; padding: 4px; border-radius: 50%; background: #f1f3f4; }
+.plink__g-where { min-width: 0; }
+.plink__g-name { display: block; font-size: 14px; line-height: 20px; color: #202124; }
+.plink__g-url { display: block; overflow: hidden; font-size: 12px; line-height: 18px; color: #4d5156; text-overflow: ellipsis; white-space: nowrap; }
+.plink__g-title { margin-top: 10px; font-size: 20px; line-height: 26px; color: #1a0dab; }
+.plink__g-text { margin-top: 4px; font-size: 14px; line-height: 22px; color: #4d5156; }
 
-/* the other posts: a hairline, their label and the way to all posts, then the row of cards (NewsRow.astro) */
-.pnews__more { padding-top: 120px; }
-.pnews__more-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-top: 30px; border-top: var(--hair); }
-.pnews__all { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); }
+/* LinkedIn: the link's card in a post */
+.plink__li { overflow: hidden; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px #dcdad6; }
+.plink__li-text { padding: 12px 16px 14px; }
+.plink__li-title { font-size: 14px; line-height: 20px; font-weight: 600; color: rgb(0 0 0 / 0.9); }
+.plink__li-domain { margin-top: 4px; font-size: 12px; line-height: 16px; color: rgb(0 0 0 / 0.6); }
 
-/* A: the photograph across the page's column (16:9; phones 3:2), the sharing links under a hairline */
-.pnews--a .pnews__cover { padding-top: 80px; }
-.pnews--a .pnews__cover > .pnews__pic { aspect-ratio: 16 / 9; }
-.pnews--a .pshare { align-self: stretch; padding-top: 30px; border-top: var(--hair); }
-
-/* B: the head as "Text + Bild" (the title's column without its indent); below, the grid of "Einleitung" (290 + 823 px,
-   iPads 193 : 415 of 89 %): date, category, reading time and sharing in the narrow column, beside the first paragraphs;
-   a picture's caption beside its foot, a quotation's source beside its first line */
-.pnews--b .pnews__body { padding-top: 120px; }
-.pnews__grid { display: grid; grid-template-columns: 290px minmax(0, 823px); column-gap: 30px; row-gap: 40px; align-items: start; }
-.pnews__grid > * { grid-column: 2; }
-.pnews__grid > .pnews__side { grid-column: 1; grid-row: 1 / span 4; display: flex; flex-direction: column; align-items: flex-start; gap: 40px; }
-.pnews--b .pnews__side .pnews__meta { flex-direction: column; }
-.pnews--b .pnews__side .pshare { flex-direction: column; align-self: stretch; padding-top: 30px; border-top: var(--hair); }
-.pnews--b .pnews__side .pshare__list { flex-direction: column; row-gap: 6px; }
-.pnews--b :is(.pnews__fig, .pnews__quote) { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; column-gap: 30px; }
-.pnews--b .pnews__fig { align-items: end; }
-.pnews--b :is(.pnews__fig > .pnews__pic, .pnews__quote-text) { grid-column: 2; grid-row: 1; }
-.pnews--b :is(.pnews__caption, .pnews__src) { grid-column: 1; grid-row: 1; }
-
-/* C: the photograph across the screen (the home page's proportions, iPads 834 : 650, phones 4:3), no higher than the
-   screen; the head centred; the text's pictures across the page's column (the body's width: 100cqw) */
-.pnews__hero { aspect-ratio: 1440 / 650; max-height: calc(100svh - var(--bar-h) - 60px); overflow: hidden; background: var(--tone, var(--tile)); }
-.pnews__hero img { width: 100%; height: 100%; object-fit: cover; }
-.pnews--c[data-photo='large'] .pnews__head { padding-top: 40px; }
-.pnews--c .pnews__head > .pnews__col { margin-top: 80px; align-items: center; text-align: center; }
-.pnews--c[data-photo='large'] .pnews__head > .pnews__col { margin-top: 60px; }
-.pnews--c .pnews__head .pnews__pic { margin-bottom: 20px; }
-.pnews--c .pnews__meta { justify-content: center; }
-.pnews--c .pnews__body { padding-top: 100px; container-type: inline-size; }
-.pnews--c .pnews__fig { width: 100cqw; margin-inline: calc((100% - 100cqw) / 2); align-items: center; }
-.pnews--c .pnews__fig > .pnews__pic { margin-inline: auto; }
-.pnews--c :is(.pnews__caption, .pnews__quote) { text-align: center; }
-.pnews--c .pnews__quote { align-items: center; padding-top: 0; border-top: 0; }
-.pnews--c .pshare { align-self: center; justify-content: center; column-gap: 20px; font-size: 12px; }
-.pnews--c .pshare__list { column-gap: 20px; }
+/* WhatsApp: the link sent in a chat */
+.plink__wa { display: flex; justify-content: flex-end; padding: 20px 16px; border-radius: 8px; background: #efeae2; }
+.plink__wa-bubble { width: min(330px, 100%); padding: 4px 4px 6px; border-radius: 8px 0 8px 8px; background: #d9fdd3; box-shadow: 0 1px 0.5px rgb(11 20 26 / 0.13); }
+.plink__wa-card { overflow: hidden; border-radius: 6px; background: #d1f4cc; }
+.plink__wa-card > p { padding-inline: 10px; }
+.plink__wa-title { padding-top: 8px; font-size: 14px; line-height: 19px; font-weight: 600; color: #111b21; }
+.plink__wa-text { margin-top: 2px; font-size: 13px; line-height: 18px; color: #667781; }
+.plink__wa-domain { padding-block: 4px 8px; font-size: 12px; line-height: 16px; color: #667781; }
+.plink__wa-msg { padding: 6px 6px 0; font-size: 14px; line-height: 19px; color: #111b21; overflow-wrap: anywhere; }
+.plink__wa-link { color: #027eb5; }
+.plink__wa-time { float: right; margin: 6px 0 -4px 10px; font-size: 11px; line-height: 15px; color: #667781; }
+.plink__fine { max-width: 823px; }
 
 @media (max-width: 1099px) {
-  .pnews__title { font-size: 35px; line-height: 44px; }
-  .pnews__lead.h2, .pnews__quote-text { font-size: 20px; }
-  .pnews__lead.b2 { font-size: 18px; }
-  .pnews__grid { grid-template-columns: minmax(0, 193fr) minmax(0, 415fr); width: 89.36%; }
-  .pnews__hero { aspect-ratio: 834 / 650; }
+  .plink__choices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .plink__mocks { grid-template-columns: minmax(0, 1fr); gap: 30px; max-width: 520px; }
 }
 @media (max-width: 639px) {
-  .pnews__head { padding-top: 100px; }
-  .pnews__head .pnews__col, .pnews__intro { gap: 30px; }
-  .pnews__body, .pnews--a .pnews__cover { padding-top: 60px; }
-  .pnews__body .pnews__col { gap: 60px; }
-  .pnews__more { padding-top: 90px; }
-  .pnews--a .pnews__cover > .pnews__pic { aspect-ratio: 3 / 2; }
-  /* B: the title and introduction above the photograph; the narrow column's parts above the text, in rows */
-  .pnews--b .tb__grid { flex-direction: column; }
-  .pnews--b .pnews__body { padding-top: 60px; }
-  .pnews__grid { display: flex; flex-direction: column; gap: 40px; width: auto; }
-  .pnews__grid > .pnews__side { gap: 20px; padding-bottom: 30px; border-bottom: var(--hair); }
-  .pnews--b .pnews__side .pnews__meta, .pnews--b .pnews__side .pshare, .pnews--b .pnews__side .pshare__list { flex-direction: row; }
-  .pnews--b .pnews__side .pshare { padding-top: 0; border-top: 0; }
-  .pnews--b :is(.pnews__fig, .pnews__quote) { display: flex; }
-  .pnews__hero { aspect-ratio: 4 / 3; }
-  .pnews--c[data-photo='large'] .pnews__head { padding-top: 30px; }
-  .pnews--c .pnews__head > .pnews__col, .pnews--c[data-photo='large'] .pnews__head > .pnews__col { margin-top: 50px; }
-  .pnews--c .pnews__body { padding-top: 60px; }
+  .plink__choices { grid-template-columns: minmax(0, 1fr); gap: 30px; }
 }
 
-/* the bar of a proposal shown in its place: which version, the others, again, back to the proposals */
-.pbar {
-  position: fixed; z-index: 150; top: calc(var(--bar-h) + 15px); right: 15px; display: flex; align-items: center; gap: 6px;
-  padding: 6px; border-radius: 100px; background: var(--white); box-shadow: inset 0 0 0 var(--line-w) var(--line-c);
-  font-size: 12px; line-height: 1.5;
-}
-.pbar__label { padding-inline: 10px 4px; white-space: nowrap; }
-/* between the groups of a bar with two (the news article: the version, the photograph) */
-.pbar__sep { align-self: stretch; width: 1px; margin-inline: 4px; background: var(--line-c); }
-.pbar .chip { min-height: 32px; padding-inline: 14px; padding-block: calc(7px + var(--trim-up, 0em)) calc(7px - var(--trim-up, 0em)); }
-.pbar .chip[aria-current] { background: var(--green); color: var(--white); box-shadow: inset 0 0 0 1px var(--green); }
-@media (max-width: 639px) {
-  .pbar { left: 15px; right: 15px; flex-wrap: wrap; justify-content: center; border-radius: 26px; }
-  .pbar__label, .pbar__sep { display: none; }
+/* ------------------------------------------------------------------ categories and topics */
+/* The two lists as tables of words and their number of posts, under hairlines; one post's card under the news page's
+   chips (not buttons here: the one it is under drawn as pressed) */
+.pcat__lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; max-width: 1143px; }
+.pcat__list { display: flex; flex-direction: column; gap: 10px; }
+.pcat__rows { margin-top: 10px; border-top: var(--hair); font-size: 16px; line-height: 1.5; }
+.pcat__rows > li { display: flex; justify-content: space-between; gap: 20px; padding-block: 10px; border-bottom: var(--hair); }
+.pcat__n { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.pcat__example { display: flex; flex-direction: column; gap: 30px; padding-top: 30px; }
+.pcat__chips .chip { cursor: default; }
+.pcat__chips .pcat__on { background: var(--green); color: var(--white); box-shadow: inset 0 0 0 1px var(--green); }
+.pcat__card { display: grid; }
+.pcat__advice { max-width: 823px; }
+@media (max-width: 1099px) {
+  .pcat__lists { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .pcat__card { max-width: 397px; }
 }

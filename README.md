@@ -24,31 +24,31 @@ npm run check     # type check only
 ```text
 src/
 ├── pages/              /<lang>/… for de, en and es (/ opens /de/), the news posts, the Studio's preview of a post
-│                       (/<lang>/preview/), 404, search.json per language; the proposals for the client to choose
-│                       from (/<lang>/proposals/, on the preview only: lib/proposals.ts and proposal-news.ts,
-│                       components/proposals/, the maps' pictures in assets/proposals/)
+│                       (/<lang>/preview/), 404, search.json per language; the client's open questions
+│                       (/<lang>/proposals/, on the preview only: lib/proposals.ts, components/proposals/, the
+│                       pictures for shared links in assets/proposals/)
 ├── layouts/Base.astro  the page frame: head, fonts, visitor numbers, first-visit intro, header, footer, event tab
 ├── components/         the Figma components (Header, Hero, Footer, EnquiryForm, NewsArticle, NewsCard, Picture, …)
 ├── styles/global.css   all styles: tokens first, one block per component, the iPad and phone layouts last
 ├── scripts/            behaviour, one module per part of the site, loaded by main.ts (header, search, hero, motion,
 │                       pictures, filters, carousels, to-top, event; shared helpers in dom.ts); the enquiry form
-│                       (form.ts), the moving illustrations (illustrations.ts) and the Studio's preview (preview.ts)
-├── cms/                the build-time Sanity loader (site.ts, whose picture functions the proposals' sample article
-│                       also uses), Portable Text to HTML (portable-text.ts), and a news post's pictures, videos and
-│                       files as HTML (news-html.ts, shared with the preview)
+│                       (form.ts), a news post's "copy link" (share.ts), the moving illustrations (illustrations.ts)
+│                       and the Studio's preview (preview.ts)
+├── cms/                the build-time Sanity loader (site.ts), Portable Text to HTML (portable-text.ts), a news
+│                       post's cover, pictures, videos, quotations and files as HTML (news-html.ts) and the crop of a
+│                       picture (crop.ts), both shared with the Studio's preview
 ├── content.ts, data/   the loaded content as the pages use it (team, courses, offices, clients, news)
 ├── i18n/               the languages (config.ts), interface texts in de, en and es (menus, labels, form messages)
 │                       and the URL helpers (index.ts)
 └── lib/                base-path URLs (url.ts), section spacing (space.ts), the search index (search.ts),
                         HTML escaping and safe links (html.ts), digit grouping (format.ts)
-public/                 logo, favicon, the office map (map/); fonts/ is filled at build time and never
-                        committed
+public/                 logo (brand/), favicon; fonts/ is filled at build time and never committed
 studio/                 the Sanity Studio: content model (schemaTypes/), menu (structure.ts), the news posts' Preview
                         tab (preview/)
 tools/
 ├── fonts/              the licensed fonts, encrypted, and their unpacker
 ├── figma-sync/         keeps the site in step with the Figma file; checks/ holds the browser checks
-├── map/                draws the office map from OpenStreetMap data (office-map.mjs)
+├── map/                draws the contact page's map pictures from OpenStreetMap data (draw.cjs, MapLibre)
 └── v3-redirects.mjs    forwarding pages for the addresses the site had until 2 Dec (/v3/…)
 .github/workflows/      pages.yml builds and deploys the site, studio.yml deploys the Studio, news-schedule.yml
                         publishes news posts on their date
@@ -89,9 +89,13 @@ reached, the build stops and the previous deployment stays online.
 **News.** `/<lang>/news/` shows the upcoming event's card (while it is on) and lists the posts, newest first, with
 buttons above them that show the posts of one topic (*News › Topic*); each post has its own page,
 `/<lang>/news/<web address>/`. Posts are not translated: the same text appears on every language's site, marked with
-the language it is written in. A post's page shows its title, date and the time it takes to read on the left of its
-text, then its pictures, galleries and videos in their order. Don't change the web address of a
-published post: links to it would break.
+the language it is written in. A post's page (layout A, the client's choice of 14 Dec) shows the way back to the news
+page, the post's topic, date and reading time, its title and its *Short introduction*, then its main picture (across
+the page when it is large and in landscape, otherwise at its own size), its text with its pictures, galleries, videos
+and quotations where they are placed, the links to share it (LinkedIn, e-mail, copy link) and all the other posts.
+Its card on the news page shows the short introduction too; until a post has one, the beginning of its first
+paragraph, which is also the description of a shared link. Don't change the web address of a published post: links
+to it would break.
 
 **Preview.** A news post opens in the Studio with two tabs, *Editor* and *Preview*. The preview shows the post as its
 page will look, in the post's language and as it is typed, unpublished changes included, at a phone's, an iPad's or
@@ -154,7 +158,7 @@ are kept between runs.
 | Variable | Set in | Purpose |
 | --- | --- | --- |
 | `BASE_PATH`, `SITE_URL` | the workflow | serve the site under `/PRS/`; every internal URL goes through `withBase()` (`src/lib/url.ts`) |
-| `PUBLIC_NOINDEX` | the workflow | `noindex` on the preview, so search engines skip it; also builds the proposals (`/<lang>/proposals/`), which a production build leaves out (only the maps' pictures, `src/assets/proposals/`, are still copied into it, unlinked, until they are removed with the proposals) |
+| `PUBLIC_NOINDEX` | the workflow | `noindex` on the preview, so search engines skip it; also builds the proposals (`/<lang>/proposals/`), which a production build leaves out (only the three pictures for shared links, `src/assets/proposals/`, about 210 KB, are still copied into it, unlinked, until they are removed with the proposals) |
 | `PUBLIC_LEAD_ENDPOINT` | repository variable | optional: another address for the enquiry form than FormSubmit's for the PRS address (see *Enquiry form*) |
 | `PUBLIC_ANALYTICS_SCRIPT` | repository variable | visitor numbers (see *Visitor numbers*) |
 | `SANITY_STUDIO_SITE_URL` | repository variable | the site's address for the Studio's Preview tab (see *Content*) |
@@ -237,20 +241,19 @@ possible mistakes and technical limits are flagged to the client, not fixed on o
 client wrote or approved, in Figma or in the Studio, stay exactly as they are: never translated, corrected or replaced
 automatically (e.g. «Weltbank» in the English and Spanish quotes); anything that looks wrong is flagged instead.
 
-**First visit:** a blue screen shows the logo being built, once per visit (`Base.astro`, `global.css` "intro"; not
-with reduced motion or when a link leads to a section): the mark's middle column grows along the diagonal, the two
-outer columns slide in along its edges until the square is whole, then the middle column slides out and leaves the
-gap it defines between them (the client, 12 Dec, night: "the central column simultaneously defines the two outer
-columns through negative space"); then "PRS" wipes in, the logo lifts and the screen opens (about 3.3 s).
+**First visit:** a white screen shows the logo being built, once per visit (`Base.astro`, `global.css` "intro"; not
+with reduced motion or when a link leads to a section), the client's version B of 14 Dec: the solid square fades in,
+the column opens in it as its two sides draw apart from a seam along its middle, then a soft-edged mask uncovers
+"PRS" from the left while the letters stand still; the logo lifts and the screen opens (about 3.3 s).
 
 **Motion** (picked from the proposals on 10 Dec, timed as the client described on 12 and 14 Dec): on arrival, the
 hero's first picture fades in on its colour at once (1.2 s, quick at first, so the colour shows only briefly; on a
-first visit as the intro's screen starts to open) and its title and text rise into place; each next slide
-fades in over the one before (1.6 s, easing in and out) with its picture, then its title rises into place
-(after 1.3 s) and its text follows (after 1.5 s). Each slide stays 8 s; a thin white ring around the active dot closes
-clockwise over that time, like a clock, and the next slide comes when it is closed; pressing a dot starts the ring
-afresh around it, and pointing at the hero (or moving the keyboard focus into it) holds the ring and the slide
-(`hero.ts`). Headings and introductions stay where they are; cards come in one after another, a quarter of a second
+first visit as the intro's screen starts to open); each next slide fades in over the one before (1.6 s, easing in
+and out) with its picture. Once a picture is whole (and the intro has gone), it stands on its own for a second, then
+its title rises into place (0.8 s) and its text follows 0.3 s later. From then the slide stays 7 s: a thin white ring
+around the active dot closes clockwise over that time, like a clock, and the next slide comes when it is closed;
+pressing a dot brings its slide in the same way, and pointing at the hero (or moving the keyboard focus into it)
+holds the ring and the slide (`hero.ts`). Headings and introductions stay where they are; cards come in one after another, a quarter of a second
 apart, fading in as they rise into place (home, Expertise, About us, news, curriculum); the figures count up from 0
 to their value (a year from 15 below it), quickly at first and slowing into place (2.4 s; the very first proposal of
 23 Nov, which the client chose again on 12 Dec); the home page's two big photos and a news post's
@@ -280,11 +283,12 @@ starts loading while the pointer
 rests on a link to it, or the link has the keyboard's focus (not on slow connections or with data saving on;
 `astro.config.mjs`).
 
-**Map** (contact page): the file's picture box beside the address (below it on iPads and phones) is a placeholder; it
-holds a drawing of the streets around the Zug office from OpenStreetMap data in the site's colours, the lake in blue,
-without a pin (the client, 12 Dec; `public/map/`, made with `node tools/map/office-map.mjs`; credited "©
-OpenStreetMap-Mitwirkende" below it, as in the file). Nothing is loaded from Google until the map or the address is
-clicked; then Google Maps opens with the office's address.
+**Map** (contact page): the file's picture box beside the address (below it on iPads and phones) holds a picture of the
+streets around the Zug office in the look of OpenStreetMap's own map, simplified and toned down, with the logo's
+square as the marker (the client's version C of 14 Dec; `src/assets/map/`, one picture for each size it is shown at,
+drawn with `tools/map/draw.cjs` after `npm install` in `tools/map`; credited OpenFreeMap, OpenMapTiles and
+OpenStreetMap below it). Pointed at, it zooms in a little. Nothing is loaded from Google until the map or the address
+is clicked; then Google Maps opens with the office's address, in a new tab.
 
 **Where the design was open or inconsistent:**
 - Picture placeholders: the file's empty pictures of the three service fields and of the Academy's workshop and
@@ -332,7 +336,8 @@ clicked; then Google Maps opens with the office's address.
 - Header: the bar is 60 px high everywhere; the phone *Aktuelles*, legal and one news post frame keep an older 50 px
   copy of it (its bar inside is 60 px).
 - News cards (10 Dec, evening): the file labels every card "News"; each card shows its post's kind (Studio: the
-  post's *Categories*, the first one other than News: Interview, Publikation, Workshop; "News" otherwise). Dates are
+  post's *Categories*, the first one other than News: Interview, Publikation, Workshop; "News" otherwise). Since 14 Dec
+  it also shows the post's short introduction, three lines at most, which the file's cards don't have (the client). Dates are
   written the same way everywhere, "07 Dezember 2026" (the client, 12 Dec). On the phone card the file sets the date 30 px from the side, its label
   and title 20 px; all three are 20 px.
 - 2 Dec: the iPad home frame lists "Standards & Regulierung" twice; the second service stays "Produkte & Prozesse".

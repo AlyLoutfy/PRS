@@ -161,8 +161,11 @@ const de = {
     /** the chips above the posts (proposal 5.1.5, 10 Dec): the topics (src/cms/site.ts, NEWS_TOPICS) */
     topics: { label: 'Nach Thema filtern', all: 'Alle', company: 'Unternehmen', projects: 'Projekte', research: 'Forschung & Lehre' },
     count: ['1 Beitrag', '{n} Beiträge'],
-    /** a post's reading time under its date (Figma "Aktuelles Bericht", 12 Dec) */
+    /** a post's reading time beside its date (layout A, 14 Dec) */
     read: { time: '{n} Min Lesezeit' },
+    /** below a post (layout A, 14 Dec): its sharing links, and the way to all posts beside "Weitere Beiträge" */
+    share: { label: 'Teilen', email: 'E-Mail', copy: 'Link kopieren', copied: 'Link kopiert' },
+    all: 'Alle Beiträge',
     empty: 'Zurzeit gibt es keine Beiträge.',
     /** the Studio's preview of a post (proposal 7.4.1, 10 Dec; pages/[lang]/preview.astro), before the post arrives */
     preview: { title: 'Vorschau', text: 'Hier erscheint der Beitrag, der im Studio geöffnet ist.' },

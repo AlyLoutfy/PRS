@@ -1,0 +1,8 @@
+{
+  "name": "prs-office-map",
+  "private": true,
+  "description": "Draws the contact page's map pictures (draw.cjs)",
+  "dependencies": {
+    "maplibre-gl": "5.24.1"
+  }
+}

@@ -1,12 +1,14 @@
 ---
 // A news post as a card (Figma "Aktuelles" and "Phone Aktuelles", 10 Dec, evening): a white card with a 0.6 px line,
 // the picture across its top (the grey box while there is none), below it the post's kind ("News", or Interview,
-// Publikation, Workshop: Studio, News post › Categories), the title and, at the foot of the card, the date. No line,
-// text or button: the whole card opens the post, as the cards of the file's reference (Swiss Re's news, each card a
-// link); its link is named after the post's title. On the news page and in the rows of posts (NewsRow.astro); `plain`:
-// without the picture (the home page, 12 Dec). The title is in the post's language. `data-key`: the post's topic, for
-// the news page's chips (filters.ts).
+// Publikation, Workshop: Studio, News post › Categories), the title, the post's short introduction in three lines at
+// most (until it has one, its first paragraph: the client, 14 Dec; Figma's cards have no text) and, at the foot of
+// the card, the date. No line or button: the whole card opens the post, as the cards of the file's reference (Swiss
+// Re's news, each card a link); its link is named after the post's title. On the news page and in the rows of posts
+// (NewsRow.astro); `plain`: without the picture and the introduction (the home page, 12 Dec). The title and the
+// introduction are in the post's language. `data-key`: the post's topic, for the news page's chips (filters.ts).
 import CardImage from './CardImage.astro';
+import { shorten } from '../cms/news-html';
 import { getContent, formatCardDate, newsHref, type Locale } from '../i18n';
 import type { NewsPost } from '../cms/site';
 
@@ -14,8 +16,10 @@ interface Props {
   post: NewsPost;
   lang: Locale;
   plain?: boolean;
+  /** the word above the title instead of the post's kind (the proposals page's categories, 14 Dec) */
+  label?: string;
 }
-const { post, lang, plain = false } = Astro.props;
+const { post, lang, plain = false, label } = Astro.props;
 const c = getContent(lang);
 const url = newsHref(lang, post.slug);
 const kind = post.categories.find((k) => k !== 'news') ?? 'news';
@@ -23,8 +27,12 @@ const kind = post.categories.find((k) => k !== 'news') ?? 'news';
 <article class="news-tile card-link" data-key={post.topic}>
   {!plain && <CardImage img={post.image} alt={post.imageAlt} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 397px, (min-width: 1100px) calc(28.94vw - 20px), (min-width: 640px) calc(50vw - 75px), calc(100vw - 40px)" />}
   <div class="news-tile__text">
-    <p class="b4">{c.news.kinds[kind]}</p>
-    <h2 class="h4" lang={post.lang}>{post.title}</h2>
+    <p class="b4">{label ?? c.news.kinds[kind]}</p>
+    <div class="news-tile__head">
+      <h2 class="h4" lang={post.lang}>{post.title}</h2>
+      {/* more than three lines' worth is cut off with "…" (global.css) */}
+      {!plain && post.summary && <p class="news-tile__intro" lang={post.lang}>{shorten(post.summary, 240)}</p>}
+    </div>
     <div class="news-tile__foot"><p class="b4"><time datetime={post.date}>{formatCardDate(lang, post.date)}</time></p></div>
   </div>
   <a class="card-link__a" href={url} aria-label={post.title} lang={post.lang}></a>

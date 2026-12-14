@@ -79,7 +79,7 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
         const W = window.__raw;
         const track = document.querySelector('.news-more__track'), cs = getComputedStyle(track);
         return {
-          align: [...document.querySelectorAll('.news-post__head > *')].map((e) => getComputedStyle(e).textAlign).join(' '),
+          align: [...document.querySelectorAll('.news-post__head .news-post__col > :not([hidden])')].map((e) => getComputedStyle(e).textAlign).join(' '),
           pad: [cs.paddingTop, cs.paddingLeft, cs.paddingBottom, cs.paddingRight].map(parseFloat),
           vp: W(track), cards: [...track.querySelectorAll('.news-tile')].map((t) => W(t)),
           gutter: parseFloat(getComputedStyle(document.querySelector('.news-more')).paddingLeft),
@@ -91,7 +91,8 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
         `post ${name}: the row's window reaches 40 px above and below the cards and ${px} px beside the column, the first card on the column's edge`,
         JSON.stringify({ pad: g.pad, card: g.cards[0].left, gutter: g.gutter }));
       check(g.cards.every((c) => near(c.h, g.cards[0].h, 0.5)), `post ${name}: the row's cards equally tall`);
-      if (phone) check(/^((start|left) ?){3}$/.test(g.align), 'post phone: the title, the date and the reading time on the left', g.align);
+      // layout A (14 Dec): the way back, the topic, date and reading time, and the title
+      if (phone) check(/^((start|left) ?){3}$/.test(g.align), 'post phone: the way back, the date and the title on the left', g.align);
       check((await wide(p)) <= 0, `post ${name}: no sideways scrolling`);
       await ctx.close();
     }

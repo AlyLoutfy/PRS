@@ -1,51 +1,111 @@
 // A news post's parts as HTML, the same on the post's page (site.ts, at build time) and in the Studio's preview of a
-// post being written (scripts/preview.ts, in the browser): the pictures and videos below the text, the files to
-// download in it, and the time the text takes to read. Nothing here loads anything; the pictures come from the caller.
+// post being written (scripts/preview.ts, in the browser). Layout A, the client's choice of 14 Dec: the text in a
+// column of 823 px with its pictures, galleries, videos, quotations and files where they are placed (until then all
+// pictures came after the text); the introduction that cards and shared links show; the time the text takes to read.
+// Nothing here loads anything; the pictures come from the caller.
 import { esc } from '../lib/html';
-
-/** what goes below a post's text: pictures, galleries and videos */
-export const MEDIA = new Set(['image', 'gallery', 'video']);
+import { renderPortableText, portableTextToPlain, type Block } from './portable-text';
 
 const YOUTUBE = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{6,})/;
 
 /** a picture of a post in the sizes it is shown at: `srcset` WebP, `avif` the same as AVIF (empty: only `srcset`) */
 export interface PostPicture { src: string; srcset: string; avif: string; width: number; height: number; tone: string; alt: string }
 
-/** a part of a post's text as Sanity holds it: a paragraph, a picture, a gallery, a video, a file … (_type) */
+/** a part of a post's text as Sanity holds it: a paragraph, a picture, a gallery, a video, a quotation … (_type) */
 export type Part = Record<string, any>;
 
-/** the column's width: 610 px, phones the full width */
-const SIZES = '(min-width: 700px) 610px, calc(100vw - 40px)';
+/** the main picture at the top of a post (coverAcross): across the page's column with its phones' crop, or not */
+export type PostCover = ({ across: true; phone: PostPicture } | { across: false }) & { img: PostPicture; caption: string };
+
+/** the text column: 823 px, iPads and phones the page's column (global.css, "news") */
+export const TEXT_SIZES = '(min-width: 1100px) 823px, (min-width: 640px) calc(100vw - 120px), calc(100vw - 40px)';
+/** the widths a picture of the text is made in: the column's, and twice that for sharp screens */
+export const TEXT_WIDTHS = [823, 1646];
 
 /**
- * A post's pictures (a gallery's one below the other) and videos as HTML, in their order (global.css, "news").
- * `picture`: the picture to show for a picture of the text (none: left out). `appear`: pictures rise into place as they
- * reach the screen (motion.ts); not in the preview, which writes them again as the post changes.
+ * The main picture at the top of a post: across the page's column (16:9, phones 3:2) when it is at least 1200 px wide
+ * and in landscape (4:3 or wider), as the editor cropped it; otherwise, never enlarged nor cut to a band, in the text
+ * column in its own proportions, as a picture of the text. `w`, `h`: the size of the editor's crop.
  */
-export function newsMedia(parts: Part[], picture: (img: Part) => PostPicture | undefined, { appear = true } = {}): string {
-  const figure = (img: Part) => {
-    const p = picture(img);
-    if (!p) return '';
-    const caption = img.caption ? `<figcaption class="b6">${esc(img.caption)}</figcaption>` : '';
-    // as components/Picture.astro: AVIF where the browser shows it, else WebP
-    const avif = p.avif ? `<source type="image/avif" srcset="${p.avif}" sizes="${SIZES}" />` : '';
-    const box = `--tone:${p.tone};aspect-ratio:${p.width} / ${p.height};max-width:min(${Math.min(p.width, 610)}px, calc(85svh * ${(p.width / p.height).toFixed(4)}))`;
-    return `<figure class="news-photo"${appear ? ' data-appear' : ''}><span class="news-photo__pic" style="${box}"><picture>${avif}<img src="${p.src}" srcset="${p.srcset}" sizes="${SIZES}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="lazy" decoding="async" /></picture></span>${caption}</figure>`;
-  };
-  return parts
-    .map((b) => {
-      if (b._type === 'image') return figure(b);
-      if (b._type === 'gallery') return ((b.images ?? []) as Part[]).map(figure).join('');
-      if (b._type === 'video') {
-        const id = String(b.url ?? '').match(YOUTUBE)?.[1];
-        if (!id) return '';
-        const title = esc(b.title || 'YouTube');
-        return `<div class="news-video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${title}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
-      }
-      return '';
-    })
-    .join('');
+export const coverAcross = (w: number, h: number): boolean => w >= 1200 && w / h >= 4 / 3 - 0.005;
+export const COVER = {
+  wide: { aspect: 16 / 9, widths: [800, 1600, 2500] },
+  phone: { aspect: 3 / 2, widths: [700, 1050] },
+  /** the page's column (global.css, --gutter): 1250 px from 1440 px, 6.6 % from the sides below, iPads 60 px, phones 20 */
+  sizes: '(min-width: 1440px) 1250px, (min-width: 1100px) 86.8vw, calc(100vw - 120px)',
+  phoneSizes: 'calc(100vw - 40px)',
+  phoneMedia: '(max-width: 639px)',
+};
+
+export interface NewsHtml {
+  /** the picture to show for a picture of the text (none: left out, as the main picture, shown above the text) */
+  picture: (img: Part) => PostPicture | undefined;
+  /** a file to download: its link (newsFileLink) */
+  file: (block: Part) => string;
+  /** pictures rise into place as they reach the screen (motion.ts); not in the preview, which writes them again */
+  appear?: boolean;
 }
+
+/**
+ * A picture in the text column: never larger than its file, nor higher than most of the screen; its caption below it
+ * (no credit lines: the client, 14 Dec). Also the main picture when it is too small or too narrow to go across the
+ * page (NewsArticle.astro).
+ */
+export function newsFigure(p: PostPicture, caption: string | undefined, { appear = true } = {}): string {
+  const avif = p.avif ? `<source type="image/avif" srcset="${p.avif}" sizes="${TEXT_SIZES}" />` : '';
+  const box = `--tone:${p.tone};aspect-ratio:${p.width} / ${p.height};max-width:min(${p.width}px, calc(85svh * ${(p.width / p.height).toFixed(4)}))`;
+  const text = caption?.trim() ? `<figcaption class="b6">${esc(caption.trim())}</figcaption>` : '';
+  return `<figure class="news-fig"${appear ? ' data-appear' : ''}><span class="news-fig__pic" style="${box}"><picture>${avif}<img src="${p.src}" srcset="${p.srcset}" sizes="${TEXT_SIZES}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="lazy" decoding="async" /></picture></span>${text}</figure>`;
+}
+
+/**
+ * The main picture at the top of a post: across the page's column (16:9, phones 3:2), the page's first big picture,
+ * so loaded at once; or, as a picture of the text, in the text column. Its caption below it.
+ */
+export function newsCover(c: PostCover, { appear = true } = {}): string {
+  if (!c.across) return `<div class="news-post__col">${newsFigure(c.img, c.caption, { appear })}</div>`;
+  const { img, phone } = c;
+  const source = (p: PostPicture, sizes: string, media = '') =>
+    `${p.avif ? `<source${media} type="image/avif" srcset="${p.avif}" sizes="${sizes}" />` : ''}${media ? `<source${media} srcset="${p.srcset}" sizes="${sizes}" />` : ''}`;
+  const m = ` media="${COVER.phoneMedia}"`;
+  const text = c.caption.trim() ? `<figcaption class="b6">${esc(c.caption.trim())}</figcaption>` : '';
+  return `<figure class="news-cover"${appear ? ' data-appear' : ''}><span class="news-cover__pic" style="--tone:${img.tone}"><picture>${source(phone, COVER.phoneSizes, m)}${source(img, COVER.sizes)}<img src="${img.src}" srcset="${img.srcset}" sizes="${COVER.sizes}" width="${img.width}" height="${img.height}" alt="${esc(img.alt)}" fetchpriority="high" decoding="async" /></picture></span>${text}</figure>`;
+}
+
+/** a part of the text that is not a paragraph, list or subheading, as HTML ('' when it has nothing to show) */
+function part(b: Part, o: NewsHtml): string {
+  const figure = (img: Part) => {
+    const p = o.picture(img);
+    return p ? newsFigure(p, img.caption, o) : '';
+  };
+  switch (b._type) {
+    case 'image':
+      return figure(b);
+    case 'gallery':
+      // one below the other, each with its caption
+      return ((b.images ?? []) as Part[]).map(figure).join('');
+    case 'video': {
+      const id = String(b.url ?? '').match(YOUTUBE)?.[1];
+      if (!id) return '';
+      const title = esc(b.title || 'YouTube');
+      return `<div class="news-video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${title}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+    }
+    case 'quote': {
+      // the quoted words in SangBleu (H2), who said them below in grey (layout A's "Quotation", 14 Dec)
+      const text = String(b.text ?? '').trim();
+      if (!text) return '';
+      const by = String(b.source ?? '').trim();
+      return `<figure class="news-quote"><blockquote class="h2">${esc(text).replace(/\n/g, '<br />')}</blockquote>${by ? `<figcaption class="b4">${esc(by)}</figcaption>` : ''}</figure>`;
+    }
+    case 'download':
+      return o.file(b);
+    default:
+      return '';
+  }
+}
+
+/** the text as HTML: paragraphs, subheadings and lists, and the pictures, videos, quotations and files where placed */
+export const newsHtml = (body: Part[], o: NewsHtml): string => renderPortableText(body as Block[], { custom: (b) => part(b, o) });
 
 /**
  * A file to download, in the text: its link, then in grey what it is ("(PDF, 1.2 MB)"). The file is on Sanity's CDN,
@@ -54,6 +114,22 @@ export function newsMedia(parts: Part[], picture: (img: Part) => PostPicture | u
  */
 export function newsFileLink(url: string, label: string, meta: string): string {
   return `<p class="news-file"><a href="${esc(`${url}?dl=`)}" download>${esc(label)}</a><span class="news-file__meta">${esc(meta)}</span></p>`;
+}
+
+/** the text of the first paragraph (not a list item, not a subheading): a post's introduction until it has its own */
+export function firstParagraph(body: Part[]): string {
+  for (const b of body) {
+    if (b._type !== 'block' || b.listItem || (b.style && b.style !== 'normal')) continue;
+    const text = portableTextToPlain([b as Block]);
+    if (text) return text;
+  }
+  return '';
+}
+
+/** a text cut after a word to at most `max` characters, with " …" (the description of a shared link: 160) */
+export function shorten(text: string, max: number): string {
+  const t = text.replace(/\s+/g, ' ').trim();
+  return t.length > max ? `${t.slice(0, max - 2).replace(/\s+\S*$/, '').replace(/[\s,;:–—-]+$/, '')} …` : t;
 }
 
 /** the minutes the text takes to read, at 230 words a minute (at least one) */

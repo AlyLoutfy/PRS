@@ -121,6 +121,8 @@ const es: Interface = {
     topics: { label: 'Filtrar por tema', all: 'Todas', company: 'Empresa', projects: 'Proyectos', research: 'Investigación y docencia' },
     count: ['1 entrada', '{n} entradas'],
     read: { time: '{n} min de lectura' },
+    share: { label: 'Compartir', email: 'Correo electrónico', copy: 'Copiar enlace', copied: 'Enlace copiado' },
+    all: 'Todas las novedades',
     empty: 'Por el momento no hay entradas.',
     preview: { title: 'Vista previa', text: 'Aquí aparece la entrada abierta en el Studio.' },
   },

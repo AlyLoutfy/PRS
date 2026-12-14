@@ -1,8 +1,10 @@
 // News: the posts of the news page (Website → News). Unlike the pages, these are many documents: editors create,
-// publish, unpublish and delete them. The form is the article template (the client, 12 Dec): a title, its web address,
-// an optional picture and the text (subheadings, paragraphs, links and more); the date is filled in with the moment
-// the post is created and the reading time is counted by the website. Each post has its own address
-// (…/news/web-address/); shared on LinkedIn, the link shows the title and the picture (or the PRS picture). A post is not translated: its one text is shown unchanged on the German,
+// publish, unpublish and delete them. The form is the article template (the client, 12 Dec; layout A, 14 Dec): a
+// title, its web address, a short introduction, an optional main picture and the text (subheadings, paragraphs, links,
+// pictures, videos, quotations and files, shown where they are placed); the date is filled in with the moment the post
+// is created and the reading time is counted by the website. Each post has its own address (…/news/web-address/);
+// shared on LinkedIn, the link shows the title, the introduction and the picture (or the PRS picture). The author is
+// kept but not shown (the client, 14 Dec). A post is not translated: its one text is shown unchanged on the German,
 // English and Spanish site; "Language of the post" tells browsers and screen readers which language it is in.
 // The texts of the news page itself (title, introduction) are in German, English and Spanish: the singleton
 // "newsPage" (in documents.ts' list, so it has a fixed id and cannot be deleted).
@@ -73,13 +75,33 @@ export const news = defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      name: 'intro',
+      title: 'Short introduction',
+      type: 'text',
+      rows: 3,
+      description:
+        'One to three sentences that sum up the post: shown below its title, on its card on the news page and as the description when its link is shared, e.g. on LinkedIn. Until it is filled in, the card and a shared link show the beginning of the first paragraph.',
+      validation: (r) => [
+        r.required().warning('Recommended: one to three sentences that sum up the post.'),
+        r.max(320).warning('Long for an introduction: one to three sentences read best.'),
+      ],
+    }),
+    defineField({
       name: 'mainImage',
       title: 'Main picture (optional)',
       type: 'image',
       description:
-        'Shown on the news page, in landscape format (397 × 281), and when the post’s link is shared, e.g. on LinkedIn (1200 × 630); choose the visible part with the crop tool. Empty: a grey area, and a shared link shows the first photo of Home page › Rotating pictures. To show a picture in the post itself, add it to the text below.',
+        'Shown at the top of the post: across the page when it is at least 1200 pixels wide and in landscape format, otherwise at its own size above the text. Also on the post’s card on the news page (397 × 281) and when its link is shared, e.g. on LinkedIn (1200 × 630); choose the visible part with the crop tool. If the same picture is also in the text, it is shown only once, at the top. Empty: a grey area on the card, and a shared link shows the first photo of Home page › Rotating pictures.',
       options: {hotspot: true},
-      fields: pictureWords(false),
+      fields: [
+        defineField({
+          name: 'caption',
+          title: 'Caption (optional)',
+          type: 'string',
+          description: 'Shown below the picture at the top of the post.',
+        }),
+        ...pictureWords(false),
+      ],
       validation: describedRule,
     }),
     defineField({
@@ -87,7 +109,7 @@ export const news = defineType({
       title: 'Text',
       type: 'array',
       description:
-        'Paragraphs, subheadings, lists, bold, italic and links. The buttons on the right of the toolbar add a picture, a picture gallery, a YouTube video or a file to download (on a narrow screen some are under “…”). Shift + Enter starts a new line inside a paragraph.',
+        'Paragraphs, subheadings, lists, bold, italic and links. The buttons on the right of the toolbar add a picture, a picture gallery, a YouTube video, a quotation or a file to download (on a narrow screen some are under “…”); each appears where it is placed in the text. Shift + Enter starts a new line inside a paragraph.',
       validation: (r) => r.required(),
       of: [
         defineArrayMember({
@@ -149,8 +171,7 @@ export const news = defineType({
               name: 'images',
               title: 'Pictures',
               type: 'array',
-              description:
-                'Shown side by side in landscape format (one below the other on phones). Drag to change the order.',
+              description: 'Shown one below the other, each with its caption. Drag to change the order.',
               of: [bodyImage],
               options: {layout: 'grid'},
               validation: (r) => r.required().min(1),
@@ -198,6 +219,31 @@ export const news = defineType({
         }),
         defineArrayMember({
           type: 'object',
+          name: 'quote',
+          title: 'Quotation',
+          fields: [
+            defineField({
+              name: 'text',
+              title: 'Quoted words',
+              type: 'text',
+              rows: 3,
+              description: 'Shown larger than the text, in the font of the titles.',
+              validation: (r) => r.required(),
+            }),
+            defineField({
+              name: 'source',
+              title: 'Who said it (optional)',
+              type: 'string',
+              description: 'Shown below the quotation, e.g. “World Bank”.',
+            }),
+          ],
+          preview: {
+            select: {title: 'text', subtitle: 'source'},
+            prepare: ({title, subtitle}) => ({title: title || 'Quotation', subtitle: subtitle ? `Quotation · ${subtitle}` : 'Quotation'}),
+          },
+        }),
+        defineArrayMember({
+          type: 'object',
           name: 'download',
           title: 'File to download',
           fields: [
@@ -238,7 +284,7 @@ export const news = defineType({
       name: 'author',
       title: 'Author (optional)',
       type: 'string',
-      description: 'Shown next to the date, e.g. “Stéphane Gartenmann”.',
+      description: 'Kept with the post, not shown on the website for now.',
     }),
     defineField({
       fieldset: 'more',

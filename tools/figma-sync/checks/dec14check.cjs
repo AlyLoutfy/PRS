@@ -15,14 +15,14 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
 const LANGS = ['de', 'en', 'es'];
 const GREEN = 'rgb(94, 138, 104)';
 // the partners and the websites their names lead to (the links set in Figma; PRS Prime Re Brokers' and Progressia's
-// wait for the client)
+// since the client confirmed them, 14 Dec, evening)
 const PARTNERS = [
   ['PRS Prime Re Services', 'https://www.prs-zug.com/services-1'],
   ['PRS Capital Solutions', 'https://www.prs-capital.com/'],
-  ['PRS Prime Re Brokers', null],
+  ['PRS Prime Re Brokers', 'https://www.prs-brokers.com/'],
   ['Abelica Global', 'https://www.abelicaglobal.com/'],
   ['CSF computer solutions facility', 'https://csf.ch/de'],
-  ['Progressia', null],
+  ['Progressia', 'https://www.abelicaglobal.com/'],
   ['Trewitax', 'https://www.trewitax.com/'],
 ];
 
@@ -100,9 +100,10 @@ const PARTNERS = [
     const want = PARTNERS.map(([name, href]) => `${name} ${href}`).join(' | ');
     check(list.map((x) => `${x.name} ${x.href}`).join(' | ') === want && list.every((x) => !x.href || (x.target === '_blank' && /noopener/.test(x.rel))),
       `partners (${l}): the names with a website lead there, in a new tab`, list.filter((x) => x.href).length + ' links');
-    const plain = list.find((x) => !x.href);
+    // every name has a website since 14 Dec, evening: the links at rest exactly like the list's text
+    const plain = await p.$eval('#partner .intro__list', (ul) => { const cs = getComputedStyle(ul); return { color: cs.color, font: `${cs.fontFamily.split(',')[0]} ${cs.fontSize}/${cs.lineHeight} ${cs.fontWeight}` }; });
     check(list.every((x) => x.color === plain.color && x.font === plain.font && x.line === 'none' && x.h === 27),
-      `partners (${l}): the links at rest exactly like the other names (colour, font, no line, 27 px lines)`, `${plain.color} ${plain.font}`);
+      `partners (${l}): the links at rest exactly like the list's text (colour, font, no line, 27 px lines)`, `${plain.color} ${plain.font}`);
   }
   // under the pointer: the site's green, a hand; the keyboard: the green ring; a click opens the site in a new tab
   const first = p.locator('#partner .intro__list a').first();
@@ -128,7 +129,8 @@ const PARTNERS = [
   const pl = q.locator('#partner .intro__list a').first();
   await pl.scrollIntoViewIfNeeded();
   const [ptab] = await Promise.all([phone.waitForEvent('page', { timeout: 5000 }).catch(() => null), pl.tap()]);
-  const after = await pl.evaluate((a) => ({ color: getComputedStyle(a).color, plain: getComputedStyle(a.closest('ul').querySelector('li:not(:has(a))')).color, h: a.getBoundingClientRect().height }));
+  // every partner has a link now (14 Dec): the list's own colour is the one at rest
+  const after = await pl.evaluate((a) => ({ color: getComputedStyle(a).color, plain: getComputedStyle(a.closest('ul')).color, h: a.getBoundingClientRect().height }));
   check(!!ptab && ptab.url() === PARTNERS[0][1] && after.color === after.plain && after.h === 27,
     'partners (phone): a tap opens the site; the name keeps its colour; the link as high as its line (27 px)', JSON.stringify({ url: ptab?.url(), ...after }));
   await phone.close();

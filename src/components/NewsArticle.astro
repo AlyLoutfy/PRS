@@ -1,38 +1,48 @@
 ---
-// A news post's article — Figma "Aktuelles Bericht" and its phone frame (12 Dec): on the left of the text, as a page
-// introduction's label, the title, a blank line, the date (as the cards have it) and the time the text takes to read
-// (the big centred title above, "Aktuelles Titel", until 12 Dec); then the pictures and videos one below the other in
-// a centred column of 610 px (phones the full width). (A label that counted down the minutes left while the text was
-// read, proposal 5.2.1, went in the client's answers of 11 Dec.) The post is not translated: its title and text carry
-// its own language (lang), the rest the site's.
+// A news post's article in layout A, the client's choice of 14 Dec ("Classic editorial", proposals 06.1): in a centred
+// column of 823 px, the way back to the news page, the topic, date and reading time, the title (H1) and, when the post
+// has one, its short introduction (H2); the main picture across the page's column (or, too small or narrow for that,
+// at its own size in the text column; news-html.ts, coverAcross); then the text with its pictures, videos, quotations
+// and files where they are placed, and the sharing links under a hairline. No author and no photo credits (the
+// client, 14 Dec). The post is not translated: its title and text carry its own language (lang), the rest the site's.
 // On the post's page (news/[slug].astro) and on the Studio's preview (preview.astro), which writes the post being
-// edited into it (scripts/preview.ts).
-import { spaceStyle } from '../lib/space';
-import { readingMinutes } from '../cms/news-html';
-import { getContent, formatCardDate, type Locale } from '../i18n';
+// edited into it (scripts/preview.ts): what a post may lack is there, hidden.
+import Icon from './Icon.astro';
+import NewsShare from './NewsShare.astro';
+import { newsCover, readingMinutes } from '../cms/news-html';
+import { getContent, formatCardDate, href, type Locale } from '../i18n';
 import type { NewsPost } from '../cms/site';
 
 interface Props {
   lang: Locale;
   /** `date`: none on the preview until a post arrives */
-  post: Pick<NewsPost, 'title' | 'lang' | 'html' | 'media' | 'text'> & { date?: string };
+  post: Pick<NewsPost, 'title' | 'lang' | 'html' | 'text'> & Partial<Pick<NewsPost, 'date' | 'topic' | 'intro' | 'cover'>>;
+  /** the post's address, to share */
+  url: string;
 }
-const { lang, post } = Astro.props;
+const { lang, post, url } = Astro.props;
 const c = getContent(lang);
-const minutes = readingMinutes(post.text);
+const topic = post.topic && c.news.topics[post.topic];
+const minutes = c.news.read.time.replace('{n}', String(readingMinutes(post.text)));
 ---
 <article class="news-post">
-  {/* 120 px below the bar, 150 above the pictures (phones 100 and 140; 12 Dec) */}
-  <div class="intro sp gutter" style={spaceStyle({ d: [120, 150], p: [100, 140] })}>
-    <div class="intro__row">
-      <div class="news-post__head">
-        <h1 class="news-post__title" lang={post.lang}>{post.title}</h1>
-        <p class="b4"><time datetime={post.date}>{post.date && formatCardDate(lang, post.date)}</time></p>
-        <p class="news-post__time">{c.news.read.time.replace('{n}', String(minutes))}</p>
+  <header class="news-post__head gutter">
+    <div class="news-post__col">
+      <a class="news-post__back" href={href(lang, 'news')}><Icon name="caret-right" class="news-post__caret" />{c.ui.news}</a>
+      <div class="news-post__meta">
+        <span class="b4" hidden={!topic}>{topic}</span>
+        <time class="b4" datetime={post.date}>{post.date && formatCardDate(lang, post.date)}</time>
+        <span class="news-post__time">{minutes}</span>
       </div>
-      <div class="intro__body news-prose" lang={post.lang} set:html={post.html} />
+      <h1 class="h1 news-post__title" lang={post.lang}>{post.title}</h1>
+      <p class="h2 news-post__lead" lang={post.lang} hidden={!post.intro}>{post.intro}</p>
+    </div>
+  </header>
+  <div class="news-post__cover gutter" set:html={post.cover ? newsCover(post.cover) : ''} hidden={!post.cover} />
+  <div class="news-post__body gutter">
+    <div class="news-post__col">
+      <div class="news-post__text news-prose" lang={post.lang} set:html={post.html} />
+      <NewsShare lang={lang} url={url} title={post.title} />
     </div>
   </div>
-  {/* hidden while there are none (the preview may add some) */}
-  <div class="news-photos sp gutter" style={spaceStyle({ d: [0, 120], p: [0, 120] })} lang={post.lang} set:html={post.media} hidden={!post.media} />
 </article>

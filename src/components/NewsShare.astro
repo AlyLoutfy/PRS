@@ -1,0 +1,26 @@
+---
+// A news post's sharing links (layout A, the client's choice of 14 Dec): under a hairline at the end of the text,
+// "Teilen" in grey, then plain underlined links that open LinkedIn's share page or the visitor's e-mail program with
+// the post's permanent address, and a button that copies the address (scripts/share.ts). Nothing is loaded from
+// LinkedIn until someone clicks. Shared, the post shows its title, its introduction and its picture (Base.astro).
+// In the Studio's preview the address is the post's once its web address is filled in (scripts/preview.ts).
+import { getContent, type Locale } from '../i18n';
+
+interface Props { lang: Locale; url: string; title: string }
+const { lang, url, title } = Astro.props;
+const t = getContent(lang).news.share;
+const linkedin = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+const mail = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`;
+---
+<div class="news-share" data-share>
+  <span class="news-share__label">{t.label}</span>
+  <ul class="news-share__list" role="list">
+    <li><a href={linkedin} target="_blank" rel="noopener" data-share-linkedin>LinkedIn</a></li>
+    <li><a href={mail} data-share-mail>{t.email}</a></li>
+    <li><button type="button" data-copy={url} data-done={t.copied}>{t.copy}</button></li>
+  </ul>
+  <span class="sr-only" role="status" data-copy-status></span>
+</div>
+<script>
+  import '../scripts/share';
+</script>

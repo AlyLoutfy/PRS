@@ -88,7 +88,7 @@ main:focus { outline: none; }
 /* long words break with a hyphen where the line is too short (3 Dec, review; especially the titles), in the
    page's language; only words of 10 letters or more, at least 4 letters on each side of the break */
 .h1, .h2, .h4, .b2, .b3, .b5, .intro__text, .card__text, .card__list, .quote__text, .office__lines, .member__lines, .form__result,
-.news-post__title {
+.news-tile__intro {
   hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4; -webkit-hyphenate-limit-before: 4; -webkit-hyphenate-limit-after: 4;
 }
 
@@ -374,9 +374,10 @@ html { scroll-padding-top: var(--bar-h); }
    (iPad layout), so the longest texts (German, Spanish) still fit on narrow screens. */
 .hero { position: relative; height: clamp(560px, 45.139vw, 760px); overflow: hidden; color: var(--white); background: #8f8c80; touch-action: pan-y; }
 /* How the slides come (the client, 12 and 14 Dec; hero.ts). On arrival the first slide's picture fades in at once on
-   the slide's colour (its picture's main colour), which shows only briefly through the fade, and its title and text
-   rise into place (below). A change: the next slide fades in over the one before with its picture (1.6 s), then its
-   title and text rise into place. A picture that arrives late fades in on its slide's colour (0.5 s). */
+   the slide's colour (its picture's main colour), which shows only briefly through the fade. A change: the next slide
+   fades in over the one before with its picture (1.6 s). A picture that arrives late fades in on its slide's colour
+   (0.5 s). Once the picture is whole it stands on its own for a second, then its title and text rise into place
+   (below). */
 .hero__slide { position: absolute; inset: 0; visibility: hidden; }
 .hero__slide.is-active { visibility: visible; z-index: 2; }
 .hero__slide.is-leaving { visibility: visible; z-index: 1; }
@@ -398,16 +399,14 @@ a.hero__text { transition: color 0.2s var(--ease); }
 a.hero__text .hero__title { color: inherit; }
 @media (hover: hover) { a.hero__text:hover { color: #dfe8e1; } }
 a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; }
-/* the texts of a slide coming in (the client, 12 Dec; a little smoother since the night): each fades in while it
-   rises 15 px into place (0.6 s), the title 1.3 s after the change (as its picture is nearly in) and its text 1.5 s
-   after it; when the slide goes, both fade out (0.5 s). The first slide's on arrival (hero.ts): they wait
-   (is-waiting) until the page, or the intro, has opened, then the title rises at once and the text 0.2 s later, as
-   the picture fades in. "motion" (Base.astro) keeps them from waiting for a script that does not run. */
+/* the texts of a slide coming in (the client, 12 Dec; slower since 14 Dec, evening): they wait (is-waiting) until
+   its picture has stood whole on its own for a second (hero.ts), then the title fades in while it rises 15 px into
+   place (0.8 s; 0.6 before) and the text follows 0.3 s later (0.2 before); when the slide goes, both fade out
+   (0.5 s). Until 14 Dec, evening, the title came 1.3 s after a change and the text 1.5 s after it, and on arrival
+   with the picture. "motion" (Base.astro) keeps them from waiting for a script that does not run. */
 .js .hero__title, .js .hero__sub { opacity: 0; translate: 0 15px; transition: opacity 0.5s ease, translate 0s linear 0.5s; }
-.js .hero__slide.is-in :is(.hero__title, .hero__sub) { opacity: 1; translate: none; transition: opacity 0.6s ease 1.3s, translate 0.6s var(--ease-out) 1.3s; }
-.js .hero__slide.is-in .hero__sub { transition-delay: 1.5s; }
-.js .hero__slide.is-first.is-in .hero__title { transition-delay: 0s; }
-.js .hero__slide.is-first.is-in .hero__sub { transition-delay: 0.2s; }
+.js .hero__slide.is-in :is(.hero__title, .hero__sub) { opacity: 1; translate: none; transition: opacity 0.8s ease, translate 0.8s var(--ease-out); }
+.js .hero__slide.is-in .hero__sub { transition-delay: 0.3s; }
 .motion .hero__slide.is-waiting :is(.hero__title, .hero__sub) { opacity: 0; translate: 0 15px; transition: none; }
 /* the file's shadow on every device: 1 px down and right, black, blurred 1 px (13 Dec, 16:03 UTC; not blurred and in
    the text colour before, iPads 1.45 px from an early scaled frame) */
@@ -421,10 +420,11 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
    on screens of one pixel per point. */
 .hero__dots { position: absolute; z-index: 3; left: 0; right: 0; bottom: 51.5px; width: fit-content; margin-inline: auto; display: flex; align-items: center; }
 .hero__dot { position: relative; display: grid; place-items: center; height: 24px; padding-inline: 5px; }
-/* the slide's time (the client, 12 Dec, night): a thin white line closes clockwise around the current circle, from
-   12 o'clock, evenly over the slide's 8 s like a clock (hero.ts draws it); 3 px clear of the dot, 6 px of the
-   neighbours' (15 px across since the dot is 7 px; 18 around the 10 px dot before). Not with reduced motion, as the
-   slides then don't change by themselves. */
+/* the slide's reading time (the client, 12 Dec, night, and 14 Dec, evening): once its texts are in place, a thin
+   white line closes clockwise around the current circle, from 12 o'clock, evenly over 7 s like a clock (hero.ts draws
+   it; over the slide's 8 s from the change before); 3 px clear of the dot, 6 px of the neighbours' (15 px across
+   since the dot is 7 px; 18 around the 10 px dot before). Not with reduced motion, as the slides then don't change
+   by themselves. */
 .hero__ring { position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; rotate: -90deg; overflow: visible; pointer-events: none; }
 .hero__ring circle { fill: none; stroke: var(--white); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .hero__dot::before {
@@ -436,14 +436,13 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .hero__dot:focus-visible { outline: 2px solid var(--white); outline-offset: 0; }
 
 /* ------------------------------------------------------------------ intro (first visit) */
-/* A white screen with only the logo (public/brand/prs-logo.svg, as the header's), whose mark builds itself from its
-   three columns (the client, 12 Dec, night: the middle column defines the two outer ones through negative space):
-   - the middle column grows into the square from its lower corner (0.1–0.8 s);
-   - the two outer columns slide in from either end along its edges (0.45–1.36 s), the square is whole;
-   - the middle column slides on out of the square (1.05–1.6 s) and leaves its shape as the space between them;
-   then the wordmark wipes in (1.25–2 s), the logo lifts away (2.2 s) and the screen opens upwards (2.35–3.3 s).
-   hero.ts starts the first slide as the screen opens. Lengths in the mark's units (its square: 661.518 wide); the
-   outer columns slide along their own inner edges, so they glide along the middle one without a gap. Once per visit
+/* A white screen with only the logo (public/brand/prs-logo.svg, as the header's), built from its own shapes (the
+   client's version B of the three proposals, chosen on 14 Dec, evening; until then the mark's three columns slid
+   into place): the square fades in, solid (0.05–0.45 s); then the column opens in it, white, the two sides drawing
+   apart from a seam along its middle (0.5–1.3 s), and leaves them as in the logo; then a soft-edged mask uncovers
+   the letters from the left, the letters standing still (1.3–1.95 s); the logo lifts away (2.2 s) and the screen
+   opens upwards (2.35–3.3 s). hero.ts starts the first slide as the screen opens. Lengths in the mark's units (its
+   square: 661.518 wide): the column's middle line runs through (331.725, 331.74) at -44.563°. Once per visit
    (sessionStorage), never with reduced motion or when arriving at an anchor (Base.astro). */
 .intro-screen {
   position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--white); pointer-events: none;
@@ -451,19 +450,28 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 }
 .intro-screen__logo { position: relative; width: min(300px, 56vw); aspect-ratio: 1842.818 / 661.519; animation: intro-lift 0.6s cubic-bezier(0.55, 0.085, 0.68, 0.53) 2.2s forwards; }
 .intro-screen__mark { position: absolute; left: 0; top: 0; height: 100%; aspect-ratio: 1; overflow: visible; fill: #006fb5; }
-.intro-screen__a { animation: intro-a 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both; }
-.intro-screen__b { animation: intro-b 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.51s both; }
-.intro-screen__c { animation: intro-c 1.5s 0.1s both; }
-.intro-screen__word { position: absolute; inset: 0; background: var(--logo) center / 100% 100% no-repeat; clip-path: inset(0 100% 0 41.5%); animation: intro-word 0.75s cubic-bezier(0.65, 0, 0.35, 1) 1.25s forwards; }
-@keyframes intro-a { from { opacity: 0; transform: translate(207.64px, -184.61px); } to { opacity: 1; transform: none; } }
-@keyframes intro-b { from { opacity: 0; transform: translate(-187.74px, 204.81px); } to { opacity: 1; transform: none; } }
-@keyframes intro-c {
-  0% { transform: translate(-347.73px, 347.73px); animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1); }
-  46.67% { transform: none; animation-timing-function: linear; } /* in place at 0.8 s */
-  63.33% { transform: none; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } /* on from 1.05 s */
-  100% { transform: translate(347.73px, -347.73px); } /* out of the square at 1.6 s */
+.intro-screen__square { animation: intro-in 0.4s cubic-bezier(0.33, 1, 0.68, 1) 0.05s both; }
+.intro-screen__column {
+  fill: var(--white); transform-box: view-box; transform-origin: 331.725px 331.74px;
+  animation: intro-part 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.5s both, intro-done 0s 1.3s forwards;
 }
-@keyframes intro-word { to { clip-path: inset(0 0 0 41.5%); } }
+.intro-screen__fill { animation: intro-done 0s 1.3s forwards; }
+/* the letters: the logo file from where the P starts (864.56 of 1842.818), at the logo's size; the mask is 2.2 times
+   their width and its edge fades over a fifth of it (covered at 100 %, uncovered at 0) */
+.intro-screen__word {
+  position: absolute; top: 0; bottom: 0; left: 46.9152%; right: 0; background: var(--logo) right center / 188.378% 100% no-repeat;
+  -webkit-mask: linear-gradient(90deg, #000 45.4545%, transparent 54.5455%) 0 0 / 220% 100% no-repeat;
+  mask: linear-gradient(90deg, #000 45.4545%, transparent 54.5455%) 0 0 / 220% 100% no-repeat;
+  animation: intro-sweep 0.65s cubic-bezier(0.65, 0, 0.35, 1) 1.3s both;
+}
+@keyframes intro-in { from { opacity: 0; } }
+@keyframes intro-part {
+  from { transform: rotate(-44.563deg) scaleY(0) rotate(44.563deg); }
+  to { transform: rotate(-44.563deg) scaleY(1) rotate(44.563deg); }
+}
+@keyframes intro-sweep { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+/* once the column has opened, only the two sides are left: the logo's own shapes */
+@keyframes intro-done { to { visibility: hidden; } }
 @keyframes intro-lift { to { transform: translateY(-18px); opacity: 0; } }
 @keyframes intro-open { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
 
@@ -906,17 +914,55 @@ main > .clients:last-child { padding-bottom: 120px; }
 .news-tile__foot { display: flex; margin-top: auto; padding-top: 10px; } /* with the gap: at least 40 px below the title */
 .news-empty { grid-column: 2; }
 
-/* a post (Figma "Aktuelles Bericht", 12 Dec): as an introduction's label, the title (18/27; the big centred title
-   above until 12 Dec), a blank line, the date (12/18 semibold, as the cards') and right below it the time the text
-   takes to read (12/18; proposal 5.2.1, 10 Dec), one text in the file, trimmed at the title's capitals and the last
-   baseline; the text 22/33 light in its column (iPads and phones 18/27), its paragraphs 30 px apart; the pictures and
-   videos below, one below the other, 40 px apart (9 Dec, 11:01 UTC; 30, phones 20 before) in a centred column of
-   610 px (phones 350), in their own proportions */
-.news-post__head { display: flex; flex-direction: column; align-items: flex-start; }
-/* the blank line after the title as the file sets it: the date's capitals 49.5 px below the title's (51 with a full
-   27 px line), so the head is 76 px high as there and the text below it on phones where it is */
-.news-post__title { font-size: 18px; line-height: 1.5; font-weight: 400; margin-top: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)); margin-bottom: calc(1lh - 1.5px); }
-.news-post__time { font-size: 12px; line-height: 1.5; margin-bottom: calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
+/* The short introduction on a card (the client, 14 Dec; NewsCard.astro): 20 px below the title (phones too), 16/24
+   light, three lines at most */
+.news-tile__head { display: flex; flex-direction: column; gap: 20px; }
+.news-tile__intro {
+  margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em));
+  font-size: 16px; line-height: 1.5; font-weight: 300;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+
+/* A post in layout A, the client's choice of 14 Dec ("Classic editorial", proposals 06.1; NewsArticle.astro). In a
+   centred column of 823 px (the width of the site's texts), 120 px below the bar (phones 100): the way back to the
+   news page (16/24, the caret pointing back), 40 px below it the topic and date (12/18 semibold, as the cards') and
+   the reading time (12/18), 30 px below them the title (H1 55/115 %; iPads and phones 35/44) and 40 px below it the
+   short introduction, when the post has one (H2 26/140 %; iPads and phones 20 px). 80 px below (phones 60) the main
+   picture across the page's column (16:9, phones 3:2) or at its own size in the text column; 80 px below (phones 60)
+   the text, 22/33 light (iPads and phones 18/27), its paragraphs 40 px apart, its pictures, videos and quotations
+   60 px from them, each picture in its own proportions and never larger than its file nor higher than most of the
+   screen, its caption 10 px below (B6, grey); 80 px below the text (phones 60) the sharing links under a hairline. */
+.news-post__head { padding-top: 120px; }
+.news-post__col { width: min(823px, 100%); margin-inline: auto; display: flex; flex-direction: column; align-items: flex-start; }
+.news-post__head .news-post__col { gap: 40px; }
+.news-post__back { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); }
+.news-post__caret { scale: -1 1; }
+.news-post__meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 20px; row-gap: 4px; margin-bottom: -10px; font-size: 12px; line-height: 1.5; }
+.news-post__cover, .news-post__body { padding-top: 80px; }
+.news-cover { display: flex; flex-direction: column; gap: 10px; }
+.news-cover__pic { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--tone, var(--tile)); }
+.news-cover__pic img, .news-fig__pic img { width: 100%; height: 100%; object-fit: cover; }
+.news-post__body .news-post__col { gap: 80px; }
+.news-post__text { display: flex; flex-direction: column; align-self: stretch; gap: 40px; }
+.news-post__text > :is(.news-fig, .news-quote, .news-video) { margin-block: 20px; }
+.news-fig { display: flex; flex-direction: column; gap: 10px; }
+.news-fig__pic { display: block; width: 100%; overflow: hidden; background: var(--tone, var(--tile)); }
+:is(.news-fig, .news-cover) figcaption { color: var(--ink-soft); }
+/* a quotation: under a hairline, the words in SangBleu (H2), who said them 20 px below in grey */
+.news-quote { display: flex; flex-direction: column; gap: 20px; padding-top: 30px; border-top: var(--hair); }
+.news-quote figcaption { color: var(--ink-soft); }
+.news-share { display: flex; flex-wrap: wrap; align-items: baseline; align-self: stretch; column-gap: 30px; row-gap: 10px; padding-top: 30px; border-top: var(--hair); font-size: 16px; line-height: 1.5; }
+.news-share__label { color: var(--ink-soft); }
+.news-share__list { display: flex; flex-wrap: wrap; column-gap: 30px; row-gap: 10px; }
+.news-share :is(a, button) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color 0.2s var(--ease); }
+@media (hover: hover) {
+  :is(.news-post__back, .news-more__all, .news-share a, .news-share button):hover { color: var(--green); }
+}
+/* the other posts below (news/[slug].astro): 120 px below the sharing links (phones 90), a hairline, 30 px below it
+   "Weitere Beiträge" and on the right the way to all posts; the row of cards 40 px below (phones 30) */
+.news-more__head { padding-top: 120px; }
+.news-more__bar { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-top: 30px; border-top: var(--hair); }
+.news-more__all { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); }
 .news-prose { overflow-wrap: break-word; }
 .news-prose p, .news-prose li { font-size: 22px; line-height: 1.5; font-weight: 300; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4; }
 .news-prose > p { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
@@ -931,12 +977,7 @@ main > .clients:last-child { padding-bottom: 120px; }
 .news-prose > :is(h2, h3):not(:first-child) { margin-top: calc(30px + (1cap - 1lh) / 2 + var(--trim-up, 0em)); }
 .news-prose h3 { font-family: var(--sans); font-size: 22px; line-height: 1.5; font-weight: 600; } /* "smaller subheading" */
 .news-file__meta { color: var(--ink-soft); }
-.news-photos { display: flex; flex-direction: column; align-items: center; gap: 40px; }
-.news-photo { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(100%, 610px); }
-.news-photo__pic { display: block; width: 100%; background: var(--tone, var(--tile)); overflow: hidden; }
-.news-photo__pic img { width: 100%; height: 100%; object-fit: cover; }
-.news-photo figcaption { align-self: stretch; color: var(--ink-soft); }
-.news-video { position: relative; width: min(100%, 610px); aspect-ratio: 16 / 9; background: var(--tile); }
+.news-video { position: relative; aspect-ratio: 16 / 9; background: var(--tile); }
 .news-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
 /* a row of post cards (NewsRow.astro: the other posts under a post, "Aktuelles Blog"; the home page's newest posts
@@ -960,6 +1001,8 @@ main > .clients:last-child { padding-bottom: 120px; }
   .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .news-more__track { grid-auto-columns: calc((100% - 30px) / 2); }
   .news-prose p, .news-prose li, .news-prose h3 { font-size: 18px; }
+  .news-post__title { font-size: 35px; line-height: 44px; }
+  .news-post__lead, .news-quote blockquote { font-size: 20px; }
 }
 @media (max-width: 639px) {
   /* the topic chips, or the cards, 160 px below the introduction's text (100 below the event card when it is on) */
@@ -972,6 +1015,12 @@ main > .clients:last-child { padding-bottom: 120px; }
   .news-tile__text { min-height: 0; padding-inline: 20px; gap: 22px; }
   .news-tile__foot { padding-top: 24.5px; }
   .news-more__track { --pad-x: 20px; grid-auto-columns: 100%; }
+  .news-post__head { padding-top: 100px; }
+  .news-post__head .news-post__col { gap: 30px; }
+  .news-post__cover, .news-post__body { padding-top: 60px; }
+  .news-post__body .news-post__col { gap: 60px; }
+  .news-cover__pic { aspect-ratio: 3 / 2; }
+  .news-more__head { padding-top: 90px; }
 }
 
 /* ------------------------------------------------------------------ event tab (proposals A1.2 and M13, 10 Dec) */
@@ -1199,9 +1248,10 @@ textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; paddi
    size) and, 30 px to their right, the map, both 290 px wide; iPads: the map 60 px below the address, phones 90 px,
    as wide as the column.
    The map (OfficeMap.astro): the file's picture box (290 × 205; phones 350 × 248, the same shape) holds a picture
-   of the streets around the Zug office, centred on it, without a pin since 12 Dec (the client; the file's picture is a
-   placeholder); no line around it. The credit for the map's data 20 px below it: 12/18 regular in black, as in the
-   file, the link not underlined. Pointed at, the map zooms in 4 % around its centre (0.6 s); a click opens Google Maps. */
+   of the streets around the Zug office with its marker in the centre (the client's version C, 14 Dec, evening; the
+   file's picture is a placeholder); no line around it. The credits for the map's data and tiles 20 px below it, one
+   after another, wrapping where the column ends: 12/18 regular in black, as in the file, the links not underlined.
+   Pointed at, the map zooms in 4 % around its centre (0.6 s); a click opens Google Maps. */
 .contact-head { display: grid; grid-template-columns: repeat(2, minmax(0, 290px)); gap: 30px; align-items: start; }
 .contact-head__lines { font-size: 18px; line-height: 1.5; font-weight: 300; }
 .office-map { display: flex; flex-direction: column; gap: 20px; }
@@ -1210,7 +1260,7 @@ textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; paddi
 .office-map__link:focus-visible { outline-offset: 3px; }
 .office-map__link:focus-visible img { scale: 1.04; }
 @media (hover: hover) and (pointer: fine) { .office-map__link:hover img { scale: 1.04; } }
-.office-map__credit { font-size: 12px; line-height: 1.5; font-weight: 400; color: #000; }
+.office-map__credit { display: flex; flex-wrap: wrap; column-gap: 0.6em; font-size: 12px; line-height: 1.5; font-weight: 400; color: #000; }
 .office-map__credit a { transition: color 0.2s var(--ease); }
 @media (hover: hover) { .office-map__credit a:hover { color: var(--green); } }
 @media (max-width: 1099px) {

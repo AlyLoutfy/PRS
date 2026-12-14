@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- The page draw.cjs photographs: the map (style.cjs) at one of its sizes, centred on the office, with its marker.
+     ?w, ?h: the size in CSS px; ?m: the map's width in metres on the ground (the same ground at every size); ?lake:
+     "lon,lat,name"; ?streets: [{street, x, y, len}], each street's name set along it, centred on its point nearest to
+     (x, y), given in a 290 × 205 frame, over `len` px. -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="maplibre-gl.css">
+<style>
+  html, body { margin: 0; background: #fff; }
+  #wrap { position: relative; overflow: hidden; }
+  #map { position: absolute; inset: 0; }
+  /* the office: the logo's square standing on its corner, in the logo's blue, with a white edge */
+  .marker { position: absolute; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; background: #006fb5; rotate: 45deg; box-shadow: 0 0 0 2.5px #fff, 0 1px 5px 2.5px rgba(0, 0, 0, 0.16); }
+</style>
+<div id="wrap"><div id="map"></div></div>
+<script src="maplibre-gl.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const W = +q.get('w'), H = +q.get('h');
+  // Raingässli 1, 6300 Zug: the address point in OpenStreetMap
+  const LON = 8.5153752, LAT = 47.1674831;
+  const wrap = document.getElementById('wrap');
+  wrap.style.width = W + 'px'; wrap.style.height = H + 'px';
+  const zoom = Math.log2((78271.517 * Math.cos((LAT * Math.PI) / 180) * W) / +(q.get('m') || 714));
+
+  /** a street's lines in px, the pieces the tiles cut it into joined again where one ends as the next begins */
+  function streetLines(map, name) {
+    let lines = [];
+    for (const f of map.querySourceFeatures('openmaptiles', { sourceLayer: 'transportation_name' })) {
+      if ((f.properties['name:de'] || f.properties.name) !== name) continue;
+      const g = f.geometry;
+      for (const c of g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : []) lines.push(c.map((p) => map.project(p)));
+    }
+    const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < 0.75;
+    for (let joined = true; joined; ) {
+      joined = false;
+      outer: for (let i = 0; i < lines.length; i++) for (let j = 0; j < lines.length; j++) {
+        if (i === j) continue;
+        const a = lines[i], b = lines[j];
+        let c = null;
+        if (near(a[a.length - 1], b[0])) c = [...a, ...b.slice(1)];
+        else if (near(a[a.length - 1], b[b.length - 1])) c = [...a, ...b.slice(0, -1).reverse()];
+        else if (near(a[0], b[0])) c = [...a.slice().reverse(), ...b.slice(1)];
+        if (c) { lines = lines.filter((_, k) => k !== i && k !== j).concat([c]); joined = true; break outer; }
+      }
+    }
+    return lines;
+  }
+
+  /** the stretch of a street, `len` px long, centred on its point nearest to (x, y), as [lon, lat] pairs */
+  function streetPath(map, name, x, y, len) {
+    const tx = (x * W) / 290, ty = (y * H) / 205;
+    let best = null;
+    for (const pts of streetLines(map, name)) for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((tx - a.x) * dx + (ty - a.y) * dy) / len2));
+      const px = a.x + t * dx, py = a.y + t * dy, d = Math.hypot(px - tx, py - ty);
+      if (!best || d < best.d) best = { d, pts, i, px, py };
+    }
+    if (!best) return null;
+    const run = (dir) => {
+      const out = [];
+      let x0 = best.px, y0 = best.py, left = len / 2, k = dir > 0 ? best.i : best.i - 1;
+      while (k >= 0 && k < best.pts.length && left > 0) {
+        const p = best.pts[k], d = Math.hypot(p.x - x0, p.y - y0);
+        if (d >= left) { const r = left / d; out.push([x0 + (p.x - x0) * r, y0 + (p.y - y0) * r]); break; }
+        out.push([p.x, p.y]); left -= d; x0 = p.x; y0 = p.y; k += dir;
+      }
+      return out;
+    };
+    return [...run(-1).reverse(), [best.px, best.py], ...run(1)].map((p) => map.unproject(p).toArray());
+  }
+
+  fetch('style.json').then((r) => r.json()).then((style) => {
+    const lake = q.get('lake');
+    if (lake) {
+      const [lon, lat, name] = lake.split(',');
+      style.sources.lake.data = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name }, geometry: { type: 'Point', coordinates: [+lon, +lat] } }] };
+    }
+    const map = new maplibregl.Map({
+      container: 'map', style, center: [LON, LAT], zoom, interactive: false, attributionControl: false, fadeDuration: 0,
+      canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true },
+    });
+    window.map = map;
+    // the map's own names keep clear of the frame's edges (none cut off) and of the office's marker: invisible icons
+    // along the edges and on the office, placed first (the top layer), which the names may not overlap
+    map.on('load', () => {
+      const blank = (s) => ({ width: s, height: s, data: new Uint8Array(s * s * 4) });
+      map.addImage('edge', blank(12));
+      map.addImage('office', blank(30));
+      const pts = [];
+      for (let x = 0; x <= W; x += 6) pts.push([x, 0], [x, H]);
+      for (let y = 0; y <= H; y += 6) pts.push([0, y], [W, y]);
+      const feats = pts.map(([x, y]) => ({ type: 'Feature', properties: { i: 'edge' }, geometry: { type: 'Point', coordinates: map.unproject([x, y]).toArray() } }));
+      feats.push({ type: 'Feature', properties: { i: 'office' }, geometry: { type: 'Point', coordinates: [LON, LAT] } });
+      map.addSource('keep-clear', { type: 'geojson', data: { type: 'FeatureCollection', features: feats } });
+      map.addLayer({ id: 'keep-clear', type: 'symbol', source: 'keep-clear', layout: { 'icon-image': ['get', 'i'], 'icon-overlap': 'always', 'icon-ignore-placement': false, 'icon-padding': 0 } });
+    });
+    const finish = () => {
+      const marker = document.createElement('span');
+      marker.className = 'marker';
+      marker.style.left = W / 2 + 'px'; marker.style.top = H / 2 + 'px';
+      wrap.appendChild(marker);
+      window.done = true;
+    };
+    // once the tiles are there, the two streets' names along them, then the marker
+    map.once('idle', () => {
+      const features = [];
+      for (const l of JSON.parse(q.get('streets') || '[]')) {
+        const c = streetPath(map, l.street, l.x, l.y, l.len);
+        if (c) features.push({ type: 'Feature', properties: { name: l.street }, geometry: { type: 'LineString', coordinates: c } });
+        else window.missing = (window.missing || []).concat(l.street);
+      }
+      map.getSource('streets').setData({ type: 'FeatureCollection', features });
+      map.once('idle', finish);
+    });
+    map.on('error', (e) => { window.err = String((e.error && e.error.message) || e); });
+  });
+</script>

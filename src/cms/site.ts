@@ -8,8 +8,9 @@
 // Only published content is read, without a token (the dataset is public). A failed request stops the build, so
 // a deployment never goes out with missing content; the previous one stays online.
 import { getImage } from 'astro:assets';
-import { renderPortableText, portableTextToPlain, portableTextToRows, type Block } from './portable-text';
-import { MEDIA, newsMedia, newsFileLink } from './news-html';
+import { portableTextToPlain, portableTextToRows, type Block } from './portable-text';
+import { COVER, TEXT_WIDTHS, coverAcross, firstParagraph, newsFileLink, newsHtml, type PostCover } from './news-html';
+import { cropSize, region } from './crop';
 import { PROJECT_ID, DATASET } from './project';
 import { safeHref } from '../lib/html';
 import { formatDateRange, isLocale, intlLocale, type Locale } from '../i18n/config';
@@ -139,10 +140,10 @@ export interface Site {
 }
 
 /* ---------------------------------------------------------------------------------------------- fetching */
-export type Doc = Record<string, any>;
-export interface Asset { _id: string; url: string; metadata: { dimensions: { width: number; height: number }; palette?: { dominant?: { background?: string } } } }
+type Doc = Record<string, any>;
+interface Asset { _id: string; url: string; metadata: { dimensions: { width: number; height: number }; palette?: { dominant?: { background?: string } } } }
 
-export async function query<T>(groq: string, params: Record<string, unknown> = {}): Promise<T> {
+async function query<T>(groq: string, params: Record<string, unknown> = {}): Promise<T> {
   const url = new URL(API);
   url.searchParams.set('query', groq);
   url.searchParams.set('perspective', 'published');
@@ -168,7 +169,7 @@ function assetRefs(v: unknown, out = new Set<string>()): Set<string> {
 }
 
 /** the image assets the documents use, by id */
-export async function loadAssets(docs: Doc[]): Promise<Map<string, Asset>> {
+async function loadAssets(docs: Doc[]): Promise<Map<string, Asset>> {
   const refs = [...assetRefs(docs)];
   const list = await query<Asset[]>('*[_id in $refs]{_id, url, metadata{dimensions{width, height}, palette{dominant{background}}}}', { refs });
   return new Map(list.map((a) => [a._id, a]));
@@ -191,7 +192,7 @@ function localize(v: any, lang: Locale): any {
 const each = <T = string>(v: any): Localized<T> => ({ de: localize(v, 'de'), en: localize(v, 'en'), es: localize(v, 'es') });
 
 /* --------------------------------------------------------------------------------------------- pictures */
-export interface Spec { aspect?: number; widths: number[]; /** WebP's (AVIF: avifQuality) */ quality: number; fit?: 'height'; /** colour under transparent parts (hex without #) */ bg?: string }
+interface Spec { aspect?: number; widths: number[]; /** WebP's (AVIF: avifQuality) */ quality: number; fit?: 'height'; /** colour under transparent parts (hex without #) */ bg?: string }
 const HERO = {
   desktop: { aspect: 1440 / 650, widths: [960, 1520], quality: 78 },
   ipad: { aspect: 834 / 650, widths: [834, 1520], quality: 78 },
@@ -225,26 +226,6 @@ function altOf(img: Doc | undefined, lang?: Locale): string {
  */
 const avifQuality = (webp: number) => webp - 22;
 
-/**
- * The area of the source picture to show at the given aspect ratio: the editor's crop, narrowed to the aspect ratio
- * around the focus point (the same rule as Sanity's own image URL builder).
- */
-function region(img: Doc, W: number, H: number, aspect: number) {
-  const c = { top: 0, bottom: 0, left: 0, right: 0, ...img.crop };
-  const crop = { left: c.left * W, top: c.top * H, width: (1 - c.left - c.right) * W, height: (1 - c.top - c.bottom) * H };
-  const hx = (img.hotspot?.x ?? 0.5) * W;
-  const hy = (img.hotspot?.y ?? 0.5) * H;
-  let { left, top, width, height } = crop;
-  if (width / height > aspect) {
-    width = height * aspect;
-    left = Math.min(Math.max(hx - width / 2, crop.left), crop.left + crop.width - width);
-  } else {
-    height = width / aspect;
-    top = Math.min(Math.max(hy - height / 2, crop.top), crop.top + crop.height - height);
-  }
-  return [left, top, width, height].map(Math.round);
-}
-
 /** the picture of a shared link: 1200 × 630, the size the client asked for (14 Dec; LinkedIn's 1200 × 627 before) */
 const SHARE = { w: 1200, h: 630 };
 
@@ -260,8 +241,8 @@ async function sharePicture(img: Doc | undefined, assets: Map<string, Asset>): P
   return (await getImage({ src, width: SHARE.w, height: SHARE.h, format: 'jpg', quality: 85 })).src;
 }
 
-/** a picture in the sizes `spec` asks for (also the proposals' news article: lib/proposal-news.ts) */
-export async function render(img: Doc | undefined, assets: Map<string, Asset>, spec: Spec): Promise<Img | undefined> {
+/** a picture in the sizes `spec` asks for */
+async function render(img: Doc | undefined, assets: Map<string, Asset>, spec: Spec): Promise<Img | undefined> {
   const asset = img?.asset?._ref && assets.get(img.asset._ref);
   if (!asset) return undefined;
   const { width: W, height: H } = asset.metadata.dimensions;
@@ -537,6 +518,7 @@ export interface NewsPost {
   title: string;
   /** ISO date and time */
   date: string;
+  /** not shown on the website (the client, 14 Dec: "leave the author name off the articles for now") */
   author?: string;
   lang: Locale;
   categories: NewsCategory[];
@@ -547,12 +529,16 @@ export interface NewsPost {
   imageAlt: string;
   /** the main picture as a shared link shows it (1200 × 630 JPEG); none: the site's (the first hero slide's photo) */
   share?: string;
-  /** the text as HTML: paragraphs, lists, subheadings and files (the text column of the post page) */
+  /** the main picture at the top of the post (news-html.ts, coverAcross); none without one */
+  cover?: PostCover;
+  /** the short introduction below the title (Studio: News post › Short introduction); none: no introduction there */
+  intro?: string;
+  /** the introduction, or until the post has one its first paragraph (the client, 14 Dec): the news page's cards and
+   *  the description of a shared link */
+  summary: string;
+  /** the text as HTML: paragraphs, subheadings, lists, and the pictures, videos, quotations and files where placed */
   html: string;
-  /** the pictures (a gallery's one below the other) and videos as HTML, in their order: below the text (Figma
-   *  "Aktuelles Bericht Fotos", 8 Dec) */
-  media: string;
-  /** the plain text (search, the page's description) */
+  /** the plain text (search, reading time) */
   text: string;
 }
 export interface NewsPage { title: string; intro: { label: string; text: string } }
@@ -562,28 +548,48 @@ export interface News {
   posts: NewsPost[];
 }
 
+/** the size of a picture as the editor cropped it */
+const cropped = (img: Doc, asset: Asset) => cropSize(img, asset.metadata.dimensions.width, asset.metadata.dimensions.height);
+
 /**
- * a picture of a post: as wide as the photo column below the text (610 px, phones 350), in its own proportions (or
- * the editor's crop); portrait pictures no higher than most of the screen (the figure's max-width, newsMedia)
+ * a picture of a post's text: as wide as the text column (823 px; twice that for sharp screens), in its own
+ * proportions (or the editor's crop), never wider than the source (small pictures stay small); portrait pictures no
+ * higher than most of the screen (the figure's max-width, news-html.ts)
  */
 function naturalSpec(img: Doc, asset: Asset): Spec {
-  const { width: W, height: H } = asset.metadata.dimensions;
-  const c = { top: 0, bottom: 0, left: 0, right: 0, ...img.crop };
-  const w = (1 - c.left - c.right) * W;
-  const h = (1 - c.top - c.bottom) * H;
-  // never larger than the source (small pictures stay small)
-  const widths = [...new Set([610, 1220].map((x) => Math.min(x, Math.round(w))))];
-  return { aspect: w / h, widths, quality: 82 };
+  const { w, h } = cropped(img, asset);
+  return { aspect: w / h, widths: [...new Set(TEXT_WIDTHS.map((x) => Math.min(x, Math.round(w))))], quality: 82 };
+}
+
+/** a crop of `aspect` as wide as `want`, none wider than the editor's crop allows at that aspect */
+function fitted(img: Doc, asset: Asset, { aspect, widths }: { aspect: number; widths: number[] }): Spec {
+  const { w, h } = cropped(img, asset);
+  const most = Math.floor(Math.min(w, h * aspect));
+  return { aspect, widths: [...new Set(widths.map((x) => Math.min(x, most)))], quality: 80 };
+}
+
+/** the main picture at the top of a post (layout A, the client's choice of 14 Dec; news-html.ts, coverAcross) */
+async function coverOf(img: Doc | undefined, assets: Map<string, Asset>): Promise<PostCover | undefined> {
+  const asset = img?.asset?._ref && assets.get(img.asset._ref);
+  if (!asset) return undefined;
+  const alt = altOf(img);
+  const caption = typeof img!.caption === 'string' ? img!.caption.trim() : '';
+  const { w, h } = cropped(img!, asset);
+  if (coverAcross(w, h)) {
+    const wide = (await render(img, assets, fitted(img!, asset, COVER.wide)))!;
+    const phone = (await render(img, assets, fitted(img!, asset, COVER.phone)))!;
+    return { across: true, img: { ...wide, alt }, phone: { ...phone, alt }, caption };
+  }
+  return { across: false, img: { ...(await render(img, assets, naturalSpec(img!, asset)))!, alt }, caption };
 }
 
 /** the files to download, in the text (global.css, "news") */
 function newsFiles(lang: Locale, files: Map<string, FileAsset>) {
-  return (b: Block): string | undefined => {
-    if (b._type !== 'download') return undefined;
-    const f = files.get((b as Doc).file?.asset?._ref);
+  return (b: Doc): string => {
+    const f = files.get(b.file?.asset?._ref);
     if (!f) return '';
     const size = f.size ? ` (${f.extension?.toUpperCase() ?? ''}${f.extension ? ', ' : ''}${(f.size / 1e6).toLocaleString(intlLocale[lang], { maximumFractionDigits: 1 })} MB)` : '';
-    return newsFileLink(f.url, (b as Doc).title || f.originalFilename || 'Download', size);
+    return newsFileLink(f.url, b.title || f.originalFilename || 'Download', size);
   };
 }
 
@@ -607,17 +613,20 @@ async function buildNews(): Promise<News> {
   const posts: NewsPost[] = [];
   for (const d of docs) {
     const body = (d.body ?? []) as Doc[];
+    // the main picture stands above the text: the text leaves it out where the old posts repeat it (7 of the 16)
+    const main: string | undefined = d.mainImage?.asset?._ref;
     const rendered = new Map<Doc, Img>();
     for (const b of body) {
       const images = b._type === 'image' ? [b] : b._type === 'gallery' ? ((b.images ?? []) as Doc[]) : [];
       for (const i of images) {
-        const asset = assets.get(i.asset?._ref);
+        const asset = i.asset?._ref !== main && assets.get(i.asset?._ref);
         const r = asset && (await render(i, assets, naturalSpec(i, asset)));
         if (r) rendered.set(i, r);
       }
     }
     const text = portableTextToPlain(body as Block[]);
     const lang: Locale = isLocale(d.lang) ? d.lang : 'en';
+    const intro = typeof d.intro === 'string' && d.intro.trim() ? d.intro.trim() : undefined;
     posts.push({
       slug: d.slug.current,
       title: d.title ?? '',
@@ -629,10 +638,15 @@ async function buildNews(): Promise<News> {
       image: await render(d.mainImage, assets, CARD),
       imageAlt: altOf(d.mainImage),
       share: await sharePicture(d.mainImage, assets),
-      html: renderPortableText(body.filter((b) => !MEDIA.has(b._type)) as Block[], { custom: newsFiles(lang, files) }),
-      media: newsMedia(body.filter((b) => MEDIA.has(b._type)), (img) => {
-        const r = rendered.get(img);
-        return r && { ...r, alt: altOf(img) };
+      cover: await coverOf(d.mainImage, assets),
+      intro,
+      summary: intro ?? firstParagraph(body),
+      html: newsHtml(body, {
+        picture: (img) => {
+          const r = rendered.get(img as Doc);
+          return r && { ...r, alt: altOf(img as Doc) };
+        },
+        file: newsFiles(lang, files),
       }),
       text,
     });

@@ -3,6 +3,58 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**The client's answers of 14 Dec, evening**
+- Opening logo: version B of the proposals, at the same length. The square fades in (0.05–0.45 s); the column opens
+  in it, its two sides drawing apart from a seam along its middle (0.5–1.3 s); then a soft-edged mask uncovers the
+  letters from the left while they stand still (1.3–1.95 s). The logo lifts away at 2.2 s and the screen opens as
+  before. The mark is drawn from the logo's own shapes (`Base.astro`; `global.css` "intro").
+- Hero: once a slide's picture is whole (on a first visit, once the intro's screen has gone), it stands on its own for
+  a second; then its title rises, a touch slower than before (0.8 s; 0.6 before), and its text 0.3 s after it. The
+  7 s reading time, which the line around the slide's dot shows, starts once both are in place (8 s from the change
+  before), on every slide. A picture still loading after 4 s lets its texts come all the same. The dots are
+  unchanged.
+- Contact map: version C, OpenStreetMap's own look, simplified and toned down, with the logo's square standing on its
+  corner as the marker in the centre. One picture for each size it is shown at (290, 350 and 500 px;
+  `src/assets/map/`, WebP, 45–56 KB), drawn once with `tools/map/draw.cjs` (MapLibre; `npm install` in `tools/map`
+  first), so nothing is loaded from a map service. Pointed at, it zooms in a little around the office; a click or tap
+  opens the office in Google Maps in a new tab, with no banner or label over the map. The credits OpenFreeMap,
+  OpenMapTiles and OpenStreetMap stand 20 px below it. The old map (`public/map/zug.svg`, `tools/map/office-map.mjs`)
+  is gone.
+- Partners: every name links to the website supplied in Figma, PRS Prime Re Brokers and Progressia included
+  (Studio: *About us › Partners*).
+- News post in layout A ("Classic editorial"; `NewsArticle.astro`, `news/[slug].astro`, `cms/news-html.ts`). In a
+  centred column of 823 px, 120 px below the bar (phones 100): the way back, "‹ Aktuelles", to the news page; 40 px
+  (30) below it the topic, the date and the reading time; 30 px (20) below them the title (H1; iPads and phones
+  35/44); below it the short introduction (H2; iPads and phones 20 px), only when one is written. 80 px (60) below,
+  the main picture: across the page's column at 16:9 (phones 3:2) when it is 1200 px wide or more and in landscape,
+  otherwise at its own size in the text column, never larger than its file; its caption below it, if it has one.
+  80 px (60) below, the text, its paragraphs 40 px apart, with its pictures, galleries, videos and quotations where
+  they are placed in it (until now all of a post's pictures came after the text), 60 px from the paragraphs; a
+  picture is no taller than 85 % of the screen. A quotation stands under a hairline in the titles' font, with its
+  source. A main picture that is also in the text is shown once (7 posts). 80 px (60) below the text, under a
+  hairline: "Teilen" with LinkedIn (a new tab), E-Mail and "Link kopieren", which says "Link kopiert" for 2 s, to
+  screen readers too; plain links, nothing loaded from LinkedIn (`NewsShare.astro`, `scripts/share.ts`). 120 px (90)
+  below, under a hairline, "Weitere Beiträge" and "Alle Beiträge →", then all the other posts, newest first, in the
+  row with arrows. No author and no photo credits (the client).
+- News cards on the news page and in the rows of posts: the post's short introduction, 20 px below the title, 16/24
+  light, three lines at most; until a post has one, the beginning of its first paragraph (the client). The date stays
+  40 px or more below it (phones 46.5). The home page's cards are unchanged. A shared post's description is the same
+  text, shortened to 160 characters.
+- Studio, *News post*: *Short introduction* (new; recommended, one to three sentences, up to 320 characters), a
+  caption for the main picture (optional), the *Quotation* block in the text (the words and who said them); *Author*
+  is kept but not shown. The Studio's *Preview* tab shows layout A while typing (`scripts/preview.ts`; the crop
+  rules shared with the build in `cms/crop.ts`).
+- Checks: `newscheck` (layout A, sharing, the other posts, the cards' introduction), `dec2check` (the hero's
+  pacing), `dec9dcheck`, `dec11check`, `dec14check` (every partner linked) and `contactcheck` (map C).
+- Proposals: the logo, map and news article proposals are gone with their pages, parts, pictures and styles
+  (`cms/site.ts` keeps its loader's functions to itself again). The proposals page (`/proposals/`, preview only)
+  now answers the evening's two open questions. *Shared links*: the home page, About us and a news post as Google,
+  LinkedIn and WhatsApp show them, with the tab's title and the description given to Google, and three candidates
+  for the picture to choose from (`components/proposals/LinkPreview.astro`; the pictures, 1200 × 630, in
+  `src/assets/proposals/share/`). *Categories and topics*: the two lists with their number of posts, and one post
+  (the Skopje workshop) in the news page's filter today, with the three topics, and with the old website's four
+  categories.
+
 **The client's requests of 14 Dec**
 - Shared links (01): every page's picture is now the first hero slide's desktop photo, cut to 1200 × 630 within its
   crop around its focus point (not stretched), as JPEG; a news post with a main picture keeps that one. The old

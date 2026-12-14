@@ -57,7 +57,8 @@ const TRIM = () => {
       check(about.every((l) => l === 'Unser Team | Aktuelles | Unsere Partner'), `"Über uns": Unser Team, Aktuelles, Unsere Partner, in the drop-down and the phone menu`, about.join(' / '));
     }
 
-    // hero circles and text
+    // hero circles and text, once the text is in place (it rises a second after the picture is whole, hero.ts)
+    await p.waitForFunction(() => { const t = getComputedStyle(document.querySelector('.hero__slide .hero__sub')); return t.opacity === '1' && t.translate === 'none'; }, null, { timeout: 10000 });
     const hero = await p.evaluate(() => {
       const box = document.querySelector('.hero').getBoundingClientRect();
       const dots = [...document.querySelectorAll('.hero__dot')].map((d) => {
@@ -199,13 +200,15 @@ const TRIM = () => {
     const aq = await p.evaluate(() => !!document.querySelector('.quotes')?.checkVisibility());
     check(aq, `${name}: the Academy page's quotes shown`);
 
-    // news: the card's kind → title (phones: 22 px below the kind's full line, the date's line 46.5 px below the title); a post's arrows
+    // news: the card's kind → title (phones: 22 px below the kind's full line, the date's line 46.5 px below the text
+    // above it: the title, since 14 Dec the introduction below it); a post's arrows
     await p.goto(`${base}/de/news/`, { waitUntil: 'networkidle' });
     const card = await p.evaluate(() => {
       const t = document.querySelector('.news-tile'), [kind, title] = t.querySelector('.news-tile__text').children, date = t.querySelector('.news-tile__foot .b4');
-      return [window.__t(title).top - window.__t(kind).bottom, window.__t(date).top - window.__t(title).bottom];
+      const above = t.querySelector('.news-tile__intro') ?? title;
+      return [window.__t(title).top - window.__t(kind).bottom, window.__t(date).top - window.__t(above).bottom];
     });
-    check(near(card[0], phone ? 22 : 30, 1) && (!phone || near(card[1], 46.5, 1)), `${name}: news cards: the title ${phone ? 22 : 30} px below the kind${phone ? ', the date 46.5 px below the title' : ''}`, card.map((v) => v.toFixed(1)).join(' / '));
+    check(near(card[0], phone ? 22 : 30, 1) && (!phone || near(card[1], 46.5, 1)), `${name}: news cards: the title ${phone ? 22 : 30} px below the kind${phone ? ', the date 46.5 px below the introduction' : ''}`, card.map((v) => v.toFixed(1)).join(' / '));
     const post = await p.evaluate(() => document.querySelector('.news-grid a')?.href);
     await p.goto(post, { waitUntil: 'networkidle' });
     const na = await p.evaluate(() => {

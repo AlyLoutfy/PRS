@@ -240,9 +240,10 @@ outer columns slide in along its edges until the square is whole, then the middl
 gap it defines between them (the client, 12 Dec, night: "the central column simultaneously defines the two outer
 columns through negative space"); then "PRS" wipes in, the logo lifts and the screen opens (about 3.3 s).
 
-**Motion** (picked from the proposals on 10 Dec, timed as the client described on 12 Dec): on arrival, the hero's
-first title and text rise into place first and its picture follows (the reverse of the later slides); each next slide
-fades in over the one before (1.6 s, easing in and out), its picture appears on it, then its title rises into place
+**Motion** (picked from the proposals on 10 Dec, timed as the client described on 12 and 14 Dec): on arrival, the
+hero's first picture fades in on its colour at once (1.2 s, quick at first, so the colour shows only briefly; on a
+first visit as the intro's screen starts to open) and its title and text rise into place; each next slide
+fades in over the one before (1.6 s, easing in and out) with its picture, then its title rises into place
 (after 1.3 s) and its text follows (after 1.5 s). Each slide stays 8 s; a thin white ring around the active dot closes
 clockwise over that time, like a clock, and the next slide comes when it is closed; pressing a dot starts the ring
 afresh around it, and pointing at the hero (or moving the keyboard focus into it) holds the ring and the slide

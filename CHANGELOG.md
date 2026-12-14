@@ -11,6 +11,13 @@ The Figma revisions and review rounds applied to the site, newest first. The hou
   X/Twitter (`twitter:title`, `twitter:description`, `twitter:image`), and the picture's size and type are stated.
   The tab title and search results keep the tagline (a question to the client). The Studio's notes on the rotating
   pictures and a post's main picture say so.
+- Hero (02.2): the first slide's photo no longer waits on its colour. It fades in at once, over 1.2 s and quick at
+  first, so the colour shows only briefly through the fade: on a first visit as the intro's screen starts to open
+  (it is half in 0.2 s later, nearly whole as the screen has opened), otherwise together with the title. Until now it
+  came 0.7 s after the texts, over 1.6 s. A change already brought each slide with its photo over the one before;
+  the check now makes sure no colour shows first. The texts' timing, the 8 s per slide, the circles and the crops are
+  unchanged.
+- Checks: `dec2check` (the photo's start and speed with and without the intro, and on a change).
 
 **Figma revision of 13 Dec 20:28 – 14 Dec 11:04 UTC**
 - Menu, *Über uns*: *Unsere Partner* is now the last of its three links (Unser Team, Aktuelles, Unsere Partner), in

@@ -91,7 +91,8 @@ export interface Copy {
     title: string;
     intro: { label: string; text: string };
     cards: { key: string; title: string; text: string; painting: Painting; cta?: AboutCta }[];
-    partners: { label: string; names: string[] };
+    /** each partner's name, a link to its website when it has one (the client, 14 Dec) */
+    partners: { label: string; list: { name: string; href?: string }[] };
   };
   team: { title: string; label: string; text: string };
   academy: {
@@ -371,6 +372,11 @@ async function build(): Promise<Site> {
   ]);
   const aboutCards: Doc[] = d.about.cards ?? [];
   const aboutArt = await Promise.all(aboutCards.map((c) => painting(c.painting, assets, `About us › Cards › «${c.title?.de ?? ''}»`)));
+  // the partners (About us › Partners): each name as the partner writes it, and its website when it is of a safe kind
+  const partners = ((d.about.partners?.list ?? []) as Doc[]).flatMap((p) => {
+    const name = typeof p.name === 'string' ? p.name.trim() : '';
+    return name ? [{ name, href: safeHref(typeof p.url === 'string' ? p.url : undefined) }] : [];
+  });
   // picture credits: every painting on the site once (a painting may hang on two pages), by painter
   const artworks = [...aboutArt, practiceArt, sharedArt, academyArt, homePracticeArt, homeSharedArt]
     .filter((p): p is Localized<Painting> => !!p)
@@ -459,7 +465,7 @@ async function build(): Promise<Site> {
         cards: aboutCards.map((c, i) => ({
           key: c._key, title: L(c.title), text: L(c.text), painting: aboutArt[i][lang], cta: oneOf(ABOUT_CTAS, c.cta),
         })),
-        partners: { label: L(d.about.partners?.label) ?? '', names: (d.about.partners?.names ?? []).filter(Boolean) },
+        partners: { label: L(d.about.partners?.label) ?? '', list: partners },
       },
       team: { title: L(d.team.title), label: L(d.team.label), text: L(d.team.text) },
       academy: {

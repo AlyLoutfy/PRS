@@ -385,11 +385,29 @@ export const about = defineType({
       fields: [
         ls('label', 'Title', {description: 'On the left, e.g. “Unsere Partner”.'}),
         defineField({
-          name: 'names',
+          name: 'list',
           title: 'Partners',
           type: 'array',
-          description: 'One per line, as each partner writes its name (the same in every language). Drag to change the order.',
-          of: [defineArrayMember({type: 'string'})],
+          description:
+            'One per line, as each partner writes its name (the same in every language), with its website if the name should open it. Drag to change the order.',
+          of: [
+            defineArrayMember({
+              type: 'object',
+              name: 'partner',
+              title: 'Partner',
+              fields: [
+                defineField({name: 'name', title: 'Name', type: 'string', validation: (r) => r.required()}),
+                defineField({
+                  name: 'url',
+                  title: 'Website (optional)',
+                  type: 'url',
+                  description: 'Opens in a new tab when the name is clicked (https://…). Empty: the name is not a link.',
+                  validation: (r) => r.uri({scheme: ['https', 'http']}),
+                }),
+              ],
+              preview: {select: {title: 'name', subtitle: 'url'}},
+            }),
+          ],
         }),
       ],
     }),

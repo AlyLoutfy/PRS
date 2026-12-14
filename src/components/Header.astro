@@ -154,7 +154,9 @@ const [keyMove, keyOpen, keyClose] = c.ui.searchKeys;
         number of results */}
     <div class="search__results" id="search-results" data-search-results></div>
     <p class="search__keys" aria-hidden="true">
-      <span><kbd>↑</kbd><kbd>↓</kbd> {keyMove}</span><span><kbd>↵</kbd> {keyOpen}</span><span><kbd>Esc</kbd> {keyClose}</span>
+      <span><kbd><Icon name="key-up" /></kbd><kbd><Icon name="key-down" /></kbd><span>{keyMove}</span></span>
+      <span><kbd><Icon name="key-enter" /></kbd><span>{keyOpen}</span></span>
+      <span><kbd><span>Esc</span></kbd><span>{keyClose}</span></span>
     </p>
     <p class="sr-only" role="status" data-search-status></p>
     <script type="application/json" data-search-index set:html={searchData} />

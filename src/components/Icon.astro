@@ -7,7 +7,7 @@
 interface Props {
   name:
     | 'search' | 'menu' | 'cross' | 'globe' | 'caret-down' | 'caret-right' | 'linkedin' | 'mail'
-    | 'chevron-left' | 'chevron-right' | 'chevron-up' | 'arrow-right';
+    | 'chevron-left' | 'chevron-right' | 'chevron-up' | 'arrow-right' | 'key-up' | 'key-down' | 'key-enter';
   class?: string;
 }
 const { name, class: cls } = Astro.props;
@@ -58,6 +58,24 @@ const { name, class: cls } = Astro.props;
   <svg class={cls} overflow="visible" viewBox="0 0 17 14" width="17" height="14" fill="none" stroke="currentColor" aria-hidden="true">
     <rect x="0.5" y="0.5" width="16" height="13" />
     <path d="M0 2.63 8.5 8.75 17 2.63" />
+  </svg>
+)}
+{/* the keys at the foot of the search (↑ ↓ ↵; the client, 14 Dec: the font has no ↵, so a system font drew it, and its
+    arrows sat high in the key): 11 × 11 px, 1 px lines with round ends whose ink fills 1–10 px both ways, so it is
+    centred in the icon and, the icon centred in its 21 px key, in the key; the lines on half pixels stay sharp */}
+{name === 'key-up' && (
+  <svg class={cls} viewBox="0 0 11 11" width="11" height="11" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5.5 9.5v-8M2 5l3.5-3.5L9 5" />
+  </svg>
+)}
+{name === 'key-down' && (
+  <svg class={cls} viewBox="0 0 11 11" width="11" height="11" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5.5 1.5v8M2 6l3.5 3.5L9 6" />
+  </svg>
+)}
+{name === 'key-enter' && (
+  <svg class={cls} viewBox="0 0 11 11" width="11" height="11" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9.5 1.5v5h-8M4.5 3.5l-3 3 3 3" />
   </svg>
 )}
 {/* the arrow at the end of a row of the curriculum's list (14 × 10 px) */}

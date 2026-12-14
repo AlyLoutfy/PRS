@@ -58,7 +58,7 @@ texts in German, English and Spanish, pictures with their crop and focus point, 
 curriculum, the upcoming event, testimonials, client logos, offices, news, the Impressum and Datenschutz texts (each
 subheading starts a row of the legal page), the picture credits (each painting's *Image credit* and the link to its
 source; the photographer and the web design, with what they made and a link each, under *General settings ›
-Credits*), button labels and the search
+Credits*), the partners on *About us* (each name with its website, if the name should open it), button labels and the search
 engine description. Layout, design, menus and interface texts (`src/i18n`) stay in the
 code, so editing cannot break the design. Missing English or Spanish texts fall back to German.
 
@@ -271,7 +271,9 @@ keyboard), and the language opens one with the three languages (the client's dro
 Academy* is followed by a chevron: its three links show only once it is pressed (`MenuLinks.astro`, `header.ts`). On
 iPads and phones the bar has the magnifier and the menu; the menu opens under the bar with each section's title over a
 hairline and its links, PRS Academy's behind the same chevron, then the three languages. The search opens as a
-palette in the middle of the screen, from the magnifier. A page starts loading while the pointer
+palette in the middle of the screen, from the magnifier; every text in it is in Suisse Intl, and the keys at its foot
+(mouse and trackpad only) show drawn arrows centred in 21 px keys (the font has no ↵; the client, 14 Dec). A page
+starts loading while the pointer
 rests on a link to it, or the link has the keyboard's focus (not on slow connections or with data saving on;
 `astro.config.mjs`).
 

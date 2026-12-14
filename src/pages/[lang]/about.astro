@@ -3,6 +3,7 @@
 // 3 Dec) leads to the Academy, "Expertise ansehen" to the Expertise page, "Aktuelles lesen" to the news page (since
 // 8 Dec; before, the PRS LinkedIn page). Then the partners (11 Dec, evening): an introduction with their names, one per
 // line, 180 px below the cards (phones 120) and 120 px above the offices (phones 90); the menu "Über uns" leads to it.
+// A partner with a website: its name opens it in a new tab (the client, 14 Dec; the links set in Figma).
 import Base from '../../layouts/Base.astro';
 import Intro from '../../components/Intro.astro';
 import Painting from '../../components/Painting.astro';
@@ -43,10 +44,10 @@ const ctas: Record<AboutCta, { href: string; label: string }> = {
     </div>
   </section>
 
-  {a.partners.names.length > 0 && (
+  {a.partners.list.length > 0 && (
     <Intro label={a.partners.label} id="partner" space={{ d: [180, 120], p: [120, 90] }}>
       <ul class="intro__list">
-        {a.partners.names.map((name) => <li>{name}</li>)}
+        {a.partners.list.map((p) => <li>{p.href ? <a href={p.href} target="_blank" rel="noopener">{p.name}</a> : p.name}</li>)}
       </ul>
     </Intro>
   )}

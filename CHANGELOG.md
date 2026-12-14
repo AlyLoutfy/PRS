@@ -17,7 +17,21 @@ The Figma revisions and review rounds applied to the site, newest first. The hou
   came 0.7 s after the texts, over 1.6 s. A change already brought each slide with its photo over the one before;
   the check now makes sure no colour shows first. The texts' timing, the 8 s per slide, the circles and the crops are
   unchanged.
-- Checks: `dec2check` (the photo's start and speed with and without the intro, and on a change).
+- Partners (04.1): a name with a website opens it in a new tab, with the links set in Figma: PRS Prime Re Services,
+  PRS Capital Solutions, Abelica Global, CSF computer solutions facility and Trewitax. At rest the names look as
+  before (same font, colour and lines, no underline); under the pointer they turn the site's green (#5E8A68), and the
+  keyboard shows the green focus ring. Each link is as high as its line (27 px), so a finger finds it. Two names stay
+  without a link until the client confirms theirs: Figma links *PRS Prime Re Brokers* to prs-brokers.com, which shows
+  Wix's "domain not connected" page, and *Progressia* to abelicaglobal.com, Abelica Global's site. The Studio's
+  *About us › Partners* now holds each partner's name and website (the names unchanged); the links can be changed
+  there.
+- Search (05.1): every text in the palette is in Suisse Intl. The ↵ of the keys at its foot came from a system font
+  (Suisse Intl has no such character), and the font's ↑ and ↓ sat high in their keys. All three are now drawn, 1 px
+  lines like the site's other icons, centred in their keys (21 px, 20 before, so the lines stay sharp on every screen).
+  *Esc* and the words beside the keys are centred on them and share one line. Its behaviour is unchanged.
+- Checks: `dec2check` (the photo's start and speed with and without the intro, and on a change); `dec14check` (the
+  previews' titles and pictures, the partner links at rest, under the pointer, with the keyboard and on a phone, the
+  search's fonts and keys).
 
 **Figma revision of 13 Dec 20:28 – 14 Dec 11:04 UTC**
 - Menu, *Über uns*: *Unsere Partner* is now the last of its three links (Unser Team, Aktuelles, Unsere Partner), in

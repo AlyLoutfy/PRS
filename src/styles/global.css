@@ -83,7 +83,8 @@ main:focus { outline: none; }
    margins do not collapse. */
 .h1, .h2, .h4, .b2, .b3, .b5, .intro__label, .intro__text, .intro__list, .card__text, .card__list, .quote__text,
 .member__lines > p, .office__lines, .menu__title, .menu__contact, .links a, .lang__label,
-.search input, .topics__no, .topics__title, .courses__view button, .contact-head__lines, .office-map__credit { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
+.search input, .search__keys kbd span, .search__keys > span > span, .topics__no, .topics__title, .courses__view button,
+.contact-head__lines, .office-map__credit { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 /* long words break with a hyphen where the line is too short (3 Dec, review; especially the titles), in the
    page's language; only words of 10 letters or more, at least 4 letters on each side of the break */
 .h1, .h2, .h4, .b2, .b3, .b5, .intro__text, .card__text, .card__list, .quote__text, .office__lines, .member__lines, .form__result,
@@ -343,10 +344,15 @@ html { scroll-padding-top: var(--bar-h); }
 .search__item:hover, .search__item.is-active { color: var(--green); }
 .search__empty { font-size: 18px; color: var(--ink-soft); }
 .search__keys { display: none; }
+/* the keys (the client, 14 Dec): every text in the site's font, the arrows drawn (Icon.astro; the font has no ↵, and its
+   arrows sat high), each centred in its 21 px key; "Esc" and the words beside it trimmed to their capitals (above) and
+   centred on the keys, so they share one line with them. 4 px between keys, 7 px to the word (a space before). */
 @media (hover: hover) and (pointer: fine) {
   .search__keys { display: flex; gap: 25px; padding: 12px var(--search-side); border-top: var(--hair); font-size: 12px; line-height: 1.6; color: var(--ink-soft); }
+  .search__keys > span { display: flex; align-items: center; gap: 4px; }
+  .search__keys > span > span { margin-left: 3px; }
   .search__keys kbd {
-    display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-right: 4px; padding: 0 5px;
+    display: grid; place-items: center; min-width: 21px; height: 21px; padding: 0 5px;
     font: inherit; color: var(--ink); border-radius: 3px; box-shadow: inset 0 0 0 var(--line-w) var(--line-c);
   }
 }
@@ -473,6 +479,10 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 .intro__body { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; } /* text to button 40 px (9 Dec; 30 before) */
 .intro__text { font-size: 22px; line-height: 1.5; font-weight: 300; }
 .intro__list { font-size: 18px; line-height: 1.5; font-weight: 300; } /* names one per line, 18/27 light (About: partners, 11 Dec, evening) */
+/* a partner's name that leads to its website (the client, 14 Dec): as the other names, without a line; the site's green
+   under the pointer, the green focus ring for the keyboard. A block of its line's height, so a finger finds it. */
+.intro__list a { display: inline-block; transition: color 0.2s var(--ease); }
+@media (hover: hover) { .intro__list a:hover { color: var(--green); } }
 /* the Academy's 19 topics (Figma "Lehrplan", "Lehrplan Auflistung", 9 Dec, 23:47 UTC): in the text column, two columns
    of 290 px, 30 px apart (10 and 9 topics, numbered through); each topic under a hairline, 10 px from it to the
    capitals and from the baseline to the next hairline, which also closes each column; the number (12/18 since 12 Dec;

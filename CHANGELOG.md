@@ -3,6 +3,27 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Figma revision of 14 Dec, 11:04–17:42 UTC**
+- Hero: each slide has the file's button 40 px below its text (white, 1 px green outline, 50 px high, 16/24 green
+  words), naming the page it opens: "Zur PRS Academy", "Unsere Expertise", "Über PRS" (desktop frame), in English
+  "Go to the PRS Academy", "Our expertise", "About PRS" and in Spanish "Ir a la PRS Academy", "Nuestra expertise",
+  "Sobre PRS". The words are the slide's own in the Studio (*Home page › Rotating pictures › Button*, new; empty: "Mehr
+  erfahren"); *Text links to* is now *Button leads to* ("No link": no button). The button rises with the subtitle. Its
+  link reaches over the text, so a click on the title or subtitle opens the page as before, and pointing at the text
+  shows the button's hover (green with white words) instead of turning the texts pale green. The circles stay where
+  they were; the button's foot is 40 px above them (phones 30), the text's 90 (60) before. The hero is at least
+  600 px high on desktops (560 before) and 640 px on iPads (600), so the longer text keeps 50 px or more below the
+  bar on narrow screens. The iPad and phone frames show the default "Mehr erfahren"; the site shows each slide's own
+  words on every screen.
+- Expertise: the cards' lists 16/24 light, indented 24 px (18/27 and 27 px before), desktop and phone.
+- Academy: the upcoming event's card 90 px below the section above and 30 px above the quotes (60 and 0 before); the
+  enquiry form's introduction 180 px below the quotes (150).
+- Lehrplan: the event card 120 px below the courses and directly above the form's introduction (150 and 60 before),
+  the introduction 180 px below it (90); on phones the card 30 px above the introduction (0).
+- Not applied: two new frames, "PRS Prime Re Solutions — Proposals", captures of the proposals page. The team photos
+  and the style guide are unchanged.
+- Sync: the committed baseline (`tools/figma-sync/baseline.json.gz`) no longer keeps the file's signed thumbnail link.
+
 **The client's answers of 14 Dec, evening**
 - Opening logo: version B of the proposals, at the same length. The square fades in (0.05–0.45 s); the column opens
   in it, its two sides drawing apart from a seam along its middle (0.5–1.3 s); then a soft-edged mask uncovers the

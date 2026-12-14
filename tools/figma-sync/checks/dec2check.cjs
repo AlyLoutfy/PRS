@@ -40,7 +40,7 @@ const ok = (cond, msg) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
       const sample = () => {
         const run = circle.getAnimations().find((x) => x.effect.getKeyframes().some((k) => 'strokeDashoffset' in k));
         return { slide: +getComputedStyle(s).opacity, title: +getComputedStyle(s.querySelector('.hero__title')).opacity, sub: +getComputedStyle(s.querySelector('.hero__sub')).opacity,
-          pic: +getComputedStyle(img).opacity, ring: run && run.playState !== 'idle' ? run.effect.getComputedTiming().progress : null,
+          go: +getComputedStyle(s.querySelector('.hero__go')).opacity, pic: +getComputedStyle(img).opacity, ring: run && run.playState !== 'idle' ? run.effect.getComputedTiming().progress : null,
           active: [...document.querySelectorAll('.hero__slide')].indexOf(document.querySelector('.hero__slide.is-active')), intro: document.documentElement.classList.contains('is-intro') };
       };
       const t0 = performance.now(), out = [];
@@ -55,18 +55,18 @@ const ok = (cond, msg) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
     const at = (ms) => first.find((x) => x.t >= ms) ?? first.at(-1);
     const from = (f, key, v) => f.find((x) => x[key] !== null && x[key] >= v)?.t ?? Infinity;
     const waiting = at(1200), starts = from(first, 'pic', 0.05), lit = from(first, 'pic', 0.5), full = from(first, 'pic', 0.9), whole = from(first, 'pic', 1);
-    const title = from(first, 'title', 0.02), titleIn = from(first, 'title', 1), subIn = from(first, 'sub', 1), ringFrom = from(first, 'ring', 0), end = first.at(-1);
+    const title = from(first, 'title', 0.02), titleIn = from(first, 'title', 1), subIn = from(first, 'sub', 1), goIn = from(first, 'go', 1), ringFrom = from(first, 'ring', 0), end = first.at(-1);
     ok(waiting.intro && waiting.title === 0 && waiting.pic === 0, `hero: the first slide waits on its colour while the intro plays (${JSON.stringify(waiting)})`);
     ok(starts > 1800 && starts < 3200 && lit - starts < 400 && full - starts < 900,
       `hero: as the intro's screen opens, the picture fades in at once, quick at first (from ${starts} ms, half ${lit}, nearly whole ${full})`);
-    ok(title - whole > 850 && title - whole < 1350 && !first.some((x) => x.t < title && x.sub > 0),
+    ok(title - whole > 850 && title - whole < 1350 && !first.some((x) => x.t < title && (x.sub > 0 || x.go > 0)),
       `hero: the whole picture on its own for about a second, then the title (picture whole at ${whole} ms, title from ${title})`);
-    ok(titleIn - title > 650 && titleIn - title < 1100 && subIn - titleIn > 150 && subIn - titleIn < 500,
-      `hero: the title rises in 0.8 s, its text 0.3 s later (title ${title}–${titleIn} ms, text in place ${subIn})`);
-    ok(ringFrom >= subIn - 60 && ringFrom - subIn < 300, `hero: the reading time starts once both texts are in place (line from ${ringFrom} ms, texts ${subIn})`);
+    ok(titleIn - title > 650 && titleIn - title < 1100 && subIn - titleIn > 150 && subIn - titleIn < 500 && Math.abs(goIn - subIn) < 60,
+      `hero: the title rises in 0.8 s, its text and button 0.3 s later (title ${title}–${titleIn} ms, text in place ${subIn}, button ${goIn})`);
+    ok(ringFrom >= Math.max(subIn, goIn) - 60 && ringFrom - subIn < 300, `hero: the reading time starts once the texts and button are in place (line from ${ringFrom} ms, texts ${subIn})`);
     const after = await page.evaluate(() => ({ el: !!document.querySelector('[data-intro]'), cls: document.documentElement.classList.contains('is-intro') }));
     ok(!after.el && !after.cls, `intro removed after it played (${JSON.stringify(after)})`);
-    ok(end.title === 1 && end.sub === 1 && end.pic === 1, `hero: the first slide complete after the intro (${JSON.stringify(end)})`);
+    ok(end.title === 1 && end.sub === 1 && end.go === 1 && end.pic === 1, `hero: the first slide complete after the intro (${JSON.stringify(end)})`);
     // the reading time: a line closes around the current circle, evenly over 7 s (the pointer stays off the hero,
     // which would hold it)
     const ring = (i) => page.evaluate((i) => {

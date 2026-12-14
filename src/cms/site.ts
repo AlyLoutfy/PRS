@@ -68,8 +68,9 @@ export interface Copy {
   };
   home: {
     title: string;
-    /** link: the page the slide's text opens (Studio: «Text links to»; none: no link) */
-    slides: { title: string; sub: string; image: HeroImg; link?: SlideLink }[];
+    /** link: the page the slide's button opens, and its text with it (Studio: «Button leads to»; none: no button);
+     *  button: the words on it (Studio: «Button»; empty: the site's «Mehr erfahren») */
+    slides: { title: string; sub: string; image: HeroImg; link?: SlideLink; button: string }[];
     intro: { label: string; text: string };
     stats: { value: number; suffix: string; label: string }[];
     services: { title: string; label: string; text: string };
@@ -406,6 +407,7 @@ async function build(): Promise<Site> {
         slides: (h.slides ?? []).map((s: Doc, i: number) => ({
           title: L(s.title), sub: L(s.sub), image: slides[i],
           link: (SLIDE_LINKS as readonly string[]).includes(s.link) ? (s.link as SlideLink) : undefined,
+          button: L(s.button)?.trim() || L(d.settings.buttons?.more),
         })),
         intro: L(h.intro),
         stats: (h.stats ?? []).map((s: Doc) => ({ value: s.value, suffix: s.suffix ?? '', label: L(s.label) })),

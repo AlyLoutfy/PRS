@@ -57,8 +57,8 @@ const TRIM = () => {
       check(about.every((l) => l === 'Unser Team | Aktuelles | Unsere Partner'), `"Über uns": Unser Team, Aktuelles, Unsere Partner, in the drop-down and the phone menu`, about.join(' / '));
     }
 
-    // hero circles and text, once the text is in place (it rises a second after the picture is whole, hero.ts)
-    await p.waitForFunction(() => { const t = getComputedStyle(document.querySelector('.hero__slide .hero__sub')); return t.opacity === '1' && t.translate === 'none'; }, null, { timeout: 10000 });
+    // hero circles, text and button, once they are in place (they rise a second after the picture is whole, hero.ts)
+    await p.waitForFunction(() => ['.hero__sub', '.hero__go'].every((s) => { const t = getComputedStyle(document.querySelector(`.hero__slide ${s}`)); return t.opacity === '1' && t.translate === 'none'; }), null, { timeout: 10000 });
     const hero = await p.evaluate(() => {
       const box = document.querySelector('.hero').getBoundingClientRect();
       const dots = [...document.querySelectorAll('.hero__dot')].map((d) => {
@@ -66,7 +66,9 @@ const TRIM = () => {
         return { w: parseFloat(s.width), bg: s.backgroundColor, ring: s.boxShadow, left: r.left + pad, mid: r.top + r.height / 2 - box.top };
       });
       const row = document.querySelector('.hero__dots'), rr = row.getBoundingClientRect();
-      return { dots, h: box.height, text: box.bottom - window.__t(document.querySelector('.hero__slide .hero__sub')).bottom,
+      const sub = window.__t(document.querySelector('.hero__slide .hero__sub')), go = document.querySelector('.hero__slide .hero__go');
+      const g = go.getBoundingClientRect(), btn = go.querySelector('.btn').getBoundingClientRect();
+      return { dots, h: box.height, foot: box.bottom - btn.bottom, gap: btn.top - sub.bottom, btn: [btn.height, g.height], btnLeft: btn.left - sub.left,
         shadow: getComputedStyle(document.querySelector('.hero__slide .hero__sub')).textShadow,
         rowMid: rr.left + rr.width / 2 - box.left, rowShift: getComputedStyle(row).transform, w: box.width };
     });
@@ -74,8 +76,10 @@ const TRIM = () => {
     check(hero.dots.every((d) => d.w === 7) && d0.bg === WHITE && d1.bg === 'rgba(0, 0, 0, 0)' && d2.bg === 'rgba(0, 0, 0, 0)' && d1.ring === `${WHITE} 0px 0px 0px 1px inset`,
       `${name}: hero circles all 7 px: the current one white, the others white rings`, hero.dots.map((d) => `${d.w} ${d.bg} ${d.ring}`).join(' | '));
     check(near(d1.left - d0.left - 7, 10, 0.6) && near(d2.left - d1.left - 7, 10, 0.6), `${name}: hero circles 10 px apart`);
-    check(near(hero.h - (d0.mid + 3.5), phone ? 30 : 60, 0.6) && near(hero.text, phone ? 97 : 157, 1),
-      `${name}: hero circles ${phone ? 30 : 60} px above the bottom, the text ${phone ? 60 : 90} above them`, `${(hero.h - d0.mid - 3.5).toFixed(1)}, ${hero.text.toFixed(1)}`);
+    // the button (14 Dec, afternoon): 40 px below the text, its foot 40 px above the circles (30 on phones); the text's foot 90 (60) above them before
+    check(near(hero.h - (d0.mid + 3.5), phone ? 30 : 60, 0.6) && near(hero.foot, phone ? 67 : 107, 1) && near(hero.gap, 40, 1) && hero.btn.every((x) => near(x, 50, 0.5)) && near(hero.btnLeft, 0, 0.5),
+      `${name}: hero circles ${phone ? 30 : 60} px above the bottom, the 50 px button ${phone ? 30 : 40} above them and 40 below the text, in line with it`,
+      `${(hero.h - d0.mid - 3.5).toFixed(1)}, ${hero.foot.toFixed(1)}, ${hero.gap.toFixed(1)}, ${hero.btn.join('/')}, ${hero.btnLeft.toFixed(1)}`);
     check(hero.shadow === 'rgb(0, 0, 0) 1px 1px 1px', `${name}: the hero's text with the file's shadow (black, 1 px down and right, 1 px blur)`, hero.shadow);
     // a shift would leave the 51 px row half a pixel off the grid, unrounded, and blur its 1 px rings at 1x
     check(near(hero.rowMid, hero.w / 2, 0.01) && hero.rowShift === 'none', `${name}: hero circles centred by layout, not shifted`, `${hero.rowMid} of ${hero.w}, ${hero.rowShift}`);

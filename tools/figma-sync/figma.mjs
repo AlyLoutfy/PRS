@@ -64,9 +64,9 @@ if (cmd === 'status') {
   writeFileSync(join(dir, 'baseline.json'), gunzipSync(readFileSync(BASELINE)));
   console.log('unpacked', join(dir, 'baseline.json'), 'applied', JSON.stringify(state.applied));
 } else if (cmd === 'applied') {
-  const raw = readFileSync(join(dir, 'nodes.json'));
-  const d = JSON.parse(raw);
-  writeFileSync(BASELINE, gzipSync(raw, { level: 9 }));
+  const d = JSON.parse(readFileSync(join(dir, 'nodes.json'), 'utf8'));
+  delete d.thumbnailUrl; // a signed link to the file's thumbnail, which nothing reads, and the baseline is committed
+  writeFileSync(BASELINE, gzipSync(JSON.stringify(d), { level: 9 }));
   const last = [d.lastModified, d.touchedAt].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
   state.applied = { version: d.version, lastModified: last, appliedAt: new Date().toISOString() };
   save();

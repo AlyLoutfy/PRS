@@ -5,9 +5,9 @@
 // - a change: the next slide fades in over the one before (1.6 s) with its picture, and the one before stays below
 //   until covered. A picture that has not arrived yet fades in on the slide's colour once it has (0.5 s);
 // - then the picture stands on its own for a second, once it is whole (and the intro has gone), before its title rises
-//   into place, a touch slower than before (0.8 s; 0.6 until 14 Dec, evening), and its text 0.3 s after it
-//   (global.css). Until then the title came 1.3 s after a change and its text 1.5 s after it, and on arrival with
-//   the picture;
+//   into place, a touch slower than before (0.8 s; 0.6 until 14 Dec, evening), and its text with its button 0.3 s
+//   after it (global.css). Until then the title came 1.3 s after a change and its text 1.5 s after it, and on
+//   arrival with the picture;
 // - the slide's reading time: once both texts are in place, a thin white line closes clockwise around the current
 //   circle, evenly over 7 s, like a clock; when it is complete, the next slide comes. It stops while the pointer is
 //   over the hero (and while the keyboard is in it) and goes on when it leaves; a circle pressed or a swipe (touch
@@ -27,7 +27,7 @@ if (hero) {
   const FIRST_EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
   const LATE = 500; // a picture that arrives after its slide has come fades in on the slide's colour
   const ALONE = 1000; // the picture on its own, once it is whole, before its texts come
-  const TEXTS = 1100; // the title rises over 0.8 s and its text 0.3 s after it (global.css): both in place
+  const TEXTS = 1100; // the title rises over 0.8 s, its text and button 0.3 s after it (global.css): all in place
   const LONGEST = 4000; // a picture still on its way after this long: its texts come all the same
   // on a first visit the first picture comes as the intro's screen starts to open, and its texts not before the
   // screen has gone (global.css "intro": 2.35–3.3 s)

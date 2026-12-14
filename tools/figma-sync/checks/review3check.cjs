@@ -1,6 +1,8 @@
 // Review of 3 Dec: hero (calmer change, stops on hover, swipe on touch screens), contact form button (green under the
 // pointer only once the * fields are filled; grey until then before 12 Dec), search (basic words), the event at the
 // end of the home page, team photos (grey square without a photo), hyphenation, painting captions on touch screens.
+// Brought up to date on 14 Dec: the hero's pacing of 12 and 14 Dec (picture first) and its button, and the home
+// page's news waiting behind the event (12 Dec).
 // usage: node review3check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
 const base = process.argv[2];
@@ -17,23 +19,25 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const look = () => p.evaluate(() => {
     const s = document.querySelector('.hero__slide.is-active');
     const op = (el) => +(+getComputedStyle(el).opacity).toFixed(2);
-    return { pic: op(s.querySelector('img')), title: op(s.querySelector('.hero__title')), sub: op(s.querySelector('.hero__sub')) };
+    return { pic: op(s.querySelector('img')), title: op(s.querySelector('.hero__title')), sub: op(s.querySelector('.hero__sub')), go: op(s.querySelector('.hero__go')) };
   });
   await p.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
   await p.goto(base + '/de/', { waitUntil: 'domcontentloaded' });
-  // on arrival (the client, 10 Dec): the first slide's texts are in place on its colour, then its picture appears
+  // on arrival (the client, 12 and 14 Dec; texts first until then): the first slide's picture fades in on its colour
+  // at once; once it is whole it stands alone for a second, then the title rises, its text and button 0.3 s after it
   const arrive0 = await look();
-  await p.waitForTimeout(2600);
+  await p.waitForFunction(() => +getComputedStyle(document.querySelector('.hero__slide.is-active .hero__title')).opacity > 0.3, null, { timeout: 8000 });
   const arrive1 = await look();
-  check(arrive0.title === 1 && arrive0.sub === 1 && arrive0.pic === 0 && arrive1.pic === 1, 'hero: on arrival the texts are there first, then the picture appears on the colour', JSON.stringify([arrive0, arrive1]));
+  check(arrive0.title === 0 && arrive0.sub === 0 && arrive0.go === 0 && arrive1.pic === 1 && arrive1.title > arrive1.sub && arrive1.sub === arrive1.go,
+    'hero: on arrival the picture comes first, then the title, then the text with its button', JSON.stringify([arrive0, arrive1]));
   await p.mouse.move(700, 300);
   await p.waitForTimeout(9000);
   check(await active(p) === 0, 'hero: no change while the mouse is over it (9 s)', `slide ${await active(p)}`);
   await p.mouse.move(700, 850);
   await p.waitForTimeout(8600);
   check(await active(p) === 1, 'hero: goes on 8 s after the mouse leaves', `slide ${await active(p)}`);
-  // how the slides come (the client, 10 Dec): the next slide comes in as its colour over the one before (0.9 s), its
-  // picture appears on the colour, then its title and, right after it, its text
+  // how the slides come (the client, 12 and 14 Dec; as its colour over 0.9 s from 10 Dec): the next slide fades in
+  // with its picture over the one before (1.6 s), then its title rises, and its text with its button right after
   const fade = await p.evaluate(() => {
     const a = document.querySelector('.hero__slide.is-active').getAnimations().find((x) => x.effect.getKeyframes().some((k) => 'opacity' in k));
     return { duration: a?.effect.getTiming().duration, state: a?.playState, under: document.querySelectorAll('.hero__slide.is-leaving').length };
@@ -43,9 +47,9 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const mid = await look();
   await p.waitForTimeout(1500);
   const late = await look();
-  check(fade.duration === 900 && fade.state === 'running' && fade.under === 1, 'hero: the next slide comes in as its colour over the one before (0.9 s)', JSON.stringify(fade));
-  check(early.pic < 0.5 && early.title === 0 && mid.pic > early.pic && mid.title > 0 && mid.title >= mid.sub && late.pic === 1 && late.title === 1 && late.sub === 1,
-    'hero: then its picture appears on the colour, then its title, and its text right after', JSON.stringify({ early, mid, late }));
+  check(fade.duration === 1600 && fade.state === 'running' && fade.under === 1, 'hero: the next slide fades in with its picture over the one before (1.6 s)', JSON.stringify(fade));
+  check(early.title === 0 && early.sub === 0 && early.go === 0 && mid.title >= mid.sub && mid.sub === mid.go && late.pic === 1 && late.title === 1 && late.sub === 1 && late.go === 1,
+    'hero: then its title rises, and its text with its button right after', JSON.stringify({ early, mid, late }));
   await ctx.close();
 
   // hero: swipe on a phone
@@ -67,15 +71,16 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const afterRight = await active(p);
   check(afterLeft === 1 && afterRight === 0, 'hero: swipe left → next picture, right → previous', `${afterLeft}, ${afterRight}`);
 
-  // home: since 10 Dec, evening (Figma "Startseite"), "Aktuelles" at the end holds the upcoming event's card alone,
-  // while there is an event; title and card leave together when it ends (the news row of proposal A2.1 went)
+  // home: since 10 Dec, evening (Figma "Startseite"), "Aktuelles" at the end holds the upcoming event's card while
+  // there is an event; the newest posts, without pictures, wait hidden to take its place when it ends, and show
+  // there while no event is on (the client, 12 Dec: "more like a preview")
   const homeNews = (page) => page.evaluate(() => {
     const t = [...document.querySelectorAll('.title-block .h1')].pop(), card = document.querySelector('main .event-section .event');
+    const tiles = [...document.querySelectorAll('main .news-tile')];
     return {
       title: t?.textContent.trim(), cardAfterTitle: !!(t && card && t.getBoundingClientRect().top < card.getBoundingClientRect().top),
-      cards: document.querySelectorAll('main .event').length, posts: document.querySelectorAll('main .news-tile, main .home-news').length,
-      // in one wrapper, which the page removes when the event ends (data-event-end; not on a build that keeps an ended event)
-      together: card ? ((w) => !!w && w.tagName !== 'MAIN' && w.contains(t))(card.closest('.event-section')?.parentElement) : null,
+      cards: document.querySelectorAll('main .event').length, posts: tiles.length, shown: tiles.filter((x) => x.getClientRects().length > 0).length,
+      pictures: tiles.filter((x) => x.querySelector('img, picture')).length,
     };
   });
   {
@@ -86,8 +91,8 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     await d.goto(base + '/de/', { waitUntil: 'networkidle' });
     const dnews = await homeNews(d);
     for (const [name, n] of [['phone', news], ['desktop', dnews]]) {
-      check(n.cards ? n.title === 'Aktuelles' && n.cardAfterTitle && n.cards === 1 && !n.posts && n.together : n.title !== 'Aktuelles' && !n.posts,
-        `home (${name}): "Aktuelles" at the end with the event's card alone (no posts), leaving with it when it ends`, JSON.stringify(n));
+      check(n.title === 'Aktuelles' && !n.pictures && (n.cards ? n.cardAfterTitle && n.cards === 1 && n.posts > 0 && !n.shown : n.shown > 0),
+        `home (${name}): "Aktuelles" at the end with the event's card, the newest posts (no pictures) waiting to take its place; without an event the posts`, JSON.stringify(n));
     }
     await dctx.close();
   }

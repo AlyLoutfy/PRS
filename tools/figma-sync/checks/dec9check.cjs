@@ -16,6 +16,9 @@
 // later that evening, on phones, PRS Academy and Lehrplan put it 100 px below the topics and 120 above the enquiry.
 // Updated on 11 Dec, evening: the home page's card ends the page 120 px above the offices band (phones 90), and on
 // PRS Academy the page's own quotes follow it, 90 px below it (phones 100).
+// Updated on 14 Dec, afternoon: on PRS Academy the card is 90 px below the topics and 30 above its section's end, so
+// the quotes follow 120 px below it; on Lehrplan 120 px below the courses and nothing below it, the enquiry 180 px
+// lower (90 before); on phones Lehrplan's card ends 30 px above its section's end, 150 above the enquiry's label.
 // usage: node dec9check.cjs <base url> [screenshot dir]
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -48,10 +51,11 @@ const sizes = [
   // (phones 40, 23 px from the sides), 30 px above the bottom edge; one link over the card, to the enquiry
   const spaces = {
     '/de/': { desktop: [60, 120], iPad: [40, 120], phone: [40, 90] },
-    // phones: 100 px below the topics and 120 above the enquiry, from the sections around the card (10 Dec, evening);
-    // desktop and iPads: nothing below the card in its section since 12 Dec, night (90 px before)
-    '/de/academy/': { desktop: [60, 0], iPad: [60, 0], phone: [0, 0] },
-    '/de/curriculum/': { desktop: [150, 60], iPad: [150, 60], phone: [100, 0] },
+    // phones: 100 px below the topics and 120 above the enquiry, from the sections around the card (10 Dec, evening;
+    // Lehrplan 150 since 14 Dec, afternoon); desktop and iPads: since 14 Dec, afternoon, PRS Academy 90 / 30 (60 / 0
+    // from 12 Dec, night) and Lehrplan 120 / 0 (150 / 60 before)
+    '/de/academy/': { desktop: [90, 30], iPad: [90, 30], phone: [0, 0] },
+    '/de/curriculum/': { desktop: [120, 0], iPad: [120, 0], phone: [100, 30] },
   };
   for (const [path, want] of Object.entries(spaces)) {
     for (const [name, o] of sizes) {
@@ -93,7 +97,7 @@ const sizes = [
         `event ${path} (${name}): no picture, facts or button; one link over the card ("Mehr erfahren: <title>") to the enquiry`, r.name);
       if (path === '/de/curriculum/') {
         const s2 = await p.evaluate(() => { const n = document.querySelector('.event-section').nextElementSibling; return n && `${n.className.split(' ')[0]} ${getComputedStyle(n).paddingTop}`; });
-        const np = name === 'phone' ? '120px' : '90px';
+        const np = name === 'phone' ? '120px' : '180px'; // desktop and iPads 180 since 14 Dec, afternoon (90 before)
         check(s2?.endsWith(np), `curriculum (${name}): the last introduction ${np} below the card's section`, s2);
       }
       if (name === 'phone' && path !== '/de/') {
@@ -109,7 +113,7 @@ const sizes = [
           const t = next.querySelector('.intro__label');
           return { above: r1(er.top - last), below: r1(t.getBoundingClientRect().top - parseFloat(getComputedStyle(t).marginTop) - er.bottom) };
         });
-        const below = g.quotes ? 100 : 120;
+        const below = g.quotes ? 100 : 150; // Lehrplan: the card's 30 and the enquiry's 120 (14 Dec, afternoon; 120 before)
         check(near(g.above, 100) && near(g.below, below), `event ${path} (phone): 100 px below the topics, ${below} above ${g.quotes ? 'the quotes' : "the enquiry's label"}`, JSON.stringify(g));
       }
       if (out && name !== 'iPad' && path === '/de/academy/') {

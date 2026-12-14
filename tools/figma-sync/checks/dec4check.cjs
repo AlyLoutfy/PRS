@@ -1,5 +1,5 @@
-// Review of 4 Dec: the search bar's magnifier is not clipped, the hero texts (title and subtitle, one link) lead
-// to their pages (Sanity «Text führt zu»), the menu's "PRS Academy" leads to the Academy section of Expertise, the phone
+// Review of 4 Dec: the search bar's magnifier is not clipped, the hero texts lead to their pages (since 14 Dec through
+// the slide's button, whose link reaches over the text; Sanity «Button leads to»), the menu's "PRS Academy" leads to the Academy section of Expertise, the phone
 // offices band and footer match "Phone Kontakt" and "Phone Footer" (since 20:25 UTC in the sizes of desktop and iPad), and
 // the event card folds away while the offices band or the footer is on screen.
 // usage: node dec4check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
@@ -28,24 +28,49 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const icons = await p.evaluate(() => [...document.querySelectorAll('.search__field svg, .icon-btn svg, .event-banner__close svg')].map((s) => getComputedStyle(s).overflow));
   check(icons.length >= 4 && icons.every((o) => o === 'visible'), 'icons: not clipped to their box (search bar magnifier, bar buttons, event card cross)', icons.join(','));
 
-  // 2. hero texts (title + subtitle, one link) → Academy, Expertise, Über uns (all languages); both pale green on hover
+  // 2. each hero slide has one link, its button below the text (14 Dec, afternoon), naming the page it opens: Academy,
+  // Expertise, Über uns (Sanity «Button leads to», its words «Button»). The link reaches over the text: a click on the
+  // subtitle opens the page too, and pointing at the text shows the button's hover (until 14 Dec the texts were the link).
+  const WHITE = 'rgb(255, 255, 255)', GREEN = 'rgb(94, 138, 104)';
+  const LABELS = { de: ['Zur PRS Academy', 'Unsere Expertise', 'Über PRS'], en: ['Go to the PRS Academy', 'Our expertise', 'About PRS'], es: ['Ir a la PRS Academy', 'Nuestra expertise', 'Sobre PRS'] };
   for (const l of ['de', 'en', 'es']) {
     await p.goto(`${base}/${l}/`, { waitUntil: 'networkidle' });
-    const hrefs = await p.$$eval('a.hero__text', (as) => as.map((a) => new URL(a.href).pathname));
-    const whole = await p.$$eval('a.hero__text', (as) => as.every((a) => a.querySelector('.hero__title') && a.querySelector('.hero__sub') && !a.querySelector('a')));
+    const go = await p.$$eval('.hero__slide', (ss) => ss.map((s) => {
+      const a = s.querySelector('a.hero__go');
+      return a && { href: new URL(a.href).pathname, label: a.textContent.trim(), btn: a.firstElementChild?.matches('.btn'), links: s.querySelectorAll('a').length };
+    }));
     const want = ['academy', 'expertise', 'about'].map((x) => `${root}/${l}/${x}/`);
-    check(JSON.stringify(hrefs) === JSON.stringify(want) && whole, `hero (${l}): title and subtitle lead to Academy, Expertise, Über uns`, hrefs.join(' '));
+    check(go.every(Boolean) && go.every((g, i) => g.href === want[i] && g.label === LABELS[l][i] && g.btn && g.links === 1),
+      `hero (${l}): one button per slide, leading to Academy, Expertise, Über uns`, go.map((g) => g && `${g.label} → ${g.href}`).join(' · '));
   }
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
-  await p.waitForTimeout(2500);
+  // once the button is in place: while it rises (0.8 s), its link's cover is as small as the button
+  await p.waitForFunction(() => { const t = getComputedStyle(document.querySelector('.hero__slide.is-active .hero__go')); return t.opacity === '1' && t.translate === 'none'; }, null, { timeout: 10000 });
   const sub = p.locator('.hero__slide.is-active .hero__sub');
-  const colours = () => p.evaluate(() => ['.hero__title', '.hero__sub'].map((s) => getComputedStyle(document.querySelector(`.hero__slide.is-active ${s}`)).color));
-  const before = await colours();
-  await sub.hover();
+  const look = () => p.evaluate(() => {
+    const s = document.querySelector('.hero__slide.is-active'), b = s.querySelector('.hero__go .btn');
+    return [getComputedStyle(b).color, getComputedStyle(b, '::before').backgroundColor, ...['.hero__title', '.hero__sub'].map((x) => getComputedStyle(s.querySelector(x)).color)];
+  });
+  const before = await look();
+  // the pointer on the subtitle: the link's cover over the text takes it (so Playwright's hover() on the text would wait)
+  const at = await sub.boundingBox(), x = at.x + 40, y = at.y + at.height / 2;
+  const hit = await p.evaluate(([x, y]) => document.elementFromPoint(x, y).matches('.hero__slide.is-active a.hero__go'), [x, y]);
+  await p.mouse.move(x, y, { steps: 4 });
   await p.waitForTimeout(400);
-  const hover = await colours();
-  check(before.every((c) => c === 'rgb(255, 255, 255)') && hover.every((c) => c === 'rgb(223, 232, 225)'), 'hero: title and subtitle turn pale green together on hover', `${before} → ${hover}`);
-  await Promise.all([p.waitForURL('**/de/academy/'), sub.click()]);
+  const hover = await look();
+  check(hit && before[0] === GREEN && before[1] === WHITE && hover[0] === WHITE && hover[1] === GREEN && [...before.slice(2), ...hover.slice(2)].every((c) => c === WHITE),
+    'hero: the link covers the text; pointing at it turns the button green with white words, the texts stay white', `${hit} ${before} → ${hover}`);
+  // the keyboard reaches the one link, and its ring is the button's
+  await p.locator('.hero__slide.is-active .hero__go').focus();
+  await p.keyboard.press('Shift+Tab');
+  await p.keyboard.press('Tab');
+  await p.waitForTimeout(400);
+  const ring = await p.evaluate(() => {
+    const a = document.activeElement;
+    return { on: a.matches('.hero__slide.is-active .hero__go:focus-visible'), outline: getComputedStyle(a).outlineStyle, ring: getComputedStyle(a.querySelector('.btn'), '::before').boxShadow };
+  });
+  check(ring.on && ring.outline === 'none' && ring.ring.includes('0px 0px 0px 4px'), 'hero: with the keyboard, the button shows the focus ring', JSON.stringify(ring));
+  await Promise.all([p.waitForURL('**/de/academy/'), p.mouse.click(x, y)]);
   check(true, 'hero: a click on the first subtitle opens the Academy page');
 
   // 3. menu: "PRS Academy" → Expertise #academy, "PRS Academy kennenlernen" → Academy page

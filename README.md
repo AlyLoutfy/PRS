@@ -250,7 +250,7 @@ the column opens in it as its two sides draw apart from a seam along its middle,
 hero's first picture fades in on its colour at once (1.2 s, quick at first, so the colour shows only briefly; on a
 first visit as the intro's screen starts to open); each next slide fades in over the one before (1.6 s, easing in
 and out) with its picture. Once a picture is whole (and the intro has gone), it stands on its own for a second, then
-its title rises into place (0.8 s) and its text follows 0.3 s later. From then the slide stays 7 s: a thin white ring
+its title rises into place (0.8 s) and its text with its button follows 0.3 s later. From then the slide stays 7 s: a thin white ring
 around the active dot closes clockwise over that time, like a clock, and the next slide comes when it is closed;
 pressing a dot brings its slide in the same way, and pointing at the hero (or moving the keyboard focus into it)
 holds the ring and the slide (`hero.ts`). Headings and introductions stay where they are; cards come in one after another, a quarter of a second
@@ -311,6 +311,16 @@ is clicked; then Google Maps opens with the office's address, in a new tab.
   English, on all three language sites until PRS settles them; the links the file underlines are underlined, the
   picture sources (Wikimedia Commons, The Met, Städel) link to the pages their pictures come from (Studio: each
   painting's *Link to the picture's source*).
+- Hero buttons (14 Dec, afternoon): each slide has a button 40 px below its text, naming the page it opens; the
+  desktop frame names them "Zur PRS Academy", "Unsere Expertise" and "Über PRS". The iPad and phone home frames and
+  the *Hero* components still show the button's default "Mehr erfahren"; the site shows each slide's own words on
+  every screen (Studio: *Home page › Rotating pictures › Button*; empty: "Mehr erfahren"; no *Button leads to*: no button). The
+  English and Spanish words are ours until PRS settles them. The link reaches over the slide's text, so a click on the
+  title or subtitle still opens the page (since 4 Dec), and pointing at the text shows the button's hover; the texts
+  no longer turn pale green. With the button the text stands 40 px higher, so the hero is at least 600 px high on
+  narrow desktops and 640 px on narrow iPads (560 and 600 before): the longest titles keep 50 px or more below the bar.
+- The file's two frames "PRS Prime Re Solutions — Proposals" (500 and 1440 px wide, 14 Dec) are captures of the
+  proposals page, not website frames; they are not applied.
 - Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and two home photos next to the
   text by about 7 % (*Genau in der Methode* on desktop, *Für alle, die Risiken tragen* on phones). They are shown
   undistorted with the same framing.

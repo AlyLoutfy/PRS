@@ -182,9 +182,10 @@ export const home = defineType({
             }),
             defineField({
               name: 'link',
-              title: 'Text links to',
+              title: 'Button leads to',
               type: 'string',
-              description: 'The page that opens when someone clicks the text of the picture (title or subtitle).',
+              description:
+                'The page that the button below the text opens; a click on the title or subtitle opens it too. “No link”: no button.',
               options: {
                 list: [
                   {title: 'No link', value: 'none'},
@@ -198,6 +199,11 @@ export const home = defineType({
                 layout: 'radio',
               },
               initialValue: 'none',
+            }),
+            ls('button', 'Button', {
+              required: false,
+              description:
+                'The words on the button, naming the page it opens, e.g. “Zur PRS Academy”. Empty: “Mehr erfahren”.',
             }),
           ],
           preview: localePreview({select: {title: 'title.de', media: 'image'}}),

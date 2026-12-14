@@ -71,13 +71,15 @@ const columns = [topics.slice(0, half), topics.slice(half)];
     </div>
   </section>
 
-  {/* 60 px above the card and none below it, so the quotes follow 90 px below (12 Dec, night; 90 below before); phones
-      none, so it sits 100 px below the topics and 120 above the enquiry as in Figma "Phone PRS Academy" */}
-  <EventCard lang={lang} space={{ d: [60, 0], p: [0, 0] }} />
+  {/* 90 px above the card and 30 below it, so the quotes follow 120 px below (14 Dec, afternoon; 60 and none from
+      12 Dec, night; 90 below before); phones none, so it sits 100 px below the topics and 120 above the enquiry as in
+      Figma "Phone PRS Academy" */}
+  <EventCard lang={lang} space={{ d: [90, 30], p: [0, 0] }} />
   {/* the academy's own quotes (11 Dec, evening; the home page's in red before), 90 px below the card (phones 100) */}
   <Quotes lang={lang} label={c.ui.voices} items={a.testimonials} space={{ d: [90, 0], p: [100, 0] }} />
 
-  <Intro label={a.enquiry.label} largeLabel space={{ d: [150, 120], p: [120, 90] }}>
+  {/* 180 px above (14 Dec, afternoon; 150 before) */}
+  <Intro label={a.enquiry.label} largeLabel space={{ d: [180, 120], p: [120, 90] }}>
     <p class="intro__text">{a.enquiry.text}</p>
     <Button href={enquiry(lang, 'PRS Academy')} label={c.buttons.enquiry} />
   </Intro>

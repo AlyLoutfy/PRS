@@ -110,13 +110,14 @@ main:focus { outline: none; }
   box-shadow: inset 0 0 0 1px var(--hair-green);
   transition: background-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
 }
+/* A button's look inside a link (the hero's, whose link reaches over its slide's text) answers for the link. */
 @media (hover: hover) {
-  .btn:hover { color: var(--white); }
-  .btn:hover::before { background: var(--green); box-shadow: inset 0 0 0 1px var(--green); transform: scale(1.025, 1.1); }
+  .btn:hover, a:hover > .btn { color: var(--white); }
+  .btn:hover::before, a:hover > .btn::before { background: var(--green); box-shadow: inset 0 0 0 1px var(--green); transform: scale(1.025, 1.1); }
 }
-.btn:active::before { transform: scale(1.01, 1.04); }
-.btn:focus-visible { outline: none; }
-.btn:focus-visible::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 0 2px var(--white), 0 0 0 4px var(--green); }
+.btn:active::before, a:active > .btn::before { transform: scale(1.01, 1.04); }
+.btn:focus-visible, a:has(> .btn):focus-visible { outline: none; }
+.btn:focus-visible::before, a:focus-visible > .btn::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 0 2px var(--white), 0 0 0 4px var(--green); }
 
 /* round arrow buttons (Figma "Arrows"): green outline; hover = "Arrow … Green". 50 px since 9 Dec (42 px before; the
    chevron 6 × 12 px, its line 1.6 px): the back-to-top button. The sliders' arrows (the testimonials, the rows of post
@@ -369,10 +370,11 @@ html { scroll-padding-top: var(--bar-h); }
 }
 
 /* ------------------------------------------------------------------ hero (Figma "Hero") */
-/* 650 px high at 1440 (since 2 Dec, 16:40 UTC; iPad 650 at 834), the circles 60 px above the bottom, the text 90 px
-   above the circles (160 px from the bottom since the 10 px circle of 11 Dec). Not lower than 560 px (desktop) and 600 px
-   (iPad layout), so the longest texts (German, Spanish) still fit on narrow screens. */
-.hero { position: relative; height: clamp(560px, 45.139vw, 760px); overflow: hidden; color: var(--white); background: #8f8c80; touch-action: pan-y; }
+/* 650 px high at 1440 (since 2 Dec, 16:40 UTC; iPad 650 at 834), the circles 60 px above the bottom, the text with its
+   button 40 px above the circles (14 Dec, afternoon; the text 90 px above them before). Not lower than 600 px (desktop)
+   and 640 px (iPad layout; 560 and 600 until the button came), so the longest texts (German, Spanish) keep 50 px or
+   more below the bar on narrow screens. */
+.hero { position: relative; height: clamp(600px, 45.139vw, 760px); overflow: hidden; color: var(--white); background: #8f8c80; touch-action: pan-y; }
 /* How the slides come (the client, 12 and 14 Dec; hero.ts). On arrival the first slide's picture fades in at once on
    the slide's colour (its picture's main colour), which shows only briefly through the fade. A change: the next slide
    fades in over the one before with its picture (1.6 s). A picture that arrives late fades in on its slide's colour
@@ -391,23 +393,22 @@ html { scroll-padding-top: var(--bar-h); }
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 80%, rgba(0, 0, 0, 0.3) 100%),
     linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.7) 100%);
 }
-.hero__text { position: absolute; z-index: 1; left: var(--gutter); bottom: 157px; width: min(610px, 100% - 2 * var(--gutter)); display: flex; flex-direction: column; gap: 40px; } /* 40 px from title to text (9 Dec; 30 before), all sizes; the text's foot 90 px above the circles' row, 157 above the picture's (13 Dec, 17:47 UTC: the row 7 px high; 160 before) */
+.hero__text { position: absolute; z-index: 1; left: var(--gutter); bottom: 107px; width: min(610px, 100% - 2 * var(--gutter)); display: flex; flex-direction: column; gap: 40px; } /* 40 px from title to text (9 Dec; 30 before) and from text to button (14 Dec, afternoon), all sizes; the button's foot 40 px above the circles' row, 107 above the picture's (the row 7 px high; the text's foot 90 px above it, 157, before) */
 .hero__title { color: var(--white); }
-/* the text of a slide leads to its page (4 Dec; title and subtitle as one link since the evening). On hover both turn
-   the pale green of the circles (the site's green would sink into the photographs); a white focus ring around them */
-a.hero__text { transition: color 0.2s var(--ease); }
-a.hero__text .hero__title { color: inherit; }
-@media (hover: hover) { a.hero__text:hover { color: #dfe8e1; } }
-a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; }
+/* the slide's button (Figma "Button", 14 Dec, afternoon) names the page it opens. Its link reaches over the whole text
+   (::after), so a click on the title or subtitle opens the page too (4 Dec; until 14 Dec both formed the link and
+   turned pale green on hover), and pointing anywhere at the text shows the button's hover */
+.hero__go { align-self: flex-start; }
+.hero__go::after { content: ''; position: absolute; inset: 0; }
 /* the texts of a slide coming in (the client, 12 Dec; slower since 14 Dec, evening): they wait (is-waiting) until
    its picture has stood whole on its own for a second (hero.ts), then the title fades in while it rises 15 px into
-   place (0.8 s; 0.6 before) and the text follows 0.3 s later (0.2 before); when the slide goes, both fade out
-   (0.5 s). Until 14 Dec, evening, the title came 1.3 s after a change and the text 1.5 s after it, and on arrival
-   with the picture. "motion" (Base.astro) keeps them from waiting for a script that does not run. */
-.js .hero__title, .js .hero__sub { opacity: 0; translate: 0 15px; transition: opacity 0.5s ease, translate 0s linear 0.5s; }
-.js .hero__slide.is-in :is(.hero__title, .hero__sub) { opacity: 1; translate: none; transition: opacity 0.8s ease, translate 0.8s var(--ease-out); }
-.js .hero__slide.is-in .hero__sub { transition-delay: 0.3s; }
-.motion .hero__slide.is-waiting :is(.hero__title, .hero__sub) { opacity: 0; translate: 0 15px; transition: none; }
+   place (0.8 s; 0.6 before) and the text follows 0.3 s later (0.2 before), its button with it; when the slide goes,
+   they fade out (0.5 s). Until 14 Dec, evening, the title came 1.3 s after a change and the text 1.5 s after it, and
+   on arrival with the picture. "motion" (Base.astro) keeps them from waiting for a script that does not run. */
+.js :is(.hero__title, .hero__sub, .hero__go) { opacity: 0; translate: 0 15px; transition: opacity 0.5s ease, translate 0s linear 0.5s; }
+.js .hero__slide.is-in :is(.hero__title, .hero__sub, .hero__go) { opacity: 1; translate: none; transition: opacity 0.8s ease, translate 0.8s var(--ease-out); }
+.js .hero__slide.is-in :is(.hero__sub, .hero__go) { transition-delay: 0.3s; }
+.motion .hero__slide.is-waiting :is(.hero__title, .hero__sub, .hero__go) { opacity: 0; translate: 0 15px; transition: none; }
 /* the file's shadow on every device: 1 px down and right, black, blurred 1 px (13 Dec, 16:03 UTC; not blurred and in
    the text colour before, iPads 1.45 px from an early scaled frame) */
 .hero__sub { text-shadow: 1px 1px 1px #000; }
@@ -548,7 +549,7 @@ a.hero__text:focus-visible { outline-color: var(--white); outline-offset: 12px; 
 }
 .card__media { aspect-ratio: 397 / 281; }
 .card__text { font-size: 18px; line-height: 1.5; font-weight: 300; } /* light since 3 Dec */
-.card__list { font-size: 18px; line-height: 1.5; font-weight: 300; padding-left: 27px; }
+.card__list { font-size: 16px; line-height: 1.5; font-weight: 300; padding-left: 24px; --bullet-w: 24px; } /* 16/24 light (14 Dec, afternoon; 18/27 before), indented by 1.5 × its size, as Figma indents its lists (27 px before) */
 /* bullets: the font's own dot, centred in the indent, as Figma draws its lists (Expertise; the browser's disc was
    larger and further left). The lists say role="list", so they stay lists for screen readers without a marker. */
 :is(.card__list, .news-prose ul, .legal__text ul) > li { position: relative; }
@@ -1097,7 +1098,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
 
   .sp { padding-top: var(--sp-tt, var(--sp-dt, 0px)); padding-bottom: var(--sp-tb, var(--sp-db, 0px)); }
 
-  .hero { height: clamp(600px, 77.94vw, 705px); } /* 650 px at 834 (2 Dec, 16:40) */
+  .hero { height: clamp(640px, 77.94vw, 705px); } /* 650 px at 834 (2 Dec, 16:40) */
   /* like desktop (iPad hero, 1 Dec): 47 px title, the text 641 px wide */
   .hero__text { width: min(641px, 100% - 2 * var(--gutter)); }
 
@@ -1148,8 +1149,9 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .hero { height: 600px; }
   .sp { padding-top: var(--sp-pt, var(--sp-tt, var(--sp-dt, 0px))); padding-bottom: var(--sp-pb, var(--sp-tb, var(--sp-db, 0px))); }
 
-  /* the text sits 60 px above the circles, the circles 30 px above the bottom (2 Dec) */
-  .hero__text { left: 22px; right: 21px; bottom: 97px; width: auto; } /* 97: 60 + the row's 7 px + 30 (100 until 13 Dec) */
+  /* the text with its button 30 px above the circles (14 Dec, afternoon; the text 60 px above them before), the circles
+     30 px above the bottom (2 Dec) */
+  .hero__text { left: 22px; right: 21px; bottom: 67px; width: auto; } /* 67: 30 + the row's 7 px + 30 (97 until 14 Dec, 100 until 13 Dec) */
   .hero__title { font-size: 35px; line-height: 44px; } /* 35/44 (2 Dec, evening) */
   .hero__dots { bottom: 21.5px; }
 
@@ -1318,7 +1320,7 @@ textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; paddi
   .clients__track { animation: none; }
   .clients__set + .clients__set { display: none; } /* standing still, each logo once */
   .intro-screen { display: none; }
-  .js .hero__title, .js .hero__sub { opacity: 1; translate: none; transition-delay: 0s !important; }
+  .js :is(.hero__title, .hero__sub, .hero__go) { opacity: 1; translate: none; transition-delay: 0s !important; }
   /* the event tab shows its text with its frame, not 0.35 s later, and a menu all its links at once */
   .event-banner__tab, .event-banner__clip, .event-banner__cross, .links > li, .menu__group, .menu__foot { transition-delay: 0s !important; }
 }

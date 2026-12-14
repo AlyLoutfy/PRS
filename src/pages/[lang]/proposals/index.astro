@@ -1,9 +1,11 @@
 ---
 // The client's open questions of 14 Dec, evening, on one page (lib/proposals.ts: the preview only, linked from
 // nowhere): a shared link with the tab's title and a picture of its own, shown before it is built; the news posts' two
-// lists (Categories and Topic) and what combining them would change, with one post as the example. In English, as
-// the client's questions; the examples in the page's language, from the website's own content.
+// lists (Categories and Topic) and what combining them would change, with one post as the example; three versions of
+// refinements to the website's details, each change shown on the website today and as proposed. In English, as the
+// client's questions; the examples and pictures in the page's language, from the website itself.
 import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Base from '../../../layouts/Base.astro';
 import NewsCard from '../../../components/NewsCard.astro';
 import LinkPreview from '../../../components/proposals/LinkPreview.astro';
@@ -12,6 +14,7 @@ import { NEWS_CATEGORIES, NEWS_TOPICS, type NewsPost } from '../../../cms/site';
 import { shorten } from '../../../cms/news-html';
 import { posts } from '../../../data/news';
 import { proposalAlternates, proposalPaths } from '../../../lib/proposals';
+import { withBase } from '../../../lib/url';
 import valley from '../../../assets/proposals/share/a.jpg';
 import ridge from '../../../assets/proposals/share/b.jpg';
 import logo from '../../../assets/proposals/share/c.jpg';
@@ -94,6 +97,244 @@ const ways = [
     text: `“${kind.label}” on the card, in the filter and above the title. But the filter would hardly sort: ${news.n} of the ${posts.length} posts are “${news.label}”, the other three words have one or two posts each (${counted(kinds)}).`,
   },
 ];
+
+// ---- refinements: three versions, each one step further than the one before. Every change says where it is (a link
+// to the page), what changes and why, with a picture of the place today and as proposed, cut from the website at
+// twice its size (src/assets/proposals/refine/<id>-<lang>-{today,new}.webp, shown at half that): in the page's
+// language where the change shows there, else the German page's. Labels are listed (today → proposed) instead, and
+// the motion is played.
+const shots = import.meta.glob<{ default: ImageMetadata }>('../../../assets/proposals/refine/*.webp', { eager: true });
+const shotOf = (id: string, l: Locale, s: 'today' | 'new') => shots[`../../../assets/proposals/refine/${id}-${l}-${s}.webp`]?.default;
+const picture = (id: string) => {
+  const l: Locale = shotOf(id, lang, 'new') ? lang : 'de';
+  const today = shotOf(id, l, 'today');
+  const next = shotOf(id, l, 'new');
+  return today && next ? { today, next, german: l !== lang } : null;
+};
+const L = <T,>(o: Record<Locale, T>): T => o[lang];
+interface Row { where: string; today: string; next: string }
+interface Change {
+  id: string;
+  page: string;
+  where: string;
+  title: string;
+  what: string;
+  why: string;
+  alt?: string; // what the picture shows
+  rows?: Row[]; // labels, today and proposed (only those that change in this language)
+  pills?: boolean; // the labels are buttons
+  demo?: boolean; // the cards' rise, played
+}
+interface Version { v: 'a' | 'b' | 'c'; name: string; title: string; text: string; tip?: boolean; changes: Change[] }
+const b = c.buttons;
+const changing = (rows: Row[]) => rows.filter((r) => r.today !== r.next);
+const versions: Version[] = [
+  {
+    v: 'a',
+    name: 'Words and links',
+    title: 'Every page has a way on and a way back, and every button says where it leads.',
+    text: 'The links that are missing today, and labels that name their destination.',
+    changes: [
+      {
+        id: 'a-news',
+        page: `/${lang}/#aktuelles`,
+        where: 'Home page, news',
+        title: 'A link to all the news',
+        what: `Below the newest posts and their arrows, “${c.news.all} →”, the link that already ends every news post.`,
+        why: 'The home page shows the latest posts, but the only way to the others is the menu.',
+        alt: 'the news on the home page, the middle card and the arrows below it',
+      },
+      {
+        id: 'a-back',
+        page: `/${lang}/curriculum/`,
+        where: 'Curriculum',
+        title: 'A way back to the PRS Academy',
+        what: 'Above the title, “‹ PRS Academy”, as a news post leads back to the news. The title stays where it is.',
+        why: 'The curriculum is reached from the PRS Academy but has no link back to it; on a phone, going back means opening the menu.',
+        alt: 'the top of the curriculum on a phone',
+      },
+      {
+        id: 'a-ask',
+        page: `/${lang}/expertise/`,
+        where: 'Expertise, end of the page',
+        title: 'An enquiry at the end of Expertise',
+        what: `After the clients’ logos, the enquiry that ends the PRS Academy page: a label, one sentence and “${b.enquiry}”, leading to the contact form.`,
+        why: 'Expertise is where a visitor decides to get in touch, yet it ends with the logos. The sentence is the second one of the PRS Academy’s enquiry; it can of course be worded for Expertise.',
+        alt: 'the end of the Expertise page on a phone',
+      },
+      {
+        id: 'a-quotes',
+        page: `/${lang}/#kunden`,
+        where: 'Home page, client quotes',
+        title: 'Each language’s quotation marks',
+        what: 'The client quotes take the marks of their language: «…» in German and Spanish, “…” in English.',
+        why: 'Today every language shows the English marks. Swiss typesetting uses «…», as the picture credits on the legal page already do. (Figma shows “…” here.)',
+        alt: 'the first client quote on the home page',
+      },
+      {
+        id: 'a-labels',
+        page: `/${lang}/`,
+        where: 'Buttons on the home page, About us, Expertise and the event banner',
+        title: 'Buttons that name their destination',
+        what: 'One label for each destination, and one name for the PRS Academy. All are texts in the Studio’s site settings; the button used three times gets a field for each place.',
+        why: `“${b.more}” leads to three different places, and the PRS Academy has three names on three pages. A button that names where it leads lets a visitor decide before clicking.`,
+        pills: true,
+        rows: changing([
+          { where: 'Home page, the introduction (iPads only)', today: b.more, next: L({ de: 'Mehr über uns', en: 'More about us', es: 'Más sobre nosotros' }) },
+          { where: 'Home page, the services', today: b.more, next: b.overview },
+          { where: 'Event banner', today: b.more, next: L({ de: 'Zur Veranstaltung', en: 'View the event', es: 'Ver el evento' }) },
+          { where: 'Home page, PRS Academy', today: b.academy, next: b.academyPrs },
+          { where: 'Expertise, PRS Academy', today: b.academyFull, next: b.academyPrs },
+          { where: 'Expertise, the clients', today: b.reviews, next: L({ de: 'Kundenstimmen lesen', en: b.reviews, es: b.reviews }) },
+          { where: 'About us, the team', today: b.team, next: L({ de: 'Team kennenlernen', en: 'Meet the team', es: 'Conocer al equipo' }) },
+        ]),
+      },
+      {
+        id: 'a-words',
+        page: `/${lang}/team/`,
+        where: 'Menu, team page, news posts, figures and the event card',
+        title: 'Small words, set precisely',
+        what: 'The words below, as they would read.',
+        why: L({
+          de: '“Unsere Leistung” leads to several services. The team’s “Filter” only changes the order. “Min.” takes its full stop. A figure’s number and name are joined by the short dash (–), as the dates on the website already are. The event card opens the enquiry form, so a screen reader should say so.',
+          en: 'The team’s “Filter” only changes the order. A figure’s number and name are joined by the short dash (–), as the dates on the website already are. The event card opens the enquiry form, so a screen reader should say so.',
+          es: 'The team’s “Filtro” only changes the order. A figure’s number and name are joined by the short dash (–), as the dates on the website already are. The event card opens the enquiry form, so a screen reader should say so.',
+        }),
+        rows: changing([
+          { where: 'Menu, Expertise', today: L({ de: 'Unsere Leistung', en: 'Our services', es: 'Nuestros servicios' }), next: L({ de: 'Unsere Leistungen', en: 'Our services', es: 'Nuestros servicios' }) },
+          { where: 'Team page, the order of the portraits', today: c.team.filter, next: c.team.order },
+          { where: 'News post, the reading time', today: c.news.read.time.replace('{n}', '2'), next: L({ de: '2 Min. Lesezeit', en: c.news.read.time.replace('{n}', '2'), es: c.news.read.time.replace('{n}', '2') }) },
+          { where: 'Expertise, the figures', today: L({ de: 'Abb. 1 — Simulation', en: 'Fig. 1 — Simulation', es: 'Fig. 1 — Simulación' }), next: L({ de: 'Abb. 1 – Simulation', en: 'Fig. 1 – Simulation', es: 'Fig. 1 – Simulación' }) },
+          { where: 'Event card, as a screen reader reads it', today: `${b.more}: …`, next: `${b.enquiry}: …` },
+        ]),
+      },
+      {
+        id: 'a-team',
+        page: `/${lang}/team/`,
+        where: 'Team, José Borrego',
+        title: 'José Borrego’s LinkedIn link',
+        what: 'The icon opens José Borrego’s own LinkedIn profile, or is left out until there is one.',
+        why: `Today it opens PRS’s company page, while its label, read out by screen readers, says “${c.team.cvOf} José Borrego”.`,
+      },
+    ],
+  },
+  {
+    v: 'b',
+    name: 'Reading and spacing',
+    title: 'Paragraphs, lines and alignments that read calmly, on every screen.',
+    text: 'Version A, and the rhythm of the texts: paragraphs, line lengths, titles and buttons that line up.',
+    tip: true,
+    changes: [
+      {
+        id: 'b-paras',
+        page: `/${lang}/news/world-bank-workshop-albania/`,
+        where: 'News posts from the old website',
+        title: 'Paragraphs instead of line breaks',
+        what: 'Where a line in a post ends a sentence, the next starts a paragraph, with the usual space before it. Done as the website is built, for every post; the texts in the Studio stay as they are.',
+        why: 'The posts from the old website separate their thoughts with single line breaks (Theo’s internship report has 52), so they read as one long block.',
+        alt: 'the beginning of the World Bank workshop post',
+      },
+      {
+        id: 'b-balance',
+        page: `/${lang}/`,
+        where: 'Titles, here on the home page',
+        title: 'Titles without a lone word',
+        what: 'Titles spread their words evenly over their lines, so no line holds a single short word.',
+        why: 'Today “oder” stands alone on the home page, and “wird.” ends one of the titles on its photographs. Even lines keep a title’s shape calm, at every width and in every language.',
+        alt: 'a title on the home page',
+      },
+      {
+        id: 'b-nbsp',
+        page: `/${lang}/academy/`,
+        where: 'PRS Academy, the workshop',
+        title: 'Numbers stay with their word',
+        what: 'A space that does not break joins a number to the word after it: “16 Stunden”, “3 Stunden”, “19 Themen”.',
+        why: 'Today “16” ends one line and “Stunden” starts the next. The rule applies to every text the website shows, the Studio’s included, so no one has to think of it.',
+        alt: 'the workshop’s text on the PRS Academy page',
+      },
+      {
+        id: 'b-cta',
+        page: `/${lang}/academy/`,
+        where: 'PRS Academy, workshop and seminar',
+        title: 'Buttons on one line',
+        what: 'In cards side by side, the buttons share one line, whatever the length of the texts above them.',
+        why: 'Today each button follows its text, so the seminar’s sits a line lower than the workshop’s. Aligned, the two offers read as a pair.',
+        alt: 'the workshop and seminar cards on the PRS Academy page',
+      },
+      {
+        id: 'b-legal',
+        page: `/${lang}/legal/`,
+        where: 'Legal notice and privacy',
+        title: 'A comfortable line for the legal texts',
+        what: 'The legal texts set 640 pixels wide: about 85 characters a line instead of up to 117.',
+        why: 'On long lines the eye loses its place on its way back to the start of the next one; 117 characters is well beyond the usual measure for reading.',
+        alt: 'a paragraph of the privacy policy',
+      },
+      {
+        id: 'b-taps',
+        page: `/${lang}/team/`,
+        where: 'Team page and footer, on phones',
+        title: 'Room for a finger',
+        what: 'The team’s filter, the icons on each portrait and the LinkedIn icon in the footer respond to an area 44 pixels high, invisible and without moving anything.',
+        why: 'On a phone, the filter is 12 pixels high and the icons 14 to 24, below the 44 pixels Apple recommends for a finger. The outline shows the area that responds.',
+        alt: 'the team’s filter on a phone, its area to tap outlined',
+      },
+      {
+        id: 'b-partners',
+        page: `/${lang}/about/#partner`,
+        where: 'About us, the partners',
+        title: 'Partner links that look like links',
+        what: 'A small arrow after each partner’s name shows that it opens the partner’s own website.',
+        why: 'Today the names read as plain text; nothing tells a visitor that they lead elsewhere.',
+        alt: 'the list of partners on the About us page',
+      },
+    ],
+  },
+  {
+    v: 'c',
+    name: 'Calm and orientation',
+    title: 'Less movement, and a clear sense of where you are.',
+    text: 'Version B, with calmer motion at your pace and a menu that shows where you are. It revisits two earlier decisions.',
+    changes: [
+      {
+        id: 'c-current',
+        page: `/${lang}/team/`,
+        where: 'Menu, on every page',
+        title: 'The menu shows where you are',
+        what: 'The current section stays green in the menu (here “Über uns” on the team page), and the current page in its list, as the current language already is.',
+        why: 'Today nothing in the menu says where the visitor is. Not in Figma, so a change to the design.',
+        alt: 'the menu on the team page',
+      },
+      {
+        id: 'c-banner',
+        page: `/${lang}/expertise/`,
+        where: 'Event banner, on phones',
+        title: 'The event banner folded on phones',
+        what: 'On phones the banner arrives as its small tab, which opens it with one tap. On larger screens it stays as it is.',
+        why: 'Open, it covers about a third of a phone’s screen and the text behind it. This revisits your decision of 12 December that it first comes in open.',
+        alt: 'the Expertise page on a phone with the event banner',
+      },
+      {
+        id: 'c-motion',
+        page: `/${lang}/`,
+        where: 'Cards and pictures, on every page',
+        title: 'Half the distance, the same pace',
+        what: 'Cards and pictures rise 16 pixels instead of 32 as they come into view, at the same pace and one after the other, as today.',
+        why: 'You asked for slower motion on 12 December, so the timing stays; only the distance is halved. The arrival is still felt, but nothing travels.',
+        demo: true,
+      },
+      {
+        id: 'c-graphics',
+        page: `/${lang}/expertise/`,
+        where: 'The animated figures',
+        title: 'Figures that play once',
+        what: 'Each animated figure plays once when it comes into view and then rests in its final state.',
+        why: 'Today they play again and again while they are on screen, and draw the eye away from the text beside them. Once is enough to understand them.',
+      },
+    ],
+  },
+];
+const total = (i: number) => versions.slice(0, i + 1).reduce((n, x) => n + x.changes.length, 0);
 ---
 <Base lang={lang} page="" title="Proposals" preview alternates={proposalAlternates()} offices={false}>
   <div class="pro gutter">
@@ -101,9 +342,10 @@ const ways = [
       <p class="pro__label">PRS website · 14 December 2026</p>
       <h1 class="h1">Proposals</h1>
       <p class="pro__text">
-        Your open questions of 14 December: how a shared link to the website would look, and what combining the news
-        posts’ two lists would change. Nothing on this page is on the website yet: it exists only on this preview, is not
-        linked from the website and is hidden from search engines.
+        Your open questions of 14 December: how a shared link to the website would look, what combining the news posts’
+        two lists would change, and three versions of refinements to the website’s details. Nothing on this page is on
+        the website yet: it exists only on this preview, is not linked from the website and is hidden from search
+        engines.
       </p>
     </header>
 
@@ -207,5 +449,127 @@ const ways = [
         post would have to be sorted again.
       </p>
     </section>
+
+    <section class="pro__section pref" aria-labelledby="pro-refine">
+      <header>
+        <p class="pro__label">Refinements</p>
+        <h2 class="h2" id="pro-refine">Three versions, down to the smallest detail</h2>
+        <p class="pro__text">
+          Small changes to the website as it is, in three versions, each one step further than the one before. Every
+          change says where it is (the link opens the place), what changes and why, with a picture of that place today
+          and as proposed, taken from the website. The design, its type and its colours stay as they are.
+        </p>
+      </header>
+
+      <ol class="pref__versions">
+        {versions.map((x, i) => (
+          <li class:list={['pref__card', { 'pref__card--tip': x.tip }]}>
+            <p class="pro__label">Version {x.v.toUpperCase()}{x.tip && <span class="pref__tip"> · recommended</span>}</p>
+            <a href={`#pref-${x.v}`}>{x.name}</a>
+            <p>{x.text}</p>
+            <p class="pro__note">{i ? `Version ${versions[i - 1].v.toUpperCase()} and ${x.changes.length} more changes (${total(i)} in all)` : `${x.changes.length} changes`}</p>
+          </li>
+        ))}
+      </ol>
+
+      {versions.map((x, i) => (
+        <div class="pref__version" id={`pref-${x.v}`}>
+          <header class="pref__vhead">
+            <p class="pro__label">Version {x.v.toUpperCase()}{x.tip && <span class="pref__tip"> · recommended</span>}</p>
+            <h3 class="h4">{x.title}</h3>
+            {i > 0 && <p class="pro__note">Everything in version {versions[i - 1].v.toUpperCase()}, and the following.</p>}
+          </header>
+          <ol class="pref__items">
+            {x.changes.map((ch, n) => {
+              const pic = ch.alt ? picture(ch.id) : null;
+              const num = `${x.v.toUpperCase()}${n + 1}`;
+              return (
+                <li class:list={['pref__item', { 'pref__item--text': !pic && !ch.rows && !ch.demo }]} id={`pref-${ch.id}`}>
+                  <div class="pref__text">
+                    <p class="pref__where">{num} · <a href={withBase(ch.page)}>{ch.where}</a></p>
+                    <h4 class="pref__title">{ch.title}</h4>
+                    <p><b>Change.</b> {ch.what}</p>
+                    <p><b>Why.</b> {ch.why}</p>
+                  </div>
+                  {pic && (
+                    <div class="pref__shot">
+                      <div class="pref__switch" role="radiogroup" aria-label={`${num}, the picture`}>
+                        <label><input type="radio" name={`pref-${ch.id}`} value="today" /><span>Today</span></label>
+                        <label><input type="radio" name={`pref-${ch.id}`} value="new" checked /><span>Proposed</span></label>
+                      </div>
+                      <div class="pref__frame">
+                        <img class="pref__img" data-s="today" src={pic.today.src} width={pic.today.width / 2} height={pic.today.height / 2} alt={`Today: ${ch.alt}`} loading="lazy" decoding="async" />
+                        <img class="pref__img" data-s="new" src={pic.next.src} width={pic.next.width / 2} height={pic.next.height / 2} alt={`Proposed: ${ch.alt}`} loading="lazy" decoding="async" />
+                      </div>
+                      {pic.german && <p class="pro__note">Taken from the German page, where the change shows.</p>}
+                    </div>
+                  )}
+                  {ch.rows && (
+                    <ul class="pref__rows">
+                      {ch.rows.map((r) => (
+                        <li class="pref__row">
+                          <span class="pref__rwhere">{r.where}</span>
+                          <span class="pref__pair">
+                            <span class="sr-only">Today: </span>
+                            <span class:list={['pref__was', { btn: ch.pills }]}>{r.today}</span>
+                            <span class="pref__next">
+                              <svg class="pref__to" overflow="visible" width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><path d="M0 5h12.6M8.6 1l4 4-4 4" stroke="currentColor" stroke-width="1.2" /></svg>
+                              <span class="sr-only">, proposed: </span>
+                              <span class:list={['pref__now', { btn: ch.pills }]}>{r.next}</span>
+                            </span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {ch.demo && (
+                    <div class="pref__shot">
+                      <div class="pref__demo" data-pref-demo>
+                        {[32, 16].map((d, i) => (
+                          <div class="pref__lane" style={`--rise: ${d}px`}>
+                            <p class="pro__note">{i ? 'Proposed' : 'Today'} · {d} pixels</p>
+                            <div class="pref__cards" aria-hidden="true">
+                              {[0, 1, 2].map((k) => <span class="pref__card-demo" style={`--n: ${k}`}><span></span><span></span></span>)}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <button class="btn pref__replay" type="button" data-pref-replay>Play again</button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ))}
+      <div class="pref__advice">
+        <p class="pro__label">Our recommendation</p>
+        <p class="pro__text">
+          We recommend version B. It makes the website easier to find one’s way through and calmer to read, and changes
+          nothing you have decided. A is the minimum: the missing links and the clearer words. C goes one step further:
+          its motion keeps your pace and halves the distance, and it revisits the open event banner and the menu
+          without a mark. Each change can also be chosen on its own.
+        </p>
+      </div>
+    </section>
   </div>
 </Base>
+
+<script>
+  // the motion demo (C3): plays once when it comes into view, and again on "Play again"
+  document.querySelectorAll<HTMLElement>('[data-pref-demo]').forEach((demo) => {
+    const play = () => {
+      demo.classList.remove('is-on');
+      void demo.offsetWidth; // restarts the animations
+      demo.classList.add('is-on');
+    };
+    demo.parentElement?.querySelector('[data-pref-replay]')?.addEventListener('click', play);
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      play();
+    }, { threshold: 0.5 });
+    io.observe(demo);
+  });
+</script>

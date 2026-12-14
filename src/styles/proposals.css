@@ -104,3 +104,94 @@
   .pcat__lists { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .pcat__card { max-width: 397px; }
 }
+
+/* ------------------------------------------------------------------ refinements */
+/* The three versions side by side, then each version's changes: what changes, where and why, next to a picture of
+   the place today and as proposed, on a grey mat. A switch above the picture, as the curriculum's grid/list switch,
+   shows one or the other in the same place, so a small difference shows as a small jump (without :has(), both, one
+   under the other). */
+.pref__versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+.pref__card { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: var(--hair); }
+.pref__card--tip { border-top: 2px solid var(--green); padding-top: 19px; }
+.pref__card a { font-size: 18px; line-height: 1.5; text-decoration: none; }
+.pref__card a::after { content: ' ↓'; color: var(--green); }
+@media (hover: hover) { .pref__card a:hover { color: var(--green); } }
+.pref__card p:not(.pro__label, .pro__note) { font-size: 16px; line-height: 1.5; font-weight: 300; }
+.pref__tip { color: var(--green); }
+
+.pref__version { display: flex; flex-direction: column; gap: 40px; padding-top: 60px; scroll-margin-top: 100px; }
+.pref__vhead { max-width: 823px; display: flex; flex-direction: column; gap: 20px; }
+.pref__items { display: flex; flex-direction: column; }
+.pref__item {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 30px 60px; align-items: start;
+  padding-block: 40px; border-top: var(--hair); scroll-margin-top: 100px;
+}
+.pref__text { display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.5; font-weight: 300; }
+.pref__where { font-size: 14px; font-weight: 400; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.pref__where a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (hover: hover) { .pref__where a:hover { color: var(--green); } }
+.pref__title { font-size: 18px; line-height: 1.5; font-weight: 400; }
+.pref__text b { font-weight: 400; }
+
+.pref__shot { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.pref__switch { display: flex; gap: 20px; }
+.pref__switch label { position: relative; font-size: 16px; line-height: 1.5; cursor: pointer; transition: color 0.2s var(--ease); }
+.pref__switch input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
+.pref__switch label:has(:checked) { color: var(--green); }
+.pref__switch label:has(:focus-visible) { outline: 2px solid var(--green); outline-offset: 4px; }
+@media (hover: hover) { .pref__switch label:hover { color: var(--green); } }
+.pref__frame { display: grid; justify-items: center; padding: 30px; background: var(--tile); }
+.pref__img { grid-area: 1 / 1; display: block; max-width: 100%; height: auto; box-shadow: 0 1px 3px rgb(53 52 47 / 0.12); }
+.pref__shot:has([value='today']:checked) .pref__img[data-s='new'],
+.pref__shot:has([value='new']:checked) .pref__img[data-s='today'] { visibility: hidden; }
+@supports not selector(:has(*)) {
+  .pref__switch { display: none; }
+  .pref__frame { gap: 20px; }
+  .pref__img { grid-area: auto; }
+}
+/* a change without a picture: its text across the row, at the width of the page's other texts */
+.pref__item--text .pref__text { grid-column: 1 / -1; max-width: 823px; }
+
+/* labels, today → proposed: today's in grey, the proposed in the website's green (buttons as the website draws
+   them, not clickable) */
+.pref__rows { display: flex; flex-direction: column; }
+.pref__row { display: flex; flex-direction: column; gap: 10px; padding-block: 20px; }
+.pref__row:first-child { padding-top: 0; }
+.pref__row:last-child { padding-bottom: 0; }
+.pref__row + .pref__row { border-top: var(--hair); }
+.pref__rwhere { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.pref__pair { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; font-size: 16px; line-height: 1.5; }
+.pref__next { display: inline-flex; align-items: center; gap: 20px; } /* the arrow wraps with the proposed label */
+.pref__to { flex: none; color: var(--green); }
+.pref__was { color: var(--ink-soft); }
+.pref__pair .btn { pointer-events: none; }
+.pref__was.btn::before { box-shadow: inset 0 0 0 1px var(--line-c); }
+
+/* C3: the cards' rise played, today's 32 px beside the proposed 16 px, with the website's own timing (global.css:
+   fade 1 s, rise 1.3 s, 250 ms apart) */
+.pref__demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; padding: 30px; background: var(--tile); }
+.pref__lane { display: flex; flex-direction: column; gap: 20px; }
+.pref__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pref__card-demo { display: flex; flex-direction: column; gap: 8px; aspect-ratio: 3 / 4; padding: 12px; background: var(--white); box-shadow: inset 0 0 0 1px var(--line-c); }
+.pref__card-demo > span { height: 6px; background: var(--tile); }
+.pref__card-demo > span:last-child { width: 60%; }
+.pref__demo.is-on .pref__card-demo {
+  animation: fade 1s ease-out calc(var(--n, 0) * 250ms) backwards, rise 1.3s var(--ease-in-place) calc(var(--n, 0) * 250ms) backwards;
+}
+.pref__replay { align-self: flex-start; }
+@media (prefers-reduced-motion: reduce) {
+  .pref__demo.is-on .pref__card-demo { animation: none; }
+  .pref__replay { display: none; }
+}
+
+.pref__advice { max-width: 823px; display: flex; flex-direction: column; gap: 20px; padding-top: 40px; border-top: var(--hair); }
+.pref :is(.pro__text, .pref__text p, .pref__card p) { text-wrap: pretty; }
+
+@media (max-width: 1099px) {
+  .pref__versions { grid-template-columns: minmax(0, 1fr); gap: 30px; max-width: 823px; }
+  .pref__item { grid-template-columns: minmax(0, 1fr); max-width: 823px; }
+}
+@media (max-width: 639px) {
+  .pref__frame, .pref__demo { padding: 15px; }
+  .pref__demo { gap: 20px; }
+}

@@ -53,7 +53,11 @@ The Figma revisions and review rounds applied to the site, newest first. The hou
   for the picture to choose from (`components/proposals/LinkPreview.astro`; the pictures, 1200 × 630, in
   `src/assets/proposals/share/`). *Categories and topics*: the two lists with their number of posts, and one post
   (the Skopje workshop) in the news page's filter today, with the three topics, and with the old website's four
-  categories.
+  categories. *Refinements*: three versions of small changes to the site, each one step further (A words and links,
+  B reading and spacing, recommended, C calm and orientation), every change with where it is, what changes and why,
+  and a picture of the place today and as proposed, taken from the site at twice its size in the language where it
+  shows (`src/assets/proposals/refine/`, WebP); the labels listed as today → proposed, the cards' rise played at
+  32 and 16 px.
 
 **The client's requests of 14 Dec**
 - Shared links (01): every page's picture is now the first hero slide's desktop photo, cut to 1200 × 630 within its

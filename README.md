@@ -26,7 +26,7 @@ src/
 ├── pages/              /<lang>/… for de, en and es (/ opens /de/), the news posts, the Studio's preview of a post
 │                       (/<lang>/preview/), 404, search.json per language; the client's open questions
 │                       (/<lang>/proposals/, on the preview only: lib/proposals.ts, components/proposals/, the
-│                       pictures for shared links in assets/proposals/)
+│                       pictures for shared links and the refinements in assets/proposals/)
 ├── layouts/Base.astro  the page frame: head, fonts, visitor numbers, first-visit intro, header, footer, event tab
 ├── components/         the Figma components (Header, Hero, Footer, EnquiryForm, NewsArticle, NewsCard, Picture, …)
 ├── styles/global.css   all styles: tokens first, one block per component, the iPad and phone layouts last
@@ -158,7 +158,7 @@ are kept between runs.
 | Variable | Set in | Purpose |
 | --- | --- | --- |
 | `BASE_PATH`, `SITE_URL` | the workflow | serve the site under `/PRS/`; every internal URL goes through `withBase()` (`src/lib/url.ts`) |
-| `PUBLIC_NOINDEX` | the workflow | `noindex` on the preview, so search engines skip it; also builds the proposals (`/<lang>/proposals/`), which a production build leaves out (only the three pictures for shared links, `src/assets/proposals/`, about 210 KB, are still copied into it, unlinked, until they are removed with the proposals) |
+| `PUBLIC_NOINDEX` | the workflow | `noindex` on the preview, so search engines skip it; also builds the proposals (`/<lang>/proposals/`), which a production build leaves out (only the proposals' pictures, `src/assets/proposals/`, about 1.5 MB, are still copied into it, unlinked, until they are removed with the proposals) |
 | `PUBLIC_LEAD_ENDPOINT` | repository variable | optional: another address for the enquiry form than FormSubmit's for the PRS address (see *Enquiry form*) |
 | `PUBLIC_ANALYTICS_SCRIPT` | repository variable | visitor numbers (see *Visitor numbers*) |
 | `SANITY_STUDIO_SITE_URL` | repository variable | the site's address for the Studio's Preview tab (see *Content*) |

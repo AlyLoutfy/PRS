@@ -3,6 +3,12 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Figma revision of 13 Dec 20:28 – 14 Dec 11:04 UTC**
+- Menu, *Über uns*: *Unsere Partner* is now the last of its three links (Unser Team, Aktuelles, Unsere Partner), in
+  the desktop drop-down and in the menu of iPads and phones, whose frame now shows it too (on the site it already was,
+  second). The same in English and Spanish.
+- Checks: `dec11check` (the order in both menus).
+
 **Figma revision of 13 Dec, 17:47–20:28 UTC**
 - Only the desktop *Lehrplan* frame's export setting changed (PNG at 6× instead of 3×), which concerns images
   exported from Figma, not the page; the site stays as it is. No team photos changed.

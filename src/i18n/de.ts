@@ -74,7 +74,9 @@ const de = {
     // these groups; on iPads and phones each section's title leads to its page. "PRS Academy" leads to the Academy section
     // of the Expertise page; the chevron after it shows its three links (`subs`): "PRS Academy kennenlernen" (the Academy
     // page), "Lehrplan" and "Kommende Veranstaltung", the event at the end of the home page, only while it is shown.
-    // "Unsere Partner" (11 Dec, evening) leads to the partners at the end of the About page.
+    // "Unsere Partner" (11 Dec, evening) leads to the partners at the end of the About page; the last of its section since
+    // 14 Dec, 11:04 UTC, in the drop-down and the phone menu alike (second in the drop-down and missing from the phone
+    // menu's frame before).
     groups: [
       {
         title: 'Expertise',
@@ -98,8 +100,8 @@ const de = {
         page: 'about',
         links: [
           { label: 'Unser Team', page: 'team' },
-          { label: 'Unsere Partner', page: 'about', hash: 'partner' },
           { label: 'Aktuelles', page: 'news' },
+          { label: 'Unsere Partner', page: 'about', hash: 'partner' },
         ],
       },
     ] satisfies NavGroup[],

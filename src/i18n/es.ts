@@ -69,8 +69,8 @@ const es: Interface = {
         page: 'about',
         links: [
           { label: 'Nuestro equipo', page: 'team' },
-          { label: 'Nuestros socios', page: 'about', hash: 'partner' },
           { label: 'Novedades', page: 'news' },
+          { label: 'Nuestros socios', page: 'about', hash: 'partner' },
         ],
       },
     ],

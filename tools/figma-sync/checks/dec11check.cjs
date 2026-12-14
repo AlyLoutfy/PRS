@@ -12,7 +12,8 @@
 // - the menu of iPads and phones ("Phone Drop-down"): the section titles (18/27) 20 px apart, each with a chevron 30 px
 //   after it that shows its links 20 px below and 20 px in (16/24, PRS Academy's 30 px further in); 30 px below them
 //   the foot between two hairlines: globe, "DE" and chevron (the three languages unroll 20 px below, in line with the
-//   globe, the current one green) and Kontakt at the other end; everything closed again when the menu reopens;
+//   globe, the current one green) and Kontakt at the other end; everything closed again when the menu reopens; "Über
+//   uns" with Unsere Partner last, there and in the drop-down (14 Dec, 11:04 UTC);
 // - news: the post's arrows green, 50 px, 15 px apart (the one that cannot move white with a green chevron, 12 Dec);
 //   on phones the card's title
 //   30 px below its kind (20 before), the card 10 px taller so the date stays 51 px below the title.
@@ -51,6 +52,10 @@ const TRIM = () => {
 
     const bar = await p.evaluate(() => { const s = getComputedStyle(document.querySelector('.bar')); return `${s.borderBottomWidth} ${s.borderBottomColor}`; });
     check(bar === '1px rgb(53, 52, 47)', `${name}: the bar's line 1 px in the text colour`, bar);
+    if (desk) { // "Über uns" in the drop-down and the phone menu (both in every page): Unsere Partner last since 14 Dec, 11:04 UTC
+      const about = await p.evaluate(() => ['#drop-about', '#menu-about'].map((s) => [...document.querySelectorAll(`${s} .links a`)].map((a) => a.textContent.trim()).join(' | ')));
+      check(about.every((l) => l === 'Unser Team | Aktuelles | Unsere Partner'), `"Über uns": Unser Team, Aktuelles, Unsere Partner, in the drop-down and the phone menu`, about.join(' / '));
+    }
 
     // hero circles and text
     const hero = await p.evaluate(() => {

@@ -77,7 +77,7 @@ export const news = defineType({
       title: 'Main picture (optional)',
       type: 'image',
       description:
-        'Shown on the news page, in landscape format (397 × 281), and when the post’s link is shared, e.g. on LinkedIn (1200 × 627); choose the visible part with the crop tool. Empty: a grey area, and a shared link shows the PRS picture. To show a picture in the post itself, add it to the text below.',
+        'Shown on the news page, in landscape format (397 × 281), and when the post’s link is shared, e.g. on LinkedIn (1200 × 630); choose the visible part with the crop tool. Empty: a grey area, and a shared link shows the first photo of Home page › Rotating pictures. To show a picture in the post itself, add it to the text below.',
       options: {hotspot: true},
       fields: pictureWords(false),
       validation: describedRule,

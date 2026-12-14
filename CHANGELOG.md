@@ -3,6 +3,15 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**The client's requests of 14 Dec**
+- Shared links (01): every page's picture is now the first hero slide's desktop photo, cut to 1200 × 630 within its
+  crop around its focus point (not stretched), as JPEG; a news post with a main picture keeps that one. The old
+  preview picture (`public/og.jpg`) is gone. The home page's title in a preview is *PRS | Prime Re Solutions* in every
+  language, without the tagline; the description is unchanged. The same title, description and picture are given to
+  X/Twitter (`twitter:title`, `twitter:description`, `twitter:image`), and the picture's size and type are stated.
+  The tab title and search results keep the tagline (a question to the client). The Studio's notes on the rotating
+  pictures and a post's main picture say so.
+
 **Figma revision of 13 Dec 20:28 – 14 Dec 11:04 UTC**
 - Menu, *Über uns*: *Unsere Partner* is now the last of its three links (Unser Team, Aktuelles, Unsere Partner), in
   the desktop drop-down and in the menu of iPads and phones, whose frame now shows it too (on the site it already was,

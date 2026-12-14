@@ -44,7 +44,8 @@ export interface LegalRow { label: string; html: string }
 export interface Credit { name: string; href?: string; note?: string }
 
 export interface Copy {
-  meta: { description: string };
+  /** the description, and the picture a shared link shows unless the page has its own (a news post's photo) */
+  meta: { description: string; image: string };
   buttons: Record<'more' | 'academy' | 'academyPrs' | 'team' | 'overview' | 'news' | 'academyFull' | 'reviews' | 'curriculum' | 'workshop' | 'seminar' | 'enquiry' | 'course', string>;
   testimonials: Testimonial[];
   event: {
@@ -243,11 +244,12 @@ function region(img: Doc, W: number, H: number, aspect: number) {
   return [left, top, width, height].map(Math.round);
 }
 
-/** the picture of a shared link (LinkedIn's preview: 1200 × 627) */
-const SHARE = { w: 1200, h: 627 };
+/** the picture of a shared link: 1200 × 630, the size the client asked for (14 Dec; LinkedIn's 1200 × 627 before) */
+const SHARE = { w: 1200, h: 630 };
 
-/** a post's main picture as the picture of a shared link: JPEG, which every network reads, cut as its crop and
- *  focus point say (the client, 12 Dec); none: the site's own picture (public/og.jpg, Base.astro) */
+/** a picture as the picture of a shared link: JPEG, which every network reads, cut (not stretched) as its crop and
+ *  focus point say (the client, 12 Dec). Every page's: the first hero slide's photo (the client, 14 Dec); a news
+ *  post's: its main picture, when it has one. */
 async function sharePicture(img: Doc | undefined, assets: Map<string, Asset>): Promise<string | undefined> {
   const asset = img?.asset?._ref && assets.get(img.asset._ref);
   if (!asset) return undefined;
@@ -350,6 +352,8 @@ async function build(): Promise<Site> {
   // pictures (the same files for every language)
   if (!d.home.slides?.length) throw new Error('The home page has no rotating pictures (Home page › Rotating pictures).');
   const slides = await Promise.all((d.home.slides as Doc[]).map((s) => hero(s, assets)));
+  const sharePic = await sharePicture((d.home.slides as Doc[])[0].image, assets);
+  if (!sharePic) throw new Error('The first picture of Home page › Rotating pictures has no photo.');
   const method = await photo(d.home.method ?? {}, assets, 'Home page › Text and photo (“Precise in method …”)');
   const audience = await photo(d.home.audience ?? {}, assets, 'Home page › Text and photo (“For everyone who carries …”)');
   const cardImg = (v: Doc | undefined) => render(v?.image, assets, CARD_WIDE);
@@ -395,7 +399,7 @@ async function build(): Promise<Site> {
     const imprint = L(d.legal.imprint) as Block[] | undefined;
     const privacy = L(d.legal.privacy) as Block[] | undefined;
     return {
-      meta: { description: L(d.settings.metaDescription) },
+      meta: { description: L(d.settings.metaDescription), image: sharePic },
       buttons: L(d.settings.buttons),
       testimonials: (d.testimonials.items ?? []).map((t: Doc) => ({ quote: L(t.quote), by: L(t.by) })),
       event: {
@@ -534,7 +538,7 @@ export interface NewsPost {
   image?: Img;
   /** what it shows (altOf) */
   imageAlt: string;
-  /** the main picture as a shared link shows it (1200 × 627 JPEG); none: the site's own picture */
+  /** the main picture as a shared link shows it (1200 × 630 JPEG); none: the site's (the first hero slide's photo) */
   share?: string;
   /** the text as HTML: paragraphs, lists, subheadings and files (the text column of the post page) */
   html: string;

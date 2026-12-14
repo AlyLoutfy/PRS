@@ -38,7 +38,7 @@ src/
 │                       and the URL helpers (index.ts)
 └── lib/                base-path URLs (url.ts), section spacing (space.ts), the search index (search.ts),
                         HTML escaping and safe links (html.ts), digit grouping (format.ts)
-public/                 logo, favicon, share picture, the office map (map/); fonts/ is filled at build time and never
+public/                 logo, favicon, the office map (map/); fonts/ is filled at build time and never
                         committed
 studio/                 the Sanity Studio: content model (schemaTypes/), menu (structure.ts), the news posts' Preview
                         tab (preview/)

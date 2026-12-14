@@ -157,7 +157,8 @@ export const home = defineType({
       title: 'Rotating pictures',
       type: 'array',
       group: 'hero',
-      description: 'The pictures change automatically (1 to 5 pictures). Drag to change the order.',
+      description:
+        'The pictures change automatically (1 to 5 pictures). Drag to change the order. The first one’s desktop photo is also the picture a shared link to the site shows, e.g. on LinkedIn (cut to 1200 × 630 around its focus point).',
       validation: (r) => r.required().min(1).max(5),
       of: [
         defineArrayMember({

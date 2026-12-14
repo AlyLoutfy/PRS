@@ -1,7 +1,7 @@
 // News pages against Figma "Aktuelles", "Phone Aktuelles", "Aktuelles Bericht" and its phone frame (cards of 10 Dec,
 // evening): white cards with a line and no shadow (397 px at 1440, in the content column 95 px from the sides, 30 px
-// apart; iPads two per row, phones one, 20 px from the sides): the picture across the top, the post's kind 30 px below
-// it, the title 30 px below that (phones 22: 40 below the top of the kind's full line, 11 Dec, evening), the date
+// apart; iPads two per row, phones one, 20 px from the sides): the picture across the top, the post's topic 30 px below
+// it, the title 30 px below that (phones 22: 40 below the top of the topic's full line, 11 Dec, evening), the date
 // ("07 Dezember 2026") 30 px above the bottom edge (phones: its line 25.5), at least 40 px below the title (phones
 // 46.5: its letters 51) and on desktop and iPads 217 px or more below the picture (the file's 396 × 528 card);
 // the texts 30 px from the sides (phones 20); no line or button: one link over the card, named after the title.
@@ -110,11 +110,11 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
       };
     });
     // the cards' inner spacing, the same on both pages: the picture across the top (the line drawn over its edges), the
-    // kind 30 px below it, the title 30 px (phones 20) below that, the texts 30 px (phones 20) from the side, the date
+    // topic 30 px below it, the title 30 px (phones 20) below that, the texts 30 px (phones 20) from the side, the date
     // 30 px above the bottom, 40 px or more below the title (phones 51) and, on desktop and iPads, 217 px or more below
     // the picture; the frame only the line (one inset shadow over the card), no shadow
-    // phones (11 Dec, evening): the kind and the date take their full 18 px line while the file's phone card keeps its
-    // letters in place: the title 40 px below the top of the kind's line, the date's line 46.5 px below the title and
+    // phones (11 Dec, evening): the topic and the date take their full 18 px line while the file's phone card keeps its
+    // letters in place: the title 40 px below the top of the topic's line, the date's line 46.5 px below the title and
     // 25.5 px above the bottom
     const inX = phone ? 20 : 30, kindTitle = phone ? 22 : 30, dateBottom = phone ? 25.5 : 30, titleDate = 46.5;
     // (in the row of other posts the cards are as tall as the tallest, so there a phone's date may stand lower)
@@ -141,7 +141,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     check(g.tiles.length > 0 && g.chips?.h > 0 && near(g.chips.t - above, chipsGap, 1) && near(t0.box.t - g.chips.b, 40, 1),
       `${w}: the topic chips ${chipsGap} px below the ${g.event ? "event's card" : "introduction's text"}, the first cards 40 px below them`, g.chips && `${(g.chips.t - above).toFixed(1)} / ${(t0.box.t - g.chips.b).toFixed(1)}`);
     check(g.tiles.slice(0, per).every((t, i) => near(t.box.w, tw, 1) && near(t.box.l, side + i * (tw + 30), 1)), `${w}: ${per} tile${per > 1 ? 's' : ''} per row, ${tw.toFixed(1)} px${per > 1 ? ', 30 px apart' : ''}, ${side.toFixed(1)} px from the sides`, g.tiles.slice(0, per).map((t) => `${t.box.w.toFixed(1)}@${t.box.l.toFixed(1)}`).join(', '));
-    check(inner(g.tiles), `${w}: every card white with a line and no shadow: the picture across the top, the kind 30 px below it, the title ${kindTitle} px below that, the introduction 20 px below it (16/24 light, three lines at most), the date "07 Dezember 2026" ${dateBottom} px above the bottom and ${phone ? titleDate : '40 or more'} px below the introduction${phone ? '' : ', 217 px or more below the picture'}; the texts ${inX} px from the side`,
+    check(inner(g.tiles), `${w}: every card white with a line and no shadow: the picture across the top, the topic 30 px below it, the title ${kindTitle} px below that, the introduction 20 px below it (16/24 light, three lines at most), the date "07 Dezember 2026" ${dateBottom} px above the bottom and ${phone ? titleDate : '40 or more'} px below the introduction${phone ? '' : ', 217 px or more below the picture'}; the texts ${inX} px from the side`,
       JSON.stringify({ pic: [t0.pic.t - t0.box.t, t0.pic.w - t0.box.w].map((v) => v.toFixed(1)), kind: [(t0.kind.t - t0.pic.b).toFixed(1), t0.kind.text], title: (t0.title.t - t0.kind.b).toFixed(1), intro: t0.intro && [(t0.intro.t - t0.title.b).toFixed(1), t0.intro.lines, t0.intro.font], side: (t0.title.l - t0.box.l).toFixed(1), introDate: t0.intro && (t0.date.t - t0.intro.b).toFixed(1), picDate: (t0.date.b - t0.pic.b).toFixed(1), bottom: (t0.box.b - t0.date.b).toFixed(1), date: t0.date.text, frame: t0.frame, shadow: t0.shadow }));
     const rows = []; for (let i = 0; i < g.tiles.length; i += per) rows.push(g.tiles.slice(i, i + per));
     check(rows.every((r) => lined(r)), `${w}: in each row the cards equally tall, their pictures and dates on one line`,

@@ -43,7 +43,7 @@ export function searchIndex(lang: Locale): SearchItem[] {
     page(news.page[lang].title, join(news.page[lang].intro.label, news.page[lang].intro.text), href(lang, 'news')),
     ...posts.map((p) => ({
       g: 'news' as const, t: p.title, u: newsHref(lang, p.slug), m: formatCardDate(lang, p.date),
-      d: join(p.text, p.author, ...p.categories.map((k) => c.news.categories[k])),
+      d: join(p.text, p.author, p.topic && c.news.topics[p.topic]),
     })),
     page(c.footer.imprint, c.legal.imprintText, href(lang, 'legal', 'impressum'), c.legal.title),
     page(c.footer.privacy, c.legal.privacyText, href(lang, 'legal', 'datenschutz'), c.legal.title),

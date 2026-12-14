@@ -3,6 +3,27 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**The client's answers of 14 Dec, night**
+- Shared links: one picture for every page, the proposals' A, the valley beside "Präzise in der Methode" (the first
+  hero photo before). It is the Studio's new *General settings › Picture for shared links*, cut to 1200 × 630 with the
+  crop tool (empty: the first hero photo). A news post with a main picture keeps its own.
+- Titles: the tab's title is also the shared link's and the search result's. Home page "PRS Prime Re Solutions |
+  Unabhängige aktuarielle Expertise" (EN "Independent actuarial expertise", ES "Experiencia actuarial independiente";
+  the home page's *Page title*, "Aktuarielle Expertise aus Zug" before; shared: "PRS | Prime Re Solutions" before),
+  other pages "Über uns | PRS Prime Re Solutions" (" — " before), news posts "World Bank workshop Albania | PRS" (the
+  post's title alone when shared before).
+- Descriptions: the home page's (*General settings › Description for search engines*, also the contact and legal
+  pages') and About's are the client's words. About's is its own: each page with an introduction has a new optional
+  *Description for search engines* below its *Page title*; empty, its introduction's text as before. The German and
+  Spanish of the new titles and descriptions are ours.
+- News: one list, the topic (Unternehmen, Projekte, Forschung & Lehre). Every card shows its post's topic (the old
+  blog's categories before: News, Interview, Publikation, Workshop), as the filter and the post's page do. In the
+  filter "Alle" is chosen at first and whenever every post shows (the curriculum keeps none chosen, as in the file).
+  The Studio's *Categories* field is gone, its values removed from the 7 posts that had them; *Topic* is required and
+  among the basics, after the text. Every post keeps its topic. The search finds a post by its topic. "Weitere
+  Beiträge" unchanged: every other post, newest first.
+- Proposals page: the answered shared links and categories are gone, with their pictures; the refinements remain.
+
 **Figma revision of 14 Dec, 11:04–17:42 UTC**
 - Hero: each slide has the file's button 40 px below its text (white, 1 px green outline, 50 px high, 16/24 green
   words), naming the page it opens: "Zur PRS Academy", "Unsere Expertise", "Über PRS" (desktop frame), in English

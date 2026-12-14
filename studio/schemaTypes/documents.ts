@@ -3,7 +3,7 @@
 // code, so nothing here can break the design. The Studio's labels and hints are in English.
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {localePreview} from '../languages'
-import {labelText, lb, ls, lt, picture, titleText} from './fields'
+import {labelText, lb, ls, lt, pageDescription, picture, titleText} from './fields'
 import {newsPage} from './news'
 
 const collapsible = {collapsible: true, collapsed: false}
@@ -38,7 +38,11 @@ const textPhoto = (name: string, title: string, group?: string) =>
   })
 
 const page = (name: string, title: string, group?: string) =>
-  ls(name, title, {description: 'Shown in the browser tab and in search results.', group})
+  ls(name, title, {
+    description:
+      'Shown in the browser tab, in search results and when a link to the page is shared, together with “PRS Prime Re Solutions”.',
+    group,
+  })
 
 /** a name's link on the legal page (optional): a web address */
 const creditLink = (name: string, title: string) =>
@@ -60,7 +64,12 @@ export const settings = defineType({
   ],
   fields: [
     lt('metaDescription', 'Description for search engines', {
-      description: 'Shown in search results and when a link is shared, for pages without a description of their own.',
+      description:
+        'The description of the home page, the contact page and the legal page: shown in search results and when a link to one of them is shared, e.g. on LinkedIn. The other pages show their own (Description for search engines, below their title) or their introduction’s text.',
+    }),
+    picture('shareImage', 'Picture for shared links', {
+      description:
+        'Shown when a link to the website is shared, e.g. on LinkedIn or in WhatsApp, for every page; a news post with a main picture shows that picture instead. Cut to 1200 × 630: choose the visible part with the crop tool. Empty: the first photo of Home page › Rotating pictures.',
     }),
     defineField({
       name: 'email',
@@ -287,6 +296,7 @@ export const expertise = defineType({
   type: 'document',
   fields: [
     page('title', 'Page title'),
+    pageDescription(),
     labelText('intro', 'Introduction'),
     defineField({
       name: 'services',
@@ -346,6 +356,7 @@ export const about = defineType({
   type: 'document',
   fields: [
     page('title', 'Page title'),
+    pageDescription(),
     labelText('intro', 'Introduction'),
     defineField({
       name: 'cards',
@@ -486,6 +497,7 @@ export const team = defineType({
       ],
     }),
     page('title', 'Page title', 'texts'),
+    pageDescription('texts'),
     ls('label', 'Small title', {group: 'texts'}),
     lt('text', 'Introduction', {group: 'texts'}),
     ls('cv', 'Label “CV”', {group: 'texts', description: `${NOT_SHOWN} (The links are icons.)`}),
@@ -505,6 +517,7 @@ export const academy = defineType({
   type: 'document',
   fields: [
     page('title', 'Page title'),
+    pageDescription(),
     labelText('intro', 'Introduction'),
     defineField({
       name: 'stats',
@@ -645,6 +658,7 @@ export const curriculum = defineType({
       ],
     }),
     page('title', 'Page title', 'texts'),
+    pageDescription('texts'),
     ls('label', 'Small title', {group: 'texts'}),
     lt('text', 'Introduction', {group: 'texts'}),
     labelText('enquiry', 'Enquiry (end of the page)', {group: 'texts'}),

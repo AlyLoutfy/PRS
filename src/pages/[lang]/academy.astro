@@ -31,7 +31,7 @@ const topics = courses.map((k, i) => ({ ...k, no: String(i + 1).padStart(2, '0')
 const half = Math.ceil(topics.length / 2);
 const columns = [topics.slice(0, half), topics.slice(half)];
 ---
-<Base lang={lang} page="academy" title={a.title} description={a.intro.text}>
+<Base lang={lang} page="academy" title={a.title} description={a.description}>
   <Intro label={a.intro.label} labelTag="h1">
     <p class="intro__text">{a.intro.text}</p>
   </Intro>

@@ -1,4 +1,4 @@
-/* The proposals page (lib/proposals.ts; pages/[lang]/proposals/index.astro): the client's open questions, on the
+/* The proposals page (lib/proposals.ts; pages/[lang]/proposals/index.astro): the client's open question, on the
    preview only. Only this page loads this file. */
 
 /* ------------------------------------------------------------------ the page */
@@ -10,99 +10,8 @@
 .pro__text { font-size: 18px; line-height: 1.5; font-weight: 300; }
 .pro__text + .pro__text { margin-top: -10px; }
 .pro__note { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
-.pro__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
-.pro__item { display: flex; flex-direction: column; gap: 20px; }
-.pro__item > p:last-child { font-size: 16px; line-height: 1.5; font-weight: 300; }
 @media (max-width: 1099px) {
-  .pro__grid { grid-template-columns: minmax(0, 1fr); gap: 60px; }
   .pro__section { padding-top: 90px; }
-}
-
-/* ------------------------------------------------------------------ shared links (components/proposals/LinkPreview.astro) */
-/* The three candidates for the picture as radio buttons over their pictures; the one chosen is shown in every example
-   (without :has(), the first). The examples drawn as the networks draw a link, in their own type and colours. */
-.plink__pick { min-width: 0; margin: 0; padding: 0; border: 0; }
-/* floated, the legend takes its place in the flow like any label */
-.plink__pick > legend { float: left; width: 100%; margin-bottom: 20px; padding: 0; }
-.plink__choices { clear: both; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
-.plink__choice { position: relative; display: flex; flex-direction: column; gap: 10px; cursor: pointer; }
-.plink__radio { position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
-.plink__thumb { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; margin-bottom: 10px; outline: 1px solid var(--line-c); outline-offset: -1px; transition: outline-color 0.2s var(--ease); }
-.plink__radio:checked ~ .plink__thumb { outline: 2px solid var(--green); outline-offset: 4px; }
-.plink__radio:focus-visible ~ .plink__thumb { outline: 2px solid var(--ink); outline-offset: 4px; }
-.plink__name { font-size: 18px; line-height: 1.5; }
-.plink__tip { color: var(--green); }
-.plink__about { font-size: 14px; line-height: 1.5; font-weight: 300; }
-@media (hover: hover) { .plink__choice:hover .plink__name { color: var(--green); } }
-
-.plink__example { display: flex; flex-direction: column; gap: 20px; padding-top: 30px; border-top: var(--hair); }
-.plink__head, .pcat__head { font-size: 18px; line-height: 1.5; }
-.plink__mocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; align-items: start; }
-.plink__mock { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.plink__mock > div { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-.plink__pic { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; background: var(--tile); }
-.plink__pic[data-v] { display: none; }
-.plink:has(#plink-a:checked) .plink__pic[data-v='a'],
-.plink:has(#plink-b:checked) .plink__pic[data-v='b'],
-.plink:has(#plink-c:checked) .plink__pic[data-v='c'] { display: block; }
-@supports not selector(:has(*)) { .plink__pic[data-v='a'] { display: block; } }
-.plink__g-text, .plink__li-title, .plink__wa-title, .plink__wa-text {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
-}
-
-/* Google: a result */
-.plink .plink__google { padding: 20px; background: var(--white); box-shadow: inset 0 0 0 var(--line-w) var(--line-c); font-family: Arial, sans-serif; }
-.plink__g-site { display: flex; align-items: center; gap: 12px; }
-.plink__g-icon { flex: none; width: 28px; height: 28px; padding: 4px; border-radius: 50%; background: #f1f3f4; }
-.plink__g-where { min-width: 0; }
-.plink__g-name { display: block; font-size: 14px; line-height: 20px; color: #202124; }
-.plink__g-url { display: block; overflow: hidden; font-size: 12px; line-height: 18px; color: #4d5156; text-overflow: ellipsis; white-space: nowrap; }
-.plink__g-title { margin-top: 10px; font-size: 20px; line-height: 26px; color: #1a0dab; }
-.plink__g-text { margin-top: 4px; font-size: 14px; line-height: 22px; color: #4d5156; }
-
-/* LinkedIn: the link's card in a post */
-.plink__li { overflow: hidden; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px #dcdad6; }
-.plink__li-text { padding: 12px 16px 14px; }
-.plink__li-title { font-size: 14px; line-height: 20px; font-weight: 600; color: rgb(0 0 0 / 0.9); }
-.plink__li-domain { margin-top: 4px; font-size: 12px; line-height: 16px; color: rgb(0 0 0 / 0.6); }
-
-/* WhatsApp: the link sent in a chat */
-.plink__wa { display: flex; justify-content: flex-end; padding: 20px 16px; border-radius: 8px; background: #efeae2; }
-.plink__wa-bubble { width: min(330px, 100%); padding: 4px 4px 6px; border-radius: 8px 0 8px 8px; background: #d9fdd3; box-shadow: 0 1px 0.5px rgb(11 20 26 / 0.13); }
-.plink__wa-card { overflow: hidden; border-radius: 6px; background: #d1f4cc; }
-.plink__wa-card > p { padding-inline: 10px; }
-.plink__wa-title { padding-top: 8px; font-size: 14px; line-height: 19px; font-weight: 600; color: #111b21; }
-.plink__wa-text { margin-top: 2px; font-size: 13px; line-height: 18px; color: #667781; }
-.plink__wa-domain { padding-block: 4px 8px; font-size: 12px; line-height: 16px; color: #667781; }
-.plink__wa-msg { padding: 6px 6px 0; font-size: 14px; line-height: 19px; color: #111b21; overflow-wrap: anywhere; }
-.plink__wa-link { color: #027eb5; }
-.plink__wa-time { float: right; margin: 6px 0 -4px 10px; font-size: 11px; line-height: 15px; color: #667781; }
-.plink__fine { max-width: 823px; }
-
-@media (max-width: 1099px) {
-  .plink__choices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .plink__mocks { grid-template-columns: minmax(0, 1fr); gap: 30px; max-width: 520px; }
-}
-@media (max-width: 639px) {
-  .plink__choices { grid-template-columns: minmax(0, 1fr); gap: 30px; }
-}
-
-/* ------------------------------------------------------------------ categories and topics */
-/* The two lists as tables of words and their number of posts, under hairlines; one post's card under the news page's
-   chips (not buttons here: the one it is under drawn as pressed) */
-.pcat__lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; max-width: 1143px; }
-.pcat__list { display: flex; flex-direction: column; gap: 10px; }
-.pcat__rows { margin-top: 10px; border-top: var(--hair); font-size: 16px; line-height: 1.5; }
-.pcat__rows > li { display: flex; justify-content: space-between; gap: 20px; padding-block: 10px; border-bottom: var(--hair); }
-.pcat__n { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.pcat__example { display: flex; flex-direction: column; gap: 30px; padding-top: 30px; }
-.pcat__chips .chip { cursor: default; }
-.pcat__chips .pcat__on { background: var(--green); color: var(--white); box-shadow: inset 0 0 0 1px var(--green); }
-.pcat__card { display: grid; }
-.pcat__advice { max-width: 823px; }
-@media (max-width: 1099px) {
-  .pcat__lists { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .pcat__card { max-width: 397px; }
 }
 
 /* ------------------------------------------------------------------ refinements */

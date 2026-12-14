@@ -16,10 +16,10 @@
 //   uns" with Unsere Partner last, there and in the drop-down (14 Dec, 11:04 UTC);
 // - news: the post's arrows green, 50 px, 15 px apart (the one that cannot move white with a green chevron, 12 Dec);
 //   on phones the card's title
-//   30 px below its kind (20 before), the card 10 px taller so the date stays 51 px below the title.
+//   30 px below its topic (20 before), the card 10 px taller so the date stays 51 px below the title.
 // Updated to the revision of 11 Dec, 17:19–21:44 UTC: the name 30 px below the quote (12/18 no longer trimmed); the
-// Academy page's own quotes on every screen; on phones the news card's kind and date take their full 18 px line, the
-// title 22 px below the kind's line and the date's line 46.5 px below the title (the letters where they were). Since
+// Academy page's own quotes on every screen; on phones the news card's topic and date take their full 18 px line, the
+// title 22 px below the topic's line and the date's line 46.5 px below the title (the letters where they were). Since
 // 12 Dec, night (the home titles 80 / 60 on iPads and phones) the quotes' line is 100 px below the title.
 // usage: node dec11check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
@@ -204,7 +204,7 @@ const TRIM = () => {
     const aq = await p.evaluate(() => !!document.querySelector('.quotes')?.checkVisibility());
     check(aq, `${name}: the Academy page's quotes shown`);
 
-    // news: the card's kind → title (phones: 22 px below the kind's full line, the date's line 46.5 px below the text
+    // news: the card's topic → title (phones: 22 px below the topic's full line, the date's line 46.5 px below the text
     // above it: the title, since 14 Dec the introduction below it); a post's arrows
     await p.goto(`${base}/de/news/`, { waitUntil: 'networkidle' });
     const card = await p.evaluate(() => {
@@ -212,7 +212,7 @@ const TRIM = () => {
       const above = t.querySelector('.news-tile__intro') ?? title;
       return [window.__t(title).top - window.__t(kind).bottom, window.__t(date).top - window.__t(above).bottom];
     });
-    check(near(card[0], phone ? 22 : 30, 1) && (!phone || near(card[1], 46.5, 1)), `${name}: news cards: the title ${phone ? 22 : 30} px below the kind${phone ? ', the date 46.5 px below the introduction' : ''}`, card.map((v) => v.toFixed(1)).join(' / '));
+    check(near(card[0], phone ? 22 : 30, 1) && (!phone || near(card[1], 46.5, 1)), `${name}: news cards: the title ${phone ? 22 : 30} px below the topic${phone ? ', the date 46.5 px below the introduction' : ''}`, card.map((v) => v.toFixed(1)).join(' / '));
     const post = await p.evaluate(() => document.querySelector('.news-grid a')?.href);
     await p.goto(post, { waitUntil: 'networkidle' });
     const na = await p.evaluate(() => {

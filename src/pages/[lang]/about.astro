@@ -25,7 +25,7 @@ const ctas: Record<AboutCta, { href: string; label: string }> = {
   news: { href: href(lang, 'news'), label: c.buttons.news },
 };
 ---
-<Base lang={lang} page="about" title={a.title} description={a.intro.text}>
+<Base lang={lang} page="about" title={a.title} description={a.description}>
   <Intro label={a.intro.label} labelTag="h1">
     <p class="intro__text">{a.intro.text}</p>
   </Intro>

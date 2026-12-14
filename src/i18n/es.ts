@@ -4,7 +4,7 @@ import type { Interface } from './de';
 const es: Interface = {
   htmlLang: 'es',
   name: 'Español',
-  meta: { siteName: 'PRS Prime Re Solutions', company: 'PRS Prime Re Solutions AG' },
+  meta: { siteName: 'PRS Prime Re Solutions', short: 'PRS', company: 'PRS Prime Re Solutions AG' },
   ui: {
     skip: 'Saltar al contenido',
     home: 'Inicio',
@@ -116,8 +116,6 @@ const es: Interface = {
   },
   news: {
     more: 'Más novedades',
-    categories: { news: 'Novedades', interviews: 'Entrevistas', publications: 'Publicaciones', workshops: 'Talleres' },
-    kinds: { news: 'Noticia', interviews: 'Entrevista', publications: 'Publicación', workshops: 'Taller' },
     topics: { label: 'Filtrar por tema', all: 'Todas', company: 'Empresa', projects: 'Proyectos', research: 'Investigación y docencia' },
     count: ['1 entrada', '{n} entradas'],
     read: { time: '{n} min de lectura' },

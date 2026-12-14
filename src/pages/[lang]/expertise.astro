@@ -18,7 +18,7 @@ const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 const x = c.expertise;
 ---
-<Base lang={lang} page="expertise" title={x.title} description={x.intro.text}>
+<Base lang={lang} page="expertise" title={x.title} description={x.description}>
   <Intro label={x.intro.label} labelTag="h1">
     <p class="intro__text">{x.intro.text}</p>
   </Intro>

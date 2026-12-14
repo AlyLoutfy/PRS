@@ -83,6 +83,9 @@ export interface Copy {
   };
   expertise: {
     title: string;
+    /** for search engines and shared links: the page's own (Studio: Description for search engines), else its
+     *  introduction's text (describe) */
+    description: string;
     intro: { label: string; text: string };
     services: { key: 'models' | 'products' | 'standards'; title: string; text: string; bullets: string[] }[];
     approach: { title: string; label: string; text: string; practice: { title: string; text: string; painting: Painting }; shared: { title: string; text: string; painting: Painting } };
@@ -91,14 +94,16 @@ export interface Copy {
   };
   about: {
     title: string;
+    description: string;
     intro: { label: string; text: string };
     cards: { key: string; title: string; text: string; painting: Painting; cta?: AboutCta }[];
     /** each partner's name, a link to its website when it has one (the client, 14 Dec) */
     partners: { label: string; list: { name: string; href?: string }[] };
   };
-  team: { title: string; label: string; text: string };
+  team: { title: string; description: string; label: string; text: string };
   academy: {
     title: string;
+    description: string;
     intro: { label: string; text: string };
     stats: { value: number; suffix: string; label: string }[];
     offer: string;
@@ -107,7 +112,7 @@ export interface Copy {
     testimonials: Testimonial[];
     enquiry: { label: string; text: string };
   };
-  curriculum: { title: string; label: string; text: string; enquiry: { label: string; text: string } };
+  curriculum: { title: string; description: string; label: string; text: string; enquiry: { label: string; text: string } };
   contact: { title: string };
   form: { label: string };
   /** the imprint and the privacy policy as rows for the page (none while not written) and as plain text for the
@@ -192,6 +197,11 @@ function localize(v: any, lang: Locale): any {
 }
 const each = <T = string>(v: any): Localized<T> => ({ de: localize(v, 'de'), en: localize(v, 'en'), es: localize(v, 'es') });
 
+/** a page's description for search engines and shared links: its own (Studio: Description for search engines, below
+ *  the page's title), else its introduction's text (the client, 14 Dec, night, wrote About's) */
+const describe = (own: unknown, intro: unknown, lang: Locale): string =>
+  (localize(own, lang) as string | undefined)?.trim() || (localize(intro, lang) as string | undefined) || '';
+
 /* --------------------------------------------------------------------------------------------- pictures */
 interface Spec { aspect?: number; widths: number[]; /** WebP's (AVIF: avifQuality) */ quality: number; fit?: 'height'; /** colour under transparent parts (hex without #) */ bg?: string }
 const HERO = {
@@ -231,8 +241,9 @@ const avifQuality = (webp: number) => webp - 22;
 const SHARE = { w: 1200, h: 630 };
 
 /** a picture as the picture of a shared link: JPEG, which every network reads, cut (not stretched) as its crop and
- *  focus point say (the client, 12 Dec). Every page's: the first hero slide's photo (the client, 14 Dec); a news
- *  post's: its main picture, when it has one. */
+ *  focus point say (the client, 12 Dec). Every page's: General settings › Picture for shared links (the valley, the
+ *  client's choice of 14 Dec, night; while it is empty, the first hero slide's photo); a news post's: its main picture,
+ *  when it has one. */
 async function sharePicture(img: Doc | undefined, assets: Map<string, Asset>): Promise<string | undefined> {
   const asset = img?.asset?._ref && assets.get(img.asset._ref);
   if (!asset) return undefined;
@@ -336,8 +347,8 @@ async function build(): Promise<Site> {
   // pictures (the same files for every language)
   if (!d.home.slides?.length) throw new Error('The home page has no rotating pictures (Home page › Rotating pictures).');
   const slides = await Promise.all((d.home.slides as Doc[]).map((s) => hero(s, assets)));
-  const sharePic = await sharePicture((d.home.slides as Doc[])[0].image, assets);
-  if (!sharePic) throw new Error('The first picture of Home page › Rotating pictures has no photo.');
+  const sharePic = (await sharePicture(d.settings.shareImage, assets)) ?? (await sharePicture((d.home.slides as Doc[])[0].image, assets));
+  if (!sharePic) throw new Error('General settings › Picture for shared links is empty, and so is the first photo of Home page › Rotating pictures.');
   const method = await photo(d.home.method ?? {}, assets, 'Home page › Text and photo (“Precise in method …”)');
   const audience = await photo(d.home.audience ?? {}, assets, 'Home page › Text and photo (“For everyone who carries …”)');
   const cardImg = (v: Doc | undefined) => render(v?.image, assets, CARD_WIDE);
@@ -424,6 +435,7 @@ async function build(): Promise<Site> {
       },
       expertise: {
         title: L(ex.title),
+        description: describe(ex.description, ex.intro?.text, lang),
         intro: L(ex.intro),
         services: (['models', 'products', 'standards'] as const).map((key) => ({
           key, title: L(ex.services?.[key]?.title), text: L(ex.services?.[key]?.text), bullets: L(ex.services?.[key]?.bullets ?? []),
@@ -445,15 +457,17 @@ async function build(): Promise<Site> {
       },
       about: {
         title: L(d.about.title),
+        description: describe(d.about.description, d.about.intro?.text, lang),
         intro: L(d.about.intro),
         cards: aboutCards.map((c, i) => ({
           key: c._key, title: L(c.title), text: L(c.text), painting: aboutArt[i][lang], cta: oneOf(ABOUT_CTAS, c.cta),
         })),
         partners: { label: L(d.about.partners?.label) ?? '', list: partners },
       },
-      team: { title: L(d.team.title), label: L(d.team.label), text: L(d.team.text) },
+      team: { title: L(d.team.title), description: describe(d.team.description, d.team.text, lang), label: L(d.team.label), text: L(d.team.text) },
       academy: {
         title: L(d.academy.title),
+        description: describe(d.academy.description, d.academy.intro?.text, lang),
         intro: L(d.academy.intro),
         stats: (d.academy.stats ?? []).map((s: Doc) => ({ value: s.value, suffix: s.suffix ?? '', label: L(s.label) })),
         offer: L(d.academy.offer),
@@ -465,7 +479,10 @@ async function build(): Promise<Site> {
         testimonials: (d.academy.testimonials ?? []).map((t: Doc) => ({ quote: L(t.quote), by: L(t.by), context: L(t.context) || undefined })),
         enquiry: L(d.academy.enquiry),
       },
-      curriculum: { title: L(d.curriculum.title), label: L(d.curriculum.label), text: L(d.curriculum.text), enquiry: L(d.curriculum.enquiry) },
+      curriculum: {
+        title: L(d.curriculum.title), description: describe(d.curriculum.description, d.curriculum.text, lang),
+        label: L(d.curriculum.label), text: L(d.curriculum.text), enquiry: L(d.curriculum.enquiry),
+      },
       contact: { title: L(d.contact.title) },
       form: { label: L(d.contact.formLabel) },
       legal: {
@@ -510,9 +527,8 @@ export const loadSite = (): Promise<Site> => (site ??= build());
 // The news posts (Studio: "News") and the news page's texts ("News page"), loaded with loadNews. A post is not
 // translated: its text and pictures are the same on every language's page; `lang` is the language it is written in.
 
-export const NEWS_CATEGORIES = ['news', 'interviews', 'publications', 'workshops'] as const;
-export type NewsCategory = (typeof NEWS_CATEGORIES)[number];
-/** the topics the news page's chips show (Studio: News post › Topic; the names are the site's, src/i18n: news.topics) */
+/** a post's topic, on its card, above its title and in the news page's filter (Studio: News post › Topic; the client,
+ *  14 Dec, night: the one list, in place of the old blog's categories; the names are the site's, src/i18n: news.topics) */
 export const NEWS_TOPICS = ['company', 'projects', 'research'] as const;
 export type NewsTopic = (typeof NEWS_TOPICS)[number];
 export interface NewsPost {
@@ -523,13 +539,14 @@ export interface NewsPost {
   /** not shown on the website (the client, 14 Dec: "leave the author name off the articles for now") */
   author?: string;
   lang: Locale;
-  categories: NewsCategory[];
+  /** none only for a post saved without one before the Studio required it */
   topic?: NewsTopic;
   /** main picture, 397 × 281 (the tiles of the news page and under a post); none: the grey placeholder */
   image?: Img;
   /** what it shows (altOf) */
   imageAlt: string;
-  /** the main picture as a shared link shows it (1200 × 630 JPEG); none: the site's (the first hero slide's photo) */
+  /** the main picture as a shared link shows it (1200 × 630 JPEG); none: the site's (General settings › Picture for
+   *  shared links) */
   share?: string;
   /** the main picture at the top of the post (news-html.ts, coverAcross); none without one */
   cover?: PostCover;
@@ -543,7 +560,7 @@ export interface NewsPost {
   /** the plain text (search, reading time) */
   text: string;
 }
-export interface NewsPage { title: string; intro: { label: string; text: string } }
+export interface NewsPage { title: string; description: string; intro: { label: string; text: string } }
 export interface News {
   page: Localized<NewsPage>;
   /** newest first */
@@ -635,7 +652,6 @@ async function buildNews(): Promise<News> {
       date: d.date,
       author: d.author || undefined,
       lang,
-      categories: ((d.categories ?? []) as string[]).filter((c): c is NewsCategory => (NEWS_CATEGORIES as readonly string[]).includes(c)),
       topic: oneOf(NEWS_TOPICS, d.topic),
       image: await render(d.mainImage, assets, CARD),
       imageAlt: altOf(d.mainImage),
@@ -653,8 +669,12 @@ async function buildNews(): Promise<News> {
       text,
     });
   }
-  const page = each<NewsPage>({ title: pageDoc.title, intro: pageDoc.intro });
-  return { page, posts };
+  const pageIn = (lang: Locale): NewsPage => ({
+    title: localize(pageDoc.title, lang),
+    description: describe(pageDoc.description, pageDoc.intro?.text, lang),
+    intro: localize(pageDoc.intro, lang),
+  });
+  return { page: { de: pageIn('de'), en: pageIn('en'), es: pageIn('es') }, posts };
 }
 
 let news: Promise<News> | undefined;

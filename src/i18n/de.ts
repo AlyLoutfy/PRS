@@ -18,8 +18,8 @@ export interface NavGroup { title: string; page: PageSlug; links: NavLink[] }
 const de = {
   htmlLang: 'de-CH',
   name: 'Deutsch',
-  /** the name of the site and, in the imprint and the footer, of the company */
-  meta: { siteName: 'PRS Prime Re Solutions', company: 'PRS Prime Re Solutions AG' },
+  /** the name of the site (`short`: in a news post's tab, "… | PRS") and, in the imprint and the footer, of the company */
+  meta: { siteName: 'PRS Prime Re Solutions', short: 'PRS', company: 'PRS Prime Re Solutions AG' },
   // not in Figma: labels for assistive technology, the search
   ui: {
     skip: 'Zum Inhalt springen',
@@ -154,11 +154,8 @@ const de = {
   // the news page and the posts (the posts themselves are not translated; their language is set in Sanity)
   news: {
     more: 'Weitere Beiträge',
-    categories: { news: 'Aktuelles', interviews: 'Interviews', publications: 'Publikationen', workshops: 'Workshops' },
-    /** a card's label (Figma "Aktuelles", 10 Dec, evening: "News"): the post's kind (Studio: News post › Categories),
-     *  "News" when it has no other */
-    kinds: { news: 'News', interviews: 'Interview', publications: 'Publikation', workshops: 'Workshop' },
-    /** the chips above the posts (proposal 5.1.5, 10 Dec): the topics (src/cms/site.ts, NEWS_TOPICS) */
+    /** the posts' topics (src/cms/site.ts, NEWS_TOPICS): on a post's card, above its title and as the chips above the
+     *  posts (proposal 5.1.5, 10 Dec; the client, 14 Dec, night: the one list); `all`: the chip chosen at first */
     topics: { label: 'Nach Thema filtern', all: 'Alle', company: 'Unternehmen', projects: 'Projekte', research: 'Forschung & Lehre' },
     count: ['1 Beitrag', '{n} Beiträge'],
     /** a post's reading time beside its date (layout A, 14 Dec) */

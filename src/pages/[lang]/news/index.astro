@@ -4,7 +4,7 @@
 // (Sanity: "News"), newest first, as white cards in the content column (95 px from the sides at 1440, phones 20 px):
 // three per row, two on iPads, one on phones. The posts are the same in every language. Above them, 40 px from them,
 // once the page's script runs (filters.ts): chips with the posts' topics (Figma "Small Button"; proposal 5.1.5, 10 Dec;
-// Studio: News post › Topic).
+// Studio: News post › Topic), "Alle" chosen at first (the client, 14 Dec, night).
 import Base from '../../../layouts/Base.astro';
 import Intro from '../../../components/Intro.astro';
 import NewsCard from '../../../components/NewsCard.astro';
@@ -25,7 +25,7 @@ const p = news.page[lang];
 const topics = NEWS_TOPICS.filter((t) => posts.some((x) => x.topic === t)).map((t) => ({ key: t, label: c.news.topics[t] }));
 const [one, many] = c.news.count;
 ---
-<Base lang={lang} page="news" title={p.title} description={p.intro.text}>
+<Base lang={lang} page="news" title={p.title} description={p.description}>
   <Intro label={p.intro.label} labelTag="h1">
     <p class="intro__text">{p.intro.text}</p>
   </Intro>
@@ -34,7 +34,7 @@ const [one, many] = c.news.count;
   {posts.length ? (
     <div class="news-list" data-filter>
       {topics.length > 1 && (
-        <FilterChips class="news-list__chips gutter" label={c.news.topics.label} all={{ label: c.news.topics.all }} items={topics} />
+        <FilterChips class="news-list__chips gutter" label={c.news.topics.label} all={{ label: c.news.topics.all }} items={topics} allChosen />
       )}
       <p class="sr-only" role="status" data-filter-status data-one={one} data-many={many}></p>
       <section class="news-grid gutter" aria-label={p.title} data-rise>

@@ -165,6 +165,15 @@ export const picture = (name: string, title: string, o: FieldOptions & {describe
     validation: (r) => [...(o.required ? [r.required().assetRequired()] : []), ...(o.describe ? [describedRule(r)] : [])],
   })
 
+/** a page's own description for search engines and shared links, below its title (the client, 14 Dec, night: About's) */
+export const pageDescription = (group?: string) =>
+  lt('description', 'Description for search engines (optional)', {
+    description:
+      'Shown in search results and when a link to the page is shared, e.g. on LinkedIn: one or two sentences. Empty: the text of the page’s introduction.',
+    required: false,
+    group,
+  })
+
 /** a section heading with its text: the "introduction" pattern of the design (small title, large text) */
 export const labelText = (name: string, title: string, o: FieldOptions & {labelTitle?: string} = {}) =>
   defineField({

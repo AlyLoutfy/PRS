@@ -24,9 +24,9 @@ npm run check     # type check only
 ```text
 src/
 ├── pages/              /<lang>/… for de, en and es (/ opens /de/), the news posts, the Studio's preview of a post
-│                       (/<lang>/preview/), 404, search.json per language; the client's open questions
-│                       (/<lang>/proposals/, on the preview only: lib/proposals.ts, components/proposals/, the
-│                       pictures for shared links and the refinements in assets/proposals/)
+│                       (/<lang>/preview/), 404, search.json per language; the client's open question
+│                       (/<lang>/proposals/, on the preview only: lib/proposals.ts, the refinements' pictures in
+│                       assets/proposals/)
 ├── layouts/Base.astro  the page frame: head, fonts, visitor numbers, first-visit intro, header, footer, event tab
 ├── components/         the Figma components (Header, Hero, Footer, EnquiryForm, NewsArticle, NewsCard, Picture, …)
 ├── styles/global.css   all styles: tokens first, one block per component, the iPad and phone layouts last
@@ -61,8 +61,8 @@ texts in German, English and Spanish, pictures with their crop and focus point, 
 curriculum, the upcoming event, testimonials, client logos, offices, news, the Impressum and Datenschutz texts (each
 subheading starts a row of the legal page), the picture credits (each painting's *Image credit* and the link to its
 source; the photographer and the web design, with what they made and a link each, under *General settings ›
-Credits*), the partners on *About us* (each name with its website, if the name should open it), button labels and the search
-engine description. Layout, design, menus and interface texts (`src/i18n`) stay in the
+Credits*), the partners on *About us* (each name with its website, if the name should open it), button labels, the
+descriptions for search engines and the picture for shared links. Layout, design, menus and interface texts (`src/i18n`) stay in the
 code, so editing cannot break the design. Missing English or Spanish texts fall back to German.
 
 **One language at a time** (the client, 13 Dec). A page with texts has *German*, *English*, *Spanish* and *All* in the
@@ -87,12 +87,15 @@ which starts `.github/workflows/pages.yml`; about two minutes later the change i
 reached, the build stops and the previous deployment stays online.
 
 **News.** `/<lang>/news/` shows the upcoming event's card (while it is on) and lists the posts, newest first, with
-buttons above them that show the posts of one topic (*News › Topic*); each post has its own page,
+buttons above them that show the posts of one topic (*News › Topic*; *All*, chosen at first, every post). The topic
+is also the word on each post's card and above its title (the client, 14 Dec, night: one list, in place of the old
+blog's categories). Each post has its own page,
 `/<lang>/news/<web address>/`. Posts are not translated: the same text appears on every language's site, marked with
 the language it is written in. A post's page (layout A, the client's choice of 14 Dec) shows the way back to the news
 page, the post's topic, date and reading time, its title and its *Short introduction*, then its main picture (across
 the page when it is large and in landscape, otherwise at its own size), its text with its pictures, galleries, videos
-and quotations where they are placed, the links to share it (LinkedIn, e-mail, copy link) and all the other posts.
+and quotations where they are placed, the links to share it (LinkedIn, e-mail, copy link) and all the other posts,
+newest first.
 Its card on the news page shows the short introduction too; until a post has one, the beginning of its first
 paragraph, which is also the description of a shared link. Don't change the web address of a published post: links
 to it would break.
@@ -116,13 +119,22 @@ has had no changes for 60 days, this one and the nightly build: Actions → the 
 back on, and until then such a post appears with the next build (any publish).
 
 **Topics, areas and picture descriptions** (10 Dec). The buttons above the news posts and the curriculum's topics
-show one topic or area: a post's *Topic* (Company, Projects, Research & teaching) and, under *Curriculum › Topics*, a
-topic's *Area* (Risk models, Calibration, Solvency, Reserving, Reinsurance); without one, a post or topic shows under
-*All* only. Pictures that carry meaning — a news post's, the home page's *How we work* cards, the PRS Academy formats
+show one topic or area: a post's *Topic* (Company, Projects, Research & teaching; every post needs one) and, under
+*Curriculum › Topics*, a topic's *Area* (Risk models, Calibration, Solvency, Reserving, Reinsurance); a topic without
+an area shows under *All* only. Pictures that carry meaning — a news post's, the home page's *How we work* cards, the PRS Academy formats
 and the event — have an *Image description* for screen readers and search engines, or are ticked *Only decorates*;
 the Studio warns while neither is done. The hero pictures and team photos only decorate (their text says what they
 show), the paintings are described by their caption, the two home page photos by their *Photo title*, which shows on
 the photo as a painting's caption does: when pointed at, and on phones and iPads when touched (the client, 12 Dec).
+
+**Titles, descriptions and shared links** (the client, 14 Dec, night). A page's title in the browser's tab is also its
+title in search results and when a link to it is shared: "PRS Prime Re Solutions | Unabhängige aktuarielle Expertise"
+on the home page (its *Page title*), "Über uns | PRS Prime Re Solutions" on another page, "World Bank workshop Albania
+| PRS" for a news post. The description is the page's own (*Description for search engines*, below its *Page title*;
+About has the client's), else its introduction's text; the home page, the contact page and the legal page take
+*General settings › Description for search engines*, a news post its short introduction. A shared link shows *General
+settings › Picture for shared links* (the valley beside "Präzise in der Methode", the client's choice), cut to
+1200 × 630 with the crop tool; a news post with a main picture shows that one.
 
 **The upcoming event** (Studio: *Upcoming event*) comes in open at the bottom left of every page as the file's *Event
 Banner* (its date, title and *Mehr erfahren*), and shows as a card on the home page under *Aktuelles* and on the PRS
@@ -158,7 +170,7 @@ are kept between runs.
 | Variable | Set in | Purpose |
 | --- | --- | --- |
 | `BASE_PATH`, `SITE_URL` | the workflow | serve the site under `/PRS/`; every internal URL goes through `withBase()` (`src/lib/url.ts`) |
-| `PUBLIC_NOINDEX` | the workflow | `noindex` on the preview, so search engines skip it; also builds the proposals (`/<lang>/proposals/`), which a production build leaves out (only the proposals' pictures, `src/assets/proposals/`, about 1.5 MB, are still copied into it, unlinked, until they are removed with the proposals) |
+| `PUBLIC_NOINDEX` | the workflow | `noindex` on the preview, so search engines skip it; also builds the proposals (`/<lang>/proposals/`), which a production build leaves out (only the proposals' pictures, `src/assets/proposals/`, about 1.3 MB, are still copied into it, unlinked, until they are removed with the proposals) |
 | `PUBLIC_LEAD_ENDPOINT` | repository variable | optional: another address for the enquiry form than FormSubmit's for the PRS address (see *Enquiry form*) |
 | `PUBLIC_ANALYTICS_SCRIPT` | repository variable | visitor numbers (see *Visitor numbers*) |
 | `SANITY_STUDIO_SITE_URL` | repository variable | the site's address for the Studio's Preview tab (see *Content*) |
@@ -305,7 +317,8 @@ is clicked; then Google Maps opens with the office's address, in a new tab.
   several texts can end up to about 2 px higher than in the file.
 - Long words break with a hyphen (the client's wish of 3 Dec), so some texts take a line less than in the file, where
   they don't (the Expertise and curriculum introductions, a few titles). The breaks follow the page's language.
-- Chips (news, curriculum): none is chosen at first, as in the file; a second press on the chosen one shows all again.
+- Chips: on the curriculum none is chosen at first, as in the file; on the news page "Alle" is (the client, 14 Dec,
+  night), drawn as a chosen chip. A second press on the chosen topic shows all again.
 - Lists use the font's own dot, centred in the indent, as the file draws them (Expertise, news posts, legal page).
 - Legal page: the imprint and privacy policy are the file's text 1:1 (12 Dec, evening), the current website's in
   English, on all three language sites until PRS settles them; the links the file underlines are underlined, the
@@ -345,8 +358,9 @@ is clicked; then Google Maps opens with the office's address, in a new tab.
   file (desktop has it in the bar).
 - Header: the bar is 60 px high everywhere; the phone *Aktuelles*, legal and one news post frame keep an older 50 px
   copy of it (its bar inside is 60 px).
-- News cards (10 Dec, evening): the file labels every card "News"; each card shows its post's kind (Studio: the
-  post's *Categories*, the first one other than News: Interview, Publikation, Workshop; "News" otherwise). Since 14 Dec
+- News cards (10 Dec, evening): the file labels every card "News"; each card shows its post's topic (Unternehmen,
+  Projekte, Forschung & Lehre; Studio: the post's *Topic*), as the filter and the post's page do (the client, 14 Dec,
+  night, in place of the old blog's categories). Since 14 Dec
   it also shows the post's short introduction, three lines at most, which the file's cards don't have (the client). Dates are
   written the same way everywhere, "07 Dezember 2026" (the client, 12 Dec). On the phone card the file sets the date 30 px from the side, its label
   and title 20 px; all three are 20 px.

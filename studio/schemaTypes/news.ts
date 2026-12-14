@@ -1,26 +1,20 @@
 // News: the posts of the news page (Website → News). Unlike the pages, these are many documents: editors create,
 // publish, unpublish and delete them. The form is the article template (the client, 12 Dec; layout A, 14 Dec): a
 // title, its web address, a short introduction, an optional main picture and the text (subheadings, paragraphs, links,
-// pictures, videos, quotations and files, shown where they are placed); the date is filled in with the moment the post
-// is created and the reading time is counted by the website. Each post has its own address (…/news/web-address/);
-// shared on LinkedIn, the link shows the title, the introduction and the picture (or the PRS picture). The author is
-// kept but not shown (the client, 14 Dec). A post is not translated: its one text is shown unchanged on the German,
-// English and Spanish site; "Language of the post" tells browsers and screen readers which language it is in.
-// The texts of the news page itself (title, introduction) are in German, English and Spanish: the singleton
-// "newsPage" (in documents.ts' list, so it has a fixed id and cannot be deleted).
+// pictures, videos, quotations and files, shown where they are placed) and its topic (Company, Projects or Research &
+// teaching: on its card, in the news page's filter and above its title; the client, 14 Dec, night, in place of the old
+// blog's categories); the date is filled in with the moment the post is created and the reading time is counted by
+// the website. Each post has its own address (…/news/web-address/); shared on LinkedIn, the link shows the title, the
+// introduction and the picture (or General settings › Picture for shared links). The author is kept but not shown (the
+// client, 14 Dec). A post is not translated: its one text is shown unchanged on the German, English and Spanish site;
+// "Language of the post" tells browsers and screen readers which language it is in.
+// The texts of the news page itself (title, description, introduction) are in German, English and Spanish: the
+// singleton "newsPage" (in documents.ts' list, so it has a fixed id and cannot be deleted).
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
-import {describedRule, labelText, ls, pictureWords} from './fields'
+import {describedRule, labelText, ls, pageDescription, pictureWords} from './fields'
 
-/** the old blog's categories; the website shows their names in the visitor's language */
-export const NEWS_CATEGORIES = [
-  {title: 'News', value: 'news'},
-  {title: 'Interviews', value: 'interviews'},
-  {title: 'Publications', value: 'publications'},
-  {title: 'Workshops', value: 'workshops'},
-]
-
-/** the topics of the news page's buttons (the website names them in each language) */
+/** the posts' topics (the website names them in each language) */
 export const NEWS_TOPICS = [
   {title: 'Company', value: 'company'},
   {title: 'Projects', value: 'projects'},
@@ -91,7 +85,7 @@ export const news = defineType({
       title: 'Main picture (optional)',
       type: 'image',
       description:
-        'Shown at the top of the post: across the page when it is at least 1200 pixels wide and in landscape format, otherwise at its own size above the text. Also on the post’s card on the news page (397 × 281) and when its link is shared, e.g. on LinkedIn (1200 × 630); choose the visible part with the crop tool. If the same picture is also in the text, it is shown only once, at the top. Empty: a grey area on the card, and a shared link shows the first photo of Home page › Rotating pictures.',
+        'Shown at the top of the post: across the page when it is at least 1200 pixels wide and in landscape format, otherwise at its own size above the text. Also on the post’s card on the news page (397 × 281) and when its link is shared, e.g. on LinkedIn (1200 × 630); choose the visible part with the crop tool. If the same picture is also in the text, it is shown only once, at the top. Empty: a grey area on the card, and a shared link shows General settings › Picture for shared links.',
       options: {hotspot: true},
       fields: [
         defineField({
@@ -269,6 +263,15 @@ export const news = defineType({
       ],
     }),
     defineField({
+      name: 'topic',
+      title: 'Topic',
+      type: 'string',
+      description:
+        'Shown on the post’s card, above its title and in the news page’s filter, in the visitor’s language: the filter’s buttons show the posts of one topic (“All”: every post).',
+      options: {list: NEWS_TOPICS, layout: 'radio', direction: 'horizontal'},
+      validation: (r) => r.required(),
+    }),
+    defineField({
       fieldset: 'more',
       name: 'date',
       title: 'Date',
@@ -297,25 +300,6 @@ export const news = defineType({
       initialValue: 'en',
       validation: (r) => r.required(),
     }),
-    defineField({
-      fieldset: 'more',
-      name: 'topic',
-      title: 'Topic',
-      type: 'string',
-      description:
-        'The buttons above the posts on the news page show the posts of one topic. Without a topic, the post shows only under “All”.',
-      options: {list: NEWS_TOPICS, layout: 'radio', direction: 'horizontal'},
-    }),
-    defineField({
-      fieldset: 'more',
-      name: 'categories',
-      title: 'Categories (optional)',
-      type: 'array',
-      description:
-        'The old blog’s categories. The post’s card shows the first one other than News (News when there is none), and the site’s search finds a post by them, in the visitor’s language.',
-      of: [defineArrayMember({type: 'string'})],
-      options: {list: NEWS_CATEGORIES, layout: 'grid'},
-    }),
   ],
   orderings: [{title: 'Date, newest first', name: 'dateDesc', by: [{field: 'date', direction: 'desc'}]}],
   preview: {
@@ -336,7 +320,11 @@ export const newsPage = defineType({
   title: 'News page',
   type: 'document',
   fields: [
-    ls('title', 'Page title', {description: 'Shown in the browser tab and in search results.'}),
+    ls('title', 'Page title', {
+      description:
+        'Shown in the browser tab, in search results and when a link to the page is shared, together with “PRS Prime Re Solutions”.',
+    }),
+    pageDescription(),
     labelText('intro', 'Introduction', {
       description:
         'At the top of the news page: a small title on the left, the text on the right. The posts follow below.',

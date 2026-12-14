@@ -1,11 +1,17 @@
 // The client's requests of 14 Dec:
-// - shared links (01): the home page's title "PRS | Prime Re Solutions" in every language, every page's picture cut
-//   from the first hero slide's photo (1200 × 630 JPEG) unless a news post has its own, the same title, description
-//   and picture for X/Twitter, the old public/og.jpg gone;
+// - shared links (01; the answers of 14 Dec, night): the tab's title, which a shared link shows too: "PRS Prime Re
+//   Solutions | Independent actuarial expertise" on the home page, "About us | PRS Prime Re Solutions" on another page,
+//   "<post's title> | PRS" for a news post; the home page's and About's descriptions the client's words (their own field
+//   for About; a page without one its introduction's text, the contact page the home page's); every page's picture the
+//   valley (General settings › Picture for shared links, 1200 × 630 JPEG) unless a news post has its own; the same
+//   title, description and picture for X/Twitter; the old public/og.jpg gone;
 // - partners (04.1): a name with a website leads there in a new tab; at rest exactly like the other names (no line),
 //   the site's green under the pointer, the green focus ring for the keyboard, the list's lines unchanged;
 // - search (05.1): every text in the site's font (no glyph from a system font), the key arrows drawn and centred in
 //   their keys, "Esc" and the words beside the keys on one line, centred on the keys.
+// - news (the answers of 14 Dec, night): one list, the topic (Unternehmen, Projekte, Forschung & Lehre), on the cards
+//   (the old blog's categories gone), in the filter, where "Alle" is chosen at first, and above a post's title; under
+//   a post "Weitere Beiträge" all the other posts, newest first; the search finds a post by its topic.
 // (The hero's first photo, 02.2, is checked in dec2check.)
 // usage: node dec14check.cjs <base url of the site, e.g. http://127.0.0.1:8766/PRS>
 const { chromium, devices } = require('playwright');
@@ -38,51 +44,79 @@ const PARTNERS = [
   const meta = () => p.evaluate(() => {
     const m = (sel) => document.querySelector(sel)?.getAttribute('content') ?? null;
     return {
-      title: m('meta[property="og:title"]'), xTitle: m('meta[name="twitter:title"]'), desc: m('meta[name="description"]'),
+      tab: document.title, title: m('meta[property="og:title"]'), xTitle: m('meta[name="twitter:title"]'), desc: m('meta[name="description"]'),
       ogDesc: m('meta[property="og:description"]'), xDesc: m('meta[name="twitter:description"]'), image: m('meta[property="og:image"]'),
       xImage: m('meta[name="twitter:image"]'), w: m('meta[property="og:image:width"]'), h: m('meta[property="og:image:height"]'),
-      type: m('meta[property="og:image:type"]'), card: m('meta[name="twitter:card"]'), h1: document.querySelector('h1')?.textContent.trim(),
+      type: m('meta[property="og:image:type"]'), card: m('meta[name="twitter:card"]'), og: m('meta[property="og:type"]'),
+      h1: document.querySelector('h1')?.textContent.trim(),
+      // the page's introduction (soft hyphens, which the page may add, left out)
+      intro: document.querySelector('.intro__text')?.textContent.replace(/­/g, '').trim(),
     };
   });
   const size = (url) => p.evaluate((u) => new Promise((done) => {
     const i = new Image(); i.onload = () => done([i.naturalWidth, i.naturalHeight]); i.onerror = () => done(null); i.src = u;
   }), url);
+  // the same title for the tab, the shared link and X
+  const titled = (m, want) => m.tab === want && m.title === want && m.xTitle === want;
 
   // 1) shared links
-  const homes = [];
+  const HOME = {
+    de: 'PRS Prime Re Solutions | Unabhängige aktuarielle Expertise',
+    en: 'PRS Prime Re Solutions | Independent actuarial expertise',
+    es: 'PRS Prime Re Solutions | Experiencia actuarial independiente',
+  };
+  const ABOUT = { de: 'Über uns', en: 'About us', es: 'Quiénes somos' };
+  const HOME_EN = 'PRS is an independent actuarial consultancy. We advise insurers and reinsurers worldwide and offer in-house training through the PRS Academy.';
+  const ABOUT_EN = 'PRS is an independent, employee-owned actuarial consultancy. You work directly with the same actuaries from the first conversation to the end of the project.';
+  const homes = {};
   for (const l of LANGS) {
     await p.goto(`${base}/${l}/`, { waitUntil: 'domcontentloaded' });
-    homes.push(await meta());
+    homes[l] = await meta();
   }
-  const [de] = homes;
-  check(homes.every((m) => m.title === 'PRS | Prime Re Solutions' && m.xTitle === m.title),
-    'share: the home page\'s title "PRS | Prime Re Solutions" in every language, for X too', homes.map((m) => m.title).join(' / '));
-  check(homes.every((m) => m.desc && m.ogDesc === m.desc && m.xDesc === m.desc) && new Set(homes.map((m) => m.desc)).size === 3,
-    'share: each language\'s description, the same for X', homes.map((m) => m.desc.slice(0, 30)).join(' / '));
+  const de = homes.de;
+  check(LANGS.every((l) => titled(homes[l], HOME[l])), 'share: the home page\'s title "PRS Prime Re Solutions | …" in the tab, the shared link and for X, in each language',
+    LANGS.map((l) => homes[l].tab).join(' / '));
+  check(LANGS.every((l) => homes[l].desc && homes[l].ogDesc === homes[l].desc && homes[l].xDesc === homes[l].desc) && new Set(LANGS.map((l) => homes[l].desc)).size === 3
+    && homes.en.desc === HOME_EN, 'share: the home page\'s description the client\'s words (English), each language its own, the same for X', homes.de.desc.slice(0, 40));
   const dim = await size(local(de.image));
-  check(homes.every((m) => m.image === de.image && m.xImage === m.image && m.w === '1200' && m.h === '630' && m.type === 'image/jpeg' && m.card === 'summary_large_image')
+  check(LANGS.every((l) => homes[l].image === de.image && homes[l].xImage === de.image && homes[l].w === '1200' && homes[l].h === '630' && homes[l].type === 'image/jpeg' && homes[l].card === 'summary_large_image')
     && /\.jpg$/.test(de.image) && dim?.[0] === 1200 && dim?.[1] === 630,
     'share: one picture for every language and for X, a 1200 × 630 JPEG', `${de.image.split('/').pop()} ${dim}`);
-  // it is the first hero slide's photo: the same source file as the slide's desktop picture
+  // the valley: the same source as the home page's photo beside "Präzise in der Methode …" (its first text with a photo)
   await p.goto(`${base}/de/`, { waitUntil: 'domcontentloaded' });
-  const heroSrc = await p.evaluate(() => document.querySelector('.hero__slide img')?.currentSrc || document.querySelector('.hero__slide img')?.src);
+  const valley = await p.evaluate(() => document.querySelector('figure.photo img')?.getAttribute('src'));
   const stem = (u) => (u ?? '').split('/').pop().split('_')[0];
-  check(stem(heroSrc) === stem(de.image), 'share: cut from the first hero slide\'s photo', `${stem(de.image)} · hero ${stem(heroSrc)}`);
-  await p.goto(`${base}/de/about/`, { waitUntil: 'domcontentloaded' });
-  const about = await meta();
-  check(about.image === de.image && about.title !== de.title && about.xTitle === about.title, 'share: another page has the same picture and its own title', about.title);
-  // a news post with its own picture keeps it, with its own title
+  check(!!valley && stem(valley) === stem(de.image), 'share: cut from the valley photo (the home page\'s "Präzise in der Methode …")', `${stem(de.image)} · ${stem(valley)}`);
+  for (const l of LANGS) {
+    await p.goto(`${base}/${l}/about/`, { waitUntil: 'domcontentloaded' });
+    const about = await meta();
+    check(titled(about, `${ABOUT[l]} | PRS Prime Re Solutions`) && about.image === de.image && about.xImage === de.image && about.desc && about.ogDesc === about.desc
+      && about.desc !== about.intro && (l !== 'en' || about.desc === ABOUT_EN),
+      `share (${l}): About's title "${ABOUT[l]} | PRS Prime Re Solutions", its own description${l === 'en' ? ' (the client\'s words)' : ''}, the same picture`, about.desc?.slice(0, 50));
+  }
+  // a page without a description of its own: its introduction's text; the contact page: the home page's
+  await p.goto(`${base}/de/expertise/`, { waitUntil: 'domcontentloaded' });
+  const ex = await meta();
+  check(titled(ex, 'Expertise | PRS Prime Re Solutions') && ex.desc === ex.intro && ex.image === de.image, 'share: Expertise with its introduction\'s text as its description', ex.desc?.slice(0, 50));
+  await p.goto(`${base}/de/contact/`, { waitUntil: 'domcontentloaded' });
+  const contact = await meta();
+  check(/^Kontakt \| PRS Prime Re Solutions$/.test(contact.tab) && contact.desc === de.desc && contact.image === de.image, 'share: the contact page with the home page\'s description', contact.tab);
+  // news posts: "<title> | PRS"; with a picture of their own they keep it, without one they show the valley
   await p.goto(`${base}/de/news/`, { waitUntil: 'domcontentloaded' });
   const posts = await p.$$eval('a[href*="/news/"]', (as) => [...new Set(as.map((a) => a.href).filter((h) => /\/news\/[^/]+\/$/.test(new URL(h).pathname)))]);
-  let own = null;
+  let own = null, none = null;
   for (const u of posts) {
     await p.goto(u, { waitUntil: 'domcontentloaded' });
     const m = await meta();
-    if (m.image !== de.image) { own = { ...m, url: u }; break; }
+    if (m.image !== de.image) own ??= { ...m, url: u };
+    else none ??= { ...m, url: u };
+    if (own && none) break;
   }
   const ownDim = own && await size(local(own.image));
-  check(!!own && own.title === own.h1 && own.xTitle === own.title && own.xImage === own.image && ownDim?.[0] === 1200 && ownDim?.[1] === 630,
-    'share: a news post with a picture keeps its own (1200 × 630) and its title', own ? `${own.title} · ${ownDim}` : 'none found');
+  check(!!own && titled(own, `${own.h1} | PRS`) && own.og === 'article' && own.xImage === own.image && ownDim?.[0] === 1200 && ownDim?.[1] === 630,
+    'share: a news post with a picture keeps its own (1200 × 630), its title "<title> | PRS"', own ? `${own.tab} · ${ownDim}` : 'none found');
+  // (every post has a picture of its own at the moment)
+  check(!none || (titled(none, `${none.h1} | PRS`) && none.og === 'article'), 'share: a news post without a picture shows the valley, its title "<title> | PRS"', none?.tab ?? 'every post has its own picture');
   const old = await p.request.get(`${base}/og.jpg`);
   check(old.status() === 404, 'share: the old picture (og.jpg) is gone', String(old.status()));
 
@@ -191,6 +225,66 @@ const PARTNERS = [
     check(keys.every((k) => Math.abs(k.word) < 0.01), `search (${l}): the words beside the keys centred on them, on one line with "Esc"`, keys.map((k) => k.word).join(', '));
     await p.keyboard.press('Escape');
   }
+
+  // 4) news: one list, the topic
+  const KEYS = ['company', 'projects', 'research'];
+  const TOPICS = {
+    de: ['Alle', 'Unternehmen', 'Projekte', 'Forschung & Lehre'],
+    en: ['All', 'Company', 'Projects', 'Research & teaching'],
+    es: ['Todas', 'Empresa', 'Proyectos', 'Investigación y docencia'],
+  };
+  // the old blog's categories, as the cards showed them until 14 Dec, night
+  const OLD = /^(News|Noticia|Interview|Entrevista|Publikation|Publication|Publicación|Workshop|Taller)$/;
+  const grid = () => p.evaluate(() => ({
+    cards: [...document.querySelectorAll('.news-grid .news-tile')].map((t) => ({
+      key: t.dataset.key, label: t.querySelector('.news-tile__text > .b4')?.textContent.trim() ?? '', href: t.querySelector('a').href, shown: !t.hidden,
+    })),
+    chips: [...document.querySelectorAll('.news-list__chips .chip')].map((c) => ({ key: c.dataset.chip, text: c.textContent.trim(), pressed: c.getAttribute('aria-pressed') })),
+  }));
+  let order = [];
+  for (const l of LANGS) {
+    await p.goto(`${base}/${l}/news/`, { waitUntil: 'networkidle' });
+    const g = await grid();
+    const name = (k) => TOPICS[l][KEYS.indexOf(k) + 1];
+    check(g.cards.length > 1 && g.cards.every((c) => KEYS.includes(c.key) && c.label === name(c.key)) && !g.cards.some((c) => OLD.test(c.label)),
+      `news (${l}): every card shows its post's topic, no old category`, KEYS.map((k) => `${name(k)} ${g.cards.filter((c) => c.key === k).length}`).join(', '));
+    check(g.chips.map((c) => c.text).join(' | ') === TOPICS[l].join(' | ') && g.chips[0].pressed === 'true' && g.chips.slice(1).every((c) => c.pressed === 'false') && g.cards.every((c) => c.shown),
+      `news (${l}): the filter's chips are "${TOPICS[l][0]}" and the three topics, "${TOPICS[l][0]}" chosen at first, every post shown`, g.chips.map((c) => `${c.text}=${c.pressed}`).join(' '));
+    if (l === 'de') order = g.cards.map((c) => c.href);
+  }
+  // choosing a topic shows its posts alone; a second press, or "Alle", every post again with "Alle" chosen
+  await p.goto(`${base}/de/news/`, { waitUntil: 'networkidle' });
+  const chip = (text) => p.locator('.news-list__chips .chip', { hasText: text });
+  const state = async () => { await p.waitForTimeout(900); const g = await grid(); return { pressed: g.chips.filter((c) => c.pressed === 'true').map((c) => c.text).join(), shown: g.cards.filter((c) => c.shown), all: g.cards }; };
+  await chip('Projekte').click();
+  const one = await state();
+  check(one.pressed === 'Projekte' && one.shown.length > 0 && one.shown.length < one.all.length && one.shown.every((c) => c.key === 'projects'),
+    'news: "Projekte" shows only the project posts, "Alle" no longer chosen', `${one.pressed}: ${one.shown.length} of ${one.all.length}`);
+  await chip('Projekte').click();
+  const again = await state();
+  check(again.pressed === 'Alle' && again.shown.length === again.all.length, 'news: a second press on "Projekte" shows every post, "Alle" chosen again', `${again.pressed}: ${again.shown.length}`);
+  await chip('Forschung & Lehre').click();
+  await state();
+  await chip('Alle').click();
+  const back = await state();
+  check(back.pressed === 'Alle' && back.shown.length === back.all.length, 'news: "Alle" after a topic shows every post, "Alle" chosen', `${back.pressed}: ${back.shown.length}`);
+  // above a post's title its topic, the card's word; below it every other post, newest first (the news page's order)
+  const top = (await grid()).cards[0];
+  await p.goto(top.href, { waitUntil: 'networkidle' });
+  const post = await p.evaluate(() => ({
+    topic: document.querySelector('.news-post__meta > span.b4:not([hidden])')?.textContent.trim(),
+    more: [...document.querySelectorAll('.news-more .news-tile a')].map((a) => a.href),
+  }));
+  check(post.topic === top.label, 'news: above a post\'s title its topic, as on its card', `${post.topic} · ${top.label}`);
+  check(post.more.join() === order.filter((u) => u !== top.href).join(), '"Weitere Beiträge": every other post, newest first', `${post.more.length} of ${order.length - 1}`);
+  // the home page's newest posts: the topic too
+  await p.goto(`${base}/de/`, { waitUntil: 'domcontentloaded' });
+  const home = await p.$$eval('.news-more .news-tile__text > .b4', (xs) => xs.map((x) => x.textContent.trim()));
+  check(home.length > 0 && home.every((x) => TOPICS.de.slice(1).includes(x)), 'news: the home page\'s newest posts show their topic', home.join(', '));
+  // the search finds a post by its topic
+  const index = await (await p.request.get(`${base}/de/search.json`)).json();
+  const found = index.filter((x) => x.g === 'news');
+  check(found.length === order.length && found.every((x) => TOPICS.de.slice(1).some((t) => x.d.endsWith(` · ${t}`) || x.d === t)), 'search: every post is found by its topic', `${found.length} posts`);
 
   await b.close();
   console.log(bad ? `${bad} FAILED` : 'all passed');

@@ -1,0 +1,38 @@
+---
+// One of the three versions of the logo intro (the client, 14 Dec, 02.1) for the client to compare (styles/proposals.css
+// "logo intro"). The logo as in the header and the intro: the mark drawn from the logo's own shapes (its square, the
+// two sides, and between them the column, the space the sides leave), the letters the logo file
+// (public/brand/prs-logo.svg). The square comes first, solid; then the column opens in it, white, and leaves the two
+// sides as in the logo; the letters come:
+//   A  the column grows out of the square's centre, keeping its proportions; once the mark is whole, the letters fade in;
+//   B  the two sides draw apart from a seam along the column's middle; then a soft-edged mask uncovers the letters
+//      from the left, the letters standing still;
+//   C  the column grows as in A while the letters fade in; both are complete at the same moment.
+// The parts move only while `on` is set (a replay sets it afresh). Without it the logo stands complete.
+import type { Version } from '../../lib/proposals';
+import { withBase } from '../../lib/url';
+
+interface Props {
+  version: Version;
+  /** unique on the page: names the square that keeps the column inside the mark */
+  id: string;
+  /** moving from the start (otherwise a script sets `is-on`) */
+  on?: boolean;
+}
+const { version, id, on = false } = Astro.props;
+---
+<span class:list={['pintro', `pintro--${version}`, { 'is-on': on }]} style={`--logo:url(${withBase('/brand/prs-logo.svg')})`} data-pintro>
+  <svg class="pintro__mark" viewBox="0 0 661.518 661.519" focusable="false" aria-hidden="true">
+    <clipPath id={`${id}-square`}><path d="M0 330.759 330.759 0 661.518 330.76 330.759 661.519z" /></clipPath>
+    <g class="pintro__square">
+      <path d="M125.559 456.318 0 330.759 330.759 0 475.742 144.983z" />
+      <path d="M521.006 190.247 661.518 330.76 330.759 661.519 204.624 535.383z" />
+      {/* the column's place, blue until the column has opened (a little wider, so the square shows no seams) */}
+      <g clip-path={`url(#${id}-square)`}><path class="pintro__fill" d="M115.16 462.89 483.31 135.58 530.54 182.81 197.92 545.65z" /></g>
+      {/* the column: exactly the space between the two sides, longer than the square at both ends (white on the
+          white screen, so not cut at the square's edges, where it would leave a hairline of blue) */}
+      <path class="pintro__column" d="M121.067 460.311 480.234 140.99 525.064 185.82 200.566 539.81z" />
+    </g>
+  </svg>
+  <span class="pintro__word"></span>
+</span>

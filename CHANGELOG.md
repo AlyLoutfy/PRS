@@ -32,6 +32,14 @@ The Figma revisions and review rounds applied to the site, newest first. The hou
 - Checks: `dec2check` (the photo's start and speed with and without the intro, and on a change); `dec14check` (the
   previews' titles and pictures, the partner links at rest, under the pointer, with the keyboard and on a phone, the
   search's fonts and keys).
+- Proposals, before anything is changed on the site: a page for the client to compare them, `/<lang>/proposals/`,
+  built on the preview only (with `PUBLIC_NOINDEX`; not for search engines, linked from nowhere).
+  - Opening logo (02.1): versions A (the column grows out of the square's centre, then the wordmark fades in), B (the
+    square parts along the column, then a soft mask uncovers the wordmark from the left) and C (the column grows while
+    the wordmark fades in, both complete together), each in a frame with a Replay button and on the home page as a
+    first visit shows it (`/<lang>/proposals/logo/a/` etc., with a bar to switch between them). The logo's own shapes
+    (`public/brand/prs-logo.svg`); the square's two sides and the column are drawn from its geometry, the wordmark is
+    the file itself. The intro on the site is unchanged.
 
 **Figma revision of 13 Dec 20:28 – 14 Dec 11:04 UTC**
 - Menu, *Über uns*: *Unsere Partner* is now the last of its three links (Unser Team, Aktuelles, Unsere Partner), in

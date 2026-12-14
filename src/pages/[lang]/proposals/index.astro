@@ -1,0 +1,84 @@
+---
+// The client's proposals of 14 Dec on one page (lib/proposals.ts: the preview only, linked from nowhere): the opening
+// logo animation (02.1), the contact map (03.1) and the news article (06.1), three versions each, to compare before
+// one is built into the site. In English, as the client's request.
+import Base from '../../../layouts/Base.astro';
+import LogoIntro from '../../../components/proposals/LogoIntro.astro';
+import { type Locale } from '../../../i18n';
+import { proposalAlternates, proposalHref, proposalPaths } from '../../../lib/proposals';
+import '../../../styles/proposals.css';
+
+export function getStaticPaths() {
+  return proposalPaths();
+}
+const lang = Astro.params.lang as Locale;
+
+const logos = [
+  {
+    v: 'a',
+    title: 'Version A — Geometric reveal',
+    text: 'The column grows out of the centre of the square as negative space, keeping its proportions, until it divides the square into the two sides of the icon. Once the icon is complete, the whole wordmark fades in.',
+  },
+  {
+    v: 'b',
+    title: 'Version B — Architectural assembly',
+    text: 'The square parts along the middle of the column: the two sides draw apart until the space between them is the column. Then a soft-edged mask uncovers the wordmark from the left; the letters themselves do not move.',
+  },
+  {
+    v: 'c',
+    title: 'Version C — Coordinated reveal',
+    text: 'The column grows out of the centre of the square as in version A while the wordmark fades in. Both reach their final state at the same moment.',
+  },
+] as const;
+---
+<Base lang={lang} page="" title="Proposals" preview alternates={proposalAlternates()} offices={false}>
+  <div class="pro gutter">
+    <header class="pro__head">
+      <p class="pro__label">PRS website · 14 December 2026</p>
+      <h1 class="h1">Proposals</h1>
+      <p class="pro__text">
+        Three versions each of the opening logo animation, the contact map and the news article, as requested, to
+        compare before one of them is built into the website. Nothing on this page is on the website yet: it exists only
+        on this preview, is not linked from the website and is hidden from search engines.
+      </p>
+    </header>
+
+    <section class="pro__section" aria-labelledby="pro-logo">
+      <header>
+        <p class="pro__label">02.1</p>
+        <h2 class="h2" id="pro-logo">Opening logo animation</h2>
+        <p class="pro__text">
+          In all three versions the solid blue square appears first. The column profile then opens inside it and leaves
+          the two sides of the icon, drawn from the logo's own shapes, so the finished icon is exactly the logo. Then the
+          wordmark appears, from the logo file itself.
+        </p>
+        <p class="pro__text">
+          Each version takes the same time as the current animation, about two seconds. Afterwards the logo lifts away and
+          the page opens onto the first photograph, as it does now. Use "See it on the home page" to watch a version
+          exactly as visitors will see it.
+        </p>
+        <p class="pro__motion">
+          Your device is set to reduce motion, so the animations finish at once. Switch off "Reduce motion" in the
+          accessibility settings to watch them.
+        </p>
+        <div class="pro__actions"><button class="btn" type="button" data-pintro-all>Replay all three</button></div>
+      </header>
+      <div class="pro__grid">
+        {logos.map((l) => (
+          <article class="pro__item">
+            <div class="pro__stage"><LogoIntro version={l.v} id={`stage-${l.v}`} /></div>
+            <h3>{l.title}</h3>
+            <p>{l.text}</p>
+            <div class="pro__actions">
+              <button class="btn" type="button" data-pintro-replay>Replay</button>
+              <a class="btn" href={proposalHref(lang, `logo/${l.v}`)}>See it on the home page</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+  <script>
+    import '../../../scripts/proposals';
+  </script>
+</Base>

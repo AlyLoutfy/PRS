@@ -1,0 +1,24 @@
+// Proposals for the client to compare before one is built into the site (the client, 14 Dec: the logo intro, the
+// contact map and the news article, three versions each): pages under /<lang>/proposals/, on the preview only
+// (PUBLIC_NOINDEX, which only the GitHub Pages preview sets), for no search engine and linked from nowhere. Once the
+// client has chosen, the chosen version goes into the site and these pages go.
+import { locales, staticLangPaths, type Locale } from '../i18n';
+import { withBase } from './url';
+
+export const proposals = import.meta.env.PUBLIC_NOINDEX === 'true';
+
+/** each proposal's three versions */
+export const versions = ['a', 'b', 'c'] as const;
+export type Version = (typeof versions)[number];
+
+/** a proposal page in each language (none outside the preview); `more` adds its own parameters, e.g. the version */
+export function proposalPaths<T extends Record<string, string>>(more: T[] = [{} as T]) {
+  return proposals ? staticLangPaths().flatMap(({ params }) => more.map((m) => ({ params: { ...params, ...m } }))) : [];
+}
+
+/** a proposal page's address, /<lang>/proposals/<path> */
+export const proposalHref = (lang: Locale, path = '') => withBase(`/${lang}/proposals/${path ? `${path}/` : ''}`);
+
+/** the same proposal page in each language (the header's language links) */
+export const proposalAlternates = (path = '') =>
+  Object.fromEntries(locales.map((l) => [l, proposalHref(l, path)])) as Record<Locale, string>;

@@ -1,0 +1,65 @@
+---
+// A version of the logo intro (proposals/index.astro, 02.1) where it will be: on the home page, every time the page
+// opens, with the home page's hero, which starts its first slide as the screen opens (hero.ts), as the intro today.
+// Only the logo differs from Base.astro's intro; the screen, the lift and the opening are global.css "intro".
+import Base from '../../../../layouts/Base.astro';
+import Hero from '../../../../components/Hero.astro';
+import Intro from '../../../../components/Intro.astro';
+import LogoIntro from '../../../../components/proposals/LogoIntro.astro';
+import { getContent, type Locale } from '../../../../i18n';
+import { proposalAlternates, proposalHref, proposalPaths, versions, type Version } from '../../../../lib/proposals';
+import '../../../../styles/proposals.css';
+
+export function getStaticPaths() {
+  return proposalPaths(versions.map((v) => ({ v })));
+}
+const lang = Astro.params.lang as Locale;
+const v = Astro.params.v as Version;
+const c = getContent(lang);
+const h = c.home;
+const first = h.slides[0].image;
+---
+<Base
+  lang={lang}
+  page=""
+  title={h.title}
+  preview
+  alternates={proposalAlternates(`logo/${v}`)}
+  preload={[
+    { srcset: first.phone.avif, sizes: '100vw', media: '(max-width: 639px)', type: 'image/avif' },
+    { srcset: first.ipad.avif, sizes: '100vw', media: '(min-width: 640px) and (max-width: 1099px)', type: 'image/avif' },
+    { srcset: first.desktop.avif, sizes: '100vw', media: '(min-width: 1100px)', type: 'image/avif' },
+  ]}
+>
+  <div class="intro-screen" aria-hidden="true">
+    <span class="intro-screen__logo"><LogoIntro version={v} id="intro" on /></span>
+  </div>
+  <script is:inline>
+    // as Base.astro's intro, but every time: before the page, so the hero waits for it (is-intro)
+    (function () {
+      var el = document.currentScript.previousElementSibling;
+      document.body.prepend(el);
+      document.documentElement.classList.add('is-intro');
+      el.addEventListener('animationend', function (e) {
+        if (e.target === el) { el.remove(); document.documentElement.classList.remove('is-intro'); }
+      });
+    })();
+  </script>
+
+  <Hero lang={lang} />
+  <Intro label={h.intro.label} space={{ d: [120, 120], t: [120, 120], p: [100, 90] }}>
+    <p class="intro__text">{h.intro.text}</p>
+  </Intro>
+
+  <nav class="pbar" aria-label="Logo intro proposals">
+    <span class="pbar__label">Logo intro</span>
+    {versions.map((x) => (
+      <a class="chip" href={proposalHref(lang, `logo/${x}`)} aria-current={x === v ? 'page' : undefined}>{x.toUpperCase()}</a>
+    ))}
+    <button class="chip" type="button" data-pintro-reload>Replay</button>
+    <a class="chip" href={proposalHref(lang)}>All proposals</a>
+  </nav>
+  <script>
+    import '../../../../scripts/proposals';
+  </script>
+</Base>

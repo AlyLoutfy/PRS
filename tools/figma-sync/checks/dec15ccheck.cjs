@@ -115,13 +115,16 @@ const unfix = () => {
         const el = (await p.$$('.sp'))[i];
         await el.scrollIntoViewIfNeeded();
         await p.waitForTimeout(150);
-        const r = await el.boundingBox(), img = png(await el.screenshot({ animations: 'disabled' })), s = img.w / r.width;
+        // the whole section, also where it reaches beyond the window: a screenshot of the page, cut to the section (a
+        // screenshot of the element leaves what lies below the window blank where the element is nearly as high)
+        const r = await el.evaluate((e) => { const b = e.getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, width: b.width, height: b.height }; });
+        const img = png(await p.screenshot({ fullPage: true, clip: r, animations: 'disabled' })), s = img.w / r.width;
         const W = r.width, H = r.height, at = (x, y) => img.at(Math.min(img.w - 1, x * s), Math.min(img.h - 1, y * s));
         const P = { right: [[2, 2], [W / 2, 2], [W - 3, 2]], left: [[W - 3, 2], [W / 2, 2], [2, 2]], bottom: [[2, 2], [2, H / 2], [2, H - 3]], top: [[2, H - 3], [2, H / 2], [2, 2]], solid: [[2, 2], [W / 2, H - 3], [W - 3, H - 3]] }[g.dir];
         const [a, m, z] = P.map(([x, y]) => at(x, y));
         const ok = g.dir === 'solid' ? [a, m, z].every((c) => close(c, WARM)) : close(a, WARM) && close(m, mid, 2) && close(z, WHITE);
         check(ok, `${name} ${path} ${g.key}: ${g.dir === 'solid' ? 'plain #FAFAF8' : `#FAFAF8 to white, to ${g.dir}`} across ${Math.round(W)} × ${Math.round(H)}`, `${a} … ${m} … ${z}`);
-        if (out && name === 'desktop') await el.screenshot({ path: `${out}/ground-${path.replace(/\W+/g, '-')}${g.key.replace('#', '')}.png` });
+        if (out && name === 'desktop') await p.screenshot({ fullPage: true, clip: r, path: `${out}/ground-${path.replace(/\W+/g, '-')}${g.key.replace('#', '')}.png` });
       }
     }
 

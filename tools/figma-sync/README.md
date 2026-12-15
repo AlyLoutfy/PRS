@@ -28,7 +28,8 @@ last applied state and the changes are built into the site, checked, committed a
   baselines as the file's vertical trim does; `dec…check.cjs`: what each revision changed beyond the text gaps, kept
   up to date with the later revisions, so the whole set passes against the current design — `dec10check.cjs` covers
   the header: bars, language box, drop-downs, `dec11check.cjs` the menu of iPads and phones (*Phone Drop-down*,
-  11 Dec), the quotes on iPads and phones, the hero circles and the news post's arrows, and `menucheck.cjs` how the
+  11 Dec), the quotes on iPads and phones, the hero circles and the news post's arrows, `dec15check.cjs` the client
+  quote on Expertise (*Zitat*, 15 Dec), and `menucheck.cjs` how the
   drop-downs and the menu behave (the client's design of 10 Dec, evening); `motioncheck.cjs` and
   `coursescheck.cjs`: the motion and the Lehrplan's cards / list switch picked on 10 Dec; `contactcheck.cjs` the
   contact page and `formcheck.cjs` how the enquiry form sends, with FormSubmit's answers simulated, so nothing is

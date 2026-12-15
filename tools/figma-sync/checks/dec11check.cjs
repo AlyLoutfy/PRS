@@ -8,7 +8,8 @@
 //   below the quote, the green arrows 40 px below the longest name; a swipe turns them; the Academy page keeps its
 //   quotes on desktop only (since 12 Dec the row scrolls, a swipe moves it, and lines take no room: the quote 30 px
 //   below the line's top);
-// - Expertise: "Kundenrezensionen lesen" on phones (and iPads) too, 40 px below the text;
+// - Expertise: "Kundenrezensionen lesen" on phones (and iPads) too, 40 px below the text ("Kundenstimmen lesen" since
+//   15 Dec, refinement A5, below the client quote since that day, 40 px below who said it: dec15check.cjs);
 // - the menu of iPads and phones ("Phone Drop-down"): the section titles (18/27) 20 px apart, each with a chevron 30 px
 //   after it that shows its links 20 px below and 20 px in (16/24, PRS Academy's 30 px further in); 30 px below them
 //   the foot between two hairlines: globe, "DE" and chevron (the three languages unroll 20 px below, in line with the
@@ -196,13 +197,16 @@ const TRIM = () => {
 
     // Expertise: the reviews button; the Academy page's quotes
     await p.goto(`${base}/de/expertise/`, { waitUntil: 'networkidle' });
+    // (since 15 Dec below the client quote, 40 px below who said it, on every screen: dec15check.cjs; 40 px below the
+    // text before)
     const rb = await p.evaluate(() => {
-      const sec = document.querySelector('#kunden'), btn = sec.querySelector('.btn');
+      const quote = document.querySelector('.quote-block'), btn = (quote ?? document.querySelector('#kunden')).querySelector('.btn');
       if (!btn?.checkVisibility()) return null;
       const r = btn.getBoundingClientRect();
-      return { gap: r.top - window.__t(sec.querySelector('.intro__text')).bottom, h: r.height, href: btn.getAttribute('href') };
+      const above = quote ? quote.querySelector('.b4').getBoundingClientRect().bottom : window.__t(document.querySelector('#kunden .intro__text')).bottom;
+      return { gap: r.top - above, h: r.height, href: btn.getAttribute('href'), text: btn.textContent.trim() };
     });
-    check(rb && rb.h === 50 && /\/de\/#kunden$/.test(rb.href) && (!phone || near(rb.gap, 40, 1)), `${name}: Expertise shows "Kundenrezensionen lesen"${phone ? ', 40 px below the text' : ''}`, rb && `${rb.gap.toFixed(1)} ${rb.href}`);
+    check(rb && rb.h === 50 && /\/de\/#kunden$/.test(rb.href) && rb.text === 'Kundenstimmen lesen' && near(rb.gap, 40, 1), `${name}: Expertise shows "Kundenstimmen lesen", 40 px below who said the quote`, rb && `${rb.gap.toFixed(1)} ${rb.text} ${rb.href}`);
     await p.goto(`${base}/de/academy/`, { waitUntil: 'networkidle' });
     const aq = await p.evaluate(() => !!document.querySelector('.quotes')?.checkVisibility());
     check(aq, `${name}: the Academy page's quotes shown`);

@@ -91,7 +91,8 @@ export interface Copy {
     services: { key: 'models' | 'products' | 'standards'; title: string; text: string; bullets: string[] }[];
     approach: { title: string; label: string; text: string; practice: { title: string; text: string; painting: Painting }; shared: { title: string; text: string; painting: Painting } };
     academy: { title: string; label: string; text: string; card: { title: string; text: string; painting: Painting } };
-    clients: { title: string; label: string; text: string };
+    /** quote, quoteBy: the large quote below the text (Figma "Zitat", 15 Dec); without it the button follows the text */
+    clients: { title: string; label: string; text: string; quote?: string; quoteBy?: string };
     /** after the clients' logos (refinement A3, the client, 15 Dec) */
     enquiry: { label: string; text: string };
   };

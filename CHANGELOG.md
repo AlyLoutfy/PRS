@@ -3,6 +3,23 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Figma revision of 14 Dec 21:44 – 15 Dec 11:42 UTC**
+- Expertise: below *Unsere Kunden* a client's words, large (new components *Zitat* and *Phone Zitat*): «PRS entwickelte
+  in Rekordzeit ein hochentwickeltes internes Risikomodell und schulte die Mitarbeitenden von Europa Re in dessen
+  Anwendung.», then "Eugene Gurenko, World Bank" (12/18 semibold) and the button to the home page's quotes, which
+  moves there from below the introduction's text. The quote stands in the introduction's text column, at most 610 px
+  wide, 55/63.25 (iPads and phones 35/44), its words, name and button 40 px apart; 150 px below the introduction's
+  text and 120 px above the logos (phones 100 and 90). Studio: *Expertise › Our clients › Quote* and *Quote by* (new;
+  left empty, the button follows the text as before); English and Spanish from the same quote on the home page.
+- Kept: Eugene Gurenko's name on phones too (the phone frame still names the component's sample, Peter Middelkamp);
+  the button's "Kundenstimmen lesen" (refinement A5; the file: "Kundenrezensionen lesen"); the quote on iPads, which
+  have no frame.
+- Checks: `dec15check.cjs` for the quote; `newscheck.cjs` brought up to the 15 Dec round (a space that does not break
+  in dates, reading times and titles, B3; the newest 12 other posts below a post); `dec3check.cjs` and `dec11check.cjs`
+  find the button below the quote.
+- Fixed: in the three presentations of the legal page (proposals, preview only) a picture's source ("Wikimedia
+  Commons" …) linked to its own words instead of the picture's page, as the legal page does.
+
 **The client's message of 15 Dec**
 - Refinements (proposed 14 Dec): A1–A6, B1–B7 and C1–C4 are on the site; A7 (José Borrego's LinkedIn icon) stays as
   it was.

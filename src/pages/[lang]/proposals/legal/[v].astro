@@ -46,10 +46,11 @@ const aroundSource = (line: string) => {
   const [, before = '', source = line, after = ''] = line.match(/^(.*\.\s+)?(.+?)(\.?)$/s) ?? [];
   return [before, source, after] as const;
 };
+// (`source` stays the address of the picture's page, the Studio's; `sourceText` the words its link is on)
 const artworks = l.artworks.map((a) => {
   const lines = a.credit ? a.credit.split('\n') : [];
-  const [before, source, after] = aroundSource(lines.at(-1) ?? '');
-  return { ...a, name: capital([a.artist, a.title && quoted(a.title), a.year].filter(Boolean).join(', ')), lines, before, source, after };
+  const [before, sourceText, after] = aroundSource(lines.at(-1) ?? '');
+  return { ...a, name: capital([a.artist, a.title && quoted(a.title), a.year].filter(Boolean).join(', ')), lines, before, sourceText, after };
 });
 const back = { href: proposalHref(lang) + '#pro-legal', label: 'All proposals' };
 ---
@@ -86,7 +87,7 @@ const back = { href: proposalHref(lang) + '#pro-legal', label: 'All proposals' }
                 <div class="legal__text">
                   {artworks.map((a) => (
                     <p>{a.name}{a.lines.slice(0, -1).map((line) => <><br />{line}</>)}{a.lines.length > 0 && (a.source
-                      ? <><br />{a.before}<a href={a.source} target="_blank" rel="noopener">{a.source}</a>{a.after}</>
+                      ? <><br />{a.before}<a href={a.source} target="_blank" rel="noopener">{a.sourceText}</a>{a.after}</>
                       : <><br />{a.lines.at(-1)}</>)}</p>
                   ))}
                 </div>
@@ -126,7 +127,7 @@ const back = { href: proposalHref(lang) + '#pro-legal', label: 'All proposals' }
           <LegalRow label={l.paintings}>
             {artworks.map((a) => (
               <p>{a.name}{a.lines.slice(0, -1).map((line) => <><br />{line}</>)}{a.lines.length > 0 && (a.source
-                ? <><br />{a.before}<a href={a.source} target="_blank" rel="noopener">{a.source}</a>{a.after}</>
+                ? <><br />{a.before}<a href={a.source} target="_blank" rel="noopener">{a.sourceText}</a>{a.after}</>
                 : <><br />{a.lines.at(-1)}</>)}</p>
             ))}
           </LegalRow>
@@ -170,7 +171,7 @@ const back = { href: proposalHref(lang) + '#pro-legal', label: 'All proposals' }
                 {a.lines.length > 0 && (
                   <p class="lopt__credit">
                     {a.lines.slice(0, -1).map((line) => <>{line}<br /></>)}
-                    {a.source ? <>{a.before}<a href={a.source} target="_blank" rel="noopener">{a.source}</a>{a.after}</> : a.lines.at(-1)}
+                    {a.source ? <>{a.before}<a href={a.source} target="_blank" rel="noopener">{a.sourceText}</a>{a.after}</> : a.lines.at(-1)}
                   </p>
                 )}
               </li>

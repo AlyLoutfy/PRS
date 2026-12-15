@@ -8,6 +8,7 @@ import Illustration from '../../components/Illustration.astro';
 import Painting from '../../components/Painting.astro';
 import Button from '../../components/Button.astro';
 import Clients from '../../components/Clients.astro';
+import QuoteBlock from '../../components/QuoteBlock.astro';
 import { spaceStyle } from '../../lib/space';
 import { getContent, href, staticLangPaths, type Locale } from '../../i18n';
 
@@ -17,6 +18,7 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 const x = c.expertise;
+const reviews = { href: href(lang, '', 'kunden'), label: c.buttons.reviews };
 ---
 <Base lang={lang} page="expertise" title={x.title} description={x.description}>
   <Intro label={x.intro.label} labelTag="h1">
@@ -76,11 +78,22 @@ const x = c.expertise;
     </div>
   </section>
 
-  <Intro label={x.clients.title} id="kunden" space={{ d: [180, 120], p: [120, 100] }}>
-    <p class="intro__text">{x.clients.text}</p>
-    {/* to the client quotes on the home page (on phones too since 11 Dec, 40 px below the text) */}
-    <Button href={href(lang, '', 'kunden')} label={c.buttons.reviews} />
-  </Intro>
+  {/* a client's words below the text, then the button to the client quotes on the home page (Figma "Zitat", 15 Dec:
+      150 px below the text, 120 above the logos; phones 100 and 90); without a quote (Studio) the button follows the
+      text, 40 px below it, as before */}
+  {x.clients.quote ? (
+    <>
+      <Intro label={x.clients.title} id="kunden" space={{ d: [180, 150], p: [120, 100] }}>
+        <p class="intro__text">{x.clients.text}</p>
+      </Intro>
+      <QuoteBlock lang={lang} quote={x.clients.quote} by={x.clients.quoteBy} button={reviews} space={{ d: [0, 60], p: [0, 90] }} />
+    </>
+  ) : (
+    <Intro label={x.clients.title} id="kunden" space={{ d: [180, 120], p: [120, 100] }}>
+      <p class="intro__text">{x.clients.text}</p>
+      <Button {...reviews} />
+    </Intro>
+  )}
   <Clients label={x.clients.title} space={{ d: [60, 0], p: [0, 0] }} />
 
   {/* the enquiry that ends the PRS Academy page, here after the logos (refinement A3, the client, 15 Dec; Studio:

@@ -2,7 +2,7 @@
 // buttons (About card, Expertise clients), team envelope and names, card titles, home photos, curriculum label.
 // 19:24: the search bar ("Search", "iPhone Search"; 56 px with 16 px icons since 9 Dec, 23:47 UTC; a palette on desktops
 // and iPads since 10 Dec) and the topics under hairlines ("Lehrplan", "Phone Lehrplan"). The button "Kundenrezensionen lesen"
-// since 9 Dec, 11:01 UTC. The menu of iPads and phones of Figma "Phone Drop-down" since 10 Dec, evening (a sheet from
+// since 9 Dec, 11:01 UTC ("Kundenstimmen lesen" since 15 Dec, refinement A5; below the client quote since that day). The menu of iPads and phones of Figma "Phone Drop-down" since 10 Dec, evening (a sheet from
 // the bottom before that day), the bar 60 px high since 18:03 UTC that day, the drop-downs as boxes since that evening.
 // usage: node dec3check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
@@ -66,8 +66,10 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   check(story && story[0] === 'PRS Academy kennenlernen' && /\/de\/academy\/$/.test(story[1]), 'About: "Unsere Geschichte" → "PRS Academy kennenlernen"', JSON.stringify(story));
 
   await p.goto(base + '/de/expertise/', { waitUntil: 'networkidle' });
-  const rev = await p.evaluate(() => { const a = document.querySelector('#kunden .btn'); return a && [a.textContent.trim(), a.getAttribute('href'), a.checkVisibility()]; });
-  check(rev && rev[0] === 'Kundenrezensionen lesen' && /\/de\/#kunden$/.test(rev[1]) && rev[2], 'Expertise: "Kundenrezensionen lesen" → the client quotes on the home page', JSON.stringify(rev));
+  // below the client quote since 15 Dec (Figma "Zitat"; below the text of "Unsere Kunden" before); named after where it
+  // leads since refinement A5 (the file: "Kundenrezensionen lesen")
+  const rev = await p.evaluate(() => { const a = document.querySelector('.quote-block .btn, #kunden .btn'); return a && [a.textContent.trim(), a.getAttribute('href'), a.checkVisibility()]; });
+  check(rev && rev[0] === 'Kundenstimmen lesen' && /\/de\/#kunden$/.test(rev[1]) && rev[2], 'Expertise: "Kundenstimmen lesen" → the client quotes on the home page', JSON.stringify(rev));
 
   await p.goto(base + '/de/team/', { waitUntil: 'networkidle' });
   const team = await p.evaluate(() => [...document.querySelectorAll('.member')].map((m) => ({
@@ -146,7 +148,7 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   check(pa.introBtn === 0 && pa.curVisible === 2 && pa.lists.length === 2 && pa.lists.every((l) => l[0] === 20 && l[1] === 350) && pa.lists[0][2] === 'none' && pa.lists[1][2] === 'block',
     'phone Academy: no button in the page intro; "Unser Lehrplan" with its text and button; the topics in one column under hairlines', JSON.stringify(pa));
   await p.goto(base + '/de/expertise/', { waitUntil: 'networkidle' });
-  check(await visible(p, '#kunden .btn') === 1, 'phone Expertise: the reviews button (the quotes are on phones too since 11 Dec)');
+  check(await visible(p, '.quote-block .btn, #kunden .btn') === 1, 'phone Expertise: the reviews button (the quotes are on phones too since 11 Dec)');
   await p.close();
 
   await b.close();

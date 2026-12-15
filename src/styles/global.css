@@ -660,6 +660,11 @@ html { scroll-padding-top: var(--bar-h); }
 .quote__by strong { font-weight: 600; }
 .quotes__nav { display: flex; justify-content: center; gap: 15px; padding-top: 40px; }
 
+/* ------------------------------------------------------------------ one quote, large (Figma "Zitat", 15 Dec) */
+/* in the text column of the intro above it (x 415 at 1440), at most 610 px wide: the quote, who said it and the button
+   40 px apart (QuoteBlock.astro) */
+.quote-block__body { grid-column: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 40px; max-width: 610px; }
+
 /* ------------------------------------------------------------------ client logos (Figma "Kunden"), auto-scrolling */
 .clients__rule { padding-inline: var(--wide); }
 /* 30 px below the line (9 Dec; 42 before); 6 px below the logos, taken back by the margin, for the focus ring */
@@ -1169,6 +1174,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .trio .card .illo { display: none; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quotes__track { grid-auto-columns: calc((100% - 30px) / 2); } /* two quotes side by side, 30 px apart ("iPad Testimonials", 11 Dec) */
+  .quote-block__text { font-size: 35px; line-height: 44px; } /* 35/44 ("Phone Zitat", 15 Dec; no iPad frame: as the iPad's other 55 px titles) */
   /* hairline and logos 30 px from the edges, the logos 30 px below the line (iPad, 2 Dec) */
   .clients__rule { padding-inline: 30px; }
   .clients__strip { margin-inline: 0; }

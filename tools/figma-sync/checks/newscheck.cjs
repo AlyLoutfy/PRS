@@ -24,11 +24,14 @@
 // phones 18/27) in the column, its pictures where placed (the main picture left out where the text repeats it), 60 px
 // from the paragraphs; 80/60 px below the text the sharing links under a hairline (LinkedIn, e-mail, copy link: the
 // post's address); 120/90 px below them a hairline, "Weitere Beiträge" and "Alle Beiträge" (to the news page), the row
-// of all the other posts, newest first, 40/30 px below; the 50 px arrows 40 px below it (its
+// of the other posts, newest first (since the old blog's posts came in, 15 Dec: the newest 12), 40/30 px below; the
+// 50 px arrows 40 px below it (its
 // tallest card), 15 px apart, 120/90 px above the offices band; the arrows move the row by one card and the space
 // after it; the cards' focus ring is not cut off by the row's window. Since 12 Dec the row scrolls itself (the arrows
 // follow it), its window reaches 25 px beyond the column (phones 20), and an arrow that cannot move the row turns
 // white with a green chevron and cannot be pressed (aria-disabled; without the script both are disabled).
+// Since 15 Dec (refinement B3) a space that does not break joins a number to its word ("08 Juni", "1 Min."; "ISO 27001"
+// in a title), so the texts are matched with any space and a card's link is named after its title's words.
 // usage: node newscheck.cjs <base> (e.g. http://127.0.0.1:8766/PRS); OUT=<dir> for the screenshots
 const { chromium } = require('playwright');
 const sharp = require('sharp');
@@ -125,7 +128,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
       && near(t.kind.t - t.pic.b, 30) && near(t.title.t - t.kind.b, kindTitle) && [t.kind, t.title, t.intro, t.date].every((x) => near(x.l - t.box.l, inX))
       && near(t.intro.t - t.title.b, 20) && t.intro.lines >= 1 && t.intro.lines <= 3 && t.intro.font === '16px/24px 300 start'
       && near(t.box.b - t.date.b, dateBottom) && (phone ? (row ? t.date.t - t.intro.b > titleDate - 0.6 : near(t.date.t - t.intro.b, titleDate)) : t.date.t - t.intro.b > 39.4 && t.date.b - t.pic.b > 216.4)
-      && /^\d{2} \S+ \d{4}$/.test(t.date.text) && t.kind.text.length > 0 && t.bg === 'rgb(255, 255, 255)'
+      && /^\d{2}\s\S+\s\d{4}$/.test(t.date.text) && t.kind.text.length > 0 && t.bg === 'rgb(255, 255, 255)'
       && t.shadow === 'none' && /inset/.test(t.frame) && t.frame.split(/,(?![^(]*\))/).length === 1);
     // side by side: the cards equally tall, their pictures and dates on one line (taller than the file's 528 px since
     // the introduction, 14 Dec)
@@ -149,7 +152,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
       rows.map((r) => r.map((t) => `${t.box.h.toFixed(1)}:${t.title.lines}`).join('/')).join(' '));
     const lowest = (row) => Math.max(...row.map((t) => t.box.b)), rowGap = phone ? 40 : 60;
     check(rows.slice(1).every((row, i) => near(row[0].box.t - lowest(rows[i]), rowGap)), `${w}: rows ${rowGap} px apart`, rows.slice(1).map((row, i) => (row[0].box.t - lowest(rows[i])).toFixed(1)).join(' '));
-    check(g.tiles.every((t) => t.links === 1 && t.link && near(t.link.t, t.box.t) && near(t.link.h, t.box.h) && near(t.link.w, t.box.w) && t.label === t.titleText && !t.extra),
+    check(g.tiles.every((t) => t.links === 1 && t.link && near(t.link.t, t.box.t) && near(t.link.h, t.box.h) && near(t.link.w, t.box.w) && t.label === t.titleText.replace(/\s/g, ' ') && !t.extra),
       `${w}: no line or button; one link over the whole card, named after its title (the title is not a link)`);
     check(near(g.offices.t - lowest(rows[rows.length - 1]), phone ? 90 : 120), `${w}: offices band ${phone ? 90 : 120} px below the last row`, (g.offices.t - lowest(rows[rows.length - 1])).toFixed(1));
     // the frames on screen: a strip across the first row, 15 px below the pictures, meets only their side lines
@@ -176,7 +179,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
         && /\/PRS\/de\/news\/$/.test(a.back.href) && a.back.text === 'Aktuelles',
         `${w} ${slug}: the topic, date and reading time ${step(120, 100)} px below the bar at the column's left (${col.l.toFixed(1)}), the way back ("Aktuelles", to the news page) 40 px above them at the page's left (${phone ? 20 : side})`,
         `${(a.meta.t - g.main.t).toFixed(1)} @${a.meta.l.toFixed(1)} / ${(a.meta.t - a.back.b).toFixed(1)} @${a.back.l.toFixed(1)} ${a.back.href}`);
-      check(a.topic.length > 0 && a.date.font === '12px/18px 600 start' && a.time.font === '12px/18px 400 start' && /^\d{2} \S+ \d{4}$/.test(a.date.text) && /^\d+ Min\. Lesezeit$/.test(a.time.text),
+      check(a.topic.length > 0 && a.date.font === '12px/18px 600 start' && a.time.font === '12px/18px 400 start' && /^\d{2}\s\S+\s\d{4}$/.test(a.date.text) && /^\d+\sMin\. Lesezeit$/.test(a.time.text),
         `${w} ${slug}: the topic and the date ("08 Juni 2026") 12/18 semibold, the reading time ("1 Min. Lesezeit") 12/18 regular`, `${a.topic} | ${a.date.font} ${a.date.text} | ${a.time.font} ${a.time.text}`);
       check(a.title.font === h1 && near(a.title.t - a.meta.b, step(30, 20), 1) && near(a.title.l, col.l, 1) && a.lead,
         `${w} ${slug}: the title ${h1.split(' ')[0]} ${step(30, 20)} px below the date; no introduction below it (none written yet)`, `${a.title.font} ${(a.title.t - a.meta.b).toFixed(1)} lead hidden ${a.lead}`);
@@ -207,15 +210,17 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
       check(a.more && near(a.more.t - a.share.b, step(120, 90), 1) && a.more.line === 'solid' && a.more.label === 'Weitere Beiträge' && /\/PRS\/de\/news\/$/.test(a.more.all) && a.more.allText === 'Alle Beiträge',
         `${w} ${slug}: ${step(120, 90)} px below the sharing links, under a hairline, "Weitere Beiträge" and "Alle Beiträge" (to the news page)`, a.more && `${(a.more.t - a.share.b).toFixed(1)} ${a.more.label} · ${a.more.allText} ${a.more.all}`);
     }
-    // all the other posts, newest first, whatever their topic (the client, 14 Dec): the news page's order without this one
+    // the other posts, newest first, whatever their topic (the client, 14 Dec): the news page's order without this one,
+    // its first 12 (15 Dec: 107 posts since the old blog's came in; the rest a click away, "Alle Beiträge")
     await p.goto(`${base}/de/news/`, { waitUntil: 'networkidle' });
     const order = await p.$$eval('.news-grid .news-tile h2', (hs) => hs.map((h) => h.textContent.trim()));
     await p.goto(`${base}/de/news/frank-is-65/`, { waitUntil: 'networkidle' });
     g = await geo();
     a = g.post;
     const self = await p.$eval('.news-post__title', (h) => h.textContent.trim());
-    check(a.titles.length === order.length - 1 && a.titles.join('|') === order.filter((t) => t !== self).join('|'),
-      `${w}: below a post all ${order.length - 1} other posts, newest first`, `${a.titles.length} of ${order.length}`);
+    const others = order.filter((t) => t !== self).slice(0, 12);
+    check(order.length > 12 && a.titles.join('|') === others.join('|'),
+      `${w}: below a post the newest 12 of the ${order.length - 1} other posts, newest first`, `${a.titles.length} of ${order.length}`);
     if (w === 1440) {
       // "Link kopieren" puts the post's address on the clipboard and says "Link kopiert" for two seconds
       await p.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });

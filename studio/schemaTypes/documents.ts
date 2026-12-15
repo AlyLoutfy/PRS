@@ -348,6 +348,12 @@ export const expertise = defineType({
         ls('title', 'Title', {description: 'On the left of the section’s introduction.'}),
         ls('label', 'Small title (red)', {description: NOT_SHOWN}),
         lt('text', 'Text'),
+        lt('quote', 'Quote', {
+          required: false,
+          description:
+            'Large, below the text, without quotation marks (the website adds them); then who said it and the button “Read client testimonials” (General settings › Button labels), which leads to the quotes on the home page. Left empty, the button follows the text.',
+        }),
+        ls('quoteBy', 'Quote by', {required: false, description: 'Name and organisation, e.g. “Eugene Gurenko, World Bank”.'}),
       ],
     }),
     labelText('enquiry', 'Enquiry (end of the page)', {

@@ -388,6 +388,14 @@ until the map or the address is clicked; then Google Maps opens with the office'
   Academy's "ahre PRS Academy" is "Jahre PRS Academy".
 - Testimonials: on the home page on every screen (iPads and phones since 11 Dec: *iPad Testimonials*, *Phone
   Testimonials*); the Academy page shows them on desktop only, as its phone frame leaves them out.
+- Expertise quote (15 Dec, *Zitat* and *Phone Zitat*): below *Unsere Kunden* one client's words, large, then who said
+  it and the button to the home page's quotes (`QuoteBlock.astro`; Studio: *Expertise › Our clients › Quote* and *Quote
+  by*; left empty, the button follows the text again). The phone frame still names the component's sample, Peter
+  Middelkamp of Swiss Re, under Eugene Gurenko's words; the site names Eugene Gurenko on every screen. iPads have no
+  frame and follow the desktop, in the 35/44 type of their other large titles. The button keeps the Studio's
+  "Kundenstimmen lesen" (refinement A5); the file still says "Kundenrezensionen lesen". The English and Spanish words
+  are those of the same quote on the home page; "World Bank" is the file's, "Banco Mundial" ours (the home page's quote
+  says "Weltbank" in all three languages).
 - Menu of iPads and phones (*Phone Drop-down*, 11 Dec): the file draws it with every section and PRS Academy's links
   open and the chevrons all pointing right; on the site each chevron opens its links, and everything is closed when
   the menu opens (the client: PRS Academy's links only after a press on the chevron). The file shows no open language

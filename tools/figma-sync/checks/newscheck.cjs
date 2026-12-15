@@ -14,8 +14,9 @@
 // on phones, no event card between them since 14 Dec, evening (Figma "Aktuelles"; 180/140 below the text and 120/100
 // above the chips before), the cards 40 px below the chips; 120/90 px above the offices band (11 Dec, evening).
 // A post in layout A (the client's choice of 14 Dec): in a centred column of 823 px (the page's column on iPads and
-// phones), 120/100 px below the bar the way back to the news page ("Aktuelles", to /de/news/), 40/30 px below it the
-// topic, the date ("08 Juni 2026", 12/18 semibold) and the reading time ("1 Min Lesezeit", 12/18 regular), the title
+// phones), 120/100 px below the bar the topic, the date ("08 Juni 2026", 12/18 semibold) and the reading time
+// ("1 Min. Lesezeit", 12/18 regular; "Min." since 15 Dec, A6); 40 px above them, at the left edge of the page's column
+// (the curriculum's place too; 15 Dec), the way back to the news page ("Aktuelles", to /de/news/); the title
 // (H1 55/63.25, iPads and phones 35/44) 30/20 px below them; without a short introduction none below it; 80/60 px
 // below the title the main picture: across the page's column, 16:9 (phones 3:2), when it is 1200 px wide or more and
 // in landscape (world-bank-workshop-albania), else in the text column in its own proportions, no wider than its file
@@ -86,7 +87,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
         chips: q('.news-list__chips') && (() => { const c = [...document.querySelectorAll('.news-list__chips .chip')].map(r); return { t: Math.min(...c.map((x) => x.t)), b: Math.max(...c.map((x) => x.b)), h: c[0]?.h }; })(),
         // a post (layout A): its parts' boxes, the texts trimmed to their capitals and baselines (cap)
         post: q('.news-post') && {
-          back: { ...r(q('.news-post__back')), href: q('.news-post__back').getAttribute('href'), text: q('.news-post__back').textContent.trim() },
+          back: { ...r(q('.news-post .back')), href: q('.news-post .back').getAttribute('href'), text: q('.news-post .back').textContent.trim() },
           meta: r(q('.news-post__meta')), topic: q('.news-post__meta > span.b4:not([hidden])')?.textContent.trim() ?? '',
           date: { font: font(q('.news-post__meta time')), text: q('.news-post__meta time').textContent.trim() },
           time: { font: font(q('.news-post__time')), text: q('.news-post__time').textContent.trim() },
@@ -171,12 +172,12 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
       await p.evaluate(() => document.fonts.ready);
       g = await geo();
       a = g.post;
-      check(near(a.back.t - g.main.t, step(120, 100), 1) && near(a.back.l, col.l, 1) && /\/PRS\/de\/news\/$/.test(a.back.href) && a.back.text === 'Aktuelles'
-        && near(a.meta.t - a.back.b, step(40, 30), 1) && near(a.meta.l, col.l, 1),
-        `${w} ${slug}: the way back ("Aktuelles", to the news page) ${step(120, 100)} px below the bar at the column's left (${col.l.toFixed(1)}), the topic, date and reading time ${step(40, 30)} px below it`,
-        `${(a.back.t - g.main.t).toFixed(1)} @${a.back.l.toFixed(1)} ${a.back.href} / ${(a.meta.t - a.back.b).toFixed(1)}`);
-      check(a.topic.length > 0 && a.date.font === '12px/18px 600 start' && a.time.font === '12px/18px 400 start' && /^\d{2} \S+ \d{4}$/.test(a.date.text) && /^\d+ Min Lesezeit$/.test(a.time.text),
-        `${w} ${slug}: the topic and the date ("08 Juni 2026") 12/18 semibold, the reading time ("1 Min Lesezeit") 12/18 regular`, `${a.topic} | ${a.date.font} ${a.date.text} | ${a.time.font} ${a.time.text}`);
+      check(near(a.meta.t - g.main.t, step(120, 100), 1) && near(a.meta.l, col.l, 1) && near(a.meta.t - a.back.b, 40, 1) && near(a.back.l, phone ? 20 : side, 1)
+        && /\/PRS\/de\/news\/$/.test(a.back.href) && a.back.text === 'Aktuelles',
+        `${w} ${slug}: the topic, date and reading time ${step(120, 100)} px below the bar at the column's left (${col.l.toFixed(1)}), the way back ("Aktuelles", to the news page) 40 px above them at the page's left (${phone ? 20 : side})`,
+        `${(a.meta.t - g.main.t).toFixed(1)} @${a.meta.l.toFixed(1)} / ${(a.meta.t - a.back.b).toFixed(1)} @${a.back.l.toFixed(1)} ${a.back.href}`);
+      check(a.topic.length > 0 && a.date.font === '12px/18px 600 start' && a.time.font === '12px/18px 400 start' && /^\d{2} \S+ \d{4}$/.test(a.date.text) && /^\d+ Min\. Lesezeit$/.test(a.time.text),
+        `${w} ${slug}: the topic and the date ("08 Juni 2026") 12/18 semibold, the reading time ("1 Min. Lesezeit") 12/18 regular`, `${a.topic} | ${a.date.font} ${a.date.text} | ${a.time.font} ${a.time.text}`);
       check(a.title.font === h1 && near(a.title.t - a.meta.b, step(30, 20), 1) && near(a.title.l, col.l, 1) && a.lead,
         `${w} ${slug}: the title ${h1.split(' ')[0]} ${step(30, 20)} px below the date; no introduction below it (none written yet)`, `${a.title.font} ${(a.title.t - a.meta.b).toFixed(1)} lead hidden ${a.lead}`);
       const c = a.cover, ratio = c.file ? c.file[0] / c.file[1] : 0;

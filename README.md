@@ -24,9 +24,8 @@ npm run check     # type check only
 ```text
 src/
 ├── pages/              /<lang>/… for de, en and es (/ opens /de/), the news posts, the Studio's preview of a post
-│                       (/<lang>/preview/), 404, search.json per language; the client's open question
-│                       (/<lang>/proposals/, on the preview only: lib/proposals.ts, the refinements' pictures in
-│                       assets/proposals/)
+│                       (/<lang>/preview/), 404, search.json per language; the proposals for the client
+│                       (/<lang>/proposals/, on the preview only, see *Proposals* under *Deployment*)
 ├── layouts/Base.astro  the page frame: head, fonts, visitor numbers, first-visit intro, header, footer, event tab
 ├── components/         the Figma components (Header, Hero, Footer, EnquiryForm, NewsArticle, NewsCard, Picture, …)
 ├── styles/global.css   all styles: tokens first, one block per component, the iPad and phone layouts last
@@ -82,23 +81,31 @@ all three languages again.
 
 **How content reaches the site.** The site stays static. At build time `src/cms/site.ts` reads the published content
 (the dataset is public, no token) and fetches every picture in the sizes the design needs; Astro saves them with the
-site as AVIF and WebP (`/_astro/…`, see *Pictures* under *Design*), so visitors never load anything from Sanity. Publishing in the Studio calls a Sanity webhook,
-which starts `.github/workflows/pages.yml`; about two minutes later the change is online. If Sanity cannot be
-reached, the build stops and the previous deployment stays online.
+site as AVIF and WebP (`/_astro/…`, see *Pictures* under *Design*), so visitors load nothing from Sanity, except a
+file a news post links to (when clicked) and the four video files of the old website's posts (see *News*).
+Publishing in the Studio calls a Sanity webhook, which starts `.github/workflows/pages.yml`; about two minutes later
+the change is online. If Sanity cannot be reached, the build stops and the previous deployment stays online.
 
-**News.** `/<lang>/news/` shows the upcoming event's card (while it is on) and lists the posts, newest first, with
-buttons above them that show the posts of one topic (*News › Topic*; *All*, chosen at first, every post). The topic
-is also the word on each post's card and above its title (the client, 14 Dec, night: one list, in place of the old
-blog's categories). Each post has its own page,
-`/<lang>/news/<web address>/`. Posts are not translated: the same text appears on every language's site, marked with
-the language it is written in. A post's page (layout A, the client's choice of 14 Dec) shows the way back to the news
-page, the post's topic, date and reading time, its title and its *Short introduction*, then its main picture (across
-the page when it is large and in landscape, otherwise at its own size), its text with its pictures, galleries, videos
-and quotations where they are placed, the links to share it (LinkedIn, e-mail, copy link) and all the other posts,
-newest first.
+**News.** `/<lang>/news/` lists the posts, newest first, with buttons above them that show the posts of one topic
+(*News › Topic*; *All*, chosen at first, every post; the client, 15 Dec: as it is). The topic is also the word on each
+post's card and above its title (the client, 14 Dec, night: one list, in place of the old blog's categories). Each
+post has its own page, `/<lang>/news/<web address>/`. Posts are not translated: each stays in the language it was
+written in (the client, 15 Dec) and appears on every language's site, marked with its language. A post's page
+(layout A, the client's choice of 14 Dec) shows the way back to the news page, the post's topic, date and reading
+time, its title and its *Short introduction*, then its main picture (across the page when it is large and in
+landscape, otherwise at its own size), its text with its pictures, galleries, videos and quotations where they are
+placed, the links to share it (LinkedIn, e-mail, copy link) and, under *Weitere Beiträge*, the newest 12 other posts
+and *Alle Beiträge* (`MORE` in `pages/[lang]/news/[slug].astro`).
 Its card on the news page shows the short introduction too; until a post has one, the beginning of its first
 paragraph, which is also the description of a shared link. Don't change the web address of a published post: links
 to it would break.
+
+**The old website's posts** (15 Dec): all 107 are in the Studio, 16 entered by 14 Dec and the other 91 imported on
+15 Dec, with their pictures, YouTube videos and files. Four play the old website's own video files (*Video file*: the
+file and a still picture), which visitors' browsers load from Sanity's file server (`cdn.sanity.io`; see *Before
+launch*). Their links to the old website lead to the matching pages here, in the page's language (a post to its
+post, a person to the team page …; `oldSiteLink` in `src/cms/news-html.ts`); their hashtags stay as words. The
+short introductions drafted for them wait for the client (see *Proposals*).
 
 **Preview.** A news post opens in the Studio with two tabs, *Editor* and *Preview*. The preview shows the post as its
 page will look, in the post's language and as it is typed, unpublished changes included, at a phone's, an iPad's or
@@ -137,7 +144,8 @@ settings › Picture for shared links* (the valley beside "Präzise in der Metho
 1200 × 630 with the crop tool; a news post with a main picture shows that one.
 
 **The upcoming event** (Studio: *Upcoming event*) comes in open at the bottom left of every page as the file's *Event
-Banner* (its date, title and *Mehr erfahren*), and shows as a card on the home page under *Aktuelles* and on the PRS
+Banner* (its date, title and *Zur Veranstaltung*; on phones it arrives folded, as its small tab: refinement C2 of
+15 Dec), and shows as a card on the home page under *Aktuelles* and on the PRS
 Academy and Lehrplan pages, until its *End*: from then on visitors' browsers hide it, and the nightly build takes it
 off the pages. Its cross takes it off every page for that visitor, except the PRS Academy page, where it stays as a
 small tab that opens it again (the client, 12 Dec). With a *Start*, the tab shows the dates in short ("27 Nov – 07
@@ -170,7 +178,7 @@ are kept between runs.
 | Variable | Set in | Purpose |
 | --- | --- | --- |
 | `BASE_PATH`, `SITE_URL` | the workflow | serve the site under `/PRS/`; every internal URL goes through `withBase()` (`src/lib/url.ts`) |
-| `PUBLIC_NOINDEX` | the workflow | `noindex` on the preview, so search engines skip it; also builds the proposals (`/<lang>/proposals/`), which a production build leaves out (only the proposals' pictures, `src/assets/proposals/`, about 1.3 MB, are still copied into it, unlinked, until they are removed with the proposals) |
+| `PUBLIC_NOINDEX` | the workflow | `noindex` on the preview, so search engines skip it; also builds the proposals (see *Proposals*), which a production build leaves out |
 | `PUBLIC_LEAD_ENDPOINT` | repository variable | optional: another address for the enquiry form than FormSubmit's for the PRS address (see *Enquiry form*) |
 | `PUBLIC_ANALYTICS_SCRIPT` | repository variable | visitor numbers (see *Visitor numbers*) |
 | `SANITY_STUDIO_SITE_URL` | repository variable | the site's address for the Studio's Preview tab (see *Content*) |
@@ -181,6 +189,22 @@ are kept between runs.
 Locally, and on a host that serves the site from the domain root, leave `BASE_PATH`, `SITE_URL` and
 `PUBLIC_NOINDEX` unset. **Production:** build at the domain root without `BASE_PATH` and `PUBLIC_NOINDEX`, with
 `SITE_URL` set to the real domain.
+
+**Proposals** (the client, 15 Dec): options for the client to compare before one goes into the site, on the preview
+only, listed at `/<lang>/proposals/` (linked from nowhere):
+- three layouts of a news post, `news/a|b|c/<post>/` (`components/proposals/NewsOption.astro`, `lib/proposal-news.ts`);
+- three ways to present the imprint, privacy policy and picture credits, `legal/a|b|c/` (`lib/proposal-legal.ts`;
+  `PrivacyText.astro` holds the privacy review of 12 Dec, and *Show the changes* marks it);
+- the home page with three timings of the hero's texts, `/<lang>/?hero=a|b|c`, and three ways to mark its chapters,
+  `/<lang>/?chapters=a|b|c` (`HomeOptions.astro`, `scripts/hero.ts`, `styles/proposals-home.css`);
+- the draft introductions of the 107 news cards, `intros/` (`src/data/intro-drafts.json`; not in the Studio until the
+  client approves them).
+
+A small box at the top right switches between the options (`ProposalBar.astro`). Everything hangs on `proposals` in
+`src/lib/proposals.ts` (`PUBLIC_NOINDEX`), and the proposals' styles are written into their pages
+(`ProposalStyles.astro`, `HomeOptions.astro`) rather than imported, since Astro would build an imported stylesheet
+into the site's files even without its pages; so a production build has none of it. Once the client has chosen, the
+chosen option goes into the site and the rest is removed.
 
 ## Fonts
 
@@ -266,8 +290,8 @@ its title rises into place (0.8 s) and its text with its button follows 0.3 s la
 around the active dot closes clockwise over that time, like a clock, and the next slide comes when it is closed;
 pressing a dot brings its slide in the same way, and pointing at the hero (or moving the keyboard focus into it)
 holds the ring and the slide (`hero.ts`). Headings and introductions stay where they are; cards come in one after another, a quarter of a second
-apart, fading in as they rise into place (home, Expertise, About us, news, curriculum); the figures count up from 0
-to their value (a year from 15 below it), quickly at first and slowing into place (2.4 s; the very first proposal of
+apart, fading in as they rise 16 px into place (home, Expertise, About us, news, curriculum; 32 px until refinement C3
+of 15 Dec); the figures count up from 0 to their value (a year from 15 below it), quickly at first and slowing into place (2.4 s; the very first proposal of
 23 Nov, which the client chose again on 12 Dec); the home page's two big photos and a news post's
 picture rise a little into place as they come on screen (a picture's frame moves; the picture in it never zooms); a
 card lifts when pointed at or reached with the keyboard, and nothing else about it changes; arrows move on when
@@ -283,12 +307,16 @@ at the ends (the client, 12 Dec: no endless loop); an arrow that cannot move is 
 one that can is green. Swiping and the trackpad move the row as well (`carousels.ts`, `data-slider`).
 
 **Header, search** (10 Dec): the bar, 60 px high, stays at the top of the window (the client's wish), without a line
-under it. On desktop, *Expertise*
+under it. On desktop it holds *Expertise*, *Über uns*, *Kontakt*, the language, the magnifier and the person; *Expertise*
 and *Über uns* each open a small white box under the bar when pointed at (a tap on touch screens, Enter with the
-keyboard), and the language opens one with the three languages (the client's drop-downs of 10 Dec, evening). *PRS
+keyboard; on an iPad held across, a first tap opens the box, a second the page), and the language opens one with the
+three languages (the client's drop-downs of 10 Dec, evening). *PRS
 Academy* is followed by a chevron: its three links show only once it is pressed (`MenuLinks.astro`, `header.ts`). On
-iPads and phones the bar has the magnifier and the menu; the menu opens under the bar with each section's title over a
-hairline and its links, PRS Academy's behind the same chevron, then the three languages. The search opens as a
+iPads and phones the bar has the magnifier and the menu; the menu opens under the bar with each section's title and a
+chevron that shows its links (PRS Academy's behind their own chevron), and at its foot, between two hairlines, the
+person, the language (the three languages unroll below it) and *Kontakt* (the client, 15 Dec: the latest Figma;
+checked on iPads too). The section a page belongs to is green in the bar and the menu, and the page itself in its
+list (refinement C1). The person leads to the team page until PRS says what it should open. The search opens as a
 palette in the middle of the screen, from the magnifier; every text in it is in Suisse Intl, and the keys at its foot
 (mouse and trackpad only) show drawn arrows centred in 21 px keys (the font has no ↵; the client, 14 Dec). A page
 starts loading while the pointer
@@ -298,14 +326,17 @@ rests on a link to it, or the link has the keyboard's focus (not on slow connect
 **Map** (contact page): the file's picture box beside the address (below it on iPads and phones) holds a picture of the
 streets around the Zug office in the look of OpenStreetMap's own map, simplified and toned down, with the logo's
 square as the marker (the client's version C of 14 Dec; `src/assets/map/`, one picture for each size it is shown at,
-drawn with `tools/map/draw.cjs` after `npm install` in `tools/map`; credited OpenFreeMap, OpenMapTiles and
-OpenStreetMap below it). Pointed at, it zooms in a little. Nothing is loaded from Google until the map or the address
-is clicked; then Google Maps opens with the office's address, in a new tab.
+drawn with `tools/map/draw.cjs` after `npm install` in `tools/map`). Below it only the credits its licences require
+(the client, 15 Dec): © OpenMapTiles (the tiles, CC BY 4.0) and © OpenStreetMap contributors (the data, ODbL; the
+link leads to OpenStreetMap's copyright page, which names the licence). OpenFreeMap, which serves the tiles while the
+picture is drawn, asks for no credit of its own. Pointed at, it zooms in a little. Nothing is loaded from Google
+until the map or the address is clicked; then Google Maps opens with the office's address, in a new tab.
 
 **Where the design was open or inconsistent:**
 - Picture placeholders: the file's empty pictures of the three service fields and of the Academy's workshop and
   seminar show moving drawings after their titles (`Illustration.astro`, `illustrations.ts`; the client, 12 Dec:
-  "look at the Title and create a fitting animated grafic"), with their words in the site's 12 px text; the
+  "look at the Title and create a fitting animated grafic"), with their words in the site's 12 px text; each plays
+  once as it comes into view and rests in its final state (refinement C4, 15 Dec). The
   Academy's give way to pictures set in the Studio. The iPad and phone home show the services without pictures, as
   designed. Portraits without a photo stay grey.
   The two cards of *Unsere Arbeitsweise* on the home page show two paintings with their captions (Massys, *The
@@ -318,10 +349,12 @@ is clicked; then Google Maps opens with the office's address, in a new tab.
 - Long words break with a hyphen (the client's wish of 3 Dec), so some texts take a line less than in the file, where
   they don't (the Expertise and curriculum introductions, a few titles). The breaks follow the page's language.
 - Chips: on the curriculum none is chosen at first, as in the file; on the news page "Alle" is (the client, 14 Dec,
-  night), drawn as a chosen chip. A second press on the chosen topic shows all again.
+  night), drawn as a chosen chip. A second press on the chosen topic shows all again. The client confirmed both on
+  15 Dec: the highlight shows the topic the visitor has chosen.
 - Lists use the font's own dot, centred in the indent, as the file draws them (Expertise, news posts, legal page).
 - Legal page: the imprint and privacy policy are the file's text 1:1 (12 Dec, evening), the current website's in
-  English, on all three language sites until PRS settles them; the links the file underlines are underlined, the
+  English, on all three language sites until PRS settles them, in a column of at most 640 px (refinement B5, 15 Dec,
+  for lines easier to read); the links the file underlines are underlined, the
   picture sources (Wikimedia Commons, The Met, Städel) link to the pages their pictures come from (Studio: each
   painting's *Link to the picture's source*).
 - Hero buttons (14 Dec, afternoon): each slide has a button 40 px below its text, naming the page it opens; the
@@ -329,9 +362,10 @@ is clicked; then Google Maps opens with the office's address, in a new tab.
   the *Hero* components still show the button's default "Mehr erfahren"; the site shows each slide's own words on
   every screen (Studio: *Home page › Rotating pictures › Button*; empty: "Mehr erfahren"; no *Button leads to*: no button). The
   English and Spanish words are ours until PRS settles them. The link reaches over the slide's text, so a click on the
-  title or subtitle still opens the page (since 4 Dec), and pointing at the text shows the button's hover; the texts
-  no longer turn pale green. With the button the text stands 40 px higher, so the hero is at least 600 px high on
-  narrow desktops and 640 px on narrow iPads (560 and 600 before): the longest titles keep 50 px or more below the bar.
+  title or subtitle still opens the page (since 4 Dec); the button turns green only under the pointer itself (the
+  client, 15 Dec; pointing at the text did it before), and the texts no longer turn pale green. With the button the
+  text stands 40 px higher, so the hero is at least 600 px high on narrow desktops and 640 px on narrow iPads (560 and
+  600 before): the longest titles keep 50 px or more below the bar.
 - The file's two frames "PRS Prime Re Solutions — Proposals" (500 and 1440 px wide, 14 Dec) are captures of the
   proposals page, not website frames; they are not applied. Neither is "Albania: AFSA final phase — PRS Prime Re
   Solutions" (14 Dec, evening), a capture of the live English post page.
@@ -339,7 +373,8 @@ is clicked; then Google Maps opens with the office's address, in a new tab.
   The site makes it at least that high (`Intro.astro`), so a longer text, in English or Spanish say, pushes what
   follows down rather than coming closer to it than 147 px. iPads and phones keep 180 and 140 px below the text.
 - Person icon (14 Dec, evening): the desktop bar shows a person after the magnifier, the phone menu one at the left of
-  its foot. The file does not say what it opens, so it is not on the site until PRS decides.
+  its foot. The file does not say what it opens; since the client asked for the latest Figma header (15 Dec) it is
+  on the site and leads to the team page until PRS decides (`PERSON` in `Header.astro`).
 - News page (14 Dec, evening): the desktop frame no longer has the upcoming event's card, the phone frame still does.
   The card is left out on every screen until PRS says otherwise.
 - Team filter: the desktop frame puts the arrow 60 px after "Sortierung", the phone frame 30 px; iPads follow the
@@ -364,9 +399,6 @@ is clicked; then Google Maps opens with the office's address, in a new tab.
 - Hero shade (2 Dec): 20 % black over the upper half of every hero picture, 70 % at the bottom, on desktop, iPad
   and phone (as the file's page frames; the hero components of *02_Components* still have 10 %).
 - Card titles: 20 px everywhere since 2 Dec.
-- Menu of iPads and phones (10 Dec, evening): the file shows no language switch on iPads and phones any more, so the
-  menu ends with the three languages, to keep the site's languages reachable there. *Kontakt* is not in it, as in the
-  file (desktop has it in the bar).
 - Header: the bar is 60 px high everywhere; the phone *Aktuelles*, legal and one news post frame keep an older 50 px
   copy of it (its bar inside is 60 px).
 - News cards (10 Dec, evening): the file labels every card "News"; each card shows its post's topic (Unternehmen,
@@ -408,7 +440,10 @@ AVIF looks the same (the site's pictures compared side by side, 10 Dec) and the 
    form, which FormSubmit now does. A colour-coded review version (red: no longer accurate; blue highlight: proposed
    wording, mainly for FormSubmit, browser storage and the YouTube videos; black: unchanged; grey: notes and open
    points such as the host and where FormSubmit processes data) was prepared on 12 Dec as a shared document for the
-   client; nothing is removed or replaced until they decide. The form's
+   client; nothing is removed or replaced until they decide. On 15 Dec the client asked for it back, with three
+   presentations of the legal texts in the new design (see *Proposals*). The four video files of the old website's
+   posts load from Sanity's file server (`cdn.sanity.io`, so it receives visitors' IP addresses): name it in the
+   policy, or serve the files from the site's own host. The form's
    consent sentence should match the final policy. PRS should also check the English and Spanish picture credits and
    the English and Spanish texts of the news page's introduction, the Academy's curriculum and the web design credit
    (translated from the file's German).

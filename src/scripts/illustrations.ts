@@ -1,6 +1,8 @@
 // Generative illustrations for the picture slots the design still leaves empty: the three service fields (Expertise,
 // home) and the Academy's workshop and seminar while Sanity has no picture for them. Thin-line, brand palette,
-// canvas 2D.
+// canvas 2D. Each plays once when it comes into view and then rests in its final state (refinement C4, the client,
+// 15 Dec: played again and again, they drew the eye from the text beside them); with less motion asked for, it shows
+// that state at once.
 const INK = '53, 52, 47';
 const BLUE = '0, 111, 181';
 const RUST = '191, 71, 44';
@@ -30,7 +32,10 @@ interface Scene {
   resize(w: number, h: number): void;
   step(dt: number): void;
   draw(ctx: CanvasRenderingContext2D): void;
+  /** straight to the final state (less motion) */
   settle?(): void;
+  /** played once: it rests in its final state, and the runner stops */
+  ended(): boolean;
 }
 
 /* ------------------------------------------------------------------ RNG */
@@ -57,10 +62,8 @@ function galton(): Scene {
   let bins = new Array(R + 1).fill(0);
   let landed = 0;
   let spawnAcc = 0;
-  let phase: 'run' | 'hold' | 'fade' = 'run';
-  let phaseT = 0;
-  let alpha = 1;
-  let rnd = mulberry(7);
+  let phase: 'run' | 'hold' = 'run'; // hold: all the balls have landed
+  const rnd = mulberry(7);
   const binom = (n: number, k: number) => { let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return r; };
   const pmf = Array.from({ length: R + 1 }, (_, j) => binom(R, j) / 2 ** R);
 
@@ -70,7 +73,6 @@ function galton(): Scene {
     for (let i = 0; i < R; i++) path.push(rnd() < 0.5 ? 0 : 1);
     balls.push({ path, k: 0, tk: 0, fall: 0, bin: path.reduce((a, b) => a + b, 0), vy: 0, y: 0, done: false });
   };
-  const reset = () => { balls = []; bins = new Array(R + 1).fill(0); landed = 0; phase = 'run'; alpha = 1; rnd = mulberry(Math.floor(Math.random() * 1e9)); };
 
   return {
     resize(W, H) {
@@ -98,14 +100,7 @@ function galton(): Scene {
           }
         }
         balls = balls.filter((b) => !b.done);
-        if (landed >= N) { phase = 'hold'; phaseT = 0; }
-      } else if (phase === 'hold') {
-        phaseT += dt;
-        if (phaseT > 2.2) { phase = 'fade'; phaseT = 0; }
-      } else {
-        phaseT += dt;
-        alpha = Math.max(0, 1 - phaseT / 0.8);
-        if (alpha === 0) reset();
+        if (landed >= N) phase = 'hold';
       }
     },
     settle() {
@@ -114,13 +109,13 @@ function galton(): Scene {
       balls = [];
       phase = 'hold';
     },
+    ended: () => phase === 'hold',
     draw(ctx) {
       ctx.clearRect(0, 0, w, h);
       // pegs
       ctx.fillStyle = rgba(INK, 0.42);
       for (let k = 0; k < R; k++)
         for (let i = 0; i <= k; i++) { ctx.beginPath(); ctx.arc(xAt(k, i), top + k * dy, 1.3, 0, Math.PI * 2); ctx.fill(); }
-      ctx.globalAlpha = alpha;
       // bins
       const bw = dx * 0.62;
       for (let j = 0; j <= R; j++) {
@@ -165,7 +160,6 @@ function galton(): Scene {
         }
         ctx.beginPath(); ctx.arc(x, y, 2.1, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.globalAlpha = 1;
       corner(ctx, w, `n = ${landed}`);
     },
   };
@@ -180,6 +174,8 @@ function flow(labels: string[]): Scene {
   type P = { s: number; from: number; to: number; t: number; speed: number; hi: boolean };
   let parts: P[] = [];
   let acc = 0;
+  const PLAY = 6; // seconds of new particles; then the last ones arrive and the diagram rests
+  let played = 0;
   const rnd = mulberry(11);
   const hiPath = [1, 0, 1, 0];
 
@@ -206,8 +202,11 @@ function flow(labels: string[]): Scene {
       });
     },
     step(dt) {
-      acc += dt;
-      while (acc > 0.16) { spawn(); acc -= 0.16; }
+      if (played < PLAY) {
+        played += dt;
+        acc += dt;
+        while (acc > 0.16) { spawn(); acc -= 0.16; }
+      }
       for (const p of parts) {
         p.t += dt * p.speed;
         if (p.t >= 1) {
@@ -225,7 +224,9 @@ function flow(labels: string[]): Scene {
     },
     settle() {
       parts = [];
+      played = PLAY;
     },
+    ended: () => played >= PLAY && !parts.length && nodes.flat().every((n) => n.pulse === 0),
     draw(ctx) {
       ctx.clearRect(0, 0, w, h);
       // edges
@@ -282,9 +283,7 @@ function band(labels: string[]): Scene {
   let dev: number[] = [];
   let fix: number[] = [];
   let head = 0;
-  let phase: 'draw' | 'hold' | 'fade' = 'draw';
-  let pt = 0;
-  let alpha = 1;
+  let phase: 'draw' | 'hold' = 'draw'; // hold: the line drawn and its breaches mended
   let seed = 3;
   let n = 0;
 
@@ -304,32 +303,28 @@ function band(labels: string[]): Scene {
     head = 0;
   };
   const isBreach = (i: number) => Math.abs(dev[i]) > bw;
+  const finish = () => {
+    head = n;
+    fix = dev.map((_, i) => (isBreach(i) ? 1 : 0));
+    phase = 'hold';
+  };
 
   return {
     resize(W, H) {
       w = W; h = H;
       x0 = w * 0.07; x1 = w * 0.93; mid = h * 0.5; amp = h * 0.12; bw = h * 0.1;
       gen();
+      if (phase === 'hold') finish(); // drawn anew for the new size, it stays finished
     },
     step(dt) {
       if (phase === 'draw') {
         head = Math.min(n, head + dt * n * 0.19);
         for (let i = 0; i < Math.floor(head); i++) if (isBreach(i) && head - i > n * 0.08) fix[i] = Math.min(1, fix[i] + dt * 1.6);
-        if (head >= n && fix.every((f, i) => !isBreach(i) || f >= 1)) { phase = 'hold'; pt = 0; }
-      } else if (phase === 'hold') {
-        pt += dt;
-        if (pt > 2) { phase = 'fade'; pt = 0; }
-      } else {
-        pt += dt;
-        alpha = Math.max(0, 1 - pt / 0.7);
-        if (alpha === 0) { gen(); alpha = 1; phase = 'draw'; }
+        if (head >= n && fix.every((f, i) => !isBreach(i) || f >= 1)) phase = 'hold';
       }
     },
-    settle() {
-      head = n;
-      fix = dev.map((_, i) => (isBreach(i) ? 1 : 0));
-      phase = 'hold';
-    },
+    settle: finish,
+    ended: () => phase === 'hold',
     draw(ctx) {
       ctx.clearRect(0, 0, w, h);
       const X = (i: number) => x0 + i * STEP;
@@ -358,7 +353,6 @@ function band(labels: string[]): Scene {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.globalAlpha = alpha;
       const end = Math.floor(head);
       const val = (i: number) => {
         const d = dev[i];
@@ -390,7 +384,6 @@ function band(labels: string[]): Scene {
         ctx.strokeStyle = rgba(BLUE, 0.25);
         ctx.beginPath(); ctx.arc(X(end - 1), y, 7, 0, Math.PI * 2); ctx.stroke();
       }
-      ctx.globalAlpha = 1;
       // legend: one row where it fits, else the first entry above the other two
       ctx.textAlign = 'left';
       if (labels.length === 3) {
@@ -466,9 +459,7 @@ function workshop(labels: string[]): Scene {
   let pts: { x: number; y: number }[] = [];
   let k = 3, a = 0, b = 0, mean = 0, spread = 0.1;
   let t = 0;
-  let phase: 'run' | 'hold' | 'fade' = 'run';
-  let pt = 0;
-  let alpha = 1;
+  let phase: 'run' | 'hold' = 'run'; // hold: the 16 hours are over
   let seed = 5;
   const truth = (x: number) => (1 - Math.exp(-k * x)) / (1 - Math.exp(-k));
   const gen = () => {
@@ -498,23 +489,16 @@ function workshop(labels: string[]): Scene {
     step(dt) {
       if (phase === 'run') {
         t = Math.min(HOURS, t + dt * RATE);
-        if (t >= HOURS) { phase = 'hold'; pt = 0; }
-      } else if (phase === 'hold') {
-        pt += dt;
-        if (pt > 2.4) { phase = 'fade'; pt = 0; }
-      } else {
-        pt += dt;
-        alpha = Math.max(0, 1 - pt / 0.8);
-        if (alpha === 0) { gen(); alpha = 1; phase = 'run'; }
+        if (t >= HOURS) phase = 'hold';
       }
     },
     settle() {
       t = HOURS;
       phase = 'hold';
     },
+    ended: () => phase === 'hold',
     draw(ctx) {
       ctx.clearRect(0, 0, w, h);
-      ctx.globalAlpha = alpha;
       const reach = ramp(2, 4), line = ramp(4, 8), bend = ramp(8, 12), open = ramp(12, 15);
       const fit = (x: number) => {
         const straight = mean + (a + b * x - mean) * line;
@@ -563,7 +547,6 @@ function workshop(labels: string[]): Scene {
           ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 4.5, 0, Math.PI * 2); ctx.stroke();
         }
       });
-      ctx.globalAlpha = 1;
       ruler(ctx, { w, h, x0, x1, hours: HOURS, ticks: HOURS, major: 4, t, live: phase === 'run', labels });
     },
   };
@@ -579,6 +562,7 @@ function seminar(labels: string[]): Scene {
   const K = 3;
   const N = 51;
   const RATE = 0.27; // hours a second: the 3 hours in about 11 s
+  const OVERVIEW = 0.9; // seconds to draw the rings and lines at the end
   const TONES = [BLUE, RUST, SAGE];
   let w = 0, h = 0, x0 = 0, x1 = 0, top = 0, bottom = 0, unit = 1;
   type Pt = { x: number; y: number; group: number[] }; // group[r]: its group after round r
@@ -586,9 +570,8 @@ function seminar(labels: string[]): Scene {
   let centres: { x: number; y: number }[][] = []; // before the first round, then after each
   let radii: number[] = [];
   let t = 0;
-  let phase: 'run' | 'hold' | 'fade' = 'run';
+  let phase: 'run' | 'hold' = 'run'; // hold: the 3 hours are over, and the overview is drawn (pt: its seconds)
   let pt = 0;
-  let alpha = 1;
   let seed = 9;
   // The points in units of the plot's height (x from 0 to `span`, y from 0 to 1), in three groups. The centres start
   // near the middle of the field, each a little towards its group, and the rounds carry them out; a field whose third
@@ -654,28 +637,22 @@ function seminar(labels: string[]): Scene {
       w = W; h = H;
       x0 = w * 0.07; x1 = w * 0.93; top = h * 0.17; bottom = h * 0.66; unit = bottom - top;
       gen();
+      if (phase === 'hold') t = HOURS; // drawn anew for the new size, it stays finished
     },
     step(dt) {
       if (phase === 'run') {
         t = Math.min(HOURS, t + dt * RATE);
         if (t >= HOURS) { phase = 'hold'; pt = 0; }
-      } else if (phase === 'hold') {
-        pt += dt;
-        if (pt > 3) { phase = 'fade'; pt = 0; }
-      } else {
-        pt += dt;
-        alpha = Math.max(0, 1 - pt / 0.8);
-        if (alpha === 0) { gen(); alpha = 1; phase = 'run'; }
-      }
+      } else pt = Math.min(OVERVIEW, pt + dt);
     },
     settle() {
       t = HOURS;
       phase = 'hold';
-      pt = 1;
+      pt = OVERVIEW;
     },
+    ended: () => phase === 'hold' && pt >= OVERVIEW,
     draw(ctx) {
       ctx.clearRect(0, 0, w, h);
-      ctx.globalAlpha = alpha;
       // within the hour: a moment to look (0–0.15), the pass (0.15–0.7), the centres move (0.7–1)
       const round = Math.max(0, Math.min(HOURS - 1, Math.floor(t)));
       const u = phase === 'run' ? t - round : 1;
@@ -683,7 +660,7 @@ function seminar(labels: string[]): Scene {
       const sweep = x0 + pass * (x1 - x0);
       const move = easeInOut(clamp01((u - 0.7) / 0.3));
       const here = centres[round].map((c, j) => ({ x: c.x + (centres[round + 1][j].x - c.x) * move, y: c.y + (centres[round + 1][j].y - c.y) * move }));
-      const done = phase === 'run' ? 0 : easeInOut(clamp01(pt / 0.9));
+      const done = phase === 'run' ? 0 : easeInOut(clamp01(pt / OVERVIEW));
       // when it is over: rings round the groups, lines between their centres
       if (done > 0) {
         ctx.lineWidth = 1;
@@ -728,7 +705,6 @@ function seminar(labels: string[]): Scene {
         ctx.fillRect(X(c.x) - r, Y(c.y) - r, r * 2, r * 2);
         ctx.strokeRect(X(c.x) - r + 0.5, Y(c.y) - r + 0.5, r * 2 - 1, r * 2 - 1);
       });
-      ctx.globalAlpha = 1;
       ruler(ctx, { w, h, x0, x1, hours: HOURS, ticks: HOURS * 4, major: 4, t, live: phase === 'run', labels });
     },
   };
@@ -764,6 +740,7 @@ export function initIllustrations(canvases: HTMLCanvasElement[], opts: { reduced
     // the words drawn before the site's font had loaded were set in a stand-in
     document.fonts.ready.then(() => sized && scene.draw(ctx));
     if (opts.reduced) return;
+    // It plays while in view (paused when scrolled away or the tab is hidden) until it has ended; then it rests.
     const tick = (now: number) => {
       // seconds since the last frame; a frame's time can lie a little before the moment the loop was started
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000) || 0.016);
@@ -772,18 +749,21 @@ export function initIllustrations(canvases: HTMLCanvasElement[], opts: { reduced
         scene.step(dt);
         scene.draw(ctx);
       }
-      if (visible && !document.hidden) raf = requestAnimationFrame(tick);
+      if (visible && !document.hidden && !scene.ended()) raf = requestAnimationFrame(tick);
+    };
+    const play = () => {
+      cancelAnimationFrame(raf);
+      if (!visible || document.hidden || scene.ended()) return;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
     };
     new IntersectionObserver(
       ([e]) => {
         visible = e.isIntersecting;
-        cancelAnimationFrame(raf);
-        if (visible) { last = performance.now(); raf = requestAnimationFrame(tick); }
+        play();
       },
       { rootMargin: '80px' },
     ).observe(canvas);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && visible) { last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
-    });
+    document.addEventListener('visibilitychange', play);
   });
 }

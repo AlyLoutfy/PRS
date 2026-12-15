@@ -93,8 +93,8 @@ const sizes = [
       check(near(r.first, 30.6, 0.8) && r.gaps.every((g) => near(g, gap, 0.6)) && near(r.left, side, 0.6) && near(r.end, 30.6, 0.8) && r.smalls.every((x) => x === '12px/18px 600'),
         `event ${path} (${name}): format, title, text and date 30 px below the line, ${gap} px apart, ${side} px from the sides, 30 px above the bottom; the labels 12/18 semibold`,
         JSON.stringify({ first: r.first, gaps: r.gaps, left: r.left, end: r.end, smalls: r.smalls }));
-      check(r.links === 1 && r.cover && !r.extra && /^Mehr erfahren: /.test(r.name) && /contact/.test(r.href),
-        `event ${path} (${name}): no picture, facts or button; one link over the card ("Mehr erfahren: <title>") to the enquiry`, r.name);
+      check(r.links === 1 && r.cover && !r.extra && /^Anfrage stellen: /.test(r.name) && /contact/.test(r.href),
+        `event ${path} (${name}): no picture, facts or button; one link over the card ("Anfrage stellen: <title>", refinement A6) to the enquiry`, r.name);
       if (path === '/de/curriculum/') {
         const s2 = await p.evaluate(() => { const n = document.querySelector('.event-section').nextElementSibling; return n && `${n.className.split(' ')[0]} ${getComputedStyle(n).paddingTop}`; });
         const np = name === 'phone' ? '120px' : '180px'; // desktop and iPads 180 since 14 Dec, afternoon (90 before)

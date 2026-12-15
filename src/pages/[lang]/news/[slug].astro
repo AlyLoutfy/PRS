@@ -1,7 +1,8 @@
 ---
 // A news post's page (layout A, 14 Dec): the post (components/NewsArticle.astro), then under a hairline "Weitere
-// Beiträge" with the way to all posts, and all the other posts, newest first and whatever their topic (the client,
-// 14 Dec), as cards in a row that the two arrows move by one card (components/NewsRow.astro).
+// Beiträge" with the way to all posts, and the other posts, newest first and whatever their topic (the client,
+// 14 Dec), as cards in a row that the two arrows move by one card (components/NewsRow.astro). Since the old blog's
+// posts came in (15 Dec, 107 in all) the newest 12 of them (MORE), the rest a click away on the news page.
 import type { InferGetStaticPropsType } from 'astro';
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
@@ -22,7 +23,8 @@ const alternates = Object.fromEntries(locales.map((l) => [l, newsHref(l, post.sl
 // for search engines and shared links: the introduction, or until there is one the first paragraph
 const description = shorten(post.summary || post.text, 160);
 const url = new URL(newsHref(lang, post.slug), Astro.site ?? Astro.url).href;
-const more = posts.filter((p) => p.slug !== post.slug);
+const MORE = 12;
+const more = posts.filter((p) => p.slug !== post.slug).slice(0, MORE);
 ---
 <Base lang={lang} page="news" title={post.title} description={description} alternates={alternates} image={post.share} published={post.date}>
   <NewsArticle lang={lang} post={post} url={url} />

@@ -6,6 +6,8 @@
 // A page's opening intro (labelTag 'h1'): on desktop at least 382 px high, so what follows starts at the same height
 // on every page (Figma, 14 Dec, evening: the "Einleitung" of every page 382 px; a text of four lines 147 px above
 // what follows, one of three 180 px, as before); iPads and phones 180 and 140 px below the text, as before.
+// `back`: the way back to the page above, 40 px above the label (BackLink.astro; the curriculum, refinement A2).
+import BackLink from './BackLink.astro';
 import { spaceStyle, type Space } from '../lib/space';
 interface Props {
   label: string;
@@ -19,14 +21,16 @@ interface Props {
   id?: string;
   /** "Tailored Thinking": label 20 px on iPad and phone */
   tailored?: boolean;
+  back?: { href: string; label: string };
 }
-const { label, labelTag = 'h2', space: given, minHeight = 382, largeLabel = false, id, tailored = false } = Astro.props;
+const { label, labelTag = 'h2', space: given, minHeight = 382, largeLabel = false, id, tailored = false, back } = Astro.props;
 const opening = labelTag === 'h1';
 const space: Space = given ?? (opening ? { d: [120, 147], t: [120, 180], p: [100, 140] } : { d: [120, 180], p: [100, 140] });
 const Tag = labelTag;
 const style = `${spaceStyle(space) ?? ''}${opening ? `--intro-min:${minHeight}px;` : ''}`;
 ---
 <section class:list={['intro sp gutter', { 'intro--page': opening, 'intro--tailored': tailored }]} style={style} id={id}>
+  {back && <BackLink {...back} />}
   <div class="intro__row">
     <Tag class:list={['intro__label', { 'intro__label--20': largeLabel }]}>{label}</Tag>
     <div class="intro__body"><slot /></div>

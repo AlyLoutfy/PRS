@@ -1,106 +1,297 @@
-/* The proposals page (lib/proposals.ts; pages/[lang]/proposals/index.astro): the client's open question, on the
-   preview only. Only this page loads this file. */
+/* The proposals of 15 Dec, on the preview only (lib/proposals.ts): the overview (pages/[lang]/proposals/index.astro),
+   the news post in three layouts (news/[v]/[slug].astro, NewsOption.astro), the legal page in three presentations
+   (legal/[v].astro, PrivacyText.astro) and the news cards' draft introductions (intros.astro). Written into those
+   pages with the switch's styles (proposal-bar.css) by ProposalStyles.astro, so a production build has none of it; the
+   home page's options have their own (proposals-home.css, written into that page). */
 
-/* ------------------------------------------------------------------ the page */
+/* ------------------------------------------------------------------ the overview */
 .pro { padding-block: 60px 120px; }
 .pro__head { max-width: 823px; display: flex; flex-direction: column; gap: 30px; }
-.pro__section { padding-top: 120px; display: flex; flex-direction: column; gap: 40px; }
+.pro__section { padding-top: 120px; display: flex; flex-direction: column; gap: 40px; scroll-margin-top: calc(var(--bar-h) + 20px); }
 .pro__section > header { max-width: 823px; display: flex; flex-direction: column; gap: 20px; }
 .pro__label { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
-.pro__text { font-size: 18px; line-height: 1.5; font-weight: 300; }
+.pro__text { font-size: 18px; line-height: 1.5; font-weight: 300; text-wrap: pretty; }
 .pro__text + .pro__text { margin-top: -10px; }
-.pro__note { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.pro__note { font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+.pro :is(.pro__text, .pro__note) a, .pro__link {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 0.2s var(--ease);
+}
+@media (hover: hover) { .pro a:hover { color: var(--green); } }
+.pro__toc { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; font-size: 16px; line-height: 1.5; counter-reset: toc; }
+.pro__toc li { counter-increment: toc; display: flex; gap: 12px; }
+.pro__toc li::before { content: counter(toc); min-width: 16px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* the options side by side (iPads and phones: one under the other), each under a hairline, the recommended one
+   under a green line */
+.pro__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+.pro__cards--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pro__card { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: var(--hair); }
+.pro__card--tip { border-top: 2px solid var(--green); padding-top: 19px; }
+.pro__card h3 { font-size: 18px; line-height: 1.5; font-weight: 400; }
+.pro__card p:not(.pro__label, .pro__note) { font-size: 16px; line-height: 1.5; font-weight: 300; text-wrap: pretty; }
+.pro__tip { color: var(--green); }
+.pro__links { display: flex; flex-wrap: wrap; gap: 6px 20px; padding-top: 4px; font-size: 16px; line-height: 1.5; }
+.pro__links a { display: inline-flex; align-items: center; gap: 8px; color: var(--green); }
+.pro__links a::after { content: '→'; }
+.pro__advice { max-width: 823px; display: flex; flex-direction: column; gap: 20px; padding-top: 40px; border-top: var(--hair); }
+/* the references: name, what we took from it, its address */
+.pro__refs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+.pro__ref { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: var(--hair); }
+.pro__ref h3 { font-size: 18px; line-height: 1.5; font-weight: 400; }
+.pro__ref p { font-size: 16px; line-height: 1.5; font-weight: 300; text-wrap: pretty; }
+.pro__ref a { font-size: 14px; color: var(--ink-soft); overflow-wrap: anywhere; }
+
+/* the hero's timings: for each option a lane per element on a scale of 5 s; the picture grey, the headline in the
+   text colour, the smaller text green, the button a green outline; each bar from when it starts to rise to when it
+   is in place */
+.ptime { display: flex; flex-direction: column; gap: 14px; padding: 30px; background: var(--grey); }
+.ptime__legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; line-height: 1.5; }
+.ptime__legend span { display: inline-flex; align-items: center; gap: 8px; }
+.ptime__legend i { width: 18px; height: 8px; }
+.ptime__head, .ptime__row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; align-items: center; }
+.ptime__scale { position: relative; height: 21px; font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+.ptime__scale span { position: absolute; left: calc(var(--at) / 5 * 100%); translate: -50% 0; }
+.ptime__scale span:first-child { translate: 0 0; }
+.ptime__scale span:last-child { translate: -100% 0; }
+.ptime__name { font-size: 14px; line-height: 1.5; }
+.ptime__track {
+  position: relative; display: grid; grid-template-rows: repeat(4, 8px); row-gap: 3px; padding-block: 6px;
+  background: linear-gradient(to right, rgb(53 52 47 / 0.12) 1px, transparent 1px) 0 0 / 20% 100%;
+  border-left: 1px solid rgb(53 52 47 / 0.25);
+}
+.ptime__bar { grid-column: 1; margin-left: calc(var(--from) / 5 * 100%); width: calc((var(--to) - var(--from)) / 5 * 100%); }
+.ptime__bar--pic, .ptime__legend .ptime__bar--pic { background: #c9c8c3; }
+.ptime__bar--h, .ptime__legend .ptime__bar--h { background: var(--ink); }
+.ptime__bar--t, .ptime__legend .ptime__bar--t { background: var(--green); }
+.ptime__bar--b, .ptime__legend .ptime__bar--b { box-shadow: inset 0 0 0 1.5px var(--green); background: var(--white); }
+.ptime__bar--pic { grid-row: 1; }
+.ptime__bar--h { grid-row: 2; }
+.ptime__bar--t { grid-row: 3; }
+.ptime__bar--b { grid-row: 4; }
+.ptime__times { grid-column: 2; font-size: 12px; line-height: 1.5; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.ptime__title { font-size: 16px; line-height: 1.5; font-weight: 400; }
+
 @media (max-width: 1099px) {
   .pro__section { padding-top: 90px; }
-}
-
-/* ------------------------------------------------------------------ refinements */
-/* The three versions side by side, then each version's changes: what changes, where and why, next to a picture of
-   the place today and as proposed, on a grey mat. A switch above the picture, as the curriculum's grid/list switch,
-   shows one or the other in the same place, so a small difference shows as a small jump (without :has(), both, one
-   under the other). */
-.pref__versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
-.pref__card { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: var(--hair); }
-.pref__card--tip { border-top: 2px solid var(--green); padding-top: 19px; }
-.pref__card a { font-size: 18px; line-height: 1.5; text-decoration: none; }
-.pref__card a::after { content: ' ↓'; color: var(--green); }
-@media (hover: hover) { .pref__card a:hover { color: var(--green); } }
-.pref__card p:not(.pro__label, .pro__note) { font-size: 16px; line-height: 1.5; font-weight: 300; }
-.pref__tip { color: var(--green); }
-
-.pref__version { display: flex; flex-direction: column; gap: 40px; padding-top: 60px; scroll-margin-top: 100px; }
-.pref__vhead { max-width: 823px; display: flex; flex-direction: column; gap: 20px; }
-.pref__items { display: flex; flex-direction: column; }
-.pref__item {
-  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 30px 60px; align-items: start;
-  padding-block: 40px; border-top: var(--hair); scroll-margin-top: 100px;
-}
-.pref__text { display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.5; font-weight: 300; }
-.pref__where { font-size: 14px; font-weight: 400; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.pref__where a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-@media (hover: hover) { .pref__where a:hover { color: var(--green); } }
-.pref__title { font-size: 18px; line-height: 1.5; font-weight: 400; }
-.pref__text b { font-weight: 400; }
-
-.pref__shot { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.pref__switch { display: flex; gap: 20px; }
-.pref__switch label { position: relative; font-size: 16px; line-height: 1.5; cursor: pointer; transition: color 0.2s var(--ease); }
-.pref__switch input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
-.pref__switch label:has(:checked) { color: var(--green); }
-.pref__switch label:has(:focus-visible) { outline: 2px solid var(--green); outline-offset: 4px; }
-@media (hover: hover) { .pref__switch label:hover { color: var(--green); } }
-.pref__frame { display: grid; justify-items: center; padding: 30px; background: var(--tile); }
-.pref__img { grid-area: 1 / 1; display: block; max-width: 100%; height: auto; box-shadow: 0 1px 3px rgb(53 52 47 / 0.12); }
-.pref__shot:has([value='today']:checked) .pref__img[data-s='new'],
-.pref__shot:has([value='new']:checked) .pref__img[data-s='today'] { visibility: hidden; }
-@supports not selector(:has(*)) {
-  .pref__switch { display: none; }
-  .pref__frame { gap: 20px; }
-  .pref__img { grid-area: auto; }
-}
-/* a change without a picture: its text across the row, at the width of the page's other texts */
-.pref__item--text .pref__text { grid-column: 1 / -1; max-width: 823px; }
-
-/* labels, today → proposed: today's in grey, the proposed in the website's green (buttons as the website draws
-   them, not clickable) */
-.pref__rows { display: flex; flex-direction: column; }
-.pref__row { display: flex; flex-direction: column; gap: 10px; padding-block: 20px; }
-.pref__row:first-child { padding-top: 0; }
-.pref__row:last-child { padding-bottom: 0; }
-.pref__row + .pref__row { border-top: var(--hair); }
-.pref__rwhere { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
-.pref__pair { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; font-size: 16px; line-height: 1.5; }
-.pref__next { display: inline-flex; align-items: center; gap: 20px; } /* the arrow wraps with the proposed label */
-.pref__to { flex: none; color: var(--green); }
-.pref__was { color: var(--ink-soft); }
-.pref__pair .btn { pointer-events: none; }
-.pref__was.btn::before { box-shadow: inset 0 0 0 1px var(--line-c); }
-
-/* C3: the cards' rise played, today's 32 px beside the proposed 16 px, with the website's own timing (global.css:
-   fade 1 s, rise 1.3 s, 250 ms apart) */
-.pref__demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; padding: 30px; background: var(--tile); }
-.pref__lane { display: flex; flex-direction: column; gap: 20px; }
-.pref__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.pref__card-demo { display: flex; flex-direction: column; gap: 8px; aspect-ratio: 3 / 4; padding: 12px; background: var(--white); box-shadow: inset 0 0 0 1px var(--line-c); }
-.pref__card-demo > span { height: 6px; background: var(--tile); }
-.pref__card-demo > span:last-child { width: 60%; }
-.pref__demo.is-on .pref__card-demo {
-  animation: fade 1s ease-out calc(var(--n, 0) * 250ms) backwards, rise 1.3s var(--ease-in-place) calc(var(--n, 0) * 250ms) backwards;
-}
-.pref__replay { align-self: flex-start; }
-@media (prefers-reduced-motion: reduce) {
-  .pref__demo.is-on .pref__card-demo { animation: none; }
-  .pref__replay { display: none; }
-}
-
-.pref__advice { max-width: 823px; display: flex; flex-direction: column; gap: 20px; padding-top: 40px; border-top: var(--hair); }
-.pref :is(.pro__text, .pref__text p, .pref__card p) { text-wrap: pretty; }
-
-@media (max-width: 1099px) {
-  .pref__versions { grid-template-columns: minmax(0, 1fr); gap: 30px; max-width: 823px; }
-  .pref__item { grid-template-columns: minmax(0, 1fr); max-width: 823px; }
+  .pro__cards, .pro__cards--4, .pro__refs { grid-template-columns: minmax(0, 1fr); max-width: 823px; }
 }
 @media (max-width: 639px) {
-  .pref__frame, .pref__demo { padding: 15px; }
-  .pref__demo { gap: 20px; }
+  .ptime { padding: 20px 15px; }
+  .ptime__head, .ptime__row { grid-template-columns: 74px minmax(0, 1fr); gap: 12px; }
+}
+
+/* ------------------------------------------------------------------ news post, three layouts */
+/* NewsOption.astro: the type and spacing of today's post (global.css, "A post in layout A"): the first line 120 px
+   below the bar (phones 100), the way back 40 px above it (.back); the picture 80 px below the introduction (phones
+   60), the text 80 px below the picture, the sharing links 80 px below the text. */
+.nopt__head { padding-top: 120px; }
+.nopt__cover, .nopt__body { padding-top: 80px; }
+.nopt__meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 20px; row-gap: 4px; font-size: 12px; line-height: 1.5; }
+.nopt__main { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.nopt__head .nopt__main { gap: 40px; }
+.nopt__body .nopt__main { gap: 80px; }
+.nopt .news-post__text { align-self: stretch; }
+
+/* A, the page grid: the label column (290 px) and the text column (823 px), 30 px apart, as the other pages' opening
+   (.intro__row); the topic (18/27) where they have their label, the date and reading time 20 px below it, one under
+   the other; the title, introduction and text in the text column; the picture across the page's column, or at its own
+   size in the text column. iPads and phones: one column, the topic, date and reading time on a line above the title. */
+.nopt__grid { display: grid; grid-template-columns: 290px minmax(0, 823px); column-gap: 30px; }
+.nopt--a .nopt__label { display: flex; flex-direction: column; gap: 20px; }
+.nopt--a .nopt__label .nopt__meta { flex-direction: column; align-items: flex-start; }
+.nopt--a .nopt__label time { font-weight: 600; }
+.nopt--a .nopt__cover .news-post__col { width: auto; max-width: 823px; margin: 0 0 0 320px; }
+.nopt--a .nopt__body .nopt__main { grid-column: 2; }
+
+/* B, one column: today's centred column of 823 px, with the way back at its left edge, above the topic and date */
+.nopt__col { box-sizing: content-box; max-width: 823px; margin-inline: auto; }
+.nopt--b .nopt__head { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; }
+.nopt--b .nopt__head .back { margin-bottom: 0; }
+.nopt--b .nopt__head .nopt__meta { margin-bottom: -10px; }
+.nopt--b .nopt__body { display: flex; flex-direction: column; gap: 80px; }
+
+/* C, a side column: in the label column, the way back (at the top, where it is on the other pages), the facts under
+   hairlines as the curriculum's topics (16/24, 10 px from each line) and the sharing links, staying in view while the
+   text is read; in the text column the title, introduction, picture (at the column's width) and text. iPads and
+   phones: one column, the facts on a line above the title, the sharing links at the end. */
+.nopt--c { padding-top: 56px; }
+.nopt--c .nopt__aside { align-self: start; position: sticky; top: calc(var(--bar-h) + 40px); display: flex; flex-direction: column; gap: 40px; padding-top: 0; }
+.nopt--c .nopt__aside .back { margin: 0; }
+.nopt__facts { display: flex; flex-direction: column; border-bottom: var(--hair); font-size: 16px; line-height: 1.5; }
+.nopt__facts li { padding-block: 10px; border-top: var(--hair); }
+.nopt__facts li.b4 { font-size: 16px; }
+.nopt--c .nopt__main { padding-top: 64px; }
+.nopt--c .nopt__head { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; padding-top: 0; }
+.nopt--c .nopt__body { display: flex; flex-direction: column; gap: 80px; align-self: stretch; }
+.nopt--c .nopt__cover { align-self: stretch; }
+.nopt--c .nopt__cover .news-post__col { width: 100%; }
+.nopt__share--side .news-share { flex-direction: column; row-gap: 10px; padding-top: 0; border-top: 0; }
+.nopt__share--side .news-share__list { flex-direction: column; row-gap: 6px; }
+.nopt__share--end { display: none; align-self: stretch; }
+
+@media (max-width: 1099px) {
+  .nopt__grid { grid-template-columns: minmax(0, 1fr); row-gap: 30px; }
+  .nopt--a .nopt__label { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 20px; row-gap: 4px; }
+  .nopt--a .nopt__label .intro__label { font-size: 12px; font-weight: 600; margin-block: 0; }
+  .nopt--a .nopt__label .nopt__meta { flex-direction: row; }
+  .nopt--a .nopt__cover .news-post__col { margin-left: 0; }
+  .nopt--a .nopt__body .nopt__main { grid-column: 1; }
+  .nopt--c { padding-top: 56px; }
+  .nopt--c .nopt__aside { position: static; gap: 20px; }
+  .nopt__facts { flex-direction: row; flex-wrap: wrap; column-gap: 20px; border: 0; font-size: 12px; }
+  .nopt__facts li, .nopt__facts li.b4 { padding: 0; border: 0; font-size: 12px; }
+  .nopt__share--side { display: none; }
+  .nopt__share--end { display: block; }
+  .nopt--c .nopt__main { padding-top: 0; }
+  .news-post__lead.nopt__lead { font-size: 20px; }
+  .nopt__title { font-size: 35px; line-height: 44px; }
+  .nopt .intro__text.nopt__lead { font-size: 20px; }
+}
+@media (max-width: 639px) {
+  .nopt__head { padding-top: 100px; }
+  .nopt--c { padding-top: 36px; }
+  .nopt__cover, .nopt__body { padding-top: 60px; }
+  .nopt__head .nopt__main, .nopt--b .nopt__head, .nopt--c .nopt__head { gap: 30px; }
+  .nopt__body .nopt__main, .nopt--b .nopt__body, .nopt--c .nopt__body { gap: 60px; }
+}
+
+/* ------------------------------------------------------------------ legal page, three presentations */
+.lopt__today { padding-block: 0 60px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.lopt__today a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.lopt__grid { display: grid; grid-template-columns: 290px minmax(0, 823px); column-gap: 30px; }
+.lopt__main { display: flex; flex-direction: column; min-width: 0; }
+
+/* A: the three parts one after the other in the text column, 120 px apart, each under its title (H1) 60 px above its
+   first row; a row's heading (18/27) 20 px above its text, rows 40 px apart. The index in the label column stays in
+   view (as the curriculum's topics: each under a hairline, 10 px from it), the part being read green. */
+.lopt--a { padding-block: 120px; }
+.lopt__index { align-self: start; position: sticky; top: calc(var(--bar-h) + 40px); }
+.lopt__index ul { border-bottom: var(--hair); }
+.lopt__index li { border-top: var(--hair); }
+.lopt__index a { display: block; padding-block: 10px; font-size: 18px; line-height: 1.5; transition: color 0.2s var(--ease); }
+.lopt__index a[aria-current] { color: var(--green); }
+@media (hover: hover) { .lopt__index a:hover { color: var(--green); } }
+.lopt--a .lopt__main { gap: 120px; }
+.lopt__part { display: flex; flex-direction: column; gap: 60px; scroll-margin-top: calc(var(--bar-h) + 40px); }
+.lopt__rows { display: flex; flex-direction: column; gap: 40px; }
+.lopt__row { display: flex; flex-direction: column; gap: 20px; }
+
+/* B: three chips centred above the part, 120 px below the bar; the part as the legal page today */
+.lopt__tabs { display: flex; justify-content: center; padding-top: 120px; }
+.lopt__tabs .chip { text-decoration: none; }
+.lopt__tabs .chip[aria-current='true'] { background: var(--green); color: var(--white); box-shadow: inset 0 0 0 1px var(--green); }
+.lopt--b .title-block { padding-block: 80px 60px; }
+.lopt--b .legal { padding-bottom: 120px; }
+.lopt__panel[hidden] { display: none; }
+
+/* C: each part a row of the page's grid, 120 px apart under a hairline: its title (H2) in the label column; the legal
+   notice and the credits as facts (a heading on the left, 16/24, its text on the right) under hairlines, the privacy
+   policy in sections that fold open, the paintings as small pictures (4:3) in three columns with their credit lines */
+.lopt--c { display: flex; flex-direction: column; gap: 120px; padding-block: 120px; }
+.lopt--c .lopt__part { display: grid; gap: 0 30px; padding-top: 30px; border-top: var(--hair); }
+.lopt--c .lopt__part .lopt__facts > div:first-child { padding-top: 0; border-top: 0; }
+.lopt__side { margin-top: 0; }
+.lopt__facts { display: flex; flex-direction: column; border-bottom: var(--hair); }
+.lopt__facts > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; padding-block: 15px; border-top: var(--hair); }
+.lopt__facts dt { font-size: 16px; line-height: 1.5; }
+.lopt__facts dd { max-width: none; }
+.lopt__tools { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 30px; }
+.lopt__all { font-size: 14px; line-height: 1.5; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; transition: color 0.2s var(--ease); }
+@media (hover: hover) { .lopt__all:hover { color: var(--green); } }
+.lopt__sub { padding-top: 60px; padding-bottom: 30px; }
+.lopt__art { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 30px; }
+.lopt__art li { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.lopt__thumb { aspect-ratio: 4 / 3; overflow: hidden; background: var(--tone, var(--tile)); }
+.lopt__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.lopt__name { font-size: 16px; line-height: 1.5; padding-top: 4px; }
+.lopt__credit { font-size: 14px; line-height: 1.5; font-weight: 300; color: var(--ink-soft); overflow-wrap: break-word; }
+.lopt__credit a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+@media (max-width: 1099px) {
+  .lopt__grid { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
+  .lopt--c .lopt__part { row-gap: 30px; }
+  .lopt__index { position: static; }
+  .lopt__index ul { display: flex; flex-wrap: wrap; column-gap: 30px; border: 0; }
+  .lopt__index li { border: 0; }
+  .lopt__index a { padding-block: 0; font-size: 16px; }
+  .lopt__art { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .lopt--a, .lopt--c { padding-block: 100px 90px; }
+  .lopt--a .lopt__main, .lopt--c { gap: 90px; }
+  .lopt__tabs { padding-top: 100px; }
+  .lopt__tabs .chips { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .lopt__facts > div { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .lopt__art { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ------------------------------------------------------------------ the privacy policy as proposed */
+/* PrivacyText.astro: 16/24 light at 640 px (as the legal page), paragraphs a blank line apart. At first the proposed
+   text only; with "Show the changes" (html[data-pv="marked"]) all of it, marked as in the review of 12 Dec. */
+.pv { display: flex; flex-direction: column; gap: 40px; }
+.pv--rows { gap: 60px; }
+.pv-sec { display: flex; flex-direction: column; gap: 20px; }
+.pv--rows .pv-sec { display: grid; gap: 0 30px; }
+.pv-title { font-size: 18px; line-height: 1.5; font-weight: 400; }
+.pv-text {
+  display: flex; flex-direction: column; gap: 1lh; max-width: 640px; font-size: 16px; line-height: 1.5; font-weight: 300;
+  overflow-wrap: break-word; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em));
+}
+.pv-text ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.pv-text li { position: relative; }
+.pv-text li::before { content: '•'; content: '•' / ''; position: absolute; right: 100%; width: 20px; text-align: center; }
+.pv-text a { text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s var(--ease); }
+@media (hover: hover) { .pv-text a:hover { color: var(--green); } }
+.pv-note { font-style: normal; font-weight: 400; }
+/* the proposed text: what goes, the notes and the open points hidden */
+html:not([data-pv='marked']) .pv :is([data-mark='out'], [data-mark='old'], [data-mark='note']) { display: none; }
+html:not([data-pv='marked']) .pv-legend { display: none; }
+/* the changes, marked */
+[data-pv='marked'] .pv [data-mark='out'] { color: var(--red); text-decoration: line-through; text-decoration-thickness: 1px; }
+[data-pv='marked'] .pv s { color: var(--red); text-decoration-thickness: 1px; }
+[data-pv='marked'] .pv [data-mark='new']:not(.pv-sec), [data-pv='marked'] .pv-sec[data-mark='new'] > .pv-title,
+[data-pv='marked'] .pv-sec[data-mark='new'] > summary .pv-title { background: #e3edf8; box-shadow: 0 0 0 4px #e3edf8; }
+[data-pv='marked'] .pv [data-mark='note']:not(.pv-sec) { color: var(--ink-soft); font-style: italic; }
+[data-pv='marked'] .pv-open .pv-title { color: var(--ink-soft); font-style: italic; }
+.pv-switch { display: flex; flex-direction: column; gap: 20px; }
+.pv-legend { max-width: 640px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.pv-key[data-mark='out'] { color: var(--red); text-decoration: line-through; }
+.pv-key[data-mark='new'] { color: var(--ink); background: #e3edf8; }
+.pv-key[data-mark='note'] { font-style: italic; }
+/* C: each section folds open under its heading, under a hairline; a plus that turns into a minus */
+.pv--fold { gap: 0; border-bottom: var(--hair); }
+.pv-fold { display: block; border-top: var(--hair); }
+.pv-fold__head { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 15px; cursor: pointer; list-style: none; }
+.pv-fold__head::-webkit-details-marker { display: none; }
+.pv-fold__icon { position: relative; flex: none; width: 14px; height: 14px; }
+.pv-fold__icon::before, .pv-fold__icon::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid currentColor; }
+.pv-fold__icon::after { rotate: 90deg; transition: rotate 0.2s var(--ease); }
+.pv-fold[open] .pv-fold__icon::after { rotate: 0deg; }
+@media (hover: hover) { .pv-fold__head:hover { color: var(--green); } }
+.pv-fold > .pv-text { padding-bottom: 30px; margin-block: 0; }
+.pv--fold .pv-open { padding-block: 15px 30px; border-top: var(--hair); }
+
+/* ------------------------------------------------------------------ the cards' draft introductions */
+/* intros.astro: three cards as the news page draws them, with their drafts; then every post: date and language, the
+   title (to the post), the draft, its length, and a note where the post gave little to go on */
+.pint__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+.pint__list { display: flex; flex-direction: column; border-bottom: var(--hair); }
+.pint__item { display: grid; grid-template-columns: 150px minmax(0, 1fr) 60px; gap: 6px 30px; padding-block: 20px; border-top: var(--hair); }
+.pint__meta { font-size: 14px; line-height: 1.5; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.pint__body { display: flex; flex-direction: column; gap: 6px; }
+.pint__title { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.pint__title a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pint__intro { font-size: 18px; line-height: 1.5; font-weight: 300; }
+.pint__note { font-size: 14px; line-height: 1.5; color: var(--red); }
+.pint__chars { font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-align: right; font-variant-numeric: tabular-nums; }
+.pint__copy { align-self: flex-start; }
+@media (max-width: 1099px) {
+  .pint__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pint__cards > :nth-child(3) { display: none; }
+}
+@media (max-width: 639px) {
+  .pint__cards { grid-template-columns: minmax(0, 1fr); }
+  .pint__cards > :nth-child(n + 2) { display: none; }
+  .pint__item { grid-template-columns: minmax(0, 1fr); }
+  .pint__chars { text-align: left; }
 }

@@ -1,0 +1,32 @@
+/* The proposals' switch (components/proposals/ProposalBar.astro; preview only): a small white box at the top right,
+   15 px under the header and from the window's edge, above the page (below the header and its menus), 14/21; under its
+   first line ("Proposals", the way to all of them) a row for each choice, the current one green. It folds to its
+   first line. Written into the proposals' pages (ProposalStyles.astro) and the home page (HomeOptions.astro). */
+.pbar { position: fixed; z-index: 50; top: calc(var(--bar-h) + 15px); right: 15px; max-width: calc(100% - 30px); }
+.pbar[hidden] { display: none; }
+.pbar__box {
+  background: var(--white); font-size: 14px; line-height: 1.5;
+  box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 4px 18px rgb(53 52 47 / 0.12);
+}
+.pbar__head { display: flex; align-items: baseline; gap: 20px; padding: 10px 15px; cursor: pointer; list-style: none; }
+.pbar__head::-webkit-details-marker { display: none; }
+.pbar__name { display: inline-flex; align-items: baseline; gap: 8px; font-weight: 600; }
+/* a small caret: down when folded, up when open */
+.pbar__name::after {
+  content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1px 1px 0;
+  translate: 0 -3px; rotate: 45deg; transition: rotate 0.2s var(--ease), translate 0.2s var(--ease);
+}
+.pbar__box[open] .pbar__name::after { rotate: -135deg; translate: 0 0; }
+.pbar__head a { margin-left: auto; color: var(--ink-soft); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pbar__row { display: flex; align-items: baseline; gap: 15px; padding: 8px 15px; border-top: var(--hair); }
+.pbar__row:last-child { padding-bottom: 12px; }
+.pbar__label { flex: none; min-width: 64px; color: var(--ink-soft); }
+.pbar__items { display: flex; flex-wrap: wrap; gap: 4px 15px; }
+.pbar__items a { transition: color 0.2s var(--ease); }
+.pbar__items a[aria-current] { color: var(--green); font-weight: 600; }
+.pbar a:focus-visible, .pbar__head:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (hover: hover) { .pbar a:hover { color: var(--green); } }
+@media (max-width: 639px) {
+  .pbar { top: calc(var(--bar-h) + 10px); right: 10px; max-width: calc(100% - 20px); }
+  .pbar__row { flex-direction: column; gap: 2px; }
+}

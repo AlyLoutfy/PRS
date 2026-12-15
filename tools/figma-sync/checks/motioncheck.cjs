@@ -144,8 +144,8 @@ const leftovers = (p) => p.evaluate(() => {
       'M3: then the figures are plain text again, where and as wide as while counting, the band as high as before',
       JSON.stringify({ after: after.nums.map((x) => [x.text, x.left, x.w]), before: before.nums.map((x) => [x.left, x.w]), band: [before.band, after.band] }));
 
-    // on screen, a photograph beside a text rises 32 px into place as a whole (once arrived)
-    for (const [sel, rise, what] of [['[data-appear]:has(img)', 32, 'a photograph beside a text']]) {
+    // on screen, a photograph beside a text rises 16 px into place as a whole (once arrived; 32 until 15 Dec, C3)
+    for (const [sel, rise, what] of [['[data-appear]:has(img)', 16, 'a photograph beside a text']]) {
       const i = await p.evaluate((sel) => [...document.querySelectorAll(sel)].findIndex((el) => el.getBoundingClientRect().top > innerHeight), sel);
       await p.evaluate(([sel, i]) => document.querySelectorAll(sel)[i].scrollIntoView({ block: 'center', behavior: 'instant' }), [sel, i]);
       await p.waitForFunction(([sel, i]) => document.querySelectorAll(sel)[i].classList.contains('is-in'), [sel, i]);

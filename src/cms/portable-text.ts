@@ -19,6 +19,8 @@ export interface Block {
 export interface RenderOptions {
   /** HTML for a block that is not text (a picture, a gallery …); nothing for unknown types */
   custom?: (block: Block) => string | undefined;
+  /** where a link leads instead (null: no link, its words stay as text; undefined: where it says) */
+  link?: (href: string) => string | null | undefined;
 }
 
 /** the language of the whole block, when every span carries the same "language" mark */
@@ -29,7 +31,7 @@ function blockLanguage(block: Block): { key: string; lang: string } | undefined 
   return undefined;
 }
 
-function inline(block: Block, skip?: string): string {
+function inline(block: Block, skip: string | undefined, options: RenderOptions): string {
   const defs = new Map((block.markDefs ?? []).map((m) => [m._key, m]));
   return (block.children ?? [])
     .map((span) => {
@@ -40,8 +42,10 @@ function inline(block: Block, skip?: string): string {
         else if (mark === 'em') html = `<em>${html}</em>`;
         else {
           const def = defs.get(mark);
-          // a link of an unsafe kind (javascript: …) stays plain text
-          const href = def?._type === 'link' ? safeHref(def.href) : undefined;
+          // a link of an unsafe kind (javascript: …) stays plain text, as does one the caller takes away
+          const safe = def?._type === 'link' ? safeHref(def.href) : undefined;
+          const moved = safe && options.link?.(safe);
+          const href = moved === null ? undefined : (moved ?? safe);
           if (href) {
             const external = /^https?:/i.test(href);
             html = `<a href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${html}</a>`;
@@ -68,7 +72,7 @@ export function renderPortableText(blocks: Block[], options: RenderOptions = {})
     }
     const lang = blockLanguage(b);
     const attr = lang ? ` lang="${esc(lang.lang)}"` : '';
-    const content = inline(b, lang?.key);
+    const content = inline(b, lang?.key, options);
     if (tag) {
       if (!list) {
         html += tag === 'ul' ? '<ul role="list">' : `<${tag}>`; // the bullet is drawn (global.css): still a list to screen readers
@@ -82,6 +86,41 @@ export function renderPortableText(blocks: Block[], options: RenderOptions = {})
   }
   if (list) html += `</${list}>`;
   return html;
+}
+
+/**
+ * A paragraph's line breaks that follow the end of a sentence start a new paragraph (refinement B1, the client,
+ * 15 Dec): the posts from the old website separate their thoughts with single line breaks, which read as one long
+ * block. Other line breaks stay (an address, a list of names); lists and subheadings stay as they are. Done as the
+ * page is built: the texts in the Studio do not change.
+ */
+const SENTENCE_END = /[.!?:]["”»)]?$/;
+export function sentenceParagraphs(blocks: Block[]): Block[] {
+  return blocks.flatMap((b) => {
+    if (b._type !== 'block' || b.listItem || (b.style && b.style !== 'normal')) return [b];
+    const parts: Span[][] = [[]];
+    let text = ''; // the current paragraph's text so far
+    for (const span of b.children ?? []) {
+      (span.text ?? '').split('\n').forEach((piece, i) => {
+        if (i > 0 && text.trim()) {
+          if (SENTENCE_END.test(text.trim())) {
+            parts.push([]);
+            text = '';
+          } else {
+            parts[parts.length - 1].push({ ...span, text: '\n' });
+            text += '\n';
+          }
+        }
+        if (piece) {
+          parts[parts.length - 1].push({ ...span, text: piece });
+          text += piece;
+        }
+      });
+    }
+    const kept = parts.filter((p) => p.some((s) => s.text.trim()));
+    if (kept.length < 2) return [b];
+    return kept.map((children, i) => ({ ...b, _key: `${b._key ?? 'p'}-${i}`, children }));
+  });
 }
 
 /** the plain text of rich text (search index) */

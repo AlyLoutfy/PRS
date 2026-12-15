@@ -1,0 +1,48 @@
+---
+// The home page's proposals of 15 Dec, on the preview only (index.astro renders this when lib/proposals.ts allows):
+// - the hero's timings: ?hero=a|b|c (scripts/hero.ts reads it);
+// - the chapter breaks: ?chapters=a|b|c (html[data-chapters], styles/proposals-home.css).
+// Its styles and scripts are written into the page (inline), so nothing of it reaches the website's own files; the
+// switch (ProposalBar) shows only when one of the two is asked for, its links keeping the other one.
+import ProposalBar from './ProposalBar.astro';
+import barCss from '../../styles/proposal-bar.css?raw';
+import homeCss from '../../styles/proposals-home.css?raw';
+import { proposalHref } from '../../lib/proposals';
+import type { Locale } from '../../i18n';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const choices = [['today', 'Today'], ['a', 'A'], ['b', 'B'], ['c', 'C']] as const;
+---
+<Fragment set:html={`<style>${barCss}\n${homeCss}</style>`} />
+<script is:inline>
+  // before the sections are drawn, so a chapter option shows from the start
+  (() => {
+    const ch = new URLSearchParams(location.search).get('chapters');
+    if (ch === 'a' || ch === 'b' || ch === 'c') document.documentElement.dataset.chapters = ch;
+  })();
+</script>
+<ProposalBar
+  hidden
+  back={proposalHref(lang) + '#pro-home'}
+  rows={[
+    { label: 'Hero', items: choices.map(([k, t]) => ({ text: t, href: `?hero=${k}` })) },
+    { label: 'Chapters', items: choices.map(([k, t]) => ({ text: t, href: `?chapters=${k}` })) },
+  ]}
+/>
+<script is:inline>
+  // the switch, when a proposal is asked for: its links keep the other choice; the current ones green
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const bar = document.querySelector('.pbar');
+    if (!bar || !(q.has('hero') || q.has('chapters'))) return;
+    bar.hidden = false;
+    bar.querySelectorAll('a[href^="?"]').forEach((a) => {
+      const [k, v] = (a.getAttribute('href') || '').slice(1).split('=');
+      const next = new URLSearchParams(q);
+      next.set(k, v);
+      a.setAttribute('href', '?' + next.toString());
+      if ((q.get(k) || 'today') === v) a.setAttribute('aria-current', 'page');
+    });
+  })();
+</script>

@@ -2,14 +2,16 @@
 // Figma "Navigation", "iPad Navigation" and "Phone" (the bars, 60 px high since 10 Dec, 18:03 UTC), "Drop-down
 // Expertise", "Drop-down Über uns" and "Drop-down Sprachen" (desktop), "Phone Drop-down" (the menu of iPads and phones),
 // "Search" and "iPhone Search". The bar stays at the top of the window (the client, 10 Dec).
-// Desktop bar: logo · Expertise, Über uns · Kontakt, language, search. Expertise, Über uns and the language each open a
+// Desktop bar: logo · Expertise, Über uns · Kontakt, language, search, person. Expertise, Über uns and the language each open a
 // small box under the bar (the client's drop-downs of 10 Dec, evening): white, framed in the text colour, its links 20 px
 // apart; "PRS Academy" is followed by a chevron that shows its three links (header.ts). Without JavaScript Expertise and
 // Über uns lead to their pages, and the language box opens all the same (a <details>).
 // iPad and phone bar: logo · search, menu. The menu opens under the bar ("Phone Drop-down", 11 Dec): each section's
 // title leads to its page and the chevron after it shows its links (PRS Academy's behind their own chevron, as on
-// desktop); at its foot, between two hairlines, the language (globe, "DE", chevron: the three languages unroll below
-// it) and Kontakt. Everything in it is closed whenever it opens (header.ts).
+// desktop); at its foot, between two hairlines, the person, the language (globe, "DE", chevron: the three languages
+// unroll below it) and Kontakt. Everything in it is closed whenever it opens (header.ts).
+// The person (Figma, 14 Dec; the client, 15 Dec: "match my latest Figma designs") leads to the team page until PRS says
+// what it should open (question 16 of 15 Dec, e.g. a client login): PERSON below.
 // The search (proposal 2.1.1) opens from the magnifier: on desktop and iPads a panel in the middle
 // of the window, on phones the slim bar under the header of "iPhone Search" — magnifier, "Website durchsuchen …" and
 // a cross that closes it; until something is typed it suggests the main pages (search.ts).
@@ -30,10 +32,14 @@ interface Props {
 const { lang, page, alternates } = Astro.props;
 const c = getContent(lang);
 
-// the bar's sections: "page" on the section's own page, "true" on the pages its links lead to (for screen readers)
+// the sections (the bar's and the menu's): "page" on the section's own page, "true" on the pages its links lead to; for
+// screen readers, and shown in green (refinement C1, the client, 15 Dec)
 const leadsTo = (l: NavLink): boolean => (!l.hash && l.page === page) || (l.subs ?? []).some(leadsTo);
 const sectionCurrent = (g: NavGroup) => (page === g.page ? 'page' : g.links.some(leadsTo) ? 'true' : undefined);
 const languages = locales.map((l) => ({ code: l, name: getContent(l).name, href: alternates?.[l] ?? href(l, page) }));
+// where the person icon leads, and its name for screen readers
+const PERSON: PageSlug = 'team';
+const person = { href: href(lang, PERSON), label: c.team.title, current: page === PERSON ? ('page' as const) : undefined };
 
 // search: the labels, the main pages it suggests, and the address of the index, which it loads when it first opens
 // (src/lib/search.ts)
@@ -88,6 +94,7 @@ const [keyMove, keyOpen, keyClose] = c.ui.searchKeys;
       <button class="icon-btn icon-search" type="button" data-search-toggle aria-expanded="false" aria-controls="search" aria-label={c.ui.searchOpen} data-label-open={c.ui.searchOpen} data-label-close={c.ui.searchClose}>
         <Icon name="search" />
       </button>
+      <a class="icon-btn icon-person bar__person" href={person.href} aria-label={person.label} aria-current={person.current}><Icon name="person" /></a>
       <button class="icon-btn icon-menu" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu" aria-label={c.ui.menuOpen} data-label-open={c.ui.menuOpen} data-label-close={c.ui.menuClose}>
         <Icon name="menu" />
       </button>
@@ -100,7 +107,7 @@ const [keyMove, keyOpen, keyClose] = c.ui.searchKeys;
       <div class="menu__groups">
         {c.nav.groups.map((g, i) => (
           <div class="menu__group" style={`--g: ${i}`}>
-            <a class="menu__title" href={href(lang, g.page)} aria-current={page === g.page ? 'page' : undefined}>{g.title}</a>
+            <a class="menu__title" href={href(lang, g.page)} aria-current={sectionCurrent(g)}>{g.title}</a>
             <button class="links__more" type="button" aria-expanded="false" aria-controls={`menu-${g.page}`} aria-label={`${g.title}: ${c.ui.moreLinks}`} data-links-more>
               <Icon name="caret-right" />
             </button>
@@ -111,6 +118,7 @@ const [keyMove, keyOpen, keyClose] = c.ui.searchKeys;
         ))}
       </div>
       <div class="menu__foot" style={`--g: ${c.nav.groups.length}`}>
+        <a class="icon-btn icon-person menu__person" href={person.href} aria-label={person.label} aria-current={person.current}><Icon name="person" /></a>
         <button class="lang__toggle" type="button" aria-expanded="false" aria-controls="menu-langs" data-links-more>
           <Icon name="globe" />
           <span class="lang__label"><span class="sr-only">{c.ui.language}: </span>{lang.toUpperCase()}</span>

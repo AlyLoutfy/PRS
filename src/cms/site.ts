@@ -9,11 +9,12 @@
 // a deployment never goes out with missing content; the previous one stays online.
 import { getImage } from 'astro:assets';
 import { portableTextToPlain, portableTextToRows, type Block } from './portable-text';
-import { COVER, TEXT_WIDTHS, coverAcross, firstParagraph, newsFileLink, newsHtml, type PostCover } from './news-html';
+import { COVER, TEXT_WIDTHS, coverAcross, firstParagraph, newsFileLink, newsHtml, newsVideoFile, type PostCover, type SitePages } from './news-html';
 import { cropSize, region } from './crop';
 import { PROJECT_ID, DATASET } from './project';
 import { safeHref } from '../lib/html';
-import { formatDateRange, isLocale, intlLocale, type Locale } from '../i18n/config';
+import { formatDateRange, isLocale, intlLocale, locales, type Locale } from '../i18n/config';
+import { withBase } from '../lib/url';
 
 const API = `https://${PROJECT_ID}.api.sanity.io/v2025-02-19/data/query/${DATASET}`;
 const DOCUMENTS = ['settings', 'home', 'expertise', 'about', 'team', 'academy', 'curriculum', 'contact', 'legal', 'event', 'testimonials', 'clients', 'offices'] as const;
@@ -47,7 +48,7 @@ export interface Credit { name: string; href?: string; note?: string }
 export interface Copy {
   /** the description, and the picture a shared link shows unless the page has its own (a news post's photo) */
   meta: { description: string; image: string };
-  buttons: Record<'more' | 'academy' | 'academyPrs' | 'team' | 'overview' | 'news' | 'academyFull' | 'reviews' | 'curriculum' | 'workshop' | 'seminar' | 'enquiry' | 'course', string>;
+  buttons: Record<'more' | 'about' | 'event' | 'academyPrs' | 'team' | 'overview' | 'news' | 'reviews' | 'curriculum' | 'workshop' | 'seminar' | 'enquiry' | 'course', string>;
   testimonials: Testimonial[];
   event: {
     /** switched on in the Studio and not over yet */
@@ -69,7 +70,7 @@ export interface Copy {
   home: {
     title: string;
     /** link: the page the slide's button opens, and its text with it (Studio: «Button leads to»; none: no button);
-     *  button: the words on it (Studio: «Button»; empty: the site's «Mehr erfahren») */
+     *  button: the words on it (Studio: «Button»; empty: the site's «Mehr erfahren», General settings › Button labels) */
     slides: { title: string; sub: string; image: HeroImg; link?: SlideLink; button: string }[];
     intro: { label: string; text: string };
     stats: { value: number; suffix: string; label: string }[];
@@ -91,6 +92,8 @@ export interface Copy {
     approach: { title: string; label: string; text: string; practice: { title: string; text: string; painting: Painting }; shared: { title: string; text: string; painting: Painting } };
     academy: { title: string; label: string; text: string; card: { title: string; text: string; painting: Painting } };
     clients: { title: string; label: string; text: string };
+    /** after the clients' logos (refinement A3, the client, 15 Dec) */
+    enquiry: { label: string; text: string };
   };
   about: {
     title: string;
@@ -454,6 +457,7 @@ async function build(): Promise<Site> {
           card: { title: L(ex.academy?.card?.title), text: L(ex.academy?.card?.text), painting: academyArt[lang] },
         },
         clients: L(ex.clients),
+        enquiry: L(ex.enquiry),
       },
       about: {
         title: L(d.about.title),
@@ -555,8 +559,9 @@ export interface NewsPost {
   /** the introduction, or until the post has one its first paragraph (the client, 14 Dec): the news page's cards and
    *  the description of a shared link */
   summary: string;
-  /** the text as HTML: paragraphs, subheadings, lists, and the pictures, videos, quotations and files where placed */
-  html: string;
+  /** the text as HTML: paragraphs, subheadings, lists, and the pictures, videos, quotations and files where placed; on
+   *  the post's page in each language (its links to the old website lead to this one's pages in that language) */
+  html: Record<Locale, string>;
   /** the plain text (search, reading time) */
   text: string;
 }
@@ -612,7 +617,7 @@ function newsFiles(lang: Locale, files: Map<string, FileAsset>) {
   };
 }
 
-interface FileAsset { _id: string; url: string; originalFilename?: string; size?: number; extension?: string }
+interface FileAsset { _id: string; url: string; originalFilename?: string; size?: number; extension?: string; mimeType?: string }
 
 async function buildNews(): Promise<News> {
   // A post dated in the future stays off the site until then (proposal 7.4.2): the first build after its date takes
@@ -622,12 +627,22 @@ async function buildNews(): Promise<News> {
     query<Doc | null>('*[_id == "newsPage"][0]'),
   ]);
   if (!pageDoc) throw new Error('Not published in Sanity yet: newsPage (Studio: "News page")');
-  const fileRefs = docs.flatMap((d) => ((d.body ?? []) as Doc[]).filter((b) => b._type === 'download').map((b) => b.file?.asset?._ref).filter(Boolean));
+  // the files the texts link to or play (downloads, video files)
+  const fileRefs = docs.flatMap((d) => ((d.body ?? []) as Doc[]).filter((b) => b._type === 'download' || b._type === 'videoFile').map((b) => b.file?.asset?._ref).filter(Boolean));
   const [assets, fileList] = await Promise.all([
     loadAssets(docs),
-    query<FileAsset[]>('*[_id in $refs]{_id, url, originalFilename, size, extension}', { refs: fileRefs }),
+    query<FileAsset[]>('*[_id in $refs]{_id, url, originalFilename, size, extension, mimeType}', { refs: fileRefs }),
   ]);
   const files = new Map(fileList.map((f) => [f._id, f]));
+  // this website's pages in each language, where the imported posts' links to the old website lead (oldSiteLink)
+  const slugs = new Set(docs.map((d) => d.slug.current as string));
+  const pagesIn = (lang: Locale): SitePages => {
+    const at = (page = '') => withBase(`/${lang}/${page ? `${page}/` : ''}`);
+    return {
+      home: at(), news: at('news'), team: at('team'), about: at('about'), academy: at('academy'), expertise: at('expertise'),
+      post: (slug) => (slugs.has(slug) ? withBase(`/${lang}/news/${encodeURIComponent(slug)}/`) : undefined),
+    };
+  };
 
   const posts: NewsPost[] = [];
   for (const d of docs) {
@@ -635,6 +650,7 @@ async function buildNews(): Promise<News> {
     // the main picture stands above the text: the text leaves it out where the old posts repeat it (7 of the 16)
     const main: string | undefined = d.mainImage?.asset?._ref;
     const rendered = new Map<Doc, Img>();
+    const posters = new Map<Doc, Img>(); // a video file's still picture
     for (const b of body) {
       const images = b._type === 'image' ? [b] : b._type === 'gallery' ? ((b.images ?? []) as Doc[]) : [];
       for (const i of images) {
@@ -642,6 +658,9 @@ async function buildNews(): Promise<News> {
         const r = asset && (await render(i, assets, naturalSpec(i, asset)));
         if (r) rendered.set(i, r);
       }
+      const poster = b._type === 'videoFile' && b.poster?.asset?._ref && assets.get(b.poster.asset._ref);
+      const r = poster && (await render(b.poster, assets, naturalSpec(b.poster, poster)));
+      if (r) posters.set(b, r);
     }
     const text = portableTextToPlain(body as Block[]);
     const lang: Locale = isLocale(d.lang) ? d.lang : 'en';
@@ -659,13 +678,18 @@ async function buildNews(): Promise<News> {
       cover: await coverOf(d.mainImage, assets),
       intro,
       summary: intro ?? firstParagraph(body),
-      html: newsHtml(body, {
+      html: Object.fromEntries(locales.map((page) => [page, newsHtml(body, {
         picture: (img) => {
           const r = rendered.get(img as Doc);
           return r && { ...r, alt: altOf(img as Doc) };
         },
         file: newsFiles(lang, files),
-      }),
+        video: (b) => {
+          const f = files.get(b.file?.asset?._ref);
+          return f ? newsVideoFile(f.url, f.mimeType || 'video/mp4', typeof b.title === 'string' ? b.title : '', posters.get(b as Doc)) : '';
+        },
+        pages: pagesIn(page),
+      })])) as Record<Locale, string>,
       text,
     });
   }

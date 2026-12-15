@@ -4,7 +4,7 @@
 // pictures came after the text); the introduction that cards and shared links show; the time the text takes to read.
 // Nothing here loads anything; the pictures come from the caller.
 import { esc } from '../lib/html';
-import { renderPortableText, portableTextToPlain, type Block } from './portable-text';
+import { renderPortableText, portableTextToPlain, sentenceParagraphs, type Block } from './portable-text';
 
 const YOUTUBE = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{6,})/;
 
@@ -42,8 +42,43 @@ export interface NewsHtml {
   picture: (img: Part) => PostPicture | undefined;
   /** a file to download: its link (newsFileLink) */
   file: (block: Part) => string;
+  /** a video file of the post (newsVideoFile; the old website's own videos, 15 Dec): none, left out */
+  video?: (block: Part) => string;
   /** pictures rise into place as they reach the screen (motion.ts); not in the preview, which writes them again */
   appear?: boolean;
+  /** where links to the old website lead on this one (oldSiteLink) */
+  pages?: SitePages;
+}
+
+/** the pages of this website that links to the old one lead to, in the post's page language */
+export interface SitePages {
+  home: string; news: string; team: string; about: string; academy: string; expertise: string;
+  /** a post of this website with that web address (the old website's), if there is one */
+  post: (slug: string) => string | undefined;
+}
+
+// The old website's people pages, whose people are on the team page
+const OLD_PEOPLE = new Set(['team', 'stephane-gartenmann', 'prof-dr-michel-dacorogna', 'bor-harej', 'monika-buholzer', 'dr-frank-cuypers']);
+/**
+ * A link of an imported post to the old website (prime-re-solutions.expert, the 91 posts imported on 15 Dec): to the
+ * same post or the page that took over on this website — a post (/post/…, /blog/…) to its page here, the blog and its
+ * categories to the news page, people to the team page, About us, the workshops to the Academy, what PRS does and its
+ * credentials to Expertise, anything else to the home page. Its hashtags (/blog/hashtags/…) were lists of posts on
+ * the old blog: they stay as words (null). Links elsewhere stay as they are (undefined).
+ */
+export function oldSiteLink(href: string, pages: SitePages): string | null | undefined {
+  let u: URL;
+  try { u = new URL(href); } catch { return undefined; }
+  if (!/^(www\.)?prime-re-solutions\.expert$/i.test(u.hostname)) return undefined;
+  const [first = '', second = ''] = u.pathname.split('/').filter(Boolean).map((s) => decodeURIComponent(s).toLowerCase());
+  if (first === 'blog' && second === 'hashtags') return null;
+  if ((first === 'post' || first === 'blog') && second && second !== 'categories' && second !== 'page') return pages.post(second) ?? pages.news;
+  if (first === 'blog' || first === 'news') return pages.news;
+  if (OLD_PEOPLE.has(first)) return pages.team;
+  if (first === 'about-us') return pages.about;
+  if (first === 'in-house-workshops' || first === 'workshops') return pages.academy;
+  if (first === 'what-we-do' || first === 'credentials') return pages.expertise;
+  return pages.home;
 }
 
 /**
@@ -99,13 +134,16 @@ function part(b: Part, o: NewsHtml): string {
     }
     case 'download':
       return o.file(b);
+    case 'videoFile':
+      return o.video?.(b) ?? '';
     default:
       return '';
   }
 }
 
 /** the text as HTML: paragraphs, subheadings and lists, and the pictures, videos, quotations and files where placed */
-export const newsHtml = (body: Part[], o: NewsHtml): string => renderPortableText(body as Block[], { custom: (b) => part(b, o) });
+export const newsHtml = (body: Part[], o: NewsHtml): string =>
+  renderPortableText(sentenceParagraphs(body as Block[]), { custom: (b) => part(b, o), link: o.pages && ((h) => oldSiteLink(h, o.pages!)) });
 
 /**
  * A file to download, in the text: its link, then in grey what it is ("(PDF, 1.2 MB)"). The file is on Sanity's CDN,
@@ -116,9 +154,21 @@ export function newsFileLink(url: string, label: string, meta: string): string {
   return `<p class="news-file"><a href="${esc(`${url}?dl=`)}" download>${esc(label)}</a><span class="news-file__meta">${esc(meta)}</span></p>`;
 }
 
+/**
+ * A video file in the text (the old website's own videos, imported on 15 Dec): the browser's player across the text
+ * column, in the proportions of its still picture (16:9 without one), never higher than most of the screen (portrait
+ * videos too); nothing is loaded but its length until it is played.
+ */
+export function newsVideoFile(url: string, type: string, title: string, poster?: { src: string; width: number; height: number }): string {
+  const ratio = poster ? poster.width / poster.height : 16 / 9;
+  const box = `aspect-ratio:${poster ? `${poster.width} / ${poster.height}` : '16 / 9'};max-width:calc(85svh * ${ratio.toFixed(4)})`;
+  const label = title.trim() ? ` aria-label="${esc(title.trim())}"` : '';
+  return `<figure class="news-media"><video controls preload="metadata" playsinline style="${box}"${label}${poster ? ` poster="${esc(poster.src)}"` : ''}><source src="${esc(url)}" type="${esc(type)}" /></video></figure>`;
+}
+
 /** the text of the first paragraph (not a list item, not a subheading): a post's introduction until it has its own */
 export function firstParagraph(body: Part[]): string {
-  for (const b of body) {
+  for (const b of sentenceParagraphs(body as Block[])) {
     if (b._type !== 'block' || b.listItem || (b.style && b.style !== 'normal')) continue;
     const text = portableTextToPlain([b as Block]);
     if (text) return text;

@@ -1,0 +1,10 @@
+---
+// The way back to the page above (the client, 15 Dec): "‹ Aktuelles" on a news post, "‹ PRS Academy" on the
+// curriculum (refinement A2). The same on both: at the left edge of the page's column, 40 px above the page's first
+// line, which stays where it is (the link takes no room of its own: it sits in the space above that line); 16/24, the
+// caret pointing back, green under the pointer.
+import Icon from './Icon.astro';
+interface Props { href: string; label: string }
+const { href, label } = Astro.props;
+---
+<a class="back" href={href}><Icon name="caret-right" class="back__caret" />{label}</a>

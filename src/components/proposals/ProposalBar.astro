@@ -1,0 +1,27 @@
+---
+// The proposals' switch (preview only): a small white box at the top right, under the header, on a proposal shown on
+// the website's own pages, with the way back to all proposals and, row by row, the versions to compare (the current
+// one in green). It stays out of the page's layout and folds to its first line (on phones at first). Its styles:
+// styles/proposal-bar.css, written into the pages that show it (ProposalStyles.astro, HomeOptions.astro), so nothing
+// of it reaches the website's own styles.
+interface Item { text: string; href: string; current?: boolean }
+interface Props { back: string; rows: { label: string; items: Item[] }[]; hidden?: boolean }
+const { back, rows, hidden } = Astro.props;
+---
+<nav class="pbar" aria-label="Proposals" hidden={hidden}>
+  <details class="pbar__box" open>
+    <summary class="pbar__head"><span class="pbar__name">Proposals</span><a href={back}>All proposals</a></summary>
+    {rows.map((r) => (
+      <div class="pbar__row">
+        <span class="pbar__label">{r.label}</span>
+        <ul class="pbar__items" role="list">
+          {r.items.map((i) => <li><a href={i.href} aria-current={i.current ? 'page' : undefined}>{i.text}</a></li>)}
+        </ul>
+      </div>
+    ))}
+  </details>
+</nav>
+<script is:inline>
+  // phones: folded to its first line at first, so it covers little of the page
+  if (matchMedia('(max-width: 639px)').matches) document.querySelectorAll('.pbar__box').forEach((d) => d.removeAttribute('open'));
+</script>

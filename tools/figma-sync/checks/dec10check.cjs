@@ -47,12 +47,13 @@ const spansMatch = (got, want) => got.length === want.length && got.every((s, i)
     return { ctx, p };
   };
 
-  // the bars (Figma "Navigation" of the home frames)
+  // the bars (Figma "Navigation" of the home frames; the person after the magnifier since 14 Dec, on the site since the
+  // client's 15 Dec message, the other tools 44 px further left for it; none on the iPad's and phone's bars)
   const bars = [
-    ['desktop', DESK, '.bar__contact, .lang__toggle > svg:first-of-type, .lang__label, .lang__caret, .icon-search svg',
-      [[1191, 1249], [1279, 1298], [1308, 1330], [1337, 1347], [1377, 1393]], 'Kontakt 1191, globe 1279, DE 1308, caret 1337–1347, magnifier 1377–1393'],
-    ['iPad', IPAD, '.icon-search svg, .icon-menu svg', [[746, 762], [782, 804]], 'magnifier 746–762, menu 782–804'],
-    ['phone', PHONE, '.icon-search svg, .icon-menu svg', [[312, 328], [348, 370]], 'magnifier 312–328, menu 348–370'],
+    ['desktop', DESK, '.bar__contact, .lang__toggle > svg:first-of-type, .lang__label, .lang__caret, .icon-search svg, .bar__person svg',
+      [[1147, 1205], [1235, 1254], [1264, 1286], [1293, 1303], [1333, 1349], [1379, 1393]], 'Kontakt 1147, globe 1235, DE 1264, caret 1293–1303, magnifier 1333–1349, person 1379–1393'],
+    ['iPad', IPAD, '.icon-search svg, .bar__person svg, .icon-menu svg', [[746, 762], [782, 804]], 'magnifier 746–762, menu 782–804, no person'],
+    ['phone', PHONE, '.icon-search svg, .bar__person svg, .icon-menu svg', [[312, 328], [348, 370]], 'magnifier 312–328, menu 348–370, no person'],
   ];
   for (const [name, o, sel, want, what] of bars) {
     const { ctx, p } = await open(o);

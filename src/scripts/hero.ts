@@ -13,11 +13,26 @@
 //   over the hero (and while the keyboard is in it) and goes on when it leaves; a circle pressed or a swipe (touch
 //   screens: to the left the next slide, to the right the one before) brings that slide in the same way.
 // With reduced motion every slide shows its picture and texts at once, and the slides do not change by themselves.
+// The client's question of 15 Dec, on the preview only (lib/proposals.ts, PUBLIC_NOINDEX): "?hero=a", "b" or "c" plays
+// one of three timings for the texts (PACES): the title a set time after its picture starts to show (the first as the
+// page opens, the others as their change begins; not before the picture has arrived nor, on a first visit, before the
+// intro's screen has gone), then the text and then the button, a step apart. The first picture comes as today.
 import { $, $$, reduced, swipe } from './dom';
+
+const PACES: Record<string, { first: number; change: number; step: number }> = {
+  a: { first: 500, change: 1000, step: 400 },
+  b: { first: 1000, change: 1600, step: 600 },
+  c: { first: 1500, change: 2200, step: 800 },
+};
+const pace = import.meta.env.PUBLIC_NOINDEX === 'true' ? PACES[new URLSearchParams(location.search).get('hero') ?? ''] : undefined;
 
 const hero = $('[data-hero]');
 if (hero) {
   const slides = $$('[data-slide]', hero);
+  if (pace) {
+    hero.style.setProperty('--hero-text', `${pace.step}ms`);
+    hero.style.setProperty('--hero-button', `${2 * pace.step}ms`);
+  }
   const dots = $$<HTMLButtonElement>('[data-dot]', hero);
   const rings = dots.map((d) => $<SVGCircleElement>('circle', d));
   const READ = 7000; // a slide's reading time once its texts are in place, which its circle's line takes to close
@@ -27,7 +42,7 @@ if (hero) {
   const FIRST_EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
   const LATE = 500; // a picture that arrives after its slide has come fades in on the slide's colour
   const ALONE = 1000; // the picture on its own, once it is whole, before its texts come
-  const TEXTS = 1100; // the title rises over 0.8 s, its text and button 0.3 s after it (global.css): all in place
+  const TEXTS = pace ? 2 * pace.step + 800 : 1100; // the title rises over 0.8 s, its text and button 0.3 s after it (global.css): all in place
   const LONGEST = 4000; // a picture still on its way after this long: its texts come all the same
   // on a first visit the first picture comes as the intro's screen starts to open, and its texts not before the
   // screen has gone (global.css "intro": 2.35–3.3 s)
@@ -86,13 +101,23 @@ if (hero) {
     fade.finished.then(end, end);
   };
 
+  /** the slide's picture has arrived (it may still be fading in) */
+  const arrived = (slide: HTMLElement): Promise<unknown> => {
+    const img = $<HTMLImageElement>('img', slide);
+    return img && !(img.complete && img.naturalWidth > 0) ? img.decode().catch(() => undefined) : Promise.resolve();
+  };
+
   /** once the slide's picture is whole, it stands on its own for a second; then its texts come (global.css) and, once
-   *  they are in place, its reading time starts */
-  const read = (slide: HTMLElement, whole: Promise<unknown>) => {
+   *  they are in place, its reading time starts. With a proposal's pace (`lead`): the title `lead` ms after the
+   *  picture started to show, once the picture has arrived. */
+  const read = (slide: HTMLElement, whole: Promise<unknown>, lead?: number) => {
     const mine = ++turn;
+    const start = performance.now();
     const still = () => mine === turn && slide === slides[current];
-    Promise.race([whole, wait(LONGEST)])
-      .then(() => wait(reduced ? 0 : ALONE))
+    const ready = pace && lead !== undefined && !reduced
+      ? Promise.race([arrived(slide), wait(LONGEST)]).then(() => wait(Math.max(0, start + lead - performance.now())))
+      : Promise.race([whole, wait(LONGEST)]).then(() => wait(reduced ? 0 : ALONE));
+    ready
       .then(() => {
         if (!still()) return;
         slide.classList.remove('is-waiting');
@@ -124,7 +149,7 @@ if (hero) {
       read(cur, lit);
     } else {
       const fade = cur.animate({ opacity: [0, 1] }, { duration: FADE, easing: EASE }).finished.then(covered, () => {});
-      read(cur, Promise.all([fade, lit]));
+      read(cur, Promise.all([fade, lit]), pace?.change);
     }
   };
 
@@ -145,7 +170,7 @@ if (hero) {
   const begin = () => {
     if (first !== slides[current]) return; // a circle was pressed before
     const whole = light(first, !reduced);
-    read(first, intro ? Promise.all([whole, wait(OPEN - OPENS)]) : whole);
+    read(first, intro ? Promise.all([whole, wait(OPEN - OPENS)]) : whole, pace && Math.max(pace.first, OPEN - OPENS));
   };
   if (intro) window.setTimeout(begin, OPENS);
   else requestAnimationFrame(() => requestAnimationFrame(begin)); // once the waiting slide has been drawn

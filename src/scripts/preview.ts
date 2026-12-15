@@ -6,7 +6,7 @@
 // Its pictures come straight from Sanity's image CDN, in the editor's crop and the sizes the build makes (site.ts),
 // so that a picture shows as soon as it is uploaded; files link to Sanity's file CDN.
 import { portableTextToPlain, type Block } from '../cms/portable-text';
-import { COVER, TEXT_WIDTHS, coverAcross, newsCover, newsFileLink, newsHtml, readingMinutes, type Part, type PostCover, type PostPicture } from '../cms/news-html';
+import { COVER, TEXT_WIDTHS, coverAcross, newsCover, newsFileLink, newsHtml, newsVideoFile, readingMinutes, type Part, type PostCover, type PostPicture } from '../cms/news-html';
 import { cropSize, region } from '../cms/crop';
 import { DATASET, PROJECT_ID } from '../cms/project';
 import { formatCardDate, isLocale, type Locale } from '../i18n/config';
@@ -72,6 +72,14 @@ function file(block: Part): string {
   return newsFileLink(`${CDN}/files/${PROJECT_ID}/${DATASET}/${m[1]}.${m[2]}`, block.title || 'Download', ` (${m[2].toUpperCase()})`);
 }
 
+/** a video file in the text, from Sanity's file CDN, with its still picture */
+function video(block: Part): string {
+  const m = /^file-(\w+)-(\w+)$/.exec(block.file?.asset?._ref ?? '');
+  if (!m) return '';
+  const poster = block.poster?.asset?._ref ? picture(block.poster, TEXT_WIDTHS) : undefined;
+  return newsVideoFile(`${CDN}/files/${PROJECT_ID}/${DATASET}/${m[1]}.${m[2]}`, m[2] === 'webm' ? 'video/webm' : 'video/mp4', typeof block.title === 'string' ? block.title : '', poster);
+}
+
 // each part is written again only when it changed: a picture or video stays as it is while the text is typed
 const written = new WeakMap<Element, string>();
 function write(el: Element | null, html: string) {
@@ -108,7 +116,7 @@ function show(post: Post) {
   if (cover) { write(cover, c ? newsCover(c, { appear: false }) : ''); cover.hidden = !c; }
   if (prose) prose.lang = lang;
   // the main picture stands above the text: the text leaves it out where it repeats it
-  write(prose, newsHtml(body, { picture: (img) => (img.asset?._ref === main ? undefined : picture(img, TEXT_WIDTHS)), file, appear: false }));
+  write(prose, newsHtml(body, { picture: (img) => (img.asset?._ref === main ? undefined : picture(img, TEXT_WIDTHS)), file, video, appear: false }));
   shareLinks(post.slug?.current, post.title ?? '');
 }
 

@@ -1,0 +1,29 @@
+---
+// Above the proposed privacy policy (PrivacyText.astro): two chips, the proposed text (at first) or all of it with
+// the review's marks, and what the marks mean once they show. Every switch on the page shows the same (html[data-pv]).
+---
+<div class="pv-switch">
+  <div class="chips" role="group" aria-label="Privacy policy">
+    <button class="chip" type="button" aria-pressed="true" data-pv-view="clean">Proposed text</button>
+    <button class="chip" type="button" aria-pressed="false" data-pv-view="marked">Show the changes</button>
+  </div>
+  <p class="pv-legend">
+    <span class="pv-key" data-mark="out">Red, struck through</span>: no longer accurate, proposed to go.
+    <span class="pv-key" data-mark="new">Blue</span>: proposed new or replacement wording. Black: unchanged.
+    <span class="pv-key" data-mark="note">Grey</span>: notes for the review, not part of the policy.
+    From the review of 12 Dec, with two notes added on 15 Dec. Nothing here is on the website yet.
+  </p>
+</div>
+<script is:inline>
+  // one listener for every switch on the page
+  if (!document.documentElement.hasAttribute('data-pv')) {
+    document.documentElement.dataset.pv = 'clean';
+    document.addEventListener('click', (e) => {
+      const b = e.target instanceof Element ? e.target.closest('[data-pv-view]') : null;
+      if (!b) return;
+      const view = b.getAttribute('data-pv-view');
+      document.documentElement.dataset.pv = view;
+      document.querySelectorAll('[data-pv-view]').forEach((x) => x.setAttribute('aria-pressed', String(x.getAttribute('data-pv-view') === view)));
+    });
+  }
+</script>

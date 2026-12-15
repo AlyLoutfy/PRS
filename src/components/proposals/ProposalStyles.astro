@@ -1,0 +1,9 @@
+---
+// The styles of the proposals' pages (the overview, the news post's layouts, the legal page's presentations and the
+// news cards' draft introductions; preview only, lib/proposals.ts), written into each of those pages, as
+// HomeOptions.astro does on the home page: a stylesheet imported by those pages would still be built into the
+// website's files when a production build leaves the pages out.
+import barCss from '../../styles/proposal-bar.css?raw';
+import css from '../../styles/proposals.css?raw';
+---
+<Fragment set:html={`<style>${barCss}\n${css}</style>`} />

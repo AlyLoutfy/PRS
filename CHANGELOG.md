@@ -3,6 +3,52 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**The client's message of 15 Dec**
+- Refinements (proposed 14 Dec): A1–A6, B1–B7 and C1–C4 are on the site; A7 (José Borrego's LinkedIn icon) stays as
+  it was.
+  - A1: the home page's news ends with "Alle Beiträge →" (the link that ends every post), to the news page.
+  - A2: the curriculum leads back to the PRS Academy ("‹ PRS Academy" above its title).
+  - A3: Expertise ends with the enquiry that ends the PRS Academy page (a label, one sentence and "Anfrage stellen", to
+    the contact form; Studio: *Expertise › Enquiry*, new).
+  - A4: the client quotes take their language's marks, «…» in German and Spanish, "…" in English.
+  - A5: buttons name their destination: "Mehr über uns" (the iPad home's introduction), "Expertise ansehen" (the home
+    page's services), "Zur Veranstaltung" (event banner), "PRS Academy kennenlernen" (every way to the Academy),
+    "Kundenstimmen lesen", "Team kennenlernen"; in English and Spanish ours ("More about us", "View the event", "Meet
+    the team" …). Studio: *General settings › Button labels* has *About us* and *Event* (new); *Academy* and *Academy
+    (full)* are gone.
+  - A6: "Unsere Leistungen" (menu, plural), "2 Min. Lesezeit", the figures' captions with an en dash ("Abb. 1 –
+    Simulation"), the event card's link named "Anfrage stellen: …" for screen readers ("Mehr erfahren: …" before).
+  - B1: in the old website's posts, a line that ends a sentence ends its paragraph (as the site is built; the texts in
+    the Studio stay as they are). B2: titles spread their words evenly over their lines. B3: a space that does not
+    break joins a number to its word ("16 Stunden"). B4: buttons in cards side by side share one line. B5: the legal
+    texts 640 px wide. B6: the team's filter, the icons on the portraits and the footer's LinkedIn respond to an area
+    44 px high on phones. B7: a small arrow after each partner's name (About us).
+  - C1: the menu shows the current section in green, and the current page in its list. C2: on phones the event
+    banner arrives folded, as its small tab. C3: cards and pictures rise 16 px (32 before), at the same pace. C4: each
+    animated figure plays once when it comes into view and rests in its final state.
+- Way back: "‹ Aktuelles" on a news post and "‹ PRS Academy" on the curriculum are one component (`BackLink.astro`):
+  at the left edge of the page's column, 40 px above the page's first line, 16/24. Three layouts for the post that
+  line it up with what follows are on the proposals page (below).
+- Hero: the button turns green only under the pointer itself (pointing at the title or text no longer does).
+- Header: the person icon of the file (desktop bar after the magnifier, the menu's foot at the left on iPads and
+  phones) is on the site (the client: "match my latest Figma designs"); it leads to the team page until PRS says what
+  it opens (asked). Checked on iPads in portrait (menu) and landscape (desktop bar; a first tap opens a drop-down,
+  a second its page).
+- Map (contact): below it only the credits its licences require, © OpenMapTiles and © OpenStreetMap contributors.
+- News: the old website's 91 other posts are in the Studio (107 in all), each in the language it was written in
+  (Theo's internship post as on the old website: PRS's lines in English, his own account in German), with their
+  pictures, YouTube videos (18 posts) and files. Four play the old website's own video
+  files (Studio: *Video file*, new: the file and a still picture). Their links to the old website lead to the
+  matching pages here in the page's language (a post to its post, people to the team page …); its hashtags stay as
+  words. "Weitere Beiträge" under a post: the newest 12 other posts, then "Alle Beiträge →".
+- Not changed (the client): the Lehrplan opens with no topic chosen, as in Figma; on the news page "All" shows every
+  post; the topic a visitor chooses is the one highlighted.
+- Proposals (preview only, `/<lang>/proposals/`): three layouts for a news post, three timings for the hero's texts
+  (`?hero=`), three presentations of the legal notice, privacy policy (as reviewed on 12 Dec, two notes added) and
+  picture credits, three chapter breaks for the home page (`?chapters=`), and a draft introduction for each of the
+  107 posts (`/<lang>/proposals/intros/`; not in the Studio until approved). The 14 Dec refinements' page and its
+  pictures are gone.
+
 **Figma revision of 14 Dec, 17:42–21:44 UTC**
 - Page introductions (desktop): every page's introduction is 382 px high in the file now (Aktuelles, Expertise and
   PRS Academy were 415, Team 371). One of four lines stands 147 px above what follows (180 before), one of three keeps

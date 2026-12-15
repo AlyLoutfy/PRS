@@ -213,6 +213,37 @@ export const news = defineType({
         }),
         defineArrayMember({
           type: 'object',
+          name: 'videoFile',
+          title: 'Video file',
+          fields: [
+            defineField({
+              name: 'file',
+              title: 'Video',
+              type: 'file',
+              description: 'An MP4 video, played on the page (the old website’s videos are kept like this). For a video on YouTube use “YouTube video”.',
+              options: {accept: 'video/mp4,video/webm'},
+              validation: (r) => r.required().assetRequired(),
+            }),
+            defineField({
+              name: 'poster',
+              title: 'Still picture',
+              type: 'image',
+              description: 'Shown until the video is played; the video takes its proportions. Empty: a grey 16:9 box.',
+            }),
+            defineField({
+              name: 'title',
+              title: 'Title of the video',
+              type: 'string',
+              description: 'Read out by screen readers.',
+            }),
+          ],
+          preview: {
+            select: {title: 'title', subtitle: 'file.asset.originalFilename', media: 'poster'},
+            prepare: ({title, subtitle, media}) => ({title: title || subtitle || 'Video file', subtitle: 'Video file', media}),
+          },
+        }),
+        defineArrayMember({
+          type: 'object',
           name: 'quote',
           title: 'Quotation',
           fields: [

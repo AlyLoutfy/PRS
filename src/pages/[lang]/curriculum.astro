@@ -12,7 +12,7 @@ import Icon from '../../components/Icon.astro';
 import EventCard from '../../components/EventCard.astro';
 import FilterChips from '../../components/FilterChips.astro';
 import { spaceStyle } from '../../lib/space';
-import { getContent, enquiry, staticLangPaths, type Locale } from '../../i18n';
+import { getContent, enquiry, href, staticLangPaths, type Locale } from '../../i18n';
 import { courses } from '../../data/courses';
 import { COURSE_AREAS } from '../../cms/site';
 
@@ -27,7 +27,8 @@ const areas = COURSE_AREAS.map((a) => ({ key: a, label: c.ui.areas[a], n: course
 const [one, many] = c.ui.view.count;
 ---
 <Base lang={lang} page="curriculum" title={k.title} description={k.description}>
-  <Intro label={k.label} labelTag="h1">
+  {/* the way back to the PRS Academy, 40 px above the title (refinement A2, the client, 15 Dec) */}
+  <Intro label={k.label} labelTag="h1" back={{ href: href(lang, 'academy'), label: c.academy.title }}>
     <p class="intro__text">{k.text}</p>
   </Intro>
 

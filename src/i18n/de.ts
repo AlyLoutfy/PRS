@@ -38,7 +38,7 @@ const de = {
     searchEmpty: 'Keine Treffer für',
     /** the number of results, for screen readers: one, several ({n}) */
     searchCount: ['1 Treffer', '{n} Treffer'],
-    /** quotation marks around a search term */
+    /** quotation marks: around a search term, the client quotes (A4, 15 Dec) and the picture credits */
     quotes: ['«', '»'],
     groups: { pages: 'Seiten', news: 'Aktuelles', courses: 'Lehrplan', people: 'Team' },
     searchSuggest: 'Vorschläge',
@@ -82,7 +82,7 @@ const de = {
         title: 'Expertise',
         page: 'expertise',
         links: [
-          { label: 'Unsere Leistung', page: 'expertise', hash: 'leistungen' },
+          { label: 'Unsere Leistungen', page: 'expertise', hash: 'leistungen' }, // plural: several services (A6, 15 Dec)
           { label: 'Unsere Arbeitsweise', page: 'expertise', hash: 'arbeitsweise' },
           {
             label: 'PRS Academy', page: 'expertise', hash: 'academy',
@@ -159,7 +159,7 @@ const de = {
     topics: { label: 'Nach Thema filtern', all: 'Alle', company: 'Unternehmen', projects: 'Projekte', research: 'Forschung & Lehre' },
     count: ['1 Beitrag', '{n} Beiträge'],
     /** a post's reading time beside its date (layout A, 14 Dec) */
-    read: { time: '{n} Min Lesezeit' },
+    read: { time: '{n} Min. Lesezeit' }, // "Min." with its full stop (A6, 15 Dec; "Min" from 12 Dec)
     /** below a post (layout A, 14 Dec): its sharing links, and the way to all posts beside "Weitere Beiträge" */
     share: { label: 'Teilen', email: 'E-Mail', copy: 'Link kopieren', copied: 'Link kopiert' },
     all: 'Alle Beiträge',

@@ -113,21 +113,25 @@ export const settings = defineType({
       options: {collapsible: true, collapsed: true},
       fields: [
         ls('more', '“Learn more”', {
-          description: 'Home page (Our services; on iPads also under the introduction) and the upcoming event',
+          description: 'The rotating pictures at the top of the home page, on a picture without words of its own for its button',
         }),
-        ls('academy', '“Discover the Academy”', {description: 'Home page, card “Shared Expertise”'}),
-        ls('academyPrs', '“Discover the PRS Academy”', {description: 'About us, card “Our story”'}),
-        ls('team', '“Get to know us”', {description: 'About us, card “Our team”'}),
-        ls('overview', '“View our expertise”', {description: 'About us, card “Expertise”'}),
+        ls('about', '“More about us”', {description: 'Home page, under the introduction (iPads only); opens About us'}),
+        ls('event', '“View the event”', {
+          description: 'The upcoming event’s banner at the bottom of the screen; opens the event on the PRS Academy page',
+        }),
+        ls('academyPrs', '“Discover the PRS Academy”', {
+          description: 'Home page (card “Shared Expertise”), Expertise (card “PRS Academy”) and About us (card “Our story”)',
+        }),
+        ls('team', '“Meet the team”', {description: 'About us, card “Our team”'}),
+        ls('overview', '“View our expertise”', {description: 'Home page (Our services) and About us (card “Expertise”)'}),
         ls('news', '“Read the news”', {description: 'About us, card “News” (opens the news page)'}),
-        ls('academyFull', '“Discover the PRS Academy” (Expertise)', {description: 'Expertise, card “PRS Academy”'}),
         ls('reviews', '“Read client reviews”', {
           description: 'Expertise, introduction “Our clients” (computers only); leads to the testimonials on the home page',
         }),
         ls('curriculum', '“View the curriculum”', {description: 'PRS Academy, “Our curriculum”'}),
         ls('workshop', '“Request a workshop”', {description: 'PRS Academy, card “Workshop”'}),
         ls('seminar', '“Request a seminar”', {description: 'PRS Academy, card “Seminar”'}),
-        ls('enquiry', '“Send an enquiry”', {description: 'At the end of the PRS Academy and Curriculum pages'}),
+        ls('enquiry', '“Send an enquiry”', {description: 'At the end of the Expertise, PRS Academy and Curriculum pages'}),
         ls('course', '“Enquiry”', {description: 'Curriculum, on every topic'}),
       ],
     }),
@@ -345,6 +349,9 @@ export const expertise = defineType({
         ls('label', 'Small title (red)', {description: NOT_SHOWN}),
         lt('text', 'Text'),
       ],
+    }),
+    labelText('enquiry', 'Enquiry (end of the page)', {
+      description: 'After the clients’ logos: the small title, one sentence and the button “Send an enquiry” (General settings › Button labels), which opens the contact form.',
     }),
   ],
   preview: {prepare: () => ({title: 'Expertise'})},

@@ -68,7 +68,7 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     await p.goto(base + '/de/', { waitUntil: 'networkidle' });
     const n = await p.locator('figure.photo').count();
     for (let i = 0; i < n; i++) {
-      // the frame's arrival (a 32 px rise as a whole, once its picture is there) is over before the measuring
+      // the frame's arrival (a 16 px rise as a whole, once its picture is there) is over before the measuring
       await p.evaluate((i) => document.querySelectorAll('figure.photo')[i].scrollIntoView({ block: 'center', behavior: 'instant' }), i);
       await p.waitForFunction((i) => {
         const w = document.querySelectorAll('figure.photo')[i].parentElement;

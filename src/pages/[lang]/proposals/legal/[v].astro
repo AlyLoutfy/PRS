@@ -1,0 +1,237 @@
+---
+// The client's question of 15 Dec: "Legal notice, privacy policy and image credits: Could you bring back your earlier
+// proposal and show me three options for presenting these in the new PRS design style? I'd like to see how all three
+// work together". The legal page in three presentations, with the legal notice and the picture credits as the Studio
+// has them today and the privacy policy as proposed in the review of 12 Dec (PrivacyText.astro; its marks on the
+// "Show the changes" switch). On the preview only (lib/proposals.ts); the website's legal page stays as it is.
+// A, one page with an index: the three parts one after the other in the text column, their index in the label
+//    column, staying in view, the part being read in green (iPads and phones: the index as a row above).
+// B, three pages: one part at a time as the legal page shows it today (the centred title, rows of a heading and its
+//    text), chosen with three chips; each its own address (#impressum, #datenschutz, #bildnachweis), so the footer's
+//    links can lead straight to it. Here one page that switches, in place of three.
+// C, compact: each part's title in the label column; the legal notice as a list of facts under hairlines, the privacy
+//    policy in sections that fold open, the paintings as small pictures with their credit lines.
+import Base from '../../../../layouts/Base.astro';
+import LegalRow from '../../../../components/LegalRow.astro';
+import LegalCredit from '../../../../components/LegalCredit.astro';
+import Picture from '../../../../components/Picture.astro';
+import PrivacyText from '../../../../components/proposals/PrivacyText.astro';
+import PrivacySwitch from '../../../../components/proposals/PrivacySwitch.astro';
+import ProposalBar from '../../../../components/proposals/ProposalBar.astro';
+import ProposalStyles from '../../../../components/proposals/ProposalStyles.astro';
+import { getContent, href, type Locale } from '../../../../i18n';
+import { proposalAlternates, proposalHref, proposalPaths, versions, type Version } from '../../../../lib/proposals';
+
+export function getStaticPaths() {
+  return proposalPaths(versions.map((v) => ({ v })));
+}
+const lang = Astro.params.lang as Locale;
+const v = Astro.params.v as Version;
+const c = getContent(lang);
+const l = c.legal;
+const [open, close] = c.ui.quotes;
+const NAMES: Record<Version, string> = { a: 'One page with an index', b: 'Three pages', c: 'Compact' };
+const parts = [
+  { id: 'impressum', title: l.imprint },
+  { id: 'datenschutz', title: l.privacy },
+  { id: 'bildnachweis', title: l.credits },
+];
+// as the legal page (legal.astro): the company number on one line, a painting's title in quotation marks, a credit
+// starting with a capital, its source (the credit's last words) as the link to the picture's page
+const keepUid = (html: string) =>
+  html.replace(/(<[^>]*>)|CHE-\d{3}\.\d{3}\.\d{3}/g, (m, tag?: string) => tag ?? `<span class="legal__uid">${m}</span>`);
+const quoted = (t: string) => t.replace(/^(.*?)(\s*\([^()]*\))?$/, `${open}$1${close}$2`);
+const capital = (s: string) => s.charAt(0).toLocaleUpperCase(lang) + s.slice(1);
+const aroundSource = (line: string) => {
+  const [, before = '', source = line, after = ''] = line.match(/^(.*\.\s+)?(.+?)(\.?)$/s) ?? [];
+  return [before, source, after] as const;
+};
+const artworks = l.artworks.map((a) => {
+  const lines = a.credit ? a.credit.split('\n') : [];
+  const [before, source, after] = aroundSource(lines.at(-1) ?? '');
+  return { ...a, name: capital([a.artist, a.title && quoted(a.title), a.year].filter(Boolean).join(', ')), lines, before, source, after };
+});
+const back = { href: proposalHref(lang) + '#pro-legal', label: 'All proposals' };
+---
+<Base lang={lang} page="legal" title={`${l.title} · ${v.toUpperCase()}`} preview alternates={proposalAlternates(`legal/${v}`)}>
+  <ProposalStyles />
+  <h1 class="sr-only">{l.title}</h1>
+
+  {v === 'a' && (
+    <div class="lopt lopt--a gutter">
+      <div class="lopt__grid">
+        <nav class="lopt__index" aria-label={l.title}>
+          <ul role="list">
+            {parts.map((p, i) => <li><a href={`#${p.id}`} aria-current={i === 0 ? 'true' : undefined}>{p.title}</a></li>)}
+          </ul>
+        </nav>
+        <div class="lopt__main">
+          <section class="lopt__part" id="impressum" data-part>
+            <h2 class="h1">{l.imprint}</h2>
+            <div class="lopt__rows">
+              {l.imprintRows.map((r) => <div class="lopt__row"><h3 class="intro__label">{r.label}</h3><div class="legal__text" set:html={keepUid(r.html)} /></div>)}
+            </div>
+          </section>
+          <section class="lopt__part" id="datenschutz" data-part>
+            <h2 class="h1">{l.privacy}</h2>
+            <PrivacySwitch />
+            <PrivacyText layout="column" />
+          </section>
+          <section class="lopt__part" id="bildnachweis" data-part>
+            <h2 class="h1">{l.credits}</h2>
+            <div class="lopt__rows">
+              {l.photo && <div class="lopt__row"><h3 class="intro__label">{l.photos}</h3><div class="legal__text"><LegalCredit credit={l.photo} /></div></div>}
+              <div class="lopt__row">
+                <h3 class="intro__label">{l.paintings}</h3>
+                <div class="legal__text">
+                  {artworks.map((a) => (
+                    <p>{a.name}{a.lines.slice(0, -1).map((line) => <><br />{line}</>)}{a.lines.length > 0 && (a.source
+                      ? <><br />{a.before}<a href={a.source} target="_blank" rel="noopener">{a.source}</a>{a.after}</>
+                      : <><br />{a.lines.at(-1)}</>)}</p>
+                  ))}
+                </div>
+              </div>
+              {l.design && <div class="lopt__row"><h3 class="intro__label">{l.designers}</h3><div class="legal__text"><LegalCredit credit={l.design} /></div></div>}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {v === 'b' && (
+    <div class="lopt lopt--b" data-tabs>
+      <div class="lopt__tabs gutter">
+        <div class="chips" role="group" aria-label={l.title}>
+          {parts.map((p, i) => <a class="chip" href={`#${p.id}`} aria-current={i === 0 ? 'true' : undefined} data-tab={p.id}>{p.title}</a>)}
+        </div>
+      </div>
+      <section class="lopt__panel" id="impressum" data-panel>
+        <div class="title-block gutter"><h2 class="h1">{l.imprint}</h2></div>
+        <div class="legal gutter">
+          {l.imprintRows.map((r) => <LegalRow label={r.label} html={keepUid(r.html)} />)}
+        </div>
+      </section>
+      <section class="lopt__panel" id="datenschutz" data-panel>
+        <div class="title-block gutter"><h2 class="h1">{l.privacy}</h2></div>
+        <div class="legal gutter">
+          <LegalRow><PrivacySwitch /></LegalRow>
+          <PrivacyText layout="rows" />
+        </div>
+      </section>
+      <section class="lopt__panel" id="bildnachweis" data-panel>
+        <div class="title-block gutter"><h2 class="h1">{l.credits}</h2></div>
+        <div class="legal gutter">
+          {l.photo && <LegalRow label={l.photos}><LegalCredit credit={l.photo} /></LegalRow>}
+          <LegalRow label={l.paintings}>
+            {artworks.map((a) => (
+              <p>{a.name}{a.lines.slice(0, -1).map((line) => <><br />{line}</>)}{a.lines.length > 0 && (a.source
+                ? <><br />{a.before}<a href={a.source} target="_blank" rel="noopener">{a.source}</a>{a.after}</>
+                : <><br />{a.lines.at(-1)}</>)}</p>
+            ))}
+          </LegalRow>
+          {l.design && <LegalRow label={l.designers}><LegalCredit credit={l.design} /></LegalRow>}
+        </div>
+      </section>
+    </div>
+  )}
+
+  {v === 'c' && (
+    <div class="lopt lopt--c gutter">
+      <section class="lopt__grid lopt__part" id="impressum">
+        <h2 class="h2 lopt__side">{l.imprint}</h2>
+        <dl class="lopt__facts">
+          {l.imprintRows.map((r) => <div><dt>{r.label}</dt><dd class="legal__text" set:html={keepUid(r.html)} /></div>)}
+        </dl>
+      </section>
+      <section class="lopt__grid lopt__part" id="datenschutz">
+        <h2 class="h2 lopt__side">{l.privacy}</h2>
+        <div class="lopt__main">
+          <div class="lopt__tools">
+            <PrivacySwitch />
+            <button class="lopt__all" type="button" data-fold-all>Open all sections</button>
+          </div>
+          <PrivacyText layout="fold" />
+        </div>
+      </section>
+      <section class="lopt__grid lopt__part" id="bildnachweis">
+        <h2 class="h2 lopt__side">{l.credits}</h2>
+        <div class="lopt__main">
+          <dl class="lopt__facts">
+            {l.photo && <div><dt>{l.photos}</dt><dd class="legal__text"><LegalCredit credit={l.photo} /></dd></div>}
+            {l.design && <div><dt>{l.designers}</dt><dd class="legal__text"><LegalCredit credit={l.design} /></dd></div>}
+          </dl>
+          <h3 class="intro__label lopt__sub">{l.paintings}</h3>
+          <ul class="lopt__art" role="list">
+            {artworks.map((a) => (
+              <li>
+                <figure class="lopt__thumb" style={`--tone:${a.img.tone}`}><Picture img={a.img} sizes="(min-width: 1100px) 254px, (min-width: 640px) 30vw, 45vw" alt="" loading="lazy" decoding="async" /></figure>
+                <p class="lopt__name">{a.name}</p>
+                {a.lines.length > 0 && (
+                  <p class="lopt__credit">
+                    {a.lines.slice(0, -1).map((line) => <>{line}<br /></>)}
+                    {a.source ? <>{a.before}<a href={a.source} target="_blank" rel="noopener">{a.source}</a>{a.after}</> : a.lines.at(-1)}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </div>
+  )}
+
+  <ProposalBar
+    back={proposalHref(lang) + '#pro-legal'}
+    rows={[{ label: 'Option', items: versions.map((x) => ({ text: `${x.toUpperCase()} · ${NAMES[x]}`, href: proposalHref(lang, `legal/${x}`), current: x === v })) }]}
+  />
+  <p class="lopt__today gutter"><a href={href(lang, 'legal')}>The legal page on the website today</a> · <a href={back.href}>{back.label}</a></p>
+</Base>
+
+<script>
+  // A: the index shows the part being read (the last whose title has passed the upper third of the screen)
+  const index = document.querySelector('.lopt__index');
+  if (index) {
+    const links = [...index.querySelectorAll('a')];
+    const parts = [...document.querySelectorAll<HTMLElement>('[data-part]')];
+    const mark = () => {
+      const line = innerHeight / 3;
+      let k = 0;
+      parts.forEach((p, i) => { if (p.getBoundingClientRect().top <= line) k = i; });
+      links.forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    };
+    addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
+  // B: one part at a time, chosen with the chips or by the address (#datenschutz)
+  const tabs = document.querySelector('[data-tabs]');
+  if (tabs) {
+    const chips = [...tabs.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+    const panels = [...tabs.querySelectorAll<HTMLElement>('[data-panel]')];
+    const show = (id: string) => {
+      const known = panels.some((p) => p.id === id) ? id : panels[0].id;
+      panels.forEach((p) => (p.hidden = p.id !== known));
+      chips.forEach((c) => (c.dataset.tab === known ? c.setAttribute('aria-current', 'true') : c.removeAttribute('aria-current')));
+    };
+    chips.forEach((c) => c.addEventListener('click', (e) => {
+      e.preventDefault();
+      history.replaceState(null, '', `#${c.dataset.tab}`);
+      show(c.dataset.tab ?? '');
+      scrollTo({ top: 0 });
+    }));
+    addEventListener('hashchange', () => show(location.hash.slice(1)));
+    show(location.hash.slice(1));
+  }
+  // C: open (or close) all the privacy policy's sections at once
+  const all = document.querySelector<HTMLButtonElement>('[data-fold-all]');
+  if (all) {
+    const folds = [...document.querySelectorAll<HTMLDetailsElement>('.pv-fold')];
+    const label = () => (all.textContent = folds.every((f) => f.open) ? 'Close all sections' : 'Open all sections');
+    all.addEventListener('click', () => {
+      const openAll = !folds.every((f) => f.open);
+      folds.forEach((f) => (f.open = openAll));
+      label();
+    });
+    folds.forEach((f) => f.addEventListener('toggle', label));
+  }
+</script>

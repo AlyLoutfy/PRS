@@ -11,7 +11,8 @@
 //   their keys, "Esc" and the words beside the keys on one line, centred on the keys.
 // - news (the answers of 14 Dec, night): one list, the topic (Unternehmen, Projekte, Forschung & Lehre), on the cards
 //   (the old blog's categories gone), in the filter, where "Alle" is chosen at first, and above a post's title; under
-//   a post "Weitere Beiträge" all the other posts, newest first; the search finds a post by its topic.
+//   a post "Weitere Beiträge" the other posts, newest first (the newest 12 since the old blog's posts came in, 15 Dec);
+//   the search finds a post by its topic.
 // (The hero's first photo, 02.2, is checked in dec2check.)
 // usage: node dec14check.cjs <base url of the site, e.g. http://127.0.0.1:8766/PRS>
 const { chromium, devices } = require('playwright');
@@ -268,7 +269,7 @@ const PARTNERS = [
   await chip('Alle').click();
   const back = await state();
   check(back.pressed === 'Alle' && back.shown.length === back.all.length, 'news: "Alle" after a topic shows every post, "Alle" chosen', `${back.pressed}: ${back.shown.length}`);
-  // above a post's title its topic, the card's word; below it every other post, newest first (the news page's order)
+  // above a post's title its topic, the card's word; below it the newest 12 other posts (the news page's order)
   const top = (await grid()).cards[0];
   await p.goto(top.href, { waitUntil: 'networkidle' });
   const post = await p.evaluate(() => ({
@@ -276,7 +277,7 @@ const PARTNERS = [
     more: [...document.querySelectorAll('.news-more .news-tile a')].map((a) => a.href),
   }));
   check(post.topic === top.label, 'news: above a post\'s title its topic, as on its card', `${post.topic} · ${top.label}`);
-  check(post.more.join() === order.filter((u) => u !== top.href).join(), '"Weitere Beiträge": every other post, newest first', `${post.more.length} of ${order.length - 1}`);
+  check(post.more.join() === order.filter((u) => u !== top.href).slice(0, 12).join(), '"Weitere Beiträge": the newest 12 other posts, newest first', `${post.more.length} of ${order.length - 1}`);
   // the home page's newest posts: the topic too
   await p.goto(`${base}/de/`, { waitUntil: 'domcontentloaded' });
   const home = await p.$$eval('.news-more .news-tile__text > .b4', (xs) => xs.map((x) => x.textContent.trim()));

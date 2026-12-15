@@ -3,8 +3,9 @@
 // until then this removes it from that moment on: the banner, the event card (the home page, PRS Academy, Lehrplan and
 // the news page) and the menu's "Kommende Veranstaltung"; on the home page the newest posts take its place. (main.ts
 // imports this first, before anything measures the page.)
-// The banner comes in open from the left once the visitor starts scrolling down and moves away while the offices band
-// or the footer is on screen (4 Dec); the keyboard reaches it at the end of the page, where it shows while it has the
+// The banner comes in open from the left once the visitor starts scrolling down (on phones folded, as its small tab,
+// which a tap opens: open, it covered a third of the screen; refinement C2, the client, 15 Dec) and moves away while
+// the offices band or the footer is on screen (4 Dec); the keyboard reaches it at the end of the page, where it shows while it has the
 // focus. The cross (or Escape) closes it for this event, and the browser remembers that: on the PRS Academy page it
 // folds into the small tab, which opens it again; on every other page it leaves and does not come back.
 import { $, $$ } from './dom';
@@ -30,7 +31,7 @@ if (banner && tab) {
   let started = false; // the visitor has scrolled down
   let atFoot = false; // the offices band or the footer is on screen
   let gone = false; // closed here, on a page that does not keep the tab
-  let open = !closed;
+  let open = !closed && !matchMedia('(max-width: 639px)').matches; // phones: folded first (C2)
   let tabW = 0;
   const OPEN_W = 314;
   // Where the banner would reach the back-to-top arrow (phones, in the longer languages), the arrow moves up above

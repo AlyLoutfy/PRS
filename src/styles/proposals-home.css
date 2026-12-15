@@ -1,0 +1,24 @@
+/* Chapter breaks on the home page (the client, 15 Dec: "keep it spacious and make the chapters easier to distinguish
+   as you scroll"), three subtle options on the preview: /<lang>/?chapters=a|b|c (HomeOptions.astro sets
+   html[data-chapters] and inlines this file; nothing of it is in the website's own styles). No change to the page's
+   markup or spacing: a chapter is a run of the page's own sections, from its centred title (TitleBlock) to the next:
+   Leistungen (#leistungen, the services' text, the method, the three cards), Arbeitsweise (#arbeitsweise, the two
+   cards, the audience), Kunden (#kunden, the quotes, the clients) and Aktuelles (the block holding #aktuelles). The
+   opening (hero, introduction, figures) stays as it is in all three. */
+:root { --chapter: #f7f7f6; } /* the text colour at about 4 % on white: lighter than the offices band (#f2f2f2) */
+
+/* A, alternating grounds (Swiss Re): Leistungen and Kunden on a very pale grey across the window, the others white, so
+   the page changes ground at every chapter; the news stays white above the grey offices band. */
+[data-chapters='a'] #main > :is(#leistungen, #leistungen ~ *):not(#arbeitsweise, #arbeitsweise ~ *),
+[data-chapters='a'] #main > :is(#kunden, #kunden ~ *):not(:has(#aktuelles)) { background: var(--chapter); }
+
+/* B, chapter lines (Arup): no colour; each chapter opens with a hairline across the page's column and its title on
+   the left, 40 px below the line, where the label column starts. */
+[data-chapters='b'] #main :is(#leistungen, #arbeitsweise, #kunden, #aktuelles) { text-align: left; }
+[data-chapters='b'] #main :is(#leistungen, #arbeitsweise, #kunden, #aktuelles) > .h1 { padding-top: 40px; border-top: var(--hair); }
+
+/* C, one turn (Swiss Re's "More stories", Munich Re's move from its own stories to its clients): PRS's own chapters
+   white, each opening with a hairline above its centred title; from Kunden on, what others say and the latest news
+   share one pale grey ground down to the offices band. */
+[data-chapters='c'] #main > :is(#leistungen, #arbeitsweise) > .h1 { padding-top: 40px; border-top: var(--hair); }
+[data-chapters='c'] #main > :is(#kunden, #kunden ~ *) { background: var(--chapter); }

@@ -6,7 +6,7 @@
 // its viewBox (overflow visible) and is never cut off.
 interface Props {
   name:
-    | 'search' | 'menu' | 'cross' | 'globe' | 'caret-down' | 'caret-right' | 'linkedin' | 'mail'
+    | 'search' | 'menu' | 'cross' | 'globe' | 'caret-down' | 'caret-right' | 'linkedin' | 'mail' | 'person'
     | 'chevron-left' | 'chevron-right' | 'chevron-up' | 'arrow-right' | 'key-up' | 'key-down' | 'key-enter';
   class?: string;
 }
@@ -28,6 +28,14 @@ const { name, class: cls } = Astro.props;
 {name === 'cross' && (
   <svg class={cls} overflow="visible" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" aria-hidden="true">
     <path d="m0 0 16 16M16 0 0 16" />
+  </svg>
+)}
+{/* the person (Figma "Group 3", 14 Dec: in "Navigation" after the magnifier, in "Phone Drop-down" at the foot's left):
+    a round head over an open arch, 14 × 16 px */}
+{name === 'person' && (
+  <svg class={cls} overflow="visible" viewBox="0 0 14 16" width="14" height="16" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+    <ellipse cx="7" cy="4.44" rx="4.38" ry="4.44" />
+    <path d="M0 16A7 7.11 0 0 1 14 16" />
   </svg>
 )}
 {/* the language switch (Figma "Navigation", 9 Dec, 23:47 UTC) */}

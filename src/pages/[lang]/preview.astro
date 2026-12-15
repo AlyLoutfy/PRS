@@ -19,7 +19,7 @@ const alternates = Object.fromEntries(locales.map((l) => [l, withBase(`/${l}/pre
 ---
 <Base lang={lang} page="news" title={title} alternates={alternates} preview>
   {/* the sharing links lead to the news page until the post's web address is filled in */}
-  <NewsArticle lang={lang} post={{ title, lang, html: `<p>${esc(text)}</p>`, text }} url={new URL(href(lang, 'news'), Astro.site ?? Astro.url).href} />
+  <NewsArticle lang={lang} post={{ title, lang, html: { de: `<p>${esc(text)}</p>`, en: `<p>${esc(text)}</p>`, es: `<p>${esc(text)}</p>` }, text }} url={new URL(href(lang, 'news'), Astro.site ?? Astro.url).href} />
   <script type="application/json" data-preview-texts set:html={jsonScript({ lang, time: c.news.read.time, topics: c.news.topics })} />
   <script>
     import '../../scripts/preview';

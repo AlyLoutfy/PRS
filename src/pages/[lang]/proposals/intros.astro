@@ -1,0 +1,94 @@
+---
+// The client, 15 Dec: "Once the full set is in place, please draft a short introduction for each news card based on
+// the article itself. Send me the drafts for review." Every post's draft (data/intro-drafts.json, written from each
+// post's own text; lib/proposal-news.ts), on the preview only and on no card of the website until approved: first
+// three cards as the news page draws them, with their drafts, then the list of all posts, newest first, each with its
+// draft's length and, where the post gave little to go on or does not agree with another, a note. A button copies the
+// whole list as text (title, then draft, a blank line between posts). Each draft fits the card's three lines at the
+// Figma sizes (1440, 834 and 390 px wide), checked with the card itself; at the widths in between some end with "…".
+import Base from '../../../layouts/Base.astro';
+import NewsCard from '../../../components/NewsCard.astro';
+import ProposalStyles from '../../../components/proposals/ProposalStyles.astro';
+import { formatCardDate, getContent, newsHref, type Locale } from '../../../i18n';
+import { posts } from '../../../data/news';
+import { draftIntro } from '../../../lib/proposal-news';
+import { proposalAlternates, proposalHref, proposalPaths } from '../../../lib/proposals';
+
+export function getStaticPaths() {
+  return proposalPaths();
+}
+const lang = Astro.params.lang as Locale;
+const c = getContent(lang);
+const rows = posts.map((p) => ({ post: p, draft: draftIntro(p.slug) })).filter((r) => r.draft);
+const notes = rows.filter((r) => r.draft?.note).length;
+const examples = ['world-bank-workshop-albania', 'praktikumserfahrung-von-theo', 'frank-cuypers-en-casa-conac-2022']
+  .map((slug) => rows.find((r) => r.post.slug === slug))
+  .filter((r) => r !== undefined);
+const LANGS: Record<string, string> = { de: 'German', en: 'English', es: 'Spanish' };
+const text = rows.map((r) => `${r.post.title}\n${r.draft!.intro}`).join('\n\n');
+---
+<Base lang={lang} page="" title="News card introductions" preview alternates={proposalAlternates('intros')} offices={false}>
+  <ProposalStyles />
+  <div class="pro gutter">
+    <header class="pro__head">
+      <p class="pro__label">PRS website · 15 December 2026 · <a class="pro__link" href={proposalHref(lang) + '#pro-intros'}>All proposals</a></p>
+      <h1 class="h1">News card introductions</h1>
+      <p class="pro__text">
+        A draft introduction for each of the {rows.length} posts, written from the post itself, in the post’s
+        language. Each fits the card’s three lines at the sizes of the Figma frames (desktop 1440, iPad 834 and phone
+        390 px wide), checked with the card itself; in windows between those sizes a longer one ends with “…”. None is
+        on the website yet.
+      </p>
+      <p class="pro__text">
+        {notes} drafts carry a note, in red: the post gives little to go on, or it does not agree with another post.
+      </p>
+    </header>
+
+    <section class="pro__section" aria-labelledby="pint-cards">
+      <header>
+        <p class="pro__label">On the card</p>
+        <h2 class="h2" id="pint-cards">Three examples, as the news page shows them</h2>
+      </header>
+      <div class="pint__cards">
+        {examples.map((r) => <NewsCard post={{ ...r.post, summary: r.draft!.intro }} lang={lang} />)}
+      </div>
+    </section>
+
+    <section class="pro__section" aria-labelledby="pint-all">
+      <header>
+        <p class="pro__label">All posts, newest first</p>
+        <h2 class="h2" id="pint-all">{rows.length} drafts</h2>
+        <button class="btn pint__copy" type="button" data-copy-all={text}><span>Copy all as text</span></button>
+      </header>
+      <ol class="pint__list" role="list">
+        {rows.map(({ post, draft }) => (
+          <li class="pint__item">
+            <p class="pint__meta"><time datetime={post.date}>{formatCardDate(lang, post.date)}</time><br />{LANGS[draft!.language] ?? draft!.language}{post.topic && ` · ${c.news.topics[post.topic]}`}</p>
+            <div class="pint__body">
+              <p class="pint__title"><a href={newsHref(lang, post.slug)} lang={post.lang}>{post.title}</a></p>
+              <p class="pint__intro" lang={post.lang}>{draft!.intro}</p>
+              {draft!.note && <p class="pint__note">{draft!.note}</p>}
+            </div>
+            <p class="pint__chars">{draft!.chars}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</Base>
+
+<script>
+  // copies the whole list (title, draft; a blank line between posts)
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-all]').forEach((b) => {
+    const label = b.querySelector('span');
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copyAll ?? '');
+        if (label) label.textContent = 'Copied';
+      } catch {
+        if (label) label.textContent = 'Copying is blocked here';
+      }
+      window.setTimeout(() => { if (label) label.textContent = 'Copy all as text'; }, 2500);
+    });
+  });
+</script>

@@ -1,7 +1,8 @@
-// Proposals for the client to compare before one is built into the site (the client, 14 Dec: the logo intro, the
-// contact map and the news article, three versions each): pages under /<lang>/proposals/, on the preview only
+// Proposals for the client to compare before one is built into the site (the client, 15 Dec: the news post's layout,
+// the legal texts' presentation, the hero's timings, the home page's chapters, three versions each, and the news
+// cards' draft introductions): pages under /<lang>/proposals/ and options of the home page, on the preview only
 // (PUBLIC_NOINDEX, which only the GitHub Pages preview sets), for no search engine and linked from nowhere. Once the
-// client has chosen, the chosen version goes into the site and these pages go.
+// client has chosen, the chosen version goes into the site and the rest goes.
 import { locales, staticLangPaths, type Locale } from '../i18n';
 import { withBase } from './url';
 

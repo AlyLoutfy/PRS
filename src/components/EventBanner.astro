@@ -1,6 +1,7 @@
 ---
 // The upcoming event at the bottom left of every page: the Figma "Event Banner" (10 Dec, 21:24 UTC): the label, a
-// cross, and below a hairline the date, the title and "Mehr erfahren" (to the event on the PRS Academy page). It comes
+// cross, and below a hairline the date, the title and "Zur Veranstaltung" (to the event on the PRS Academy page; until
+// 15 Dec "Mehr erfahren", refinement A5; Studio: General settings › Button labels › “View the event”). It comes
 // in open once the visitor starts scrolling down (the client, 11 Dec: "appear open and then close small") and moves
 // away while the offices band or the footer is on screen (4 Dec). The cross folds it into a small tab (proposal A1.2:
 // a green dot, "Kommende Veranstaltung", the dates in short and a chevron that opens it again) on the PRS Academy page,
@@ -34,7 +35,7 @@ const e = c.event;
             <p class="b4">{e.date}</p>
             <p class="h4">{e.title}</p>
           </div>
-          <Button href={href(lang, 'academy', 'veranstaltung')} label={c.buttons.more} />
+          <Button href={href(lang, 'academy', 'veranstaltung')} label={c.buttons.event} />
         </div>
       </div>
     </div>

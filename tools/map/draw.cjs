@@ -9,7 +9,7 @@
 //
 // It loads the map data and the names' letters from OpenFreeMap (tiles.openfreemap.org) while it draws, and needs
 // Playwright's Chromium (as the checks do). The data is © OpenStreetMap contributors (ODbL), its tiles © OpenMapTiles
-// (CC BY 4.0), served by OpenFreeMap: all three are credited below the map.
+// (CC BY 4.0): both are credited below the map (OfficeMap.astro); OpenFreeMap, which serves them, asks for no credit.
 const { chromium } = require('playwright');
 const sharp = require('sharp');
 const http = require('node:http');

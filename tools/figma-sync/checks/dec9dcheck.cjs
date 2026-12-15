@@ -79,7 +79,8 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
         const W = window.__raw;
         const track = document.querySelector('.news-more__track'), cs = getComputedStyle(track);
         return {
-          align: [...document.querySelectorAll('.news-post__head .news-post__col > :not([hidden])')].map((e) => getComputedStyle(e).textAlign).join(' '),
+          // the way back (BackLink, at the column's edge since 15 Dec), then the topic, date and reading time, and the title
+          align: [...document.querySelectorAll('.news-post__head > .back, .news-post__head .news-post__col > :not([hidden])')].slice(0, 3).map((e) => getComputedStyle(e).textAlign).join(' '),
           pad: [cs.paddingTop, cs.paddingLeft, cs.paddingBottom, cs.paddingRight].map(parseFloat),
           vp: W(track), cards: [...track.querySelectorAll('.news-tile')].map((t) => W(t)),
           gutter: parseFloat(getComputedStyle(document.querySelector('.news-more')).paddingLeft),

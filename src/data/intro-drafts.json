@@ -1,0 +1,751 @@
+[
+ {
+  "slug": "frank-is-65",
+  "language": "en",
+  "intro": "Our co-founder Frank Cuypers has turned 65 and carries on providing technical expertise to our clients.",
+  "chars": 103,
+  "note": ""
+ },
+ {
+  "slug": "swiss-ministry-of-energy",
+  "language": "en",
+  "intro": "A Government & Industry Committee unanimously endorsed our tariff for Swiss nuclear facilities.",
+  "chars": 95,
+  "note": ""
+ },
+ {
+  "slug": "afsa-final-phase",
+  "language": "en",
+  "intro": "A fourth workshop in Tirana ended our nearly 18-month project to implement Solvency II in Albania.",
+  "chars": 98,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-wishes-you-happy-holidays-and-a-wonderful-start-into-the-new-year-2026",
+  "language": "en",
+  "intro": "With so much client work, we are breaking tradition: no Christmas video this time, just pictures.",
+  "chars": 97,
+  "note": ""
+ },
+ {
+  "slug": "praktikumserfahrung-von-theo",
+  "language": "de",
+  "intro": "Der 17-jährige Theo lernte im Schulpraktikum bei PRS Excel und programmierte darin einen Zufallsgenerator.",
+  "chars": 106,
+  "note": ""
+ },
+ {
+  "slug": "workshop-in-skopje",
+  "language": "en",
+  "intro": "Frank Cuypers taught reserving models and their validation to nearly 50 actuaries.",
+  "chars": 82,
+  "note": ""
+ },
+ {
+  "slug": "interview-with-mimoza-kaçi",
+  "language": "en",
+  "intro": "AFSA’s Executive Director on Albania’s transition to Solvency II and the training sessions delivered by PRS.",
+  "chars": 108,
+  "note": ""
+ },
+ {
+  "slug": "new-research-from-our-expert-michel-dacorogna-on-time-related-risk-measurement",
+  "language": "en",
+  "intro": "Michel Dacorogna and Hansjörg Albrecher use credit migration to allocate capital to time.",
+  "chars": 89,
+  "note": ""
+ },
+ {
+  "slug": "prs-recognized-by-european-authorities-forexpertise-in-pension-risk-assessment",
+  "language": "en",
+  "intro": "The European Court of Auditors cites PRS’s assessment of EIOPA’s pension stress tests.",
+  "chars": 86,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-wishes-you-happy-holidays-and-a-wonderful-start-into-the-new-year-2025",
+  "language": "en",
+  "intro": "We thank you for your trust during 2024 and hope 2025 brings the chance to meet in person.",
+  "chars": 90,
+  "note": "Thin post: a video and a two-line greeting; the intro restates the greeting."
+ },
+ {
+  "slug": "colombia-travel",
+  "language": "en",
+  "intro": "Guido Monteverde and Frank Cuypers gave keynotes and a reinsurance workshop in Bogotá.",
+  "chars": 86,
+  "note": ""
+ },
+ {
+  "slug": "master-thesis-of-marc-moneta-pricing-strategies-in-latvian-mtpl-insurance",
+  "language": "en",
+  "intro": "Marc Moneta applied GLM, GBM and neural networks to MTPL pricing using 11.5 million Latvian policies.",
+  "chars": 101,
+  "note": ""
+ },
+ {
+  "slug": "world-bank-workshop-albania",
+  "language": "en",
+  "intro": "Frank Cuypers and Simone Dalessi taught Solvency II technical provisions to 40 participants in Tirana.",
+  "chars": 102,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-wishes-you-happy-holidays-and-a-wonderful-start-into-the-new-year-2024",
+  "language": "en",
+  "intro": "We thank you for your trust during 2023 and hope 2024 brings the chance to meet in person.",
+  "chars": 90,
+  "note": "Thin post: a video and a two-line greeting; the intro restates the greeting. The post is dated 11 March 2024, which the card will show."
+ },
+ {
+  "slug": "norway-travel",
+  "language": "en",
+  "intro": "Frank Cuypers demonstrated neural network pricing to the Norwegian Actuarial Association.",
+  "chars": 89,
+  "note": ""
+ },
+ {
+  "slug": "méxico-entrevista-a-jorge-avendaño",
+  "language": "es",
+  "intro": "Jorge Avendaño comparte sus retos y pasiones en lo profesional, en la docencia y en lo personal.",
+  "chars": 96,
+  "note": "Thin post: one sentence and a video. It gives no role or affiliation for Jorge Avendaño, so the intro cannot say who he is."
+ },
+ {
+  "slug": "astin-three-part-series-designing-and-implementing-an-internal-model",
+  "language": "en",
+  "intro": "Michel Dacorogna on internal models for ASTIN: components, calibration and validation.",
+  "chars": 86,
+  "note": ""
+ },
+ {
+  "slug": "understanding-procyclicality",
+  "language": "en",
+  "intro": "Michel Dacorogna and co-authors find capital underestimated in normal times and overestimated in crises.",
+  "chars": 104,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-wishes-you-merry-christmas-and-a-wonderful-start-into-the-new-year-2023",
+  "language": "en",
+  "intro": "We thank you for your trust in 2022 and hope the new year brings the chance to meet in person.",
+  "chars": 94,
+  "note": ""
+ },
+ {
+  "slug": "frank-cuypers-en-casa-conac-2022",
+  "language": "es",
+  "intro": "Frank Cuypers presentó «Modelación de pandemias y escenarios ARSI» y visitó PRS México.",
+  "chars": 87,
+  "note": ""
+ },
+ {
+  "slug": "when-business-meets-leisure-visiting-prime-re-solution-mexico-team",
+  "language": "en",
+  "intro": "Frank Cuypers gave two talks at CASA CONAC in Mexico and went trekking on two volcanoes with José.",
+  "chars": 98,
+  "note": ""
+ },
+ {
+  "slug": "méxico-entrevista-a-norma-alicia-rosas-directora-general-de-la-amis",
+  "language": "es",
+  "intro": "Habla con PRS de su trayectoria y del modelo de solvencia mexicano, verdaderamente estocástico gracias a ella.",
+  "chars": 110,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-welcomes-dr-olivier-steiger-to-our-team",
+  "language": "en",
+  "intro": "Olivier Steiger, Board member of the Swiss Actuarial Association, joins PRS as a consulting actuary.",
+  "chars": 100,
+  "note": ""
+ },
+ {
+  "slug": "prof-dr-michel-dacorogna-interviewed-at-the-entreprise-romande-le-magazine",
+  "language": "en",
+  "intro": "Gregory Tesnier asked Michel Dacorogna how insurance companies tackle the SME market.",
+  "chars": 85,
+  "note": ""
+ },
+ {
+  "slug": "prs-successfully-completed-training-on-eu-solvencyii-framework-for-the-albanian-financial-supervisor",
+  "language": "en",
+  "intro": "PRS gave 13 AFSA participants an interactive Solvency II workshop in a World Bank project.",
+  "chars": 90,
+  "note": ""
+ },
+ {
+  "slug": "prof-dr-michel-dacorogna-speaks-at-workshop-on-quantitative-human-ecology-about-managing-complexrisk",
+  "language": "en",
+  "intro": "In Trieste, he explains how increasing interconnectedness and faster time scales make risks more complex.",
+  "chars": 105,
+  "note": ""
+ },
+ {
+  "slug": "a-change-of-paradigm-for-the-insurance-industry-1",
+  "language": "en",
+  "intro": "Michel Dacorogna on how Solvency 2 and SST move insurers to risk-based management.",
+  "chars": 82,
+  "note": ""
+ },
+ {
+  "slug": "living-in-a-stochastic-world-and-managing-complex-risks-1",
+  "language": "en",
+  "intro": "Michel Dacorogna and Marie Kratz review the concept of risk and conclude that peak risks are growing.",
+  "chars": 101,
+  "note": ""
+ },
+ {
+  "slug": "farewell-raquel-forster",
+  "language": "en",
+  "intro": "Raquel Forster leaves after four years in charge of our marketing and communications.",
+  "chars": 85,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-wishes-you-happy-holidays-and-a-healthy-start-into-the-new-year-2022",
+  "language": "en",
+  "intro": "After another difficult year for many, we hope for a better 2022 and wish you restful holidays.",
+  "chars": 95,
+  "note": "Thin post: a video and a two-line greeting; the intro restates the greeting."
+ },
+ {
+  "slug": "our-offices-in-latin-america-celebrate-their-1-year-anniversary-felicitaciones",
+  "language": "en",
+  "intro": "Guido Monteverde, Carla Bellido, José Borrego and Rebeca Juárez serve the whole region.",
+  "chars": 87,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-celebrates-its-10th-anniversary-with-a-competition",
+  "language": "en",
+  "intro": "Since 2011 we have grown from 2 to 11 actuaries; to celebrate, guess the combined age of three colleagues.",
+  "chars": 106,
+  "note": ""
+ },
+ {
+  "slug": "iaahs-astin-online-seminar-on-pricing-health-insurance",
+  "language": "en",
+  "intro": "Frank Cuypers gave a three-hour online seminar on pricing; recording and slides are available.",
+  "chars": 94,
+  "note": ""
+ },
+ {
+  "slug": "with-this-video-prime-re-solutions-wishes-you-a-great-international-day-of-the-actuary",
+  "language": "en",
+  "intro": "The video visits our offices across the world to mark 2 September, the IAA’s International Day of the Actuary.",
+  "chars": 110,
+  "note": ""
+ },
+ {
+  "slug": "interview-with-monika-buholzer-actuary-at-prime-re-solutions",
+  "language": "en",
+  "intro": "Monika Buholzer, former Chief Actuary of the largest Swiss health insurers, joins PRS as a consulting actuary.",
+  "chars": 110,
+  "note": "Name check: the title and lead say Monika Buholzer, but the profile box says Moja Buholzer; the intro follows the title."
+ },
+ {
+  "slug": "finma-veröffentlicht-die-wegleitung-zur-tarifeinreichung-in-der-krankenzusatzversicherung",
+  "language": "de",
+  "intro": "Ungleichbehandlung auf 10% beschränkt, Rabatte als Tariffaktoren: was sich für Versicherer ändert.",
+  "chars": 98,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-welcomes-monika-buholzer-as-an-experienced-health-actuary",
+  "language": "en",
+  "intro": "Monika Buholzer, formerly chief actuary at Helsana and CSS, joins us as a health actuary.",
+  "chars": 89,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-can-now-also-be-found-on-twitter",
+  "language": "en",
+  "intro": "Follow our new account @PRS_actuaries on actuarial services for insurers and reinsurers.",
+  "chars": 88,
+  "note": ""
+ },
+ {
+  "slug": "actuaries-stéphane-gartenmann-and-bor-harej-are-now-members-of-the-swiss-actuarial-association",
+  "language": "en",
+  "intro": "With Stéphane Gartenmann and Bor Harej, we now have six qualified actuaries in the SAV.",
+  "chars": 87,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-offers-actuarial-services-out-of-peru",
+  "language": "en",
+  "intro": "Guido Monteverde, former Head of Solvency at Peru’s regulator SBS, runs our Peruvian office full-time.",
+  "chars": 102,
+  "note": ""
+ },
+ {
+  "slug": "actuary-rebeca-juarez-has-been-working-for-prime-re-solutions-since-july-representing-prs-in-mexico",
+  "language": "en",
+  "intro": "Rebeca Juárez, who represents PRS in Mexico, talks about her career, working with customers and drumming.",
+  "chars": 105,
+  "note": ""
+ },
+ {
+  "slug": "jose-borrego-new-actuary-at-prime-re-solutions-mexico",
+  "language": "en",
+  "intro": "José Borrego, who represents PRS in Mexico, on 23 years as an actuary and why he learns most from failures.",
+  "chars": 107,
+  "note": ""
+ },
+ {
+  "slug": "the-actuaries-from-prime-re-solutions-moved-into-new-office-premises-in-the-old-town-of-zug",
+  "language": "en",
+  "intro": "After almost 10 years in Baar, PRS now has two floors with an open-plan office, a meeting room and a lounge.",
+  "chars": 108,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-offers-actuarial-services-in-mexico",
+  "language": "en",
+  "intro": "Former Lockton Mexico Actuarial Director José Borrego and his deputy Rebeca Juárez run the Mexican office.",
+  "chars": 106,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-academy-offers-seven-online-seminars-in-2021",
+  "language": "en",
+  "intro": "The interactive three-hour seminars range from stochastic simulations and risk measures to market risk models.",
+  "chars": 110,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-wishes-you-happy-holidays-and-a-happy-new-year",
+  "language": "en",
+  "intro": "After a difficult 2020, we thank you for your trust and loyalty and look forward to working with you in 2021.",
+  "chars": 109,
+  "note": ""
+ },
+ {
+  "slug": "cae-online-seminar-on-epidemiological-modelling",
+  "language": "en",
+  "intro": "Frank Cuypers showed over 50 participants how SIR models can reproduce observed data.",
+  "chars": 85,
+  "note": ""
+ },
+ {
+  "slug": "frank-cuypers-lectures-at-the-international-congress-for-the-mexican-actuarial-association-conac",
+  "language": "en",
+  "intro": "His lecture at CASA CONAC 2020, an online congress on facing new risks, can be watched in full.",
+  "chars": 95,
+  "note": ""
+ },
+ {
+  "slug": "astin-online-seminar-on-modelling-tail-events",
+  "language": "en",
+  "intro": "Dr. Frank Cuypers showed about 80 participants, mostly from Asia Pacific, how to model rare events.",
+  "chars": 99,
+  "note": ""
+ },
+ {
+  "slug": "information-security-prime-re-solutions-it-is-iso-27001-certified",
+  "language": "en",
+  "intro": "Our IT is certified to the ISO 27001 information security standard, so client data is optimally protected.",
+  "chars": 106,
+  "note": ""
+ },
+ {
+  "slug": "spanish-flu-and-covid-19-similarities-economic-effects-and-impact-on-the-insurance-industry",
+  "language": "en",
+  "intro": "The Spanish flu and COVID-19 compared, and what both mean for the economy and insurers.",
+  "chars": 87,
+  "note": ""
+ },
+ {
+  "slug": "the-1918-1920-h1n1-influenza-pandemic-spanish-flu",
+  "language": "en",
+  "intro": "Historian Dr. Rolf Tanner on the Spanish flu, from its origins and spread to its impact on US life insurers.",
+  "chars": 108,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-academy-will-launch-its-e-academy-soon",
+  "language": "en",
+  "intro": "Six two-hour online seminars on risk modelling and a reinsurance pricing workshop, in English and Spanish.",
+  "chars": 106,
+  "note": ""
+ },
+ {
+  "slug": "john-epstein-and-paolo-varisco-are-new-board-members-of-prime-re-solutions",
+  "language": "en",
+  "intro": "Shareholders elected John Epstein, almost 30 years at Swiss Re, and two-time CEO Paolo Varisco to the Board.",
+  "chars": 108,
+  "note": ""
+ },
+ {
+  "slug": "myths-and-realities-of-pandemic-risks-for-insurance-companies",
+  "language": "en",
+  "intro": "A 2013 report by Prof. Dr. Michel Dacorogna on the nature of pandemic risk for insurers and how to model it.",
+  "chars": 108,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-optimizes-the-reinsurance-program-of-the-peruvian-market-leader-rimac",
+  "language": "en",
+  "intro": "Gabriel Mendoza Cardoza, Chief Reinsurance Officer of Rimac, on how PRS reviewed 98% of its programmes.",
+  "chars": 103,
+  "note": ""
+ },
+ {
+  "slug": "high-frequency-trading-a-boon-or-a-threat",
+  "language": "en",
+  "intro": "A paper by Michel Dacorogna distinguishes two interacting kinds of HFT: strategic and informed trading.",
+  "chars": 103,
+  "note": ""
+ },
+ {
+  "slug": "competitive-insight-how-machine-learning-algorithms-outperform-traditional-pricing-methods",
+  "language": "en",
+  "intro": "Bor Harej compared machine learning and traditional pricing on 1 million synthetic motor liability policies.",
+  "chars": 108,
+  "note": ""
+ },
+ {
+  "slug": "astin-conference-in-tbilisi-georgia-frank-cuypers-gives-a-video-interview",
+  "language": "en",
+  "intro": "Frank Cuypers told a Georgian TV station why actuaries are the most important profession in insurance.",
+  "chars": 102,
+  "note": ""
+ },
+ {
+  "slug": "video-prime-re-solutions-wishes-you-happy-holidays-and-a-happy-new-year",
+  "language": "en",
+  "intro": "As 2019 comes to an end, we send you and your family our holiday wishes by video.",
+  "chars": 81,
+  "note": "Thin post: a video, a one-line greeting and the team’s names; the intro restates the greeting."
+ },
+ {
+  "slug": "prs-actuary-bor-harej-always-enjoyed-solving-complex-problems",
+  "language": "en",
+  "intro": "Consulting actuary and shareholder Bor Harej on machine learning and his work for PRS in the Balkan region.",
+  "chars": 107,
+  "note": ""
+ },
+ {
+  "slug": "dalin-boriçi-research-is-a-never-ending-journey",
+  "language": "en",
+  "intro": "Paris-Sud student and PRS intern Dalin Boriçi on modelling financial time series with Cellular Automata.",
+  "chars": 104,
+  "note": ""
+ },
+ {
+  "slug": "prs-conducts-an-in-house-workshop-for-the-mapfre",
+  "language": "en",
+  "intro": "Frank Cuypers and Simone Dalessi taught 60 participants a three-day reinsurance workshop.",
+  "chars": 89,
+  "note": ""
+ },
+ {
+  "slug": "prof-dr-michel-dacorogna-lectures-on-cyber-risk-management-at-the-eth-risk-center-in-october-2019",
+  "language": "en",
+  "intro": "With Prof. Dr. Marie Kratz of ESSEC, he teaches the first part of a public ten-evening block course.",
+  "chars": 100,
+  "note": ""
+ },
+ {
+  "slug": "swiss-solvency-test-and-solvency-ii-prime-re-academy-conducts-in-house-workshop-at-peak-re",
+  "language": "en",
+  "intro": "Peak Re CEO Jacques Burri on why he chose an in-house workshop led by Frank Cuypers.",
+  "chars": 84,
+  "note": ""
+ },
+ {
+  "slug": "prof-dr-michel-dacorogna-speaks-at-the-fraud-analytics-conference",
+  "language": "en",
+  "intro": "Michel Dacorogna analyses cyber crime complaints filed with France’s Gendarmerie Nationale.",
+  "chars": 91,
+  "note": ""
+ },
+ {
+  "slug": "how-to-price-emerging-risks-professor-dr-michel-dacorogna-speaks-at-the-insurance-forum-2019",
+  "language": "en",
+  "intro": "PRS partner Michel Dacorogna speaks in Rüschlikon on pricing emerging risks, a challenge that must be met.",
+  "chars": 106,
+  "note": ""
+ },
+ {
+  "slug": "bor-harej-joins-prs-prime-re-solutions-as-actuary-at-the-beginning-of-july",
+  "language": "en",
+  "intro": "The former Head of Strategic Analysis at Triglav Insurance brings PRS’s core team of actuaries to seven.",
+  "chars": 104,
+  "note": ""
+ },
+ {
+  "slug": "prof-dr-michel-dacorogna-speaks-at-conference-in-honor-of-ramadan-gençay",
+  "language": "en",
+  "intro": "In Istanbul, Michel Dacorogna spoke about the achievements of his co-author Ramazan Gençay.",
+  "chars": 91,
+  "note": ""
+ },
+ {
+  "slug": "full-house-at-the-actuarial-engineering-workshop-in-ljubljana",
+  "language": "en",
+  "intro": "With 74 participants, Prime Re Academy’s first workshop in Ljubljana beat the record of 50 set in Mexico.",
+  "chars": 105,
+  "note": ""
+ },
+ {
+  "slug": "when-business-meets-leisure-part-2-from-delivery-to-the-adventures-in-the-national-park-of-paracas",
+  "language": "en",
+  "intro": "Frank Cuypers and Simone Dalessi added a weekend to their Peru trip: dune buggies, sea lions and penguins.",
+  "chars": 106,
+  "note": ""
+ },
+ {
+  "slug": "prof-dr-michel-dacorogna-speaks-at-the-waterloo-conference-on-risk-management-and-fintech",
+  "language": "en",
+  "intro": "PRS partner Michel Dacorogna gives a keynote in Canada on internal model validation and his latest research.",
+  "chars": 108,
+  "note": ""
+ },
+ {
+  "slug": "prs-successfully-completes-a-reinsurance-optimization-project-at-rimac-in-peru",
+  "language": "en",
+  "intro": "PRS thanks the teams of Gabriel Mendoza, Silvana Sarabia Quiroz and Edson Rojas at Rimac in Lima.",
+  "chars": 97,
+  "note": ""
+ },
+ {
+  "slug": "the-contact-with-customers-is-a-privilege-and-brings-a-lot-of-satisfaction",
+  "language": "en",
+  "intro": "Stéphane Gartenmann on his work at PRS, his childhood dream and bouldering with colleagues.",
+  "chars": 91,
+  "note": ""
+ },
+ {
+  "slug": "when-business-meets-leisure-from-kick-off-meeting-to-machu-picchu",
+  "language": "en",
+  "intro": "Dr. Frank Cuypers and Simone Dalessi started a new PRS mandate in Peru and added two days for Machu Picchu.",
+  "chars": 107,
+  "note": ""
+ },
+ {
+  "slug": "are-cyber-risks-insurable-risk-expert-prof-dr-michel-dacorogna-gives-valuable-insights",
+  "language": "en",
+  "intro": "Michel Dacorogna on data theft, his research at ESSEC-CREAR and making cyber risks insurable.",
+  "chars": 93,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-welcomes-stéphane-gartenmann-as-a-new-actuary",
+  "language": "en",
+  "intro": "After nine years as an actuary and internal auditor at Suva and Helsana, Stéphane Gartenmann joins PRS.",
+  "chars": 103,
+  "note": ""
+ },
+ {
+  "slug": "video-prime-re-solutions-wishes-you-happy-holidays",
+  "language": "en",
+  "intro": "A video greeting from the Prime Re Solutions team to you and your family for the holidays and the New Year.",
+  "chars": 107,
+  "note": "Thin post: only a video and one line of holiday greetings, so the intro can add little beyond the title."
+ },
+ {
+  "slug": "prs-christmas-dinner-cheese-fondue-french-fries-and-a-visit-from-santa-claus",
+  "language": "en",
+  "intro": "About 30 employees and partners met at the restaurant Bären in Zug on St. Nicholas Day, as usual.",
+  "chars": 97,
+  "note": ""
+ },
+ {
+  "slug": "validation-und-basic-casualty-prime-re-academy-offers-two-new-workshops-in-2019",
+  "language": "en",
+  "intro": "Former Swiss Re underwriters René Oefeli and Jürg Busenhart will teach Basic Casualty.",
+  "chars": 86,
+  "note": ""
+ },
+ {
+  "slug": "prof-dr-michel-dacorogna-speaks-at-sav-bahnhofskolloquium-about-how-to-improve-longevity-forecast",
+  "language": "en",
+  "intro": "Michel Dacorogna and his co-authors propose using interest rate models to improve mortality forecasts.",
+  "chars": 102,
+  "note": ""
+ },
+ {
+  "slug": "interview-raquel-forster-everyone-at-prs-loves-their-work",
+  "language": "en",
+  "intro": "Actress and presenter Raquel Forster, in charge of marketing at PRS, on the working climate and her career.",
+  "chars": 107,
+  "note": ""
+ },
+ {
+  "slug": "intelligence-natural-vs-artificial-frank-cuypers-speaks-in-front-of-the-danish-actuarial-society",
+  "language": "en",
+  "intro": "His talk in Hellerup on AI in actuarial practice used neural networks for individual claims development.",
+  "chars": 104,
+  "note": ""
+ },
+ {
+  "slug": "prs-hikes-on-the-unterlauelen-alp",
+  "language": "en",
+  "intro": "Half the PRS staff hiked to Nidwalden; two of them held a client video call on the way.",
+  "chars": 87,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-solutions-is-proud-sponsor-of-the-handball-club-einsiedeln-switzerland",
+  "language": "en",
+  "intro": "PRS supports HC Einsiedeln, coached by our colleague and former pro Christoph Tschannen.",
+  "chars": 88,
+  "note": ""
+ },
+ {
+  "slug": "are-cyber-risks-insurable-prof-dr-michel-dacorogna-speaks-at-the-zurich-hanover-workshop",
+  "language": "en",
+  "intro": "Michel Dacorogna speaks on cyber risks at a workshop on insurance and financial mathematics in Hanover.",
+  "chars": 103,
+  "note": ""
+ },
+ {
+  "slug": "interview-guido-monteverde-prs-it-is-really-gratifying-when-customers-trust-you",
+  "language": "en",
+  "intro": "Guido Monteverde, PRS actuary in Latin America, on his years in Peru’s top football league and client trust.",
+  "chars": 108,
+  "note": ""
+ },
+ {
+  "slug": "the-contact-with-customers-is-always-enriching",
+  "language": "en",
+  "intro": "Prof. Dr. Michael Köhler, PRS board member since 2011, on his role and his years at Winterthur and PwC.",
+  "chars": 103,
+  "note": ""
+ },
+ {
+  "slug": "2019-iaa-colloquium-in-cape-town-open-for-submissions-of-papers-on-the-subject-the-modern-actuary",
+  "language": "en",
+  "intro": "The Actuarial Society of South Africa hosts the colloquium in April 2019; abstracts are due by 31 August 2018.",
+  "chars": 110,
+  "note": ""
+ },
+ {
+  "slug": "are-cyber-risks-insurable-dr-michel-dacorogna-speaks-at-the-sas-cyber-risk-conference-in-singapore",
+  "language": "en",
+  "intro": "Michel Dacorogna speaks at a Singapore Actuarial Society conference on cyber risks.",
+  "chars": 83,
+  "note": ""
+ },
+ {
+  "slug": "portrait-michel-dacorogna-i-am-fascinated-by-research-and-science",
+  "language": "en",
+  "intro": "Michel Dacorogna on building SCOR’s internal model and what he brings to PRS clients.",
+  "chars": 85,
+  "note": ""
+ },
+ {
+  "slug": "prime-re-academy-went-chile",
+  "language": "en",
+  "intro": "Its first workshops at Escuela de Seguros, on ORSA and the Solvency II Standard Formula, drew 66 students.",
+  "chars": 106,
+  "note": ""
+ },
+ {
+  "slug": "as-a-young-physicist-i-learned-to-think-out-of-the-box-the-hard-way",
+  "language": "en",
+  "intro": "PRS founder Frank Cuypers on the revolutionary discovery he missed and the promise he keeps breaking.",
+  "chars": 101,
+  "note": ""
+ },
+ {
+  "slug": "april-2018-prof-dr-michel-dacorogna-speaks-in-paris",
+  "language": "en",
+  "intro": "From April to June, Michel Dacorogna speaks at an international chair on risk analysis and management.",
+  "chars": 102,
+  "note": ""
+ },
+ {
+  "slug": "workshop-modelling-dependencies-in-april",
+  "language": "en",
+  "intro": "Prime Re Academy’s workshop covers causal dependencies, factor models, copulas and model calibration.",
+  "chars": 101,
+  "note": ""
+ },
+ {
+  "slug": "interview-simone-dalessi-from-prs-reflects-about-his-choice-of-study",
+  "language": "en",
+  "intro": "PRS CEO Simone Dalessi on choosing mathematics over geology and his data science studies.",
+  "chars": 89,
+  "note": ""
+ },
+ {
+  "slug": "using-interest-rate-models-to-improve-mortality-forecast",
+  "language": "en",
+  "intro": "Prof. Dr. Michel Dacorogna and co-authors aim to improve the predictive accuracy of existing survival models.",
+  "chars": 109,
+  "note": ""
+ },
+ {
+  "slug": "interview-with-prof-karel-van-hulle-and-dr-frank-cuypers-on-solvency-ii",
+  "language": "en",
+  "intro": "Karel van Hulle and Frank Cuypers on what actuaries can learn at Solvency Week.",
+  "chars": 79,
+  "note": ""
+ },
+ {
+  "slug": "dr-frank-cuypers-about-the-astin-worldwide-non-life-provisioning-practices-report",
+  "language": "en",
+  "intro": "In an interview, Dr. Frank Cuypers and two fellow ASTIN members share the report’s key lessons.",
+  "chars": 95,
+  "note": ""
+ },
+ {
+  "slug": "actuarial-engineering",
+  "language": "en",
+  "intro": "Holistic economic models of a company’s value are to set the parameters of investment policies.",
+  "chars": 95,
+  "note": "Thin post: an image and two general sentences, then a “Find out more” link; the intro restates its main claim."
+ },
+ {
+  "slug": "expansion-of-actuarial-services",
+  "language": "en",
+  "intro": "Actuaries Dr. Frank Cuypers and Prof. Dr. Michael Köhler have joined PRS, reinforcing our consultancy team.",
+  "chars": 107,
+  "note": "Dated 2017, but other posts (the Michael Köhler interview, the 10th-anniversary post) say both have been with PRS since 2011, so the date may need checking. The intro follows this article."
+ },
+ {
+  "slug": "actuarial-services-a-key-success-factor",
+  "language": "en",
+  "intro": "European (re)insurers face government bonds that are no longer risk-free and record low interest rates.",
+  "chars": 103,
+  "note": "Thin post: one teaser paragraph on market conditions plus a ‘Find out more’ link. It says nothing about actuarial services themselves, so the intro gives only that market context."
+ },
+ {
+  "slug": "master-thesis-of-léonard-vincent",
+  "language": "en",
+  "intro": "Léonard Vincent’s thesis analyses non-life capital requirements under Stop-Loss reinsurance in Solvency II.",
+  "chars": 107,
+  "note": ""
+ },
+ {
+  "slug": "a-change-of-paradigm-for-the-insurance-industry",
+  "language": "en",
+  "intro": "Michel Dacorogna on Solvency 2 and SST, the limits of Enterprise Risk Management and the role of actuaries.",
+  "chars": 107,
+  "note": ""
+ },
+ {
+  "slug": "living-in-a-stochastic-world-and-managing-complex-risks",
+  "language": "en",
+  "intro": "Michel M. Dacorogna and Marie Kratz review how risk has evolved and conclude that peak risks are growing.",
+  "chars": 105,
+  "note": ""
+ },
+ {
+  "slug": "half-mack-stochastic-reserving",
+  "language": "en",
+  "intro": "Dr. Frank Cuypers and Simone Dalessi fit loss development functions to yield reserves and their distribution.",
+  "chars": 109,
+  "note": ""
+ },
+ {
+  "slug": "bootstrapping-the-economy-a-non-parametric-method-of-generating-consistent-future-scenarios",
+  "language": "en",
+  "intro": "A full economic scenario generator based on past market behaviour, not on model assumptions.",
+  "chars": 92,
+  "note": ""
+ }
+]

@@ -3,7 +3,8 @@
 // event": can be switched off there): a white card with a hairline frame. At the top its label, a hairline across
 // the card 20 px below it, and 30 px further the format (Studio: "Format"; none: left out), the title, the text and
 // the date. No picture, facts or button since then: the whole card opens the enquiry about the event (what
-// "Mehr erfahren" did; its link keeps that name). `level`: the label's heading level (3 below the home page's
+// "Mehr erfahren" did; for screen readers its link is named "Anfrage stellen: <title>", as it opens the enquiry,
+// refinement A6, 15 Dec). `level`: the label's heading level (3 below the home page's
 // "Aktuelles"), the title's one below it.
 import { spaceStyle, type Space } from '../lib/space';
 import { getContent, enquiry, type Locale } from '../i18n';
@@ -24,7 +25,7 @@ const Title = `h${level + 1}` as 'h3' | 'h4';
       <p class="card__text">{e.text}</p>
       <p class="b4">{e.date}</p>
     </div>
-    <a class="card-link__a" href={enquiry(lang, `${c.mail.event}: ${e.title}`)} aria-label={`${c.buttons.more}: ${e.title}`}></a>
+    <a class="card-link__a" href={enquiry(lang, `${c.mail.event}: ${e.title}`)} aria-label={`${c.buttons.enquiry}: ${e.title}`}></a>
   </article>
 </section>
 )}

@@ -30,7 +30,8 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
 
   // 2. each hero slide has one link, its button below the text (14 Dec, afternoon), naming the page it opens: Academy,
   // Expertise, Über uns (Sanity «Button leads to», its words «Button»). The link reaches over the text: a click on the
-  // subtitle opens the page too, and pointing at the text shows the button's hover (until 14 Dec the texts were the link).
+  // subtitle opens the page too (until 14 Dec the texts were the link); the button turns green only when pointed at
+  // itself (the client, 15 Dec; from 14 Dec pointing anywhere at the text did).
   const WHITE = 'rgb(255, 255, 255)', GREEN = 'rgb(94, 138, 104)';
   const LABELS = { de: ['Zur PRS Academy', 'Unsere Expertise', 'Über PRS'], en: ['Go to the PRS Academy', 'Our expertise', 'About PRS'], es: ['Ir a la PRS Academy', 'Nuestra expertise', 'Sobre PRS'] };
   for (const l of ['de', 'en', 'es']) {
@@ -57,9 +58,19 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const hit = await p.evaluate(([x, y]) => document.elementFromPoint(x, y).matches('.hero__slide.is-active a.hero__go'), [x, y]);
   await p.mouse.move(x, y, { steps: 4 });
   await p.waitForTimeout(400);
-  const hover = await look();
-  check(hit && before[0] === GREEN && before[1] === WHITE && hover[0] === WHITE && hover[1] === GREEN && [...before.slice(2), ...hover.slice(2)].every((c) => c === WHITE),
-    'hero: the link covers the text; pointing at it turns the button green with white words, the texts stay white', `${hit} ${before} → ${hover}`);
+  const onText = await look();
+  const btnAt = await p.locator('.hero__slide.is-active .hero__go .btn').boundingBox();
+  const bx = btnAt.x + btnAt.width / 2, by = btnAt.y + btnAt.height / 2;
+  const hitBtn = await p.evaluate(([x, y]) => document.elementFromPoint(x, y).matches('.hero__slide.is-active .hero__go .btn'), [bx, by]);
+  await p.mouse.move(bx, by, { steps: 4 });
+  await p.waitForTimeout(400);
+  const onBtn = await look();
+  const same = (a, b) => a.every((c, i) => c === b[i]);
+  check(hit && hitBtn && before[0] === GREEN && before[1] === WHITE && same(onText, before) && onBtn[0] === WHITE && onBtn[1] === GREEN
+    && [...before.slice(2), ...onBtn.slice(2)].every((c) => c === WHITE),
+    'hero: the link covers the text; only pointing at the button itself turns it green with white words, the texts stay white',
+    `${hit}/${hitBtn} ${before} → text ${onText} → button ${onBtn}`);
+  await p.mouse.move(x, y, { steps: 2 });
   // the keyboard reaches the one link, and its ring is the button's
   await p.locator('.hero__slide.is-active .hero__go').focus();
   await p.keyboard.press('Shift+Tab');
@@ -141,19 +152,30 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     await q.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2)); await q.waitForTimeout(900);
     const s3 = await st();
     check(s1.in && !s2.in && s3.in, `event card (${name}): out after scrolling, folded at the footer, back above it`, JSON.stringify([s1, s2, s3]));
-    // open on arrival; Escape folds it into the small tab (proposal A1.2) and leaves the focus there; a click opens it
+    // open on arrival (phones folded, as the small tab: refinement C2, 15 Dec); Escape folds it into the small tab
+    // (proposal A1.2) and leaves the focus there; a click opens it
     const tab = () => q.evaluate(() => {
       const e = document.querySelector('.event-banner'), t = e.querySelector('[data-event-toggle]'), c = getComputedStyle(e.querySelector('.event-banner__clip'));
       return { open: e.classList.contains('is-open'), expanded: t.getAttribute('aria-expanded'), shown: c.visibility === 'visible' && +c.opacity > 0.99, focus: document.activeElement === t };
     });
     const o0 = await tab();
-    await q.focus('[data-event-toggle]');
-    await q.keyboard.press('Escape'); await q.waitForTimeout(700);
-    const o1 = await tab();
-    await q.click('[data-event-toggle]'); await q.waitForTimeout(700);
-    const o2 = await tab();
-    check(o0.open && o0.expanded === 'true' && o0.shown && !o1.open && o1.expanded === 'false' && !o1.shown && o1.focus && o2.open && o2.expanded === 'true' && o2.shown,
-      `event banner (${name}, PRS Academy): open on arrival, Escape folds it and leaves the focus on the tab, a click opens it again`, JSON.stringify([o0, o1, o2]));
+    if (name === 'phone') {
+      await q.click('[data-event-toggle]'); await q.waitForTimeout(700);
+      const o1 = await tab();
+      await q.focus('[data-event-toggle]');
+      await q.keyboard.press('Escape'); await q.waitForTimeout(700);
+      const o2 = await tab();
+      check(!o0.open && o0.expanded === 'false' && !o0.shown && o1.open && o1.expanded === 'true' && o1.shown && !o2.open && o2.expanded === 'false' && !o2.shown && o2.focus,
+        `event banner (phone, PRS Academy): folded on arrival, a tap opens it, Escape folds it and leaves the focus on the tab`, JSON.stringify([o0, o1, o2]));
+    } else {
+      await q.focus('[data-event-toggle]');
+      await q.keyboard.press('Escape'); await q.waitForTimeout(700);
+      const o1 = await tab();
+      await q.click('[data-event-toggle]'); await q.waitForTimeout(700);
+      const o2 = await tab();
+      check(o0.open && o0.expanded === 'true' && o0.shown && !o1.open && o1.expanded === 'false' && !o1.shown && o1.focus && o2.open && o2.expanded === 'true' && o2.shown,
+        `event banner (${name}, PRS Academy): open on arrival, Escape folds it and leaves the focus on the tab, a click opens it again`, JSON.stringify([o0, o1, o2]));
+    }
     await c2.close();
   }
 

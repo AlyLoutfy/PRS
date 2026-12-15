@@ -145,16 +145,19 @@ const TRIM = () => {
           return { title: t.textContent.trim(), font: getComputedStyle(t).fontSize, t: T(t), ch: [ch.left, ch.width, ch.height], fold: g.querySelector('.links__fold').getBoundingClientRect().height };
         });
         const foot = document.querySelector('.menu__foot'), fr = foot.getBoundingClientRect(), globe = foot.querySelector('.lang__toggle svg').getBoundingClientRect();
-        return { top: menu.top, bottom: menu.bottom, groups, foot: { top: fr.top, bottom: fr.bottom, line: parseFloat(getComputedStyle(foot).borderTopWidth), globe: [globe.left, globe.top - fr.top, globe.width], contact: foot.querySelector('.menu__contact').getBoundingClientRect().right, label: foot.querySelector('.lang__label').textContent.trim() } };
+        const person = foot.querySelector('.menu__person svg').getBoundingClientRect();
+        return { top: menu.top, bottom: menu.bottom, groups, foot: { top: fr.top, bottom: fr.bottom, line: parseFloat(getComputedStyle(foot).borderTopWidth), person: [person.left, person.width, person.height], globe: [globe.left, globe.top - fr.top, globe.width], contact: foot.querySelector('.menu__contact').getBoundingClientRect().right, label: foot.querySelector('.lang__label').textContent.trim() } };
       });
       const [g0, g1] = m.groups;
       check(m.groups.map((g) => g.title).join() === 'Expertise,Über uns' && m.groups.every((g) => g.font === '18px' && near(g.t.left, side, 0.6) && near(g.ch[0] - g.t.right, 30, 1) && g.ch[1] === 5 && g.ch[2] === 10 && g.fold === 0),
         `${name} menu: Expertise and Über uns (18 px, ${side} px from the edge), each with a 5 × 10 chevron 30 px after it, closed`, JSON.stringify(m.groups.map((g) => [g.title, g.font, g.t.left, +(g.ch[0] - g.t.right).toFixed(1), g.fold])));
       check(near(g0.t.top - m.top, 30, 1) && near(g1.t.top - g0.t.bottom, 20, 1) && near(m.foot.top - g1.t.bottom, 30, 1),
         `${name} menu: 30 px above the first title, the titles 20 px apart, the foot 30 px below`, [g0.t.top - m.top, g1.t.top - g0.t.bottom, m.foot.top - g1.t.bottom].map((x) => x.toFixed(1)).join(' '));
-      check(m.foot.label === 'Sprache: DE' && near(m.foot.globe[0], side, 0.6) && m.foot.globe[2] === 19 && near(m.foot.globe[1], 20 + m.foot.line, 1)
+      // the person at the left (Figma "Phone Drop-down", 14 Dec), the language 30 px after it
+      check(m.foot.label === 'Sprache: DE' && near(m.foot.person[0], side, 0.6) && m.foot.person[1] === 14 && m.foot.person[2] === 16
+        && near(m.foot.globe[0], side + 44, 0.6) && m.foot.globe[2] === 19 && near(m.foot.globe[1], 20 + m.foot.line, 1)
         && near(m.foot.contact, w - side, 1) && near(m.foot.bottom, m.bottom, 0.5) && near(m.foot.bottom - m.foot.top, 59 + 2 * m.foot.line, 0.6),
-        `${name} menu: the foot between two hairlines ends the menu: globe and DE ${side} px from the left, 20 px inside, Kontakt ${side} px from the right`, JSON.stringify(m.foot));
+        `${name} menu: the foot between two hairlines ends the menu: the person ${side} px from the left, globe and DE 30 px after it, 20 px inside, Kontakt ${side} px from the right`, JSON.stringify(m.foot));
 
       await p.click('.menu__group:first-child > .links__more'); await p.waitForTimeout(600);
       await p.click('.menu .links__parent > .links__more'); await p.waitForTimeout(600);

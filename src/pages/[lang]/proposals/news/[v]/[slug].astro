@@ -1,0 +1,46 @@
+---
+// A news post in one of the three article layouts of 15 Dec (components/proposals/NewsOption.astro), with the other
+// posts below as on the website (news/[slug].astro), and the proposals' switch to the other layouts and examples.
+// On the preview only (lib/proposals.ts).
+import Base from '../../../../../layouts/Base.astro';
+import Icon from '../../../../../components/Icon.astro';
+import NewsOption from '../../../../../components/proposals/NewsOption.astro';
+import NewsRow from '../../../../../components/NewsRow.astro';
+import ProposalBar from '../../../../../components/proposals/ProposalBar.astro';
+import ProposalStyles from '../../../../../components/proposals/ProposalStyles.astro';
+import { getContent, href, type Locale } from '../../../../../i18n';
+import { posts } from '../../../../../data/news';
+import { proposalAlternates, proposalHref, proposalPaths, versions, type Version } from '../../../../../lib/proposals';
+import { NEWS_SAMPLES, draftIntro } from '../../../../../lib/proposal-news';
+
+export function getStaticPaths() {
+  return proposalPaths(versions.flatMap((v) => NEWS_SAMPLES.map((slug) => ({ v, slug }))));
+}
+const lang = Astro.params.lang as Locale;
+const v = Astro.params.v as Version;
+const slug = Astro.params.slug as string;
+const c = getContent(lang);
+const post = posts.find((p) => p.slug === slug)!;
+const path = (x: Version, s = slug) => `news/${x}/${s}`;
+const url = new URL(proposalHref(lang, path(v)), Astro.site ?? Astro.url).href;
+const more = posts.filter((p) => p.slug !== slug).slice(0, 12);
+const NAMES: Record<Version, string> = { a: 'Page grid', b: 'One column', c: 'Side column' };
+---
+<Base lang={lang} page="news" title={`${post.title} · ${v.toUpperCase()}`} preview alternates={proposalAlternates(path(v))}>
+  <ProposalStyles />
+  <NewsOption lang={lang} post={post} url={url} v={v} intro={draftIntro(slug)?.intro} />
+  <div class="news-more__head gutter">
+    <div class="news-more__bar">
+      <h2 class="intro__label">{c.news.more}</h2>
+      <a class="news-more__all" href={href(lang, 'news')}>{c.news.all}<Icon name="arrow-right" /></a>
+    </div>
+  </div>
+  <NewsRow lang={lang} posts={more} label={c.news.more} space={{ d: [40, 120], p: [30, 90] }} />
+  <ProposalBar
+    back={proposalHref(lang) + '#pro-news'}
+    rows={[
+      { label: 'Layout', items: versions.map((x) => ({ text: `${x.toUpperCase()} · ${NAMES[x]}`, href: proposalHref(lang, path(x)), current: x === v })) },
+      { label: 'Example', items: NEWS_SAMPLES.map((s, i) => ({ text: String(i + 1), href: proposalHref(lang, path(v, s)), current: s === slug })) },
+    ]}
+  />
+</Base>

@@ -1,7 +1,8 @@
 // Revision of 9 Dec, 11:01 UTC: what the text gaps (gaps.cjs) do not cover.
 // - every button 50 px high with 30 px each side of its label, every round arrow 50 × 50 px (all pages, all sizes);
 // - (the upcoming event's card: dec9dcheck.cjs, since the cards without buttons of 9 Dec, 19:08 UTC);
-// - the event banner (the client's answers of 12 Dec): open on arrival, the Figma "Event Banner" (10 Dec, 21:24 UTC):
+// - the event banner (the client's answers of 12 Dec): open on arrival (on phones folded, as its small tab, until it is
+//   tapped: refinement C2, 15 Dec), the Figma "Event Banner" (10 Dec, 21:24 UTC):
 //   314 px wide, the label 20 px in, a 16 px cross 20 px from the side, the row 20 px below the top edge and 20 px
 //   above a hairline across the frame, the date 30 px below the hairline, the title 40 px below the date, the button
 //   40 px below the title and 30 px above the bottom edge, all 20 px from the side; its cross takes it off the page and
@@ -106,7 +107,14 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
     }
     await scrolled(p);
     let r = await opened(p);
-    check(r.on && r.open === 'true' && near(r.w, 314, 0.1), `event banner (${name}): open on arrival once scrolled, 314 px wide`, JSON.stringify({ on: r.on, open: r.open, w: r.w }));
+    const folded = name === 'phone'; // phones: it arrives folded, as its small tab, which a tap opens (refinement C2, 15 Dec)
+    if (folded) {
+      check(r.on && r.open === 'false', `event banner (${name}): arrives folded once scrolled, as its small tab`, JSON.stringify({ on: r.on, open: r.open, w: r.w }));
+      await p.click('[data-event-toggle]');
+      await p.waitForTimeout(800);
+      r = await opened(p);
+    }
+    check(r.on && r.open === 'true' && near(r.w, 314, 0.1), `event banner (${name}): open ${folded ? 'once its tab is tapped' : 'on arrival once scrolled'}, 314 px wide`, JSON.stringify({ on: r.on, open: r.open, w: r.w }));
     check(near(r.label, 20, 0.3) && r.dot === 0 && r.caret === '0' && r.cross[0] === 16 && r.cross[1] === 16 && r.cross[2] === '1' && near(r.cross[3], 20, 0.3) && near(r.cross[4], 20, 0.3) && near(r.middle, 0, 0.6) && near(r.rowLine, 20, 0.3),
       `event banner (${name}): the label 20 px in, no dot or chevron, the 16 px cross 20 px below the top edge and 20 px from the side, level with the label, the hairline 20 px below them`, JSON.stringify(r));
     check(near(r.lineL, 0, 0.1) && near(r.lineR, 0, 0.1) && near(r.inset, 20, 0.3) && near(r.textInset, 20, 0.3) && near(r.dateTop, 30, 0.8) && near(r.dateTitle, 40) && near(r.titleBtn, 40) && r.btnH === 50 && near(r.bottom, 30, 0.3),

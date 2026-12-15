@@ -1,0 +1,42 @@
+---
+// The privacy policy as proposed in the review of 12 Dec (lib/proposal-legal.ts), for the legal page's three
+// presentations (pages/[lang]/proposals/legal/[v].astro; the preview only). The proposed text shows; with the
+// switch above it ("Show the changes": html[data-pv="marked"], styles/proposals.css) all of it, marked as in the
+// review: red struck through what goes, blue what is new, grey the notes, and the open points at the end.
+// layout: 'rows' as the website today (each heading on the left, its text on the right: LegalRow's grid);
+// 'column' (each heading above its text, in the text column); 'fold' (each section folds open under its heading).
+import { PRIVACY, PRIVACY_OPEN, type PrivacyBlock } from '../../lib/proposal-legal';
+
+interface Props { layout: 'rows' | 'column' | 'fold' }
+const { layout } = Astro.props;
+const html = (b: PrivacyBlock) => (b.mark === 'note' ? `<span class="pv-note">Note:</span> ${b.html}` : b.html);
+---
+<div class={`pv pv--${layout}`}>
+  {PRIVACY.map((s) => {
+    const text = (
+      <div class="pv-text">
+        {s.blocks.map((b) => (b.tag === 'ul'
+          ? <ul role="list" data-mark={b.mark} set:html={html(b)} />
+          : <p data-mark={b.mark} set:html={html(b)} />))}
+      </div>
+    );
+    if (layout === 'fold') {
+      return (
+        <details class="pv-sec pv-fold" data-mark={s.mark}>
+          <summary class="pv-fold__head"><h3 class="pv-title">{s.title}</h3><span class="pv-fold__icon" aria-hidden="true"></span></summary>
+          {text}
+        </details>
+      );
+    }
+    return (
+      <section class:list={['pv-sec', layout === 'rows' && 'intro__row legal__row']} data-mark={s.mark}>
+        <h3 class:list={['pv-title', layout === 'rows' && 'intro__label']}>{s.title}</h3>
+        {text}
+      </section>
+    );
+  })}
+  <section class:list={['pv-sec pv-open', layout === 'rows' && 'intro__row legal__row']} data-mark="note">
+    <h3 class:list={['pv-title', layout === 'rows' && 'intro__label']}>Open points before launch</h3>
+    <div class="pv-text"><ul role="list" data-mark="note">{PRIVACY_OPEN.map((o) => <li>{o}</li>)}</ul></div>
+  </section>
+</div>

@@ -4,7 +4,7 @@
 // - "Kontakt" (18/27 regular) and the address (18/27 light, 7 lines with a blank one) side by side 120 px below the
 //   bar (phones 100: the address 40 px below the label), the map's picture box 290 × 205 (phones 350 × 248, 90 px
 //   below the address) with no line around it and nothing on it, the credits 20 px below it (12/18 regular in black,
-//   the links not underlined; two lines since 14 Dec, evening, the file's one);
+//   the links not underlined; one line, as the file's: only the two the licences require since 15 Dec);
 // - the form 100 px below the credit: only the file's boxes (Vorname | Nachname, E-Mail *, Firma, Nachricht *;
 //   phones one per row), 53 px high (the message's 150), 40 px apart, the consent box (20 px) 40 px below, its text
 //   15 px to its right, the button (194 × 50, green from the start) 40 px below that, the offices band 120 px below
@@ -17,18 +17,18 @@ let bad = 0;
 const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${info ? ` (${info})` : ''}`); };
 const near = (a, b, d = 1) => Math.abs(a - b) <= d;
 const INK = 'rgb(53, 52, 47)', GREEN = 'rgb(94, 138, 104)', BLACK = 'rgb(0, 0, 0)';
-// the file's numbers (document y; x from the left edge). Since 14 Dec, evening, the map's credits (its tiles' and its
-// data's) take two lines where the file's took one, so everything below them is 18 px lower than in the file
+// the file's numbers (document y; x from the left edge). The map's credits take one line, as the file's (from 14 Dec,
+// evening, until 15 Dec they took two, and everything below them stood 18 px lower)
 const FIG = {
   1440: {
     label: [95, 179.7], address: [415, 179.7, 175], map: [735, 179.7, 290, 205], credit: [735, 404.7],
-    boxes: [[415, 531.7, 290, 53], [735, 531.7, 290, 53], [415, 624.7, 610, 53], [415, 717.7, 610, 53], [415, 810.7, 610, 150]],
-    tick: [415, 1000.7], tickText: [450, 1004.7], button: [415, 1060.7, 194, 50], offices: 1230.7,
+    boxes: [[415, 513.7, 290, 53], [735, 513.7, 290, 53], [415, 606.7, 610, 53], [415, 699.7, 610, 53], [415, 792.7, 610, 150]],
+    tick: [415, 982.7], tickText: [450, 986.7], button: [415, 1042.7, 194, 50], offices: 1212.7,
   },
   390: {
     label: [20, 159.7], address: [20, 212.7, 175], map: [20, 477.7, 350, 247.7], credit: [20, 745.4],
-    boxes: [[20, 872.4, 350, 53], [20, 965.4, 350, 53], [20, 1058.4, 350, 53], [20, 1151.4, 350, 53], [20, 1244.4, 350, 150]],
-    tick: [20, 1434.4], tickText: [55, 1438.4], button: [20, 1494.4, 194, 50], offices: 1634.4,
+    boxes: [[20, 854.4, 350, 53], [20, 947.4, 350, 53], [20, 1040.4, 350, 53], [20, 1133.4, 350, 53], [20, 1226.4, 350, 150]],
+    tick: [20, 1416.4], tickText: [55, 1420.4], button: [20, 1476.4, 194, 50], offices: 1616.4,
   },
 };
 (async () => {
@@ -73,8 +73,8 @@ const FIG = {
     const f = FIG[w];
     check(g.label.text === 'Kontakt' && g.label.font === `18px/27px 400 ${INK}` && g.address.font === `18px/27px 300 ${INK}` && g.address.lines === 7,
       `${name}: "Kontakt" 18/27 regular, the address 18/27 light in 7 lines`, `${g.label.font}; ${g.address.font}, ${g.address.lines} lines`);
-    check(g.credit.font === `12px/18px 400 ${BLACK}` && g.credit.deco === 'none' && g.credit.text === '© OpenFreeMap © OpenMapTiles © OpenStreetMap-Mitwirkende',
-      `${name}: the map's credits (its tiles' and its data's, 14 Dec, evening) 12/18 regular in black, the links not underlined`, `${g.credit.font}, ${g.credit.deco}, ${g.credit.text}`);
+    check(g.credit.font === `12px/18px 400 ${BLACK}` && g.credit.deco === 'none' && g.credit.text === '© OpenMapTiles © OpenStreetMap-Mitwirkende',
+      `${name}: only the credits the map's licences require (its tiles' and its data's; the client, 15 Dec) 12/18 regular in black, the links not underlined`, `${g.credit.font}, ${g.credit.deco}, ${g.credit.text}`);
     check(g.map.frame === 'none' && g.map.on.join() === 'picture' && g.extra === 0 && g.resize === 'none',
       `${name}: no line around the map and nothing on it (its marker is in the picture, version C, 14 Dec); no topic to choose; no handle on the message box`, `${g.map.frame}; ${g.map.on.join()}; ${g.extra} extra; resize ${g.resize}`);
     check(g.button.color === GREEN && /94, 138, 104/.test(g.button.ring) && g.button.disabled === null,

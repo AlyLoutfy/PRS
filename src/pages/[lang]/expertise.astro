@@ -71,7 +71,7 @@ const x = c.expertise;
         <h3 class="h4">{x.academy.card.title}</h3>
         <Painting painting={x.academy.card.painting} />
         <p class="card__text">{x.academy.card.text}</p>
-        <Button class="card__cta" href={href(lang, 'academy')} label={c.buttons.academyFull} />
+        <Button class="card__cta" href={href(lang, 'academy')} label={c.buttons.academyPrs} />
       </article>
     </div>
   </section>
@@ -81,5 +81,13 @@ const x = c.expertise;
     {/* to the client quotes on the home page (on phones too since 11 Dec, 40 px below the text) */}
     <Button href={href(lang, '', 'kunden')} label={c.buttons.reviews} />
   </Intro>
-  <Clients label={x.clients.title} space={{ d: [60, 120], p: [0, 90] }} /> {/* 120 px above the offices (phones 90; 11 Dec, evening) */}
+  <Clients label={x.clients.title} space={{ d: [60, 0], p: [0, 0] }} />
+
+  {/* the enquiry that ends the PRS Academy page, here after the logos (refinement A3, the client, 15 Dec; Studio:
+      Expertise › Enquiry): as there 180 px above it (phones 120) and 120 px above the offices (phones 90), which the
+      logos had until then */}
+  <Intro label={x.enquiry.label} largeLabel space={{ d: [180, 120], p: [120, 90] }}>
+    <p class="intro__text">{x.enquiry.text}</p>
+    <Button href={href(lang, 'contact', 'anfrage')} label={c.buttons.enquiry} />
+  </Intro>
 </Base>

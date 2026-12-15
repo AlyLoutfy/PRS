@@ -5,6 +5,8 @@
 // and while no event is on the newest posts, without their pictures (the client, 12 Dec: "more like a preview"); when
 // the event ends while the page is open, the posts take its place (event.ts). Without posts the title goes with the
 // event.
+// On the preview only, the proposals of 15 Dec for this page (HomeOptions.astro): the hero's timings (?hero=) and the
+// chapter breaks (?chapters=).
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Intro from '../../components/Intro.astro';
@@ -19,6 +21,8 @@ import NewsRow from '../../components/NewsRow.astro';
 import Stats from '../../components/Stats.astro';
 import Painting from '../../components/Painting.astro';
 import Cylinders from '../../components/Cylinders.astro';
+import HomeOptions from '../../components/proposals/HomeOptions.astro';
+import { proposals } from '../../lib/proposals';
 import { spaceStyle, type Space } from '../../lib/space';
 import { getContent, href, staticLangPaths, type Locale } from '../../i18n';
 import { posts } from '../../data/news';
@@ -45,12 +49,14 @@ const title: Space = { d: [120, 80], t: [80, 60], p: [80, 60] };
     { srcset: first.desktop.avif, sizes: '100vw', media: '(min-width: 1100px)', type: 'image/avif' },
   ]}
 >
+  {proposals && <HomeOptions lang={lang} />}
   <Hero lang={lang} />
 
-  {/* iPad: 120 / 80 px (9 Dec, 19:08 UTC; 120 / 120 before) */}
+  {/* iPad: 120 / 80 px (9 Dec, 19:08 UTC; 120 / 120 before). Each button names where it leads (refinement A5, the
+      client, 15 Dec): here "Mehr über uns", the services' "Expertise ansehen", the Academy's "PRS Academy kennenlernen". */}
   <Intro label={h.intro.label} space={{ d: [120, 90], t: [120, 80], p: [100, 80] }}>
     <p class="intro__text">{h.intro.text}</p>
-    <Button class="only-tablet" href={href(lang, 'about')} label={c.buttons.more} />
+    <Button class="only-tablet" href={href(lang, 'about')} label={c.buttons.about} />
   </Intro>
 
   <Stats items={h.stats} label={c.ui.facts} space={{ d: [120, 60], t: [80, 80], p: [80, 80] }} /> {/* desktop 60 px below (10 Dec, evening; 30 before); iPad 80 / 80 (120 / 90 before) */}
@@ -59,7 +65,7 @@ const title: Space = { d: [120, 80], t: [80, 60], p: [80, 60] };
   {/* iPad: the sections below the titles 40 px apart (9 Dec, 19:08 UTC; 60 before), as on phones */}
   <Intro label={h.services.label} space={{ d: [60, 60], t: [40, 40], p: [40, 40] }} tailored>
     <p class="intro__text">{h.services.text}</p>
-    <Button href={href(lang, 'expertise')} label={c.buttons.more} />
+    <Button href={href(lang, 'expertise')} label={c.buttons.overview} />
   </Intro>
 
   <TextImage title={h.method.title} text={h.method.text} image={h.method.image} alt={h.method.alt} space={{ d: [60, 60], t: [40, 40], p: [40, 40] }} />
@@ -92,7 +98,7 @@ const title: Space = { d: [120, 80], t: [80, 60], p: [80, 60] };
         <h3 class="h4">{h.approach.shared.title}</h3>
         {h.approach.shared.painting ? <Painting painting={h.approach.shared.painting} /> : <Cylinders kind="shared" />}
         <p class="card__text">{h.approach.shared.text}</p>
-        <Button class="card__cta" href={href(lang, 'academy')} label={c.buttons.academy} />
+        <Button class="card__cta" href={href(lang, 'academy')} label={c.buttons.academyPrs} />
       </article>
     </div>
   </section>
@@ -110,7 +116,7 @@ const title: Space = { d: [120, 80], t: [80, 60], p: [80, 60] };
       {/* 120 px above the offices (phones 90; 11 Dec, evening) */}
       <EventCard lang={lang} level={3} space={{ d: [60, 120], t: [40, 120], p: [40, 90] }} />
       {latest.length > 0 && (
-        <NewsRow lang={lang} posts={latest} label={c.ui.news} space={{ d: [60, 120], t: [40, 120], p: [40, 90] }} plain instead={c.event.show} />
+        <NewsRow lang={lang} posts={latest} label={c.ui.news} space={{ d: [60, 120], t: [40, 120], p: [40, 90] }} plain instead={c.event.show} all />
       )}
     </div>
   )}

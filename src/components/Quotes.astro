@@ -4,6 +4,7 @@
 // its ends (carousels.ts; the client, 12 Dec): an arrow that cannot move it is white with a green ring, as both are
 // while all quotes are in view or without the script. The row takes the keyboard's focus, so the arrow keys scroll it
 // as well.
+// Each quote in its language's marks: «…» in German and Spanish, “…” in English (refinement A4, the client, 15 Dec).
 // Below each quote who said it (11 Dec, evening): the person in semibold, then the rest of the line ("Name, role,
 // company": from the first comma) regular; the PRS Academy's quotes (`items`) name who said it in semibold and the
 // occasion on a second line, regular. Without `items`: the home page's testimonials (Studio: "Testimonials").
@@ -14,6 +15,7 @@ import type { Testimonial } from '../cms/site';
 interface Props { lang: Locale; label: string; items?: Testimonial[]; space?: Space; class?: string }
 const { lang, label, items, space = { d: [60, 60] }, class: extra } = Astro.props;
 const c = getContent(lang);
+const [open, close] = c.ui.quotes;
 const quotes = (items ?? c.testimonials).map((q) => {
   const comma = q.context ? -1 : q.by.indexOf(',');
   return { ...q, name: comma < 0 ? q.by : q.by.slice(0, comma), rest: comma < 0 ? '' : q.by.slice(comma) };
@@ -24,7 +26,7 @@ const quotes = (items ?? c.testimonials).map((q) => {
     {quotes.map((q) => (
       <li class="quote">
         <span class="line"></span>
-        <blockquote class="quote__text">“{q.quote}”</blockquote>
+        <blockquote class="quote__text">{open}{q.quote}{close}</blockquote>
         <p class="quote__by"><strong>{q.name}</strong>{q.rest}{q.context && <><br />{q.context}</>}</p>
       </li>
     ))}

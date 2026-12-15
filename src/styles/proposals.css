@@ -278,6 +278,7 @@ html:not([data-pv='marked']) .pv-legend { display: none; }
 .pint__list { display: flex; flex-direction: column; border-bottom: var(--hair); }
 .pint__item { display: grid; grid-template-columns: 150px minmax(0, 1fr) 60px; gap: 6px 30px; padding-block: 20px; border-top: var(--hair); }
 .pint__meta { font-size: 14px; line-height: 1.5; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.pint__no { color: var(--ink); font-weight: 600; } /* the number the client answers by, as in the spreadsheet */
 .pint__body { display: flex; flex-direction: column; gap: 6px; }
 .pint__title { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
 .pint__title a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }

@@ -2,9 +2,10 @@
 // The client, 15 Dec: "Once the full set is in place, please draft a short introduction for each news card based on
 // the article itself. Send me the drafts for review." Every post's draft (data/intro-drafts.json, written from each
 // post's own text; lib/proposal-news.ts), on the preview only and on no card of the website until approved: first
-// three cards as the news page draws them, with their drafts, then the list of all posts, newest first, each with its
-// draft's length and, where the post gave little to go on or does not agree with another, a note. A button copies the
-// whole list as text (title, then draft, a blank line between posts). Each draft fits the card's three lines at the
+// three cards as the news page draws them, with their drafts, then the list of all posts, newest first, numbered as in
+// the spreadsheet sent with them, each with its draft's length and, where the post gave little to go on or does not
+// agree with another, a note. A button copies the whole list as text (number and title, then draft, a blank line
+// between posts). Each draft fits the card's three lines at the
 // Figma sizes (1440, 834 and 390 px wide), checked with the card itself; at the widths in between some end with "…".
 import Base from '../../../layouts/Base.astro';
 import NewsCard from '../../../components/NewsCard.astro';
@@ -25,7 +26,7 @@ const examples = ['world-bank-workshop-albania', 'praktikumserfahrung-von-theo',
   .map((slug) => rows.find((r) => r.post.slug === slug))
   .filter((r) => r !== undefined);
 const LANGS: Record<string, string> = { de: 'German', en: 'English', es: 'Spanish' };
-const text = rows.map((r) => `${r.post.title}\n${r.draft!.intro}`).join('\n\n');
+const text = rows.map((r, i) => `No. ${i + 1} · ${r.post.title}\n${r.draft!.intro}`).join('\n\n');
 ---
 <Base lang={lang} page="" title="News card introductions" preview alternates={proposalAlternates('intros')} offices={false}>
   <ProposalStyles />
@@ -61,9 +62,9 @@ const text = rows.map((r) => `${r.post.title}\n${r.draft!.intro}`).join('\n\n');
         <button class="btn pint__copy" type="button" data-copy-all={text}><span>Copy all as text</span></button>
       </header>
       <ol class="pint__list" role="list">
-        {rows.map(({ post, draft }) => (
+        {rows.map(({ post, draft }, i) => (
           <li class="pint__item">
-            <p class="pint__meta"><time datetime={post.date}>{formatCardDate(lang, post.date)}</time><br />{LANGS[draft!.language] ?? draft!.language}{post.topic && ` · ${c.news.topics[post.topic]}`}</p>
+            <p class="pint__meta"><span class="pint__no">No. {i + 1}</span><br /><time datetime={post.date}>{formatCardDate(lang, post.date)}</time><br />{LANGS[draft!.language] ?? draft!.language}{post.topic && ` · ${c.news.topics[post.topic]}`}</p>
             <div class="pint__body">
               <p class="pint__title"><a href={newsHref(lang, post.slug)} lang={post.lang}>{post.title}</a></p>
               <p class="pint__intro" lang={post.lang}>{draft!.intro}</p>

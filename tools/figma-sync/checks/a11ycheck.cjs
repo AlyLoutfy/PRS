@@ -1,7 +1,9 @@
 // Code review of 10 Dec (since 12 Dec the magnifier opens the search; the Ctrl K shortcut is gone): the search for screen readers (a combobox: a named list of options; the arrows move through
 // them while the focus stays in the field, Enter opens one, the number of results is announced); the page out of reach
 // behind the open search and the phone menu, and free again once they close or the width changes; axe on the open
-// search and menu; the team portraits (empty alt text beside the name, loaded lazily); the news downloads (?dl=).
+// search and menu; the team portraits (empty alt text beside the name, loaded lazily); the news downloads (Sanity's
+// ?dl= until 15 Dec; since the client's answer 29 of 15 Dec, evening, served by the site from /media/, each with
+// its own name to save under).
 // usage: node a11ycheck.cjs <base url> <axe.min.js>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -148,8 +150,10 @@ async function axe(p, label, include) {
     const imgs = await p.evaluate(() => [...document.querySelectorAll('.member__photo img')].map((i) => [i.getAttribute('alt'), i.getAttribute('loading')]));
     ok(imgs.length > 0 && imgs.every(([a, l]) => a === '' && l === 'lazy'), `team portraits: alt="" and lazy (${imgs.length}; ${JSON.stringify(imgs.find(([a, l]) => a !== '' || l !== 'lazy') ?? 'all fine')})`);
     await p.goto(`${base}/de/news/master-thesis-of-marc-moneta-pricing-strategies-in-latvian-mtpl-insurance/`, { waitUntil: 'load' });
-    const files = await p.evaluate(() => [...document.querySelectorAll('.news-file a')].map((a) => a.getAttribute('href')));
-    ok(files.length > 0 && files.every((h) => /^https:\/\/cdn\.sanity\.io\/files\/.+\?dl=$/.test(h)), `news downloads end in a bare ?dl= (${files.join(', ')})`);
+    const files = await p.evaluate(() => [...document.querySelectorAll('.news-file a')].map((a) => [a.getAttribute('href'), a.getAttribute('download')]));
+    ok(files.length > 0 && files.every(([h, d]) => /^\/PRS\/media\/[0-9a-f]{20}\.pdf$/.test(h) && /\S\.pdf$/.test(d ?? '')), `news downloads: the site's own copy, saved under its name (${JSON.stringify(files)})`);
+    const r = files.length ? await p.request.get(new URL(files[0][0], base).href) : null;
+    ok(r && r.ok() && (await r.body()).subarray(0, 5).toString() === '%PDF-', `the download is served (${r && r.status()})`);
     await ctx.close();
   }
   ok(errors.length === 0, `no script errors (${errors.join(' | ')})`);

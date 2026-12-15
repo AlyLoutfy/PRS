@@ -1,38 +1,24 @@
 // The home page's hero: three slides; each stays 7 s once its texts are in place (the client, 14 Dec, evening; 8 s
-// from the change before). How they come (the client, 12 Dec, 12 Dec, night, and 14 Dec; global.css "hero"):
+// from the change before). How they come (the client, 12 Dec, 12 Dec, night, 14 Dec and 15 Dec; global.css "hero"):
 // - on arrival the first slide's picture fades in on its colour at once (1.2 s, quick at first, so the colour shows
 //   only briefly), as the page opens: on a first visit as the logo intro's screen starts to open;
 // - a change: the next slide fades in over the one before (1.6 s) with its picture, and the one before stays below
 //   until covered. A picture that has not arrived yet fades in on the slide's colour once it has (0.5 s);
-// - then the picture stands on its own for a second, once it is whole (and the intro has gone), before its title rises
-//   into place, a touch slower than before (0.8 s; 0.6 until 14 Dec, evening), and its text with its button 0.3 s
-//   after it (global.css). Until then the title came 1.3 s after a change and its text 1.5 s after it, and on
-//   arrival with the picture;
-// - the slide's reading time: once both texts are in place, a thin white line closes clockwise around the current
+// - the texts, timing B ("Measured", chosen by the client on 15 Dec from the preview's three): the title rises into
+//   place (0.8 s) 1 s after the first picture starts to show, as it is nearly whole, and 1.6 s after a change starts,
+//   as the slide is whole; the text 0.6 s after the title and the button 0.6 s after the text (global.css); never
+//   before the slide's picture has arrived nor, on a first visit, before the intro's screen has gone. Until 15 Dec
+//   the picture stood whole on its own for a second first, and the text and button came 0.3 s after the title;
+// - the slide's reading time: once its texts are in place, a thin white line closes clockwise around the current
 //   circle, evenly over 7 s, like a clock; when it is complete, the next slide comes. It stops while the pointer is
 //   over the hero (and while the keyboard is in it) and goes on when it leaves; a circle pressed or a swipe (touch
 //   screens: to the left the next slide, to the right the one before) brings that slide in the same way.
 // With reduced motion every slide shows its picture and texts at once, and the slides do not change by themselves.
-// The client's question of 15 Dec, on the preview only (lib/proposals.ts, PUBLIC_NOINDEX): "?hero=a", "b" or "c" plays
-// one of three timings for the texts (PACES): the title a set time after its picture starts to show (the first as the
-// page opens, the others as their change begins; not before the picture has arrived nor, on a first visit, before the
-// intro's screen has gone), then the text and then the button, a step apart. The first picture comes as today.
 import { $, $$, reduced, swipe } from './dom';
-
-const PACES: Record<string, { first: number; change: number; step: number }> = {
-  a: { first: 500, change: 1000, step: 400 },
-  b: { first: 1000, change: 1600, step: 600 },
-  c: { first: 1500, change: 2200, step: 800 },
-};
-const pace = import.meta.env.PUBLIC_NOINDEX === 'true' ? PACES[new URLSearchParams(location.search).get('hero') ?? ''] : undefined;
 
 const hero = $('[data-hero]');
 if (hero) {
   const slides = $$('[data-slide]', hero);
-  if (pace) {
-    hero.style.setProperty('--hero-text', `${pace.step}ms`);
-    hero.style.setProperty('--hero-button', `${2 * pace.step}ms`);
-  }
   const dots = $$<HTMLButtonElement>('[data-dot]', hero);
   const rings = dots.map((d) => $<SVGCircleElement>('circle', d));
   const READ = 7000; // a slide's reading time once its texts are in place, which its circle's line takes to close
@@ -41,8 +27,9 @@ if (hero) {
   const FIRST = 1200; // the first slide's picture on its colour: quick at first, so the colour shows only briefly
   const FIRST_EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
   const LATE = 500; // a picture that arrives after its slide has come fades in on the slide's colour
-  const ALONE = 1000; // the picture on its own, once it is whole, before its texts come
-  const TEXTS = pace ? 2 * pace.step + 800 : 1100; // the title rises over 0.8 s, its text and button 0.3 s after it (global.css): all in place
+  const LEAD = 1000; // the first slide's title, after its picture starts to show
+  const LEAD_CHANGE = 1600; // a later slide's title, after its change starts (as the slide is whole)
+  const TEXTS = 2000; // the title rises over 0.8 s, its text 0.6 s and its button 1.2 s after it (global.css): all in place
   const LONGEST = 4000; // a picture still on its way after this long: its texts come all the same
   // on a first visit the first picture comes as the intro's screen starts to open, and its texts not before the
   // screen has gone (global.css "intro": 2.35–3.3 s)
@@ -107,16 +94,15 @@ if (hero) {
     return img && !(img.complete && img.naturalWidth > 0) ? img.decode().catch(() => undefined) : Promise.resolve();
   };
 
-  /** once the slide's picture is whole, it stands on its own for a second; then its texts come (global.css) and, once
-   *  they are in place, its reading time starts. With a proposal's pace (`lead`): the title `lead` ms after the
-   *  picture started to show, once the picture has arrived. */
-  const read = (slide: HTMLElement, whole: Promise<unknown>, lead?: number) => {
+  /** the slide's texts come `lead` ms after its picture started to show (not before the picture has arrived), and once
+   *  they are in place its reading time starts */
+  const read = (slide: HTMLElement, lead: number) => {
     const mine = ++turn;
     const start = performance.now();
     const still = () => mine === turn && slide === slides[current];
-    const ready = pace && lead !== undefined && !reduced
-      ? Promise.race([arrived(slide), wait(LONGEST)]).then(() => wait(Math.max(0, start + lead - performance.now())))
-      : Promise.race([whole, wait(LONGEST)]).then(() => wait(reduced ? 0 : ALONE));
+    const ready = reduced
+      ? Promise.resolve()
+      : Promise.race([arrived(slide), wait(LONGEST)]).then(() => wait(Math.max(0, start + lead - performance.now())));
     ready
       .then(() => {
         if (!still()) return;
@@ -142,15 +128,11 @@ if (hero) {
       if (k === current) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
     });
     dots.forEach((d, k) => d.setAttribute('aria-current', String(k === current)));
-    const lit = light(cur);
+    void light(cur);
     const covered = () => { if (prev !== slides[current]) prev.classList.remove('is-leaving', 'is-lit'); };
-    if (reduced) {
-      covered();
-      read(cur, lit);
-    } else {
-      const fade = cur.animate({ opacity: [0, 1] }, { duration: FADE, easing: EASE }).finished.then(covered, () => {});
-      read(cur, Promise.all([fade, lit]), pace?.change);
-    }
+    if (reduced) covered();
+    else cur.animate({ opacity: [0, 1] }, { duration: FADE, easing: EASE }).finished.then(covered, () => {});
+    read(cur, LEAD_CHANGE);
   };
 
   dots.forEach((d) => d.addEventListener('click', () => show(Number(d.dataset.dot))));
@@ -169,8 +151,8 @@ if (hero) {
   const first = slides[0];
   const begin = () => {
     if (first !== slides[current]) return; // a circle was pressed before
-    const whole = light(first, !reduced);
-    read(first, intro ? Promise.all([whole, wait(OPEN - OPENS)]) : whole, pace && Math.max(pace.first, OPEN - OPENS));
+    void light(first, !reduced);
+    read(first, Math.max(LEAD, OPEN - OPENS));
   };
   if (intro) window.setTimeout(begin, OPENS);
   else requestAnimationFrame(() => requestAnimationFrame(begin)); // once the waiting slide has been drawn

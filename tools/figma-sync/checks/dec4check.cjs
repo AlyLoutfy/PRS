@@ -1,5 +1,5 @@
-// Review of 4 Dec: the search bar's magnifier is not clipped, the hero texts lead to their pages (since 14 Dec through
-// the slide's button, whose link reaches over the text; Sanity «Button leads to»), the menu's "PRS Academy" leads to the Academy section of Expertise, the phone
+// Review of 4 Dec: the search bar's magnifier is not clipped, the hero slides lead to their pages (since 14 Dec through
+// the slide's button, Sanity «Button leads to»; since 15 Dec only the button is the link), the menu's "PRS Academy" leads to the Academy section of Expertise, the phone
 // offices band and footer match "Phone Kontakt" and "Phone Footer" (since 20:25 UTC in the sizes of desktop and iPad), and
 // the event card folds away while the offices band or the footer is on screen.
 // usage: node dec4check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
@@ -29,23 +29,22 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   check(icons.length >= 4 && icons.every((o) => o === 'visible'), 'icons: not clipped to their box (search bar magnifier, bar buttons, event card cross)', icons.join(','));
 
   // 2. each hero slide has one link, its button below the text (14 Dec, afternoon), naming the page it opens: Academy,
-  // Expertise, Über uns (Sanity «Button leads to», its words «Button»). The link reaches over the text: a click on the
-  // subtitle opens the page too (until 14 Dec the texts were the link); the button turns green only when pointed at
-  // itself (the client, 15 Dec; from 14 Dec pointing anywhere at the text did).
+  // Expertise, Über uns (Sanity «Button leads to», its words «Button»; the English and Spanish words of 15 Dec). Only
+  // the button is the link (the client, 15 Dec: the title and text plain; from 14 Dec the link reached over them);
+  // pointed at, it turns green with white words.
   const WHITE = 'rgb(255, 255, 255)', GREEN = 'rgb(94, 138, 104)';
-  const LABELS = { de: ['Zur PRS Academy', 'Unsere Expertise', 'Über PRS'], en: ['Go to the PRS Academy', 'Our expertise', 'About PRS'], es: ['Ir a la PRS Academy', 'Nuestra expertise', 'Sobre PRS'] };
+  const LABELS = { de: ['Zur PRS Academy', 'Unsere Expertise', 'Über PRS'], en: ['Explore the PRS Academy', 'Our expertise', 'About PRS'], es: ['Conoce la PRS Academy', 'Nuestra experiencia', 'Sobre PRS'] };
   for (const l of ['de', 'en', 'es']) {
     await p.goto(`${base}/${l}/`, { waitUntil: 'networkidle' });
     const go = await p.$$eval('.hero__slide', (ss) => ss.map((s) => {
-      const a = s.querySelector('a.hero__go');
-      return a && { href: new URL(a.href).pathname, label: a.textContent.trim(), btn: a.firstElementChild?.matches('.btn'), links: s.querySelectorAll('a').length };
+      const a = s.querySelector('.hero__go a.btn');
+      return a && { href: new URL(a.href).pathname, label: a.textContent.trim(), links: s.querySelectorAll('a').length };
     }));
     const want = ['academy', 'expertise', 'about'].map((x) => `${root}/${l}/${x}/`);
-    check(go.every(Boolean) && go.every((g, i) => g.href === want[i] && g.label === LABELS[l][i] && g.btn && g.links === 1),
-      `hero (${l}): one button per slide, leading to Academy, Expertise, Über uns`, go.map((g) => g && `${g.label} → ${g.href}`).join(' · '));
+    check(go.every(Boolean) && go.every((g, i) => g.href === want[i] && g.label === LABELS[l][i] && g.links === 1),
+      `hero (${l}): one button per slide, the only link, leading to Academy, Expertise, Über uns`, go.map((g) => g && `${g.label} → ${g.href}`).join(' · '));
   }
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
-  // once the button is in place: while it rises (0.8 s), its link's cover is as small as the button
   await p.waitForFunction(() => { const t = getComputedStyle(document.querySelector('.hero__slide.is-active .hero__go')); return t.opacity === '1' && t.translate === 'none'; }, null, { timeout: 10000 });
   const sub = p.locator('.hero__slide.is-active .hero__sub');
   const look = () => p.evaluate(() => {
@@ -53,36 +52,43 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     return [getComputedStyle(b).color, getComputedStyle(b, '::before').backgroundColor, ...['.hero__title', '.hero__sub'].map((x) => getComputedStyle(s.querySelector(x)).color)];
   });
   const before = await look();
-  // the pointer on the subtitle: the link's cover over the text takes it (so Playwright's hover() on the text would wait)
+  // the pointer on the title and the subtitle: plain text, no link
   const at = await sub.boundingBox(), x = at.x + 40, y = at.y + at.height / 2;
-  const hit = await p.evaluate(([x, y]) => document.elementFromPoint(x, y).matches('.hero__slide.is-active a.hero__go'), [x, y]);
+  const tAt = await p.locator('.hero__slide.is-active .hero__title').boundingBox();
+  const plain = await p.evaluate((pts) => pts.every(([x, y]) => { const e = document.elementFromPoint(x, y); return !e.closest('a') && !!e.closest('.hero__title, .hero__sub'); }),
+    [[x, y], [tAt.x + 40, tAt.y + tAt.height / 2]]);
   await p.mouse.move(x, y, { steps: 4 });
   await p.waitForTimeout(400);
   const onText = await look();
+  const cursor = await p.evaluate(([x, y]) => getComputedStyle(document.elementFromPoint(x, y)).cursor, [x, y]);
   const btnAt = await p.locator('.hero__slide.is-active .hero__go .btn').boundingBox();
   const bx = btnAt.x + btnAt.width / 2, by = btnAt.y + btnAt.height / 2;
-  const hitBtn = await p.evaluate(([x, y]) => document.elementFromPoint(x, y).matches('.hero__slide.is-active .hero__go .btn'), [bx, by]);
+  const hitBtn = await p.evaluate(([x, y]) => document.elementFromPoint(x, y).matches('.hero__slide.is-active .hero__go a.btn'), [bx, by]);
   await p.mouse.move(bx, by, { steps: 4 });
   await p.waitForTimeout(400);
   const onBtn = await look();
   const same = (a, b) => a.every((c, i) => c === b[i]);
-  check(hit && hitBtn && before[0] === GREEN && before[1] === WHITE && same(onText, before) && onBtn[0] === WHITE && onBtn[1] === GREEN
+  check(plain && cursor !== 'pointer' && hitBtn && before[0] === GREEN && before[1] === WHITE && same(onText, before) && onBtn[0] === WHITE && onBtn[1] === GREEN
     && [...before.slice(2), ...onBtn.slice(2)].every((c) => c === WHITE),
-    'hero: the link covers the text; only pointing at the button itself turns it green with white words, the texts stay white',
-    `${hit}/${hitBtn} ${before} → text ${onText} → button ${onBtn}`);
+    'hero: the title and text are plain text; pointing at the button turns it green with white words, the texts stay white',
+    `${plain}/${cursor}/${hitBtn} ${before} → text ${onText} → button ${onBtn}`);
   await p.mouse.move(x, y, { steps: 2 });
-  // the keyboard reaches the one link, and its ring is the button's
-  await p.locator('.hero__slide.is-active .hero__go').focus();
+  // the keyboard reaches the one link, the button, and shows its ring
+  await p.locator('.hero__slide.is-active .hero__go a').focus();
   await p.keyboard.press('Shift+Tab');
   await p.keyboard.press('Tab');
   await p.waitForTimeout(400);
   const ring = await p.evaluate(() => {
     const a = document.activeElement;
-    return { on: a.matches('.hero__slide.is-active .hero__go:focus-visible'), outline: getComputedStyle(a).outlineStyle, ring: getComputedStyle(a.querySelector('.btn'), '::before').boxShadow };
+    return { on: a.matches('.hero__slide.is-active .hero__go a.btn:focus-visible'), outline: getComputedStyle(a).outlineStyle, ring: getComputedStyle(a, '::before').boxShadow };
   });
   check(ring.on && ring.outline === 'none' && ring.ring.includes('0px 0px 0px 4px'), 'hero: with the keyboard, the button shows the focus ring', JSON.stringify(ring));
-  await Promise.all([p.waitForURL('**/de/academy/'), p.mouse.click(x, y)]);
-  check(true, 'hero: a click on the first subtitle opens the Academy page');
+  // a click on the subtitle stays on the page; a click on the button opens the Academy page
+  await p.mouse.click(x, y);
+  await p.waitForTimeout(600);
+  const stayed = new URL(p.url()).pathname === `${root}/de/`;
+  await Promise.all([p.waitForURL('**/de/academy/'), p.mouse.click(bx, by)]);
+  check(stayed, 'hero: a click on the first subtitle stays on the page, a click on its button opens the Academy page');
 
   // 3. menu: "PRS Academy" → Expertise #academy, "PRS Academy kennenlernen" → Academy page
   await p.goto(base + '/de/team/', { waitUntil: 'networkidle' });

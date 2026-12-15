@@ -2,7 +2,7 @@
 // pointer only once the * fields are filled; grey until then before 12 Dec), search (basic words), the event at the
 // end of the home page, team photos (grey square without a photo), hyphenation, painting captions on touch screens.
 // Brought up to date on 14 Dec: the hero's pacing of 12 and 14 Dec (picture first) and its button, and the home
-// page's news waiting behind the event (12 Dec).
+// page's news waiting behind the event (12 Dec); on 15 Dec, evening: the hero's timing B.
 // usage: node review3check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium } = require('playwright');
 const base = process.argv[2];
@@ -24,32 +24,38 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   await p.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
   await p.goto(base + '/de/', { waitUntil: 'domcontentloaded' });
   // on arrival (the client, 12 and 14 Dec; texts first until then): the first slide's picture fades in on its colour
-  // at once; once it is whole it stands alone for a second, then the title rises, its text and button 0.3 s after it
+  // at once; a second later the title rises, then its text and then its button (timing B, 15 Dec)
   const arrive0 = await look();
   await p.waitForFunction(() => +getComputedStyle(document.querySelector('.hero__slide.is-active .hero__title')).opacity > 0.3, null, { timeout: 8000 });
   const arrive1 = await look();
-  check(arrive0.title === 0 && arrive0.sub === 0 && arrive0.go === 0 && arrive1.pic === 1 && arrive1.title > arrive1.sub && arrive1.sub === arrive1.go,
-    'hero: on arrival the picture comes first, then the title, then the text with its button', JSON.stringify([arrive0, arrive1]));
+  check(arrive0.title === 0 && arrive0.sub === 0 && arrive0.go === 0 && arrive1.pic > 0.9 && arrive1.title > arrive1.sub && arrive1.sub >= arrive1.go,
+    'hero: on arrival the picture comes first, then the title, then the text and the button', JSON.stringify([arrive0, arrive1]));
   await p.mouse.move(700, 300);
   await p.waitForTimeout(9000);
   check(await active(p) === 0, 'hero: no change while the mouse is over it (9 s)', `slide ${await active(p)}`);
   await p.mouse.move(700, 850);
-  await p.waitForTimeout(8600);
-  check(await active(p) === 1, 'hero: goes on 8 s after the mouse leaves', `slide ${await active(p)}`);
+  const left = Date.now();
+  await p.waitForFunction(() => document.querySelectorAll('.hero__slide')[1].classList.contains('is-active'), null, { timeout: 12000, polling: 'raf' });
+  const after = Date.now() - left;
+  check(after > 6500 && after < 8200, 'hero: goes on 7 s after the mouse leaves (its texts were in place before)', `${after} ms`);
   // how the slides come (the client, 12 and 14 Dec; as its colour over 0.9 s from 10 Dec): the next slide fades in
-  // with its picture over the one before (1.6 s), then its title rises, and its text with its button right after
+  // with its picture over the one before (1.6 s); as it is whole its title rises, then its text (0.6 s later) and its
+  // button (0.6 s after the text; timing B, 15 Dec)
   const fade = await p.evaluate(() => {
     const a = document.querySelector('.hero__slide.is-active').getAnimations().find((x) => x.effect.getKeyframes().some((k) => 'opacity' in k));
     return { duration: a?.effect.getTiming().duration, state: a?.playState, under: document.querySelectorAll('.hero__slide.is-leaving').length };
   });
   const early = await look();
-  await p.waitForTimeout(1150);
+  await p.waitForTimeout(2000 - (Date.now() - left - after));
   const mid = await look();
+  await p.waitForTimeout(600);
+  const later = await look();
   await p.waitForTimeout(1500);
   const late = await look();
   check(fade.duration === 1600 && fade.state === 'running' && fade.under === 1, 'hero: the next slide fades in with its picture over the one before (1.6 s)', JSON.stringify(fade));
-  check(early.title === 0 && early.sub === 0 && early.go === 0 && mid.title >= mid.sub && mid.sub === mid.go && late.pic === 1 && late.title === 1 && late.sub === 1 && late.go === 1,
-    'hero: then its title rises, and its text with its button right after', JSON.stringify({ early, mid, late }));
+  check(early.title === 0 && early.sub === 0 && early.go === 0 && mid.title > 0 && mid.sub === 0 && mid.go === 0 && later.title === 1 && later.sub > 0 && later.go === 0
+    && late.pic === 1 && late.title === 1 && late.sub === 1 && late.go === 1,
+    'hero: as it is whole its title rises, then its text, then its button', JSON.stringify({ early, mid, later, late }));
   await ctx.close();
 
   // hero: swipe on a phone

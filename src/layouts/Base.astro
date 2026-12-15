@@ -52,8 +52,10 @@ interface Props {
   /** the Studio's preview of a news post (pages/[lang]/preview.astro): for no search engine, with no address of its
       own, not counted (Analytics), and without the first visit's intro and the event */
   preview?: boolean;
+  /** a page for no search engine (the guest area) */
+  noindex?: boolean;
 }
-const { lang, page, title, description, offices = true, preload = [], alternates, image, published, notFound = false, preview = false } = Astro.props;
+const { lang, page, title, description, offices = true, preload = [], alternates, image, published, notFound = false, preview = false, noindex = false } = Astro.props;
 const pageHref = (l: Locale) => alternates?.[l] ?? href(l, page);
 const c = getContent(lang);
 // the tab's title, which a shared link shows too (the client, 14 Dec, night): "PRS Prime Re Solutions | Independent
@@ -93,7 +95,7 @@ const addressed = site && !notFound && !preview;
     <meta name="description" content={desc} />
     <meta name="theme-color" content="#ffffff" />
     <meta name="format-detection" content="telephone=no" />
-    {(import.meta.env.PUBLIC_NOINDEX === 'true' || preview) && <meta name="robots" content="noindex, nofollow" />}
+    {(import.meta.env.PUBLIC_NOINDEX === 'true' || preview || noindex) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/png" sizes="64x64" href={withBase('/favicon-64.png')} />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     {preload.map((p) => <link rel="preload" as="image" imagesrcset={p.srcset} imagesizes={p.sizes} media={p.media} type={p.type} fetchpriority="high" />)}

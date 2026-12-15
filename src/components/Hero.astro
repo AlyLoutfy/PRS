@@ -4,10 +4,11 @@
 // Each slide has the photograph cropped as in the design for desktop, iPad and phone (Sanity: Startseite →
 // "Wechselnde Bilder"; the iPad and phone crops are the slide's own or follow the desktop photo's focus point).
 // Each slide has a button below its text, naming the page it opens (Figma, 14 Dec, afternoon; Sanity «Button leads
-// to»: 1 PRS Academy, 2 Expertise, 3 About us; its words «Button»). Its link reaches over the whole text, so a click
-// on the title or subtitle opens the page too, as since 4 Dec, when the two formed the link. As the page opens, the
-// first slide's picture fades in on its colour at once, and a second after it is whole its texts rise (hero.ts).
+// to»: 1 PRS Academy, 2 Expertise, 3 About us; its words «Button»). Only the button is the link (the client, 15 Dec);
+// the title and subtitle are plain text (from 4 Dec they formed the link, from 14 Dec its reach). As the page opens,
+// the first slide's picture fades in on its colour at once, and its texts rise one after the other (hero.ts).
 // Each circle carries the line that closes around it over its slide's reading time.
+import Button from './Button.astro';
 import Picture from './Picture.astro';
 import { getContent, href, type Locale } from '../i18n';
 
@@ -46,7 +47,7 @@ const slides = c.home.slides;
         <div class="hero__text">
           <Title class="h1 hero__title">{s.title}</Title>
           <p class="b2 hero__sub">{s.sub}</p>
-          {s.link && <a class="hero__go" href={href(lang, s.link)}><span class="btn">{s.button}</span></a>}
+          {s.link && <div class="hero__go"><Button href={href(lang, s.link)} label={s.button} /></div>}
         </div>
       </div>
     );

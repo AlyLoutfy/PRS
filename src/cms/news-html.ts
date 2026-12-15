@@ -48,6 +48,8 @@ export interface NewsHtml {
   appear?: boolean;
   /** where links to the old website lead on this one (oldSiteLink) */
   pages?: SitePages;
+  /** where a link to a file in Sanity leads instead (the website's own copy, cms/media.ts; none in the preview) */
+  fileLink?: (href: string) => string | undefined;
 }
 
 /** the pages of this website that links to the old one lead to, in the post's page language */
@@ -143,15 +145,21 @@ function part(b: Part, o: NewsHtml): string {
 
 /** the text as HTML: paragraphs, subheadings and lists, and the pictures, videos, quotations and files where placed */
 export const newsHtml = (body: Part[], o: NewsHtml): string =>
-  renderPortableText(sentenceParagraphs(body as Block[]), { custom: (b) => part(b, o), link: o.pages && ((h) => oldSiteLink(h, o.pages!)) });
+  renderPortableText(sentenceParagraphs(body as Block[]), {
+    custom: (b) => part(b, o),
+    link: (h) => o.fileLink?.(h) ?? (o.pages ? oldSiteLink(h, o.pages) : undefined),
+  });
 
 /**
- * A file to download, in the text: its link, then in grey what it is ("(PDF, 1.2 MB)"). The file is on Sanity's CDN,
- * another site, where browsers ignore the download attribute: a bare ?dl= makes the CDN send it as a download under
- * its original name (a name given there would reach the browser still URL-encoded).
+ * A file to download, in the text: its link, then in grey what it is ("(PDF, 1.2 MB)"). On the website the file is
+ * the website's own (cms/media.ts), and the download attribute gives it the name it was uploaded under. In the Studio's
+ * preview it is on Sanity's CDN, another site, where browsers ignore that attribute: a bare ?dl= makes the CDN send it
+ * as a download under its original name (a name given there would reach the browser still URL-encoded).
  */
-export function newsFileLink(url: string, label: string, meta: string): string {
-  return `<p class="news-file"><a href="${esc(`${url}?dl=`)}" download>${esc(label)}</a><span class="news-file__meta">${esc(meta)}</span></p>`;
+export function newsFileLink(url: string, label: string, meta: string, name?: string): string {
+  const away = /^https?:/.test(url);
+  const link = away ? `href="${esc(`${url}?dl=`)}" download` : `href="${esc(url)}" download${name ? `="${esc(name)}"` : ''}`;
+  return `<p class="news-file"><a ${link}>${esc(label)}</a><span class="news-file__meta">${esc(meta)}</span></p>`;
 }
 
 /**

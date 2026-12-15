@@ -2,7 +2,8 @@
 // "Phone Zitat"; no iPad frame: as desktop, in the iPad's type). The introduction without its button, 150 px (phones
 // 100) above the quote; the quote in the intro's text column (x 415 at 1440, phones 20), at most 610 px wide, in the
 // titles' type (55/63.25, iPads and phones 35/44) and in ink, in its language's marks; 40 px below it who said it
-// (12/18 semibold), 40 px below that the button to the client quotes on the home page ("Kundenstimmen lesen", the
+// (12/18, as the testimonials since the client's answer of 15 Dec, evening: the name semibold, the rest regular;
+// Weltbank, World Bank, Banco Mundial), 40 px below that the button to the client quotes on the home page ("Kundenstimmen lesen", the
 // Studio's label since refinement A5; the file still says "Kundenrezensionen lesen"), 120 px (phones 90) above the
 // logos' hairline. The texts from the Studio (Expertise › Our clients › Quote, Quote by).
 // usage: node dec15check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
@@ -35,12 +36,12 @@ const SIZES = [
       const font = (el) => { const s = getComputedStyle(el); return `${s.fontSize}/${s.lineHeight} ${s.fontWeight}`; };
       const intro = document.querySelector('#kunden'), q = document.querySelector('.quote-block__text');
       if (!q) return null;
-      const by = q.parentElement.querySelector('.b4'), btn = q.parentElement.querySelector('.btn');
+      const by = q.parentElement.querySelector('.quote__by'), name = by.querySelector('strong'), btn = q.parentElement.querySelector('.btn');
       return {
         introBtns: [...intro.querySelectorAll('.btn')].filter((e) => e.checkVisibility()).length,
         text: t(intro.querySelector('.intro__text')),
         quote: { ...t(q), font: font(q), color: getComputedStyle(q).color, words: q.textContent, lines: Math.round(q.getBoundingClientRect().height / parseFloat(getComputedStyle(q).lineHeight)) },
-        by: { ...by.getBoundingClientRect().toJSON(), font: font(by), words: by.textContent.trim() },
+        by: { ...by.getBoundingClientRect().toJSON(), font: font(by), name: name && font(name), nameWords: name?.textContent, words: by.textContent.trim() },
         btn: { ...btn.getBoundingClientRect().toJSON(), words: btn.textContent.trim(), href: btn.getAttribute('href') },
         logos: document.querySelector('.clients__rule').getBoundingClientRect().top,
       };
@@ -53,8 +54,9 @@ const SIZES = [
       `${g.introBtns} buttons, ${(g.quote.top - g.text.bottom).toFixed(1)} @${g.quote.left.toFixed(1)} ${g.quote.width.toFixed(1)} wide, ${g.quote.lines} lines`);
     check(g.quote.font === type && g.quote.color === 'rgb(53, 52, 47)' && /^«[^«»]+»$/.test(g.quote.words),
       `${name}: the quote ${type.split(' ')[0]} in ink, in «»`, `${g.quote.font} ${g.quote.color} ${g.quote.words.slice(0, 24)}…`);
-    check(near(g.by.top - g.quote.bottom, 40) && g.by.font === '12px/18px 600' && g.by.words === 'Eugene Gurenko, World Bank' && near(g.by.left, g.quote.left),
-      `${name}: who said it 40 px below the quote, 12/18 semibold ("Eugene Gurenko, World Bank")`, `${(g.by.top - g.quote.bottom).toFixed(1)} ${g.by.font} ${g.by.words}`);
+    // who said it as the testimonials (the client, 15 Dec, evening): one size, the name semibold, the rest regular
+    check(near(g.by.top - g.quote.bottom, 40) && g.by.font === '12px/18px 400' && g.by.name === '12px/18px 600' && g.by.nameWords === 'Eugene Gurenko' && g.by.words === 'Eugene Gurenko, Weltbank' && near(g.by.left, g.quote.left),
+      `${name}: who said it 40 px below the quote, 12/18: "Eugene Gurenko" semibold, ", Weltbank" regular`, `${(g.by.top - g.quote.bottom).toFixed(1)} ${g.by.font} / ${g.by.name} ${g.by.words}`);
     check(near(g.btn.top - g.by.bottom, 40) && near(g.btn.height, 50, 0.5) && near(g.btn.left, g.quote.left) && g.btn.words === 'Kundenstimmen lesen' && /\/de\/#kunden$/.test(g.btn.href),
       `${name}: 40 px below it "Kundenstimmen lesen", 50 px high, to the client quotes on the home page`, `${(g.btn.top - g.by.bottom).toFixed(1)} ${g.btn.height} ${g.btn.words} ${g.btn.href}`);
     check(near(g.logos - g.btn.bottom, below), `${name}: the logos' hairline ${below} px below the button`, (g.logos - g.btn.bottom).toFixed(1));
@@ -69,7 +71,7 @@ const SIZES = [
     await p.goto(`${base}/${lang}/expertise/`, { waitUntil: 'networkidle' });
     const q = await p.evaluate(() => {
       const el = document.querySelector('.quote-block');
-      return el && [el.querySelector('blockquote').textContent, el.querySelector('.b4').textContent.trim(), el.querySelector('.btn').textContent.trim(), el.querySelector('.btn').getAttribute('href')];
+      return el && [el.querySelector('blockquote').textContent, el.querySelector('.quote__by').textContent.trim(), el.querySelector('.btn').textContent.trim(), el.querySelector('.btn').getAttribute('href')];
     });
     check(q && marks.test(q[0]) && q[1] === who && q[2] === label && new RegExp(`/${lang}/#kunden$`).test(q[3]),
       `${lang}: the quote in its marks, "${who}", "${label}"`, q && `${q[0].slice(0, 30)}… | ${q[1]} | ${q[2]} ${q[3]}`);

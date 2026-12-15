@@ -353,7 +353,7 @@ export const expertise = defineType({
           description:
             'Large, below the text, without quotation marks (the website adds them); then who said it and the button “Read client testimonials” (General settings › Button labels), which leads to the quotes on the home page. Left empty, the button follows the text.',
         }),
-        ls('quoteBy', 'Quote by', {required: false, description: 'Name and organisation, e.g. “Eugene Gurenko, World Bank”.'}),
+        ls('quoteBy', 'Quote by', {required: false, description: 'Name and organisation, e.g. “Eugene Gurenko, Weltbank”. The name (up to the first comma) is shown in semibold, the rest in regular, as on the home page’s testimonials.'}),
       ],
     }),
     labelText('enquiry', 'Enquiry (end of the page)', {

@@ -20,7 +20,8 @@
 // - the shadows: 10 % of the ink colour (black before), 0 5 30 (phones 0 5 20); the event pop-up 5 5 30, 10 % ink
 //   (the news cards' shadow went on 10 Dec, 11:00 UTC; the event banner's soft shadows of 10 Dec, late evening, are
 //   checked in dec9bcheck.cjs);
-// - desktop: hovering a card lifts it 4 px (since 10 Dec; until the client's review of 10 Dec its shadow deepened too);
+// - desktop: hovering a card lifts it 4 px (since 10 Dec; until the client's review of 10 Dec its shadow deepened too;
+//   since 15 Dec, evening, its frame turns 1 px PRS green as it lifts, its title stays: dec15bcheck.cjs);
 //   no page scrolls sideways.
 // usage: node dec9dcheck.cjs <base url>
 const { chromium, devices } = require('playwright');
@@ -60,13 +61,15 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
     {
       const { ctx, p } = await open(o, '/de/news/');
       if (desk) {
-        // since 10 Dec (M4) the card lifts 4 px; since the client's review of 10 Dec its frame (no shadow) and title stay
+        // since 10 Dec (M4) the card lifts 4 px; since the client's review of 10 Dec no shadow and its title stays; since
+        // 15 Dec, evening (Figma), its frame turns 1 px PRS green
         const tile = () => p.evaluate(() => { const t = document.querySelectorAll('.news-grid > .news-tile')[1], cs = getComputedStyle(t); return [cs.boxShadow + ' | ' + getComputedStyle(t, '::after').boxShadow, cs.translate, getComputedStyle(t.querySelector('.h4')).color]; });
         const rest = await tile();
         await p.hover('.news-grid > .news-tile >> nth=1');
         await p.waitForTimeout(450);
         const hov = await tile();
-        check(hov[0] === rest[0] && rest[1] === 'none' && hov[1] === '0px -4px' && hov[2] === rest[2], 'news desktop: hovering a card lifts it 4 px; its frame and title stay', JSON.stringify({ rest, hov }));
+        const green = 'rgb(94, 138, 104) 0px 0px 0px 1px inset';
+        check(!rest[0].includes(green) && hov[0].includes(green) && rest[1] === 'none' && hov[1] === '0px -4px' && hov[2] === rest[2], 'news desktop: hovering a card lifts it 4 px, its frame turns 1 px green, its title stays', JSON.stringify({ rest, hov }));
       }
       check((await wide(p)) <= 0, `news ${name}: no sideways scrolling`);
       await ctx.close();

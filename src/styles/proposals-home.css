@@ -1,24 +1,66 @@
-/* Chapter breaks on the home page (the client, 15 Dec: "keep it spacious and make the chapters easier to distinguish
-   as you scroll"), three subtle options on the preview: /<lang>/?chapters=a|b|c (HomeOptions.astro sets
-   html[data-chapters] and inlines this file; nothing of it is in the website's own styles). No change to the page's
-   markup or spacing: a chapter is a run of the page's own sections, from its centred title (TitleBlock) to the next:
-   Leistungen (#leistungen, the services' text, the method, the three cards), Arbeitsweise (#arbeitsweise, the two
-   cards, the audience), Kunden (#kunden, the quotes, the clients) and Aktuelles (the block holding #aktuelles). The
-   opening (hero, introduction, figures) stays as it is in all three. */
-:root { --chapter: #f7f7f6; } /* the text colour at about 4 % on white: lighter than the offices band (#f2f2f2) */
+/* Chapter breaks on the home page: option A as shown on 15 Dec and its refined variations (the client, 15 Dec,
+   evening: "a few more refined variations on the homepage … Swiss Re is the closest reference. The grey feels out of
+   step with the PRS palette, and the breaks feel too abrupt … a subtler graphic treatment that works with the grid and
+   the spacing of the page"), on the preview: /<lang>/?chapters=a|a1|a2|a3 (HomeOptions.astro sets html[data-chapters]
+   and inlines this file; nothing of it is in the website's own styles). No change to the page's markup or spacing: a
+   chapter is a run of the page's own sections, from its centred title (TitleBlock) to the next: Leistungen
+   (#leistungen, the services' text, the method, the three cards), Arbeitsweise (#arbeitsweise, the two cards, the
+   audience), Kunden (#kunden, the quotes, the clients) and Aktuelles (the block holding #aktuelles). The opening
+   (hero, introduction, figures) stays as it is in all of them. The chapters' sections are matched with :where(), so
+   the rules for a chapter's first and last section win over them. */
+:root {
+  --chapter: #f7f7f6; /* option A: the text colour at about 4 % on white */
+  --warm: #fafaf8; /* the PRS palette's off-white (Figma, 15 Dec) */
+}
 
-/* A, alternating grounds (Swiss Re): Leistungen and Kunden on a very pale grey across the window, the others white, so
-   the page changes ground at every chapter; the news stays white above the grey offices band. */
-[data-chapters='a'] #main > :is(#leistungen, #leistungen ~ *):not(#arbeitsweise, #arbeitsweise ~ *),
-[data-chapters='a'] #main > :is(#kunden, #kunden ~ *):not(:has(#aktuelles)) { background: var(--chapter); }
+/* each section's own space above and below at each size (global.css, .sp), where the gradients run (the Aktuelles
+   title sits in a block of its own, hence not only #main's children) */
+[data-chapters] #main .sp { --top: var(--sp-dt, 0px); --bottom: var(--sp-db, 0px); }
+@media (max-width: 1099px) {
+  [data-chapters] #main .sp { --top: var(--sp-tt, var(--sp-dt, 0px)); --bottom: var(--sp-tb, var(--sp-db, 0px)); }
+}
+@media (max-width: 639px) {
+  [data-chapters] #main .sp {
+    --top: var(--sp-pt, var(--sp-tt, var(--sp-dt, 0px))); --bottom: var(--sp-pb, var(--sp-tb, var(--sp-db, 0px)));
+  }
+}
 
-/* B, chapter lines (Arup): no colour; each chapter opens with a hairline across the page's column and its title on
-   the left, 40 px below the line, where the label column starts. */
-[data-chapters='b'] #main :is(#leistungen, #arbeitsweise, #kunden, #aktuelles) { text-align: left; }
-[data-chapters='b'] #main :is(#leistungen, #arbeitsweise, #kunden, #aktuelles) > .h1 { padding-top: 40px; border-top: var(--hair); }
+/* A, as shown on 15 Dec: Leistungen and Kunden on a pale grey across the window, with hard edges */
+[data-chapters='a'] #main > :where(#leistungen, #leistungen ~ *):not(:where(#arbeitsweise, #arbeitsweise ~ *)),
+[data-chapters='a'] #main > :where(#kunden, #kunden ~ *):not(:where(:has(#aktuelles))) { background: var(--chapter); }
 
-/* C, one turn (Swiss Re's "More stories", Munich Re's move from its own stories to its clients): PRS's own chapters
-   white, each opening with a hairline above its centred title; from Kunden on, what others say and the latest news
-   share one pale grey ground down to the offices band. */
-[data-chapters='c'] #main > :is(#leistungen, #arbeitsweise) > .h1 { padding-top: 40px; border-top: var(--hair); }
-[data-chapters='c'] #main > :is(#kunden, #kunden ~ *) { background: var(--chapter); }
+/* A1, warm ground, soft edges: the same two chapters on #FAFAF8 across the window; the ground fades in from white over
+   the space above the chapter's title (desktop 120 px, iPads and phones 80) and out over the space below its last
+   part (the three cards: 100 / 80 / 80 px; the clients: 90 / 90 / 80), so no edge shows anywhere. */
+[data-chapters='a1'] #main > :where(#leistungen, #leistungen ~ *):not(:where(#arbeitsweise, #arbeitsweise ~ *)),
+[data-chapters='a1'] #main > :where(#kunden, #kunden ~ *):not(:where(:has(#aktuelles))) { background-color: var(--warm); }
+[data-chapters='a1'] #main > :is(#leistungen, #kunden) { background-image: linear-gradient(#fff, rgb(255 255 255 / 0) var(--top)); }
+[data-chapters='a1'] #main > :is(:has(+ #arbeitsweise), :has(+ :has(> #aktuelles))) {
+  background-image: linear-gradient(rgb(255 255 255 / 0) calc(100% - var(--bottom)), #fff);
+}
+
+/* A2, ground within the grid: as A1, but the ground held within the page's wide grid (1346 px at 1440, its sides
+   47 px from the window, where the hero's and the news row's outer edges are), the window's margins white; phones
+   keep it across the window, where the grid has no margin to spare. */
+[data-chapters='a2'] #main .sp { --inset: var(--wide); }
+@media (max-width: 639px) { [data-chapters='a2'] #main .sp { --inset: 0px; } }
+[data-chapters='a2'] #main > :where(#leistungen, #leistungen ~ *):not(:where(#arbeitsweise, #arbeitsweise ~ *)),
+[data-chapters='a2'] #main > :where(#kunden, #kunden ~ *):not(:where(:has(#aktuelles))) {
+  background: linear-gradient(var(--warm), var(--warm)) center / calc(100% - 2 * var(--inset)) 100% no-repeat;
+}
+[data-chapters='a2'] #main > :is(#leistungen, #kunden) { background-image: linear-gradient(rgb(250 250 248 / 0), var(--warm) var(--top)); }
+[data-chapters='a2'] #main > :is(:has(+ #arbeitsweise), :has(+ :has(> #aktuelles))) {
+  background-image: linear-gradient(var(--warm) calc(100% - var(--bottom)), rgb(250 250 248 / 0));
+}
+
+/* A3, a wash at each opening: every chapter opens on #FAFAF8, from white at the top of the space above its title to the
+   full tone at the title, which then fades back into white over the chapter's first part (desktop 720 px from the
+   space's top, iPads and phones 480): each change of subject is marked the same soft way, and no chapter has an end
+   edge. Drawn behind the page's sections (no section has a ground of its own here). */
+[data-chapters='a3'] #main { isolation: isolate; }
+[data-chapters='a3'] #main :is(#leistungen, #arbeitsweise, #kunden, #aktuelles) { position: relative; --wash: 720px; }
+[data-chapters='a3'] #main :is(#leistungen, #arbeitsweise, #kunden, #aktuelles)::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: var(--wash); pointer-events: none;
+  background: linear-gradient(#fff, var(--warm) var(--top), #fff);
+}
+@media (max-width: 1099px) { [data-chapters='a3'] #main :is(#leistungen, #arbeitsweise, #kunden, #aktuelles) { --wash: 480px; } }

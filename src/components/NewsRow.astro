@@ -3,8 +3,10 @@
 // "Aktuelles Blog") and the newest posts under the home page's "Aktuelles" while no event is on (the client, 12 Dec:
 // "more like a preview"), there without their pictures (`plain`), which only the news page and the posts show.
 // `instead`: the home page's row while an event is on: hidden until the event ends and event.ts removes it.
-// `all`: the way to all the posts, "Alle Beiträge →" as at the end of every post, centred 40 px below the arrows (the
-// home page's row; refinement A1, the client, 15 Dec).
+// `all`: the way to all the posts, "Alle Beiträge →", above the cards at the right edge of the column, 40 px above
+// them (phones 30), the arrows staying below the cards (the client, 15 Dec, evening: the home page, where it stood
+// centred below the arrows since refinement A1, and a post's page, where it stood beside "Weitere Beiträge" on a
+// hairline until then).
 import NewsCard from './NewsCard.astro';
 import Icon from './Icon.astro';
 import { spaceStyle, type Space } from '../lib/space';
@@ -24,6 +26,9 @@ const c = getContent(lang);
   data-event-instead={instead ? '' : undefined}
   hidden={instead}
 >
+  {all && (
+    <p class="news-more__top"><a class="news-more__all" href={href(lang, 'news')}>{c.news.all}<Icon name="arrow-right" /></a></p>
+  )}
   <div class="news-more__track" data-slider-row>
     {posts.map((p) => <NewsCard post={p} lang={lang} plain={plain} />)}
   </div>
@@ -31,7 +36,4 @@ const c = getContent(lang);
     <button class="arrow arrow--green" type="button" data-slider-prev aria-label={c.ui.prev} disabled><Icon name="chevron-left" /></button>
     <button class="arrow arrow--green" type="button" data-slider-next aria-label={c.ui.next} disabled><Icon name="chevron-right" /></button>
   </div>
-  {all && (
-    <p class="news-more__foot"><a class="news-more__all" href={href(lang, 'news')}>{c.news.all}<Icon name="arrow-right" /></a></p>
-  )}
 </section>

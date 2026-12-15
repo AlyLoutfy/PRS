@@ -39,4 +39,4 @@ export function formatDateRange(lang: Locale, start: number, end: number, short 
 }
 
 /** Page slugs are shared across languages, so the language switch maps 1:1. */
-export type PageSlug = '' | 'expertise' | 'academy' | 'curriculum' | 'about' | 'team' | 'news' | 'contact' | 'legal';
+export type PageSlug = '' | 'expertise' | 'academy' | 'curriculum' | 'about' | 'team' | 'news' | 'contact' | 'legal' | 'guest';

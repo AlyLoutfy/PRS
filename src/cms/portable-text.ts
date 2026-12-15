@@ -47,7 +47,7 @@ function inline(block: Block, skip: string | undefined, options: RenderOptions):
           const moved = safe && options.link?.(safe);
           const href = moved === null ? undefined : (moved ?? safe);
           if (href) {
-            const external = /^https?:/i.test(href);
+            const external = /^https?:/i.test(href) || /\/media\/[\w.-]+$/.test(href); // a file of the website's too
             html = `<a href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${html}</a>`;
           } else if (def?._type === 'language' && def.lang) html = `<span lang="${esc(def.lang)}">${html}</span>`;
         }

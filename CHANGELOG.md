@@ -3,6 +3,49 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**The client's answers of 15 Dec, evening, and their notes on Figma**
+- Hero: the texts come with timing B ("Measured", the middle one of the preview's three): the title 1 s after the
+  first picture starts to show and 1.6 s after a change starts, its text 0.6 s after it and the button 0.6 s after
+  the text (until now the picture stood whole for a second first, and text and button came 0.3 s after the title).
+  Only the button is a link; the title and text are plain text (the button's link reached over them before). The
+  buttons in English "Explore the PRS Academy", "Our expertise", "About PRS", in Spanish «Conoce la PRS Academy»,
+  «Nuestra experiencia», «Sobre PRS» (Studio: *Home page › Rotating pictures › Button*).
+- Legal notice, privacy policy and picture credits: presentation B, one part at a time. Each opens with its three
+  buttons, centred, 40 px above its title (phones 30, in a row where they fit); the title 90 px above the text (60 in
+  the proposal); the text 640 px wide. The privacy policy has the approved changes, names the website's own host for
+  the posts' videos and files (below) and says what the guest area keeps in the browser.
+- News: every post has its approved short introduction (Studio: *Introduction*), on the news page's cards and the home
+  page's *Aktuelles*. As noted by the client: post 35 names Moja Buholzer, and so, for the same person, do post 37 and
+  the FINMA post (Monika before; titles, introductions and texts; their addresses unchanged); posts 101 and 14 keep
+  their dates and wording; post 16's introduction says only what its article says. The news page's filter has
+  «Interviews» (25 posts; Studio: *Interview*, a new tick box); they stay under their topics too. Below a post: the 12
+  newest other posts and «Alle Beiträge», without the divider and the heading «Weitere Beiträge». All 107 posts show
+  from the start, as before.
+- Home page *Aktuelles*: the cards stay text only, with the topic, title, short introduction and date; «Alle Beiträge»
+  above the cards at the right edge of the grid, the arrows below them.
+- Videos and files: the website serves the posts' videos (5) and files (16 PDFs, also those linked from a post's text)
+  itself, from `/media/`, so a visitor's browser asks no other service for them (it asked Sanity's file service
+  before). Each is fetched once per build and kept between builds (`cms/media.ts`).
+- Quotes: who said it as in Figma and the other testimonials, 12/18 throughout, the name semibold, the affiliation
+  regular: "Eugene Gurenko, Weltbank" (English World Bank, Spanish Banco Mundial) on the home page and Expertise, on
+  every screen size.
+- Guest area (new, `/<lang>/guest/`, not for search engines): the person icon leads there (to the team page before).
+  The title, "Bitte geben Sie unten das Passwort ein." (EN "Please enter the password below.", ES "Introduzca la
+  contraseña a continuación."), one password field and the button directly below it ("Weiter", "Enter", "Entrar").
+  The right password opens the course materials; a wrong one shows a short message below the field and the visitor
+  tries again. The materials and every link to one are locked with the password (see *Guest area* in the README).
+  Studio: *Guest area* (new): the password, the course materials.
+- Lehrplan (Figma): pointing at one of the 19 topics, or reaching it with the keyboard, turns only its top rule into
+  1 px PRS green (its title no longer turns green).
+- Boxed cards that rise when pointed at (Figma: news tiles, the event card, the curriculum's cards in the grid): as
+  they rise their frame turns 1 px PRS green; their size and texts stay where they are.
+- Proposals (preview only): refined variations of the chapter breaks (A) on the home page (`?chapters=a1|a2|a3`, A as
+  shown on 15 Dec); the answered proposals (news layouts, hero timings, legal presentations, introductions) are gone.
+- Not changed (the client): both copies of each paper, «Sortierung», the PRS Prime Re Services link, no event card;
+  the titles Aktuar CONAC / Actuary CONAC / Actuario CONAC were already in the Studio.
+- Checks: `guestcheck.cjs` (the guest area) and `dec15bcheck.cjs` (the two hovers) are new; the accessibility check
+  includes the guest area.
+
 **Figma revision of 14 Dec 21:44 – 15 Dec 11:42 UTC**
 - Expertise: below *Unsere Kunden* a client's words, large (new components *Zitat* and *Phone Zitat*): «PRS entwickelte
   in Rekordzeit ein hochentwickeltes internes Risikomodell und schulte die Mitarbeitenden von Europa Re in dessen

@@ -1,16 +1,23 @@
-// Proposals for the client to compare before one is built into the site (the client, 15 Dec: the news post's layout,
-// the legal texts' presentation, the hero's timings, the home page's chapters, three versions each, and the news
-// cards' draft introductions): pages under /<lang>/proposals/ and options of the home page, on the preview only
-// (PUBLIC_NOINDEX, which only the GitHub Pages preview sets), for no search engine and linked from nowhere. Once the
-// client has chosen, the chosen version goes into the site and the rest goes.
+// Proposals for the client to compare before one is built into the site: since the client's answers of 15 Dec,
+// evening (the news post's layout A, hero timing B and legal presentation B are on the website, the introductions in
+// the Studio), refined variations of the home page's chapter breaks (option A). An overview at /<lang>/proposals/ and
+// the variations on the home page, on the preview only (PUBLIC_NOINDEX, which only the GitHub Pages preview sets), for
+// no search engine and linked from nowhere. Once the client has chosen, the chosen one goes into the site and the rest
+// goes.
 import { locales, staticLangPaths, type Locale } from '../i18n';
 import { withBase } from './url';
 
 export const proposals = import.meta.env.PUBLIC_NOINDEX === 'true';
 
-/** each proposal's three versions */
-export const versions = ['a', 'b', 'c'] as const;
-export type Version = (typeof versions)[number];
+/** the home page's chapter breaks: option A as shown on 15 Dec and its refined variations (?chapters=<k>; styles in
+ *  styles/proposals-home.css, texts in pages/[lang]/proposals/index.astro) */
+export const chapterOptions = [
+  { k: 'a', short: 'A' },
+  { k: 'a1', short: 'A1' },
+  { k: 'a2', short: 'A2' },
+  { k: 'a3', short: 'A3' },
+] as const;
+export type ChapterKey = (typeof chapterOptions)[number]['k'];
 
 /** a proposal page in each language (none outside the preview); `more` adds its own parameters, e.g. the version
  *  (undefined: a rest parameter's empty part) */

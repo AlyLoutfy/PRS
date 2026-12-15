@@ -116,7 +116,7 @@ const en: Interface = {
   },
   news: {
     more: 'More news',
-    topics: { label: 'Filter by topic', all: 'All', company: 'Company', projects: 'Projects', research: 'Research & teaching' },
+    topics: { label: 'Filter by topic', all: 'All', company: 'Company', projects: 'Projects', research: 'Research & teaching', interviews: 'Interviews' },
     count: ['1 post', '{n} posts'],
     read: { time: '{n} min read' },
     share: { label: 'Share', email: 'Email', copy: 'Copy link', copied: 'Link copied' },
@@ -125,6 +125,20 @@ const en: Interface = {
     preview: { title: 'Preview', text: 'The post open in the Studio appears here.' },
   },
   notFound: { title: 'Page not found', cta: 'Go to the home page' },
+  guest: {
+    title: 'Guest area',
+    lead: 'Please enter the password below.',
+    password: 'Password',
+    enter: 'Enter',
+    wrong: 'The password is incorrect. Please try again.',
+    materials: 'Course materials',
+    empty: 'No course materials are available at the moment.',
+    gone: 'This document is no longer available.',
+    failed: 'The document could not be opened. Please try again.',
+    leave: 'Leave the guest area',
+    unsupported: 'Your browser does not support the guest area. Please use a current browser.',
+    script: 'The guest area needs JavaScript. Please turn it on in your browser.',
+  },
 };
 
 export default en;

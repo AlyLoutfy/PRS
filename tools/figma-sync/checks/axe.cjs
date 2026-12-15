@@ -4,11 +4,16 @@ const axe = fs.readFileSync(process.argv[3], 'utf8');
 const base = process.argv[2];
 const pages = ['/de/', '/de/expertise/', '/de/about/', '/de/team/', '/de/academy/', '/de/curriculum/', '/de/contact/', '/de/legal/', '/en/', '/es/academy/',
   // the news page and a post with a picture, a gallery and passages in another language (since 8 Dec)
-  '/de/news/', '/en/news/praktikumserfahrung-von-theo/'];
+  '/de/news/', '/en/news/praktikumserfahrung-von-theo/',
+  // the guest area, closed (since 15 Dec; guestcheck.cjs opens it)
+  '/en/guest/'];
 // known and settled (README, "Before launch", settled on 12 Dec): the style-guide green on white is 3.95 : 1, the
-// team filter's label, the chips (news, curriculum) and the Lehrplan's chosen view (Grid / List) included. The button
-// labels have it too; axe cannot see their background (a pseudo-element) and does not list them.
-const known = [['color-contrast', '.team-filter__label'], ['color-contrast', '[data-chip'], ['color-contrast', '[data-view']];
+// team filter's label, the chips (news, curriculum) and the Lehrplan's chosen view (Grid / List) included; since 15 Dec
+// the menu's current section (refinement C1: the bar's drop-down titles, "Kontakt" on the contact page) and the legal
+// page's chosen part (its presentation B) too. The button labels have it as well; axe cannot see their background (a
+// pseudo-element) and does not list them.
+const known = [['color-contrast', '.team-filter__label'], ['color-contrast', '[data-chip'], ['color-contrast', '[data-view'],
+  ['color-contrast', 'a[aria-controls="drop-'], ['color-contrast', '.bar__contact'], ['color-contrast', '.chip[href']];
 (async () => {
   const b = await chromium.launch();
   const summary = {};
@@ -33,7 +38,7 @@ const known = [['color-contrast', '.team-filter__label'], ['color-contrast', '[d
     await p.close();
   }
   await b.close();
-  for (const [k, list] of Object.entries(summary)) { console.log('\n' + k); list.slice(0, 4).forEach((l) => console.log('  ' + l)); if (list.length > 4) console.log('  … ' + (list.length - 4) + ' more'); }
+  for (const [k, list] of Object.entries(summary)) { console.log('\n' + k); const show = process.env.ALL ? list.length : 4; list.slice(0, show).forEach((l) => console.log('  ' + l)); if (list.length > show) console.log('  … ' + (list.length - show) + ' more (ALL=1 lists them)'); }
   if (!Object.keys(summary).length) console.log('no violations');
   for (const [k, list] of Object.entries(knownSeen)) console.log(`known (README, Before launch, settled on 12 Dec: the green stays): ${k} on ${list.length} page views, e.g. ${list[0].split(' :: ')[0]}`);
 })();

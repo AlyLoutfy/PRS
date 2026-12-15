@@ -17,14 +17,16 @@
 // phones), 120/100 px below the bar the topic, the date ("08 Juni 2026", 12/18 semibold) and the reading time
 // ("1 Min. Lesezeit", 12/18 regular; "Min." since 15 Dec, A6); 40 px above them, at the left edge of the page's column
 // (the curriculum's place too; 15 Dec), the way back to the news page ("Aktuelles", to /de/news/); the title
-// (H1 55/63.25, iPads and phones 35/44) 30/20 px below them; without a short introduction none below it; 80/60 px
-// below the title the main picture: across the page's column, 16:9 (phones 3:2), when it is 1200 px wide or more and
+// (H1 55/63.25, iPads and phones 35/44) 30/20 px below them; 40/30 px below the title the post's short introduction
+// (H2 26/36.4, iPads and phones 20/28; every post has one since the client approved them on 15 Dec, evening; without
+// one, none); 80/60 px below it the main picture: across the page's column, 16:9 (phones 3:2), when it is 1200 px wide or more and
 // in landscape (world-bank-workshop-albania), else in the text column in its own proportions, no wider than its file
 // nor higher than 85 % of the screen (frank-is-65, a portrait); 80/60 px below it the text (22/33 light, iPads and
 // phones 18/27) in the column, its pictures where placed (the main picture left out where the text repeats it), 60 px
 // from the paragraphs; 80/60 px below the text the sharing links under a hairline (LinkedIn, e-mail, copy link: the
-// post's address); 120/90 px below them a hairline, "Weitere Beiträge" and "Alle Beiträge" (to the news page), the row
-// of the other posts, newest first (since the old blog's posts came in, 15 Dec: the newest 12), 40/30 px below; the
+// post's address); 120/90 px below them "Alle Beiträge" (to the news page) on its own at the column's right edge (the
+// client, 15 Dec, evening: no hairline nor "Weitere Beiträge" any more), the row of the other posts, newest first
+// (since the old blog's posts came in, 15 Dec: the newest 12), 40/30 px below; the
 // 50 px arrows 40 px below it (its
 // tallest card), 15 px apart, 120/90 px above the offices band; the arrows move the row by one card and the space
 // after it; the cards' focus ring is not cut off by the row's window. Since 12 Dec the row scrolls itself (the arrows
@@ -95,7 +97,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
           date: { font: font(q('.news-post__meta time')), text: q('.news-post__meta time').textContent.trim() },
           time: { font: font(q('.news-post__time')), text: q('.news-post__time').textContent.trim() },
           title: { ...cap(q('.news-post__title')), font: font(q('.news-post__title')) },
-          lead: q('.news-post__lead').hidden,
+          lead: { ...cap(q('.news-post__lead')), hidden: q('.news-post__lead').hidden, font: font(q('.news-post__lead')) },
           cover: q('.news-post__cover:not([hidden])') && (() => {
             const pic = q('.news-post__cover .news-cover__pic, .news-post__cover .news-fig__pic'), img = pic.querySelector('img');
             return { ...r(pic), across: !!q('.news-post__cover .news-cover'), file: img.naturalWidth && [img.naturalWidth, img.naturalHeight], sizes: img.sizes };
@@ -105,7 +107,8 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
           share: { ...r(q('.news-share')), line: getComputedStyle(q('.news-share')).borderTopStyle, label: q('.news-share__label').textContent.trim(),
             links: [...q('.news-share').querySelectorAll('a, button')].map((a) => ({ text: a.textContent.trim(), href: a.getAttribute('href'), copy: a.dataset.copy, blank: a.target })) },
           canonical: q('link[rel="canonical"]')?.href,
-          more: q('.news-more__bar') && { ...r(q('.news-more__bar')), line: getComputedStyle(q('.news-more__bar')).borderTopStyle, label: q('.news-more__bar h2').textContent.trim(),
+          more: q('.news-more__top') && { ...r(q('.news-more__top .news-more__all')), bar: !!q('.news-more__bar, .news-more__head'),
+            heads: [...document.querySelectorAll('.news-more h2')].filter((h) => !h.closest('.news-tile')).length,
             all: q('.news-more__all').getAttribute('href'), allText: q('.news-more__all').textContent.trim() },
           titles: [...document.querySelectorAll('.news-more .news-tile h2')].map((h) => h.textContent.trim()),
         },
@@ -181,15 +184,19 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
         `${(a.meta.t - g.main.t).toFixed(1)} @${a.meta.l.toFixed(1)} / ${(a.meta.t - a.back.b).toFixed(1)} @${a.back.l.toFixed(1)} ${a.back.href}`);
       check(a.topic.length > 0 && a.date.font === '12px/18px 600 start' && a.time.font === '12px/18px 400 start' && /^\d{2}\s\S+\s\d{4}$/.test(a.date.text) && /^\d+\sMin\. Lesezeit$/.test(a.time.text),
         `${w} ${slug}: the topic and the date ("08 Juni 2026") 12/18 semibold, the reading time ("1 Min. Lesezeit") 12/18 regular`, `${a.topic} | ${a.date.font} ${a.date.text} | ${a.time.font} ${a.time.text}`);
-      check(a.title.font === h1 && near(a.title.t - a.meta.b, step(30, 20), 1) && near(a.title.l, col.l, 1) && a.lead,
-        `${w} ${slug}: the title ${h1.split(' ')[0]} ${step(30, 20)} px below the date; no introduction below it (none written yet)`, `${a.title.font} ${(a.title.t - a.meta.b).toFixed(1)} lead hidden ${a.lead}`);
+      check(a.title.font === h1 && near(a.title.t - a.meta.b, step(30, 20), 1) && near(a.title.l, col.l, 1),
+        `${w} ${slug}: the title ${h1.split(' ')[0]} ${step(30, 20)} px below the date`, `${a.title.font} ${(a.title.t - a.meta.b).toFixed(1)}`);
+      const lead = desk ? '26px/36.4px 450 start' : '20px/28px 450 start';
+      check(!a.lead.hidden && a.lead.font === lead && near(a.lead.t - a.title.b, step(40, 30), 1) && near(a.lead.l, col.l, 1),
+        `${w} ${slug}: its short introduction ${lead.split(' ')[0]} ${step(40, 30)} px below the title`, `${a.lead.hidden ? 'hidden' : ''} ${a.lead.font} ${(a.lead.t - a.title.b).toFixed(1)} @${a.lead.l.toFixed(1)}`);
+      const above = a.lead.hidden ? a.title.b : a.lead.b;
       const c = a.cover, ratio = c.file ? c.file[0] / c.file[1] : 0;
-      if (across) check(c.across && near(c.t - a.title.b, step(80, 60), 1) && near(c.l, side, 1) && near(c.w, w - 2 * side, 1) && near(c.h, c.w / (phone ? 1.5 : 16 / 9), 1),
-        `${w} ${slug}: the main picture ${step(80, 60)} px below the title, across the page's column (${(w - 2 * side).toFixed(1)} px), ${phone ? '3:2' : '16:9'}`,
-        `${(c.t - a.title.b).toFixed(1)} ${c.w.toFixed(1)}@${c.l.toFixed(1)} × ${c.h.toFixed(1)}`);
-      else check(!c.across && near(c.t - a.title.b, step(80, 60), 1) && near(c.l, col.l, 1) && near(c.w / c.h, ratio, 0.02) && c.w <= col.w + 0.5 && c.h <= 0.85 * h + 1 && c.w <= c.file[0] + 0.5,
-        `${w} ${slug}: the main picture (a portrait) ${step(80, 60)} px below the title in the text column, in its own proportions, no higher than 85 % of the screen`,
-        `${(c.t - a.title.b).toFixed(1)} ${c.w.toFixed(1)} × ${c.h.toFixed(1)}@${c.l.toFixed(1)} file ${c.file}`);
+      if (across) check(c.across && near(c.t - above, step(80, 60), 1) && near(c.l, side, 1) && near(c.w, w - 2 * side, 1) && near(c.h, c.w / (phone ? 1.5 : 16 / 9), 1),
+        `${w} ${slug}: the main picture ${step(80, 60)} px below the introduction, across the page's column (${(w - 2 * side).toFixed(1)} px), ${phone ? '3:2' : '16:9'}`,
+        `${(c.t - above).toFixed(1)} ${c.w.toFixed(1)}@${c.l.toFixed(1)} × ${c.h.toFixed(1)}`);
+      else check(!c.across && near(c.t - above, step(80, 60), 1) && near(c.l, col.l, 1) && near(c.w / c.h, ratio, 0.02) && c.w <= col.w + 0.5 && c.h <= 0.85 * h + 1 && c.w <= c.file[0] + 0.5,
+        `${w} ${slug}: the main picture (a portrait) ${step(80, 60)} px below the introduction in the text column, in its own proportions, no higher than 85 % of the screen`,
+        `${(c.t - above).toFixed(1)} ${c.w.toFixed(1)} × ${c.h.toFixed(1)}@${c.l.toFixed(1)} file ${c.file}`);
       const first = a.parts[0], paras = a.parts.filter((x) => x.tag === 'P'), figs = a.parts.filter((x) => x.pic);
       check(near(first.t - c.b, step(80, 60), 1) && near(a.col.l, col.l, 1) && near(a.col.w, col.w, 1) && paras.every((x) => x.font === prose && near(x.l, col.l, 1) && near(x.w, col.w, 1)),
         `${w} ${slug}: the text ${step(80, 60)} px below the picture, ${prose.split(' ').slice(0, 2).join(' ')} light, in the ${col.w.toFixed(0)} px column`,
@@ -207,8 +214,8 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
         && copy?.text === 'Link kopieren' && copy.copy === url,
         `${w} ${slug}: ${step(80, 60)} px below the text, under a hairline, "Teilen": LinkedIn (new tab), E-Mail and "Link kopieren", with the post's address`,
         `${(a.share.t - last.b).toFixed(1)} ${a.share.line} ${a.share.label}: ${a.share.links.map((x) => x.text).join(', ')} · ${url}`);
-      check(a.more && near(a.more.t - a.share.b, step(120, 90), 1) && a.more.line === 'solid' && a.more.label === 'Weitere Beiträge' && /\/PRS\/de\/news\/$/.test(a.more.all) && a.more.allText === 'Alle Beiträge',
-        `${w} ${slug}: ${step(120, 90)} px below the sharing links, under a hairline, "Weitere Beiträge" and "Alle Beiträge" (to the news page)`, a.more && `${(a.more.t - a.share.b).toFixed(1)} ${a.more.label} · ${a.more.allText} ${a.more.all}`);
+      check(a.more && near(a.more.t - a.share.b, step(120, 90), 1) && !a.more.bar && a.more.heads === 0 && /\/PRS\/de\/news\/$/.test(a.more.all) && a.more.allText === 'Alle Beiträge',
+        `${w} ${slug}: ${step(120, 90)} px below the sharing links "Alle Beiträge" (to the news page) on its own, without a hairline or "Weitere Beiträge"`, a.more && `${(a.more.t - a.share.b).toFixed(1)} ${a.more.bar} ${a.more.heads} · ${a.more.allText} ${a.more.all}`);
     }
     // the other posts, newest first, whatever their topic (the client, 14 Dec): the news page's order without this one,
     // its first 12 (15 Dec: 107 posts since the old blog's came in; the rest a click away, "Alle Beiträge")
@@ -239,7 +246,7 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     const seen = g.tiles.filter((t) => t.box.l >= 0 && t.box.r <= w + 0.5), row = g.tiles[0];
     // the row's window reaches 40 px above and below the cards and 25 px (phones 20, the screen's edge) beside the column
     const px = phone ? 20 : 25;
-    check(near(row.box.t - a.more.b, phone ? 30 : 40, 1), `${w}: the other posts ${phone ? 30 : 40} px below "Weitere Beiträge"`, (row.box.t - a.more.b).toFixed(1));
+    check(near(row.box.t - a.more.b, phone ? 30 : 40, 1) && near(a.more.r, w - side, 1), `${w}: "Alle Beiträge" at the column's right edge, the other posts ${phone ? 30 : 40} px below it`, `${(row.box.t - a.more.b).toFixed(1)}, right ${a.more.r.toFixed(1)} / ${(w - side).toFixed(1)}`);
     check(seen.length === Math.min(per, g.tiles.length) && seen.every((t, i) => near(t.box.w, tw, 1) && near(t.box.l, side + i * (tw + 30), 1)) && near(g.vp.l, side - px, 1) && near(g.vp.w, w - 2 * side + 2 * px, 1),
       `${w}: ${per} card${per > 1 ? 's' : ''} in view, ${tw.toFixed(1)} px, in the column ${side.toFixed(1)} px from the sides; the window ${px} px beyond it`, `${seen.map((t) => `${t.box.w.toFixed(1)}@${t.box.l.toFixed(1)}`).join(', ')}; window ${g.vp.w.toFixed(1)} at ${g.vp.l.toFixed(1)}`);
     check(inner(g.tiles, true) && lined(g.tiles), `${w}: the other posts' cards as on the news page, their pictures on one line`);
@@ -292,4 +299,5 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
   check(nojs.tiles > 0 && nojs.arrows, 'without JavaScript: the other posts are there, the arrows disabled', JSON.stringify(nojs));
   await b.close();
   console.log(bad ? `${bad} failed` : 'all passed');
+  process.exit(bad ? 1 : 0);
 })();

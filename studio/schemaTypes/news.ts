@@ -303,6 +303,14 @@ export const news = defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      name: 'interview',
+      title: 'Interview',
+      type: 'boolean',
+      description:
+        'Ticked: the post is also listed under “Interviews” in the news page’s filter, as well as under its topic.',
+      initialValue: false,
+    }),
+    defineField({
       fieldset: 'more',
       name: 'date',
       title: 'Date',

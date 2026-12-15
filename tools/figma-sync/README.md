@@ -29,7 +29,10 @@ last applied state and the changes are built into the site, checked, committed a
   up to date with the later revisions, so the whole set passes against the current design — `dec10check.cjs` covers
   the header: bars, language box, drop-downs, `dec11check.cjs` the menu of iPads and phones (*Phone Drop-down*,
   11 Dec), the quotes on iPads and phones, the hero circles and the news post's arrows, `dec15check.cjs` the client
-  quote on Expertise (*Zitat*, 15 Dec), and `menucheck.cjs` how the
+  quote on Expertise (*Zitat*, 15 Dec), `dec15bcheck.cjs` the hovers of 15 Dec, evening (the curriculum's topics
+  and the boxed cards that rise), `guestcheck.cjs` the guest area (`GUEST_PASSWORD=… node guestcheck.cjs <base url>`,
+  the area's current password; opens it, downloads a material, tries a wrong password and a direct link), and
+  `menucheck.cjs` how the
   drop-downs and the menu behave (the client's design of 10 Dec, evening); `motioncheck.cjs` and
   `coursescheck.cjs`: the motion and the Lehrplan's cards / list switch picked on 10 Dec; `contactcheck.cjs` the
   contact page and `formcheck.cjs` how the enquiry form sends, with FormSubmit's answers simulated, so nothing is

@@ -155,8 +155,9 @@ const de = {
   news: {
     more: 'Weitere Beiträge',
     /** the posts' topics (src/cms/site.ts, NEWS_TOPICS): on a post's card, above its title and as the chips above the
-     *  posts (proposal 5.1.5, 10 Dec; the client, 14 Dec, night: the one list); `all`: the chip chosen at first */
-    topics: { label: 'Nach Thema filtern', all: 'Alle', company: 'Unternehmen', projects: 'Projekte', research: 'Forschung & Lehre' },
+     *  posts (proposal 5.1.5, 10 Dec; the client, 14 Dec, night: the one list); `all`: the chip chosen at first;
+     *  `interviews`: the last chip, the posts marked as interviews besides their topic (the client, 15 Dec, evening) */
+    topics: { label: 'Nach Thema filtern', all: 'Alle', company: 'Unternehmen', projects: 'Projekte', research: 'Forschung & Lehre', interviews: 'Interviews' },
     count: ['1 Beitrag', '{n} Beiträge'],
     /** a post's reading time beside its date (layout A, 14 Dec) */
     read: { time: '{n} Min. Lesezeit' }, // "Min." with its full stop (A6, 15 Dec; "Min" from 12 Dec)
@@ -168,6 +169,22 @@ const de = {
     preview: { title: 'Vorschau', text: 'Hier erscheint der Beitrag, der im Studio geöffnet ist.' },
   },
   notFound: { title: 'Seite nicht gefunden', cta: 'Zur Startseite' },
+  // the guest area for course participants, behind the person icon (pages/[lang]/guest.astro; the client, 15 Dec,
+  // evening, answer 16: title, instruction, field and button as given in English, localised)
+  guest: {
+    title: 'Gastbereich',
+    lead: 'Bitte geben Sie unten das Passwort ein.',
+    password: 'Passwort',
+    enter: 'Weiter',
+    wrong: 'Das Passwort ist nicht korrekt. Bitte versuchen Sie es erneut.',
+    materials: 'Kursunterlagen',
+    empty: 'Zurzeit sind keine Kursunterlagen verfügbar.',
+    gone: 'Dieses Dokument ist nicht mehr verfügbar.',
+    failed: 'Das Dokument konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.',
+    leave: 'Gastbereich verlassen',
+    unsupported: 'Ihr Browser unterstützt den Gastbereich nicht. Bitte verwenden Sie einen aktuellen Browser.',
+    script: 'Der Gastbereich benötigt JavaScript. Bitte aktivieren Sie es in Ihrem Browser.',
+  },
 };
 
 /** the interface texts; the page content is typed in src/cms/site.ts (Copy) */

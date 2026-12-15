@@ -1,15 +1,15 @@
 ---
-// A news post's page (layout A, 14 Dec): the post (components/NewsArticle.astro), then under a hairline "Weitere
-// Beiträge" with the way to all posts, and the other posts, newest first and whatever their topic (the client,
-// 14 Dec), as cards in a row that the two arrows move by one card (components/NewsRow.astro). Since the old blog's
-// posts came in (15 Dec, 107 in all) the newest 12 of them (MORE), the rest a click away on the news page.
+// A news post's page (layout A, 14 Dec): the post (components/NewsArticle.astro), then the way to all posts and the
+// other posts, newest first and whatever their topic (the client, 14 Dec), as cards in a row that the two arrows move
+// by one card (components/NewsRow.astro). Since the old blog's posts came in (15 Dec, 107 in all) the newest 12 of them
+// (MORE), the rest a click away on the news page. "Alle Beiträge →" stands alone above the cards, at the right (the
+// client, 15 Dec, evening: "the button is enough on its own"; a hairline and the title "Weitere Beiträge" until then).
 import type { InferGetStaticPropsType } from 'astro';
 import Base from '../../../layouts/Base.astro';
-import Icon from '../../../components/Icon.astro';
 import NewsArticle from '../../../components/NewsArticle.astro';
 import NewsRow from '../../../components/NewsRow.astro';
 import { shorten } from '../../../cms/news-html';
-import { getContent, href, newsHref, locales, type Locale } from '../../../i18n';
+import { getContent, newsHref, locales, type Locale } from '../../../i18n';
 import { posts } from '../../../data/news';
 
 export function getStaticPaths() {
@@ -29,16 +29,6 @@ const more = posts.filter((p) => p.slug !== post.slug).slice(0, MORE);
 <Base lang={lang} page="news" title={post.title} description={description} alternates={alternates} image={post.share} published={post.date}>
   <NewsArticle lang={lang} post={post} url={url} />
 
-  {more.length > 0 && (
-    <Fragment>
-      <div class="news-more__head gutter">
-        <div class="news-more__bar">
-          <h2 class="intro__label">{c.news.more}</h2>
-          <a class="news-more__all" href={href(lang, 'news')}>{c.news.all}<Icon name="arrow-right" /></a>
-        </div>
-      </div>
-      {/* 40 px below the hairline's row (phones 30), 120 px above the offices (phones 90) */}
-      <NewsRow lang={lang} posts={more} label={c.news.more} space={{ d: [40, 120], p: [30, 90] }} />
-    </Fragment>
-  )}
+  {/* 120 px below the sharing links and above the offices (phones 90) */}
+  {more.length > 0 && <NewsRow lang={lang} posts={more} label={c.news.more} space={{ d: [120, 120], p: [90, 90] }} all />}
 </Base>

@@ -1,0 +1,62 @@
+---
+// The guest area for course participants, behind the person icon in the bar (the client, 15 Dec, evening, answer 16):
+// "a simple page in the existing PRS design language, with the heading and instruction above a single password field
+// and the button directly below it". The page's title, centred as the other pages' titles, the instruction 30 px
+// below it (as the intros' texts), the field 40 px below that and the button 40 px below the field, as in the contact
+// form (the button fills green under the pointer once the field holds something); all in a centred column of 400 px.
+// The right password opens the course materials: their list in place of the field, one per row between hairlines
+// (each row a link to the document, which downloads it), and below them the way out. A wrong one shows a short
+// message under the field, and the visitor tries again. The materials and their list are sealed with the password
+// (cms/guest.ts, lib/guest-crypto.ts): without it, the page and the files hold nothing readable, so a file's own
+// address, passed on, opens nothing. A link to a document (?doc=…) asks for the password first, then opens it. Once
+// opened, the area stays open for the visit (the tab's session storage, "prs-guest"; scripts/guest.ts), until "Leave
+// the guest area" or the tab is closed. For no search engine. Without the script, a note says it is needed.
+import Base from '../../layouts/Base.astro';
+import { loadGuest } from '../../cms/guest';
+import { jsonScript } from '../../lib/html';
+import { spaceStyle, type Space } from '../../lib/space';
+import { getContent, staticLangPaths, type Locale } from '../../i18n';
+
+export function getStaticPaths() {
+  return staticLangPaths();
+}
+const lang = Astro.params.lang as Locale;
+const g = getContent(lang).guest;
+const data = await loadGuest();
+/** 120 px from the bar to the title (iPads and phones 60), the last line 120 px above the offices band (phones 60) */
+const space: Space = { d: [120, 120], t: [60, 120], p: [60, 60] };
+---
+<Base lang={lang} page="guest" title={g.title} noindex>
+  <section class="guest sp gutter" style={spaceStyle(space)} aria-labelledby="guest-title" data-guest>
+    <h1 class="h1 guest__title" id="guest-title">{g.title}</h1>
+    <form class="form guest__form" method="post" novalidate data-guest-form>
+      <p class="intro__text guest__lead" id="guest-lead">{g.lead}</p>
+      <div class="field guest__field" data-field="password">
+        <label class="sr-only" for="guest-password">{g.password}</label>
+        <input
+          class="field__input"
+          id="guest-password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          autocapitalize="none"
+          spellcheck="false"
+          required
+          aria-describedby="guest-lead guest-error"
+          placeholder={g.password}
+        />
+        <p class="field__error" id="guest-error" role="alert" hidden></p>
+      </div>
+      <button class="btn" type="submit" data-form-submit>{g.enter}</button>
+    </form>
+    <div class="guest__open" hidden data-guest-open>
+      <h2 class="intro__text guest__lead" tabindex="-1" data-guest-heading>{g.materials}</h2>
+      <ul class="guest__list" role="list" data-guest-list></ul>
+      <p class="b3 guest__note" hidden data-guest-empty>{g.empty}</p>
+      <p class="field__error guest__message" role="alert" hidden data-guest-message></p>
+      <button class="guest__leave" type="button" data-guest-leave>{g.leave}</button>
+    </div>
+    <noscript><p class="b3 guest__note">{g.script}</p></noscript>
+  </section>
+  <script type="application/json" data-guest-data set:html={jsonScript({ ...data, lang, wrong: g.wrong, gone: g.gone, failed: g.failed, unsupported: g.unsupported })} />
+</Base>

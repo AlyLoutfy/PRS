@@ -2,7 +2,8 @@
 //
 // The site never loads anything from Sanity in the visitor's browser: texts are written into the pages at build
 // time, and every picture is fetched in the sizes the design needs and saved with the site (Astro's image
-// pipeline, files under /_astro/). Publishing in the Studio starts a new build (.github/workflows/pages.yml). (Only
+// pipeline, files under /_astro/), as are the news posts' videos and downloads (cms/media.ts, files under /media/).
+// Publishing in the Studio starts a new build (.github/workflows/pages.yml). (Only
 // the Studio's preview of a post being written shows pictures from Sanity's CDN: scripts/preview.ts.)
 //
 // Only published content is read, without a token (the dataset is public). A failed request stops the build, so
@@ -11,6 +12,7 @@ import { getImage } from 'astro:assets';
 import { portableTextToPlain, portableTextToRows, type Block } from './portable-text';
 import { COVER, TEXT_WIDTHS, coverAcross, firstParagraph, newsFileLink, newsHtml, newsVideoFile, type PostCover, type SitePages } from './news-html';
 import { cropSize, region } from './crop';
+import { selfHost, selfHostLink, type FileAsset } from './media';
 import { PROJECT_ID, DATASET } from './project';
 import { safeHref } from '../lib/html';
 import { formatDateRange, isLocale, intlLocale, locales, type Locale } from '../i18n/config';
@@ -153,7 +155,8 @@ export interface Site {
 type Doc = Record<string, any>;
 interface Asset { _id: string; url: string; metadata: { dimensions: { width: number; height: number }; palette?: { dominant?: { background?: string } } } }
 
-async function query<T>(groq: string, params: Record<string, unknown> = {}): Promise<T> {
+/** published content (also the guest area's, cms/guest.ts) */
+export async function query<T>(groq: string, params: Record<string, unknown> = {}): Promise<T> {
   const url = new URL(API);
   url.searchParams.set('query', groq);
   url.searchParams.set('perspective', 'published');
@@ -190,7 +193,7 @@ const isLocalized = (o: Doc) => o._type === 'localeString' || o._type === 'local
 const empty = (x: unknown) => x == null || (typeof x === 'string' && x.trim() === '') || (Array.isArray(x) && x.length === 0);
 
 /** the value in one language: missing English or Spanish falls back to German */
-function localize(v: any, lang: Locale): any {
+export function localize(v: any, lang: Locale): any {
   if (Array.isArray(v)) return v.map((x) => localize(x, lang));
   if (v && typeof v === 'object') {
     if (isLocalized(v)) return empty(v[lang]) ? (v.de ?? (v._type === 'localeBlock' ? [] : '')) : v[lang];
@@ -546,6 +549,9 @@ export interface NewsPost {
   lang: Locale;
   /** none only for a post saved without one before the Studio required it */
   topic?: NewsTopic;
+  /** also listed under "Interviews" in the news page's filter, besides its topic (Studio: News post › Interview; the
+   *  client, 15 Dec, evening) */
+  interview: boolean;
   /** main picture, 397 × 281 (the tiles of the news page and under a post); none: the grey placeholder */
   image?: Img;
   /** what it shows (altOf) */
@@ -614,11 +620,9 @@ function newsFiles(lang: Locale, files: Map<string, FileAsset>) {
     const f = files.get(b.file?.asset?._ref);
     if (!f) return '';
     const size = f.size ? ` (${f.extension?.toUpperCase() ?? ''}${f.extension ? ', ' : ''}${(f.size / 1e6).toLocaleString(intlLocale[lang], { maximumFractionDigits: 1 })} MB)` : '';
-    return newsFileLink(f.url, b.title || f.originalFilename || 'Download', size);
+    return newsFileLink(selfHost(f), b.title || f.originalFilename || 'Download', size, f.originalFilename);
   };
 }
-
-interface FileAsset { _id: string; url: string; originalFilename?: string; size?: number; extension?: string; mimeType?: string }
 
 async function buildNews(): Promise<News> {
   // A post dated in the future stays off the site until then (proposal 7.4.2): the first build after its date takes
@@ -673,6 +677,7 @@ async function buildNews(): Promise<News> {
       author: d.author || undefined,
       lang,
       topic: oneOf(NEWS_TOPICS, d.topic),
+      interview: d.interview === true,
       image: await render(d.mainImage, assets, CARD),
       imageAlt: altOf(d.mainImage),
       share: await sharePicture(d.mainImage, assets),
@@ -687,9 +692,10 @@ async function buildNews(): Promise<News> {
         file: newsFiles(lang, files),
         video: (b) => {
           const f = files.get(b.file?.asset?._ref);
-          return f ? newsVideoFile(f.url, f.mimeType || 'video/mp4', typeof b.title === 'string' ? b.title : '', posters.get(b as Doc)) : '';
+          return f ? newsVideoFile(selfHost(f), f.mimeType || 'video/mp4', typeof b.title === 'string' ? b.title : '', posters.get(b as Doc)) : '';
         },
         pages: pagesIn(page),
+        fileLink: (h) => selfHostLink(h, PROJECT_ID, DATASET),
       })])) as Record<Locale, string>,
       text,
     });

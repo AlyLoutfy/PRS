@@ -58,7 +58,7 @@ const TRIM = () => {
       check(about.every((l) => l === 'Unser Team | Aktuelles | Unsere Partner'), `"Über uns": Unser Team, Aktuelles, Unsere Partner, in the drop-down and the phone menu`, about.join(' / '));
     }
 
-    // hero circles, text and button, once they are in place (they rise a second after the picture is whole, hero.ts)
+    // hero circles, text and button, once they are in place (they rise one after the other, hero.ts)
     await p.waitForFunction(() => ['.hero__sub', '.hero__go'].every((s) => { const t = getComputedStyle(document.querySelector(`.hero__slide ${s}`)); return t.opacity === '1' && t.translate === 'none'; }), null, { timeout: 10000 });
     const hero = await p.evaluate(() => {
       const box = document.querySelector('.hero').getBoundingClientRect();
@@ -203,7 +203,7 @@ const TRIM = () => {
       const quote = document.querySelector('.quote-block'), btn = (quote ?? document.querySelector('#kunden')).querySelector('.btn');
       if (!btn?.checkVisibility()) return null;
       const r = btn.getBoundingClientRect();
-      const above = quote ? quote.querySelector('.b4').getBoundingClientRect().bottom : window.__t(document.querySelector('#kunden .intro__text')).bottom;
+      const above = quote ? quote.querySelector('.quote__by').getBoundingClientRect().bottom : window.__t(document.querySelector('#kunden .intro__text')).bottom;
       return { gap: r.top - above, h: r.height, href: btn.getAttribute('href'), text: btn.textContent.trim() };
     });
     check(rb && rb.h === 50 && /\/de\/#kunden$/.test(rb.href) && rb.text === 'Kundenstimmen lesen' && near(rb.gap, 40, 1), `${name}: Expertise shows "Kundenstimmen lesen", 40 px below who said the quote`, rb && `${rb.gap.toFixed(1)} ${rb.text} ${rb.href}`);

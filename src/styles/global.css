@@ -114,15 +114,13 @@ main:focus { outline: none; }
   box-shadow: inset 0 0 0 1px var(--hair-green);
   transition: background-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
 }
-/* A button inside a link (the hero's, whose link reaches over its slide's text) turns green only when pointed at itself
-   (the client, 15 Dec); the keyboard's focus on the link shows on the button. */
 @media (hover: hover) {
   .btn:hover { color: var(--white); }
   .btn:hover::before { background: var(--green); box-shadow: inset 0 0 0 1px var(--green); transform: scale(1.025, 1.1); }
 }
 .btn:active::before { transform: scale(1.01, 1.04); }
-.btn:focus-visible, a:has(> .btn):focus-visible { outline: none; }
-.btn:focus-visible::before, a:focus-visible > .btn::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 0 2px var(--white), 0 0 0 4px var(--green); }
+.btn:focus-visible { outline: none; }
+.btn:focus-visible::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 0 2px var(--white), 0 0 0 4px var(--green); }
 
 /* round arrow buttons (Figma "Arrows"): green outline; hover = "Arrow … Green". 50 px since 9 Dec (42 px before; the
    chevron 6 × 12 px, its line 1.6 px): the back-to-top button. The sliders' arrows (the testimonials, the rows of post
@@ -408,22 +406,19 @@ html { scroll-padding-top: var(--bar-h); }
 }
 .hero__text { position: absolute; z-index: 1; left: var(--gutter); bottom: 107px; width: min(610px, 100% - 2 * var(--gutter)); display: flex; flex-direction: column; gap: 40px; } /* 40 px from title to text (9 Dec; 30 before) and from text to button (14 Dec, afternoon), all sizes; the button's foot 40 px above the circles' row, 107 above the picture's (the row 7 px high; the text's foot 90 px above it, 157, before) */
 .hero__title { color: var(--white); }
-/* the slide's button (Figma "Button", 14 Dec, afternoon) names the page it opens. Its link reaches over the whole text
-   (::after), so a click on the title or subtitle opens the page too (4 Dec; until 14 Dec both formed the link and
-   turned pale green on hover). The button lies above that reach: it turns green only when pointed at itself (the
-   client, 15 Dec; from 14 Dec until then pointing anywhere at the text did). */
+/* the slide's button (Figma "Button", 14 Dec, afternoon) names the page it opens and is its only link (the client,
+   15 Dec: the title and text plain; from 4 Dec they formed the link, from 14 Dec its reach). Its box (hero__go)
+   rises with the texts, so the button keeps its own hover. */
 .hero__go { align-self: flex-start; }
-.hero__go::after { content: ''; position: absolute; inset: 0; }
-.hero__go .btn { z-index: 1; }
-/* the texts of a slide coming in (the client, 12 Dec; slower since 14 Dec, evening): they wait (is-waiting) until
-   its picture has stood whole on its own for a second (hero.ts), then the title fades in while it rises 15 px into
-   place (0.8 s; 0.6 before) and the text follows 0.3 s later (0.2 before), its button with it; when the slide goes,
-   they fade out (0.5 s). Until 14 Dec, evening, the title came 1.3 s after a change and the text 1.5 s after it, and
-   on arrival with the picture. "motion" (Base.astro) keeps them from waiting for a script that does not run. */
+/* the texts of a slide coming in, timing B (the client, 15 Dec): they wait (is-waiting) until their moment (hero.ts:
+   1 s after the first picture starts to show, 1.6 s after a change starts), then the title fades in while it rises
+   15 px into place (0.8 s), the text 0.6 s after it and the button 0.6 s after the text; when the slide goes, they
+   fade out (0.5 s). Until 15 Dec the picture stood whole on its own for a second first, and the text and button came
+   together 0.3 s after the title. "motion" (Base.astro) keeps them from waiting for a script that does not run. */
 .js :is(.hero__title, .hero__sub, .hero__go) { opacity: 0; translate: 0 15px; transition: opacity 0.5s ease, translate 0s linear 0.5s; }
 .js .hero__slide.is-in :is(.hero__title, .hero__sub, .hero__go) { opacity: 1; translate: none; transition: opacity 0.8s ease, translate 0.8s var(--ease-out); }
-.js .hero__slide.is-in .hero__sub { transition-delay: var(--hero-text, 0.3s); }
-.js .hero__slide.is-in .hero__go { transition-delay: var(--hero-button, 0.3s); } /* the preview's timings (hero.ts) set both */
+.js .hero__slide.is-in .hero__sub { transition-delay: 0.6s; }
+.js .hero__slide.is-in .hero__go { transition-delay: 1.2s; }
 .motion .hero__slide.is-waiting :is(.hero__title, .hero__sub, .hero__go) { opacity: 0; translate: 0 15px; transition: none; }
 /* the file's shadow on every device: 1 px down and right, black, blurred 1 px (13 Dec, 16:03 UTC; not blurred and in
    the text colour before, iPads 1.45 px from an early scaled frame) */
@@ -536,7 +531,12 @@ html { scroll-padding-top: var(--bar-h); }
 .topics__list a { flex: 1; display: flex; align-items: center; padding-block: 10px; transition: color 0.2s var(--ease); }
 .topics__no { flex: none; width: 45px; font-size: 12px; line-height: 1.5; }
 .topics__title { min-width: 0; font-size: 18px; line-height: 1.5; }
-@media (hover: hover) { .topics__list a:hover { color: var(--green); } }
+/* Pointed at or reached with the keyboard (Figma, 15 Dec): only the topic's top rule changes, to 1 px PRS green (0.6 px
+   ink at rest), drawn from the same top edge, so nothing moves; the number and the title stay ink (the title turned
+   green until then). The rule below is the next topic's, or the column's closing line, and stays. */
+.topics__list li::before { transition: border-color 0.2s var(--ease); }
+.topics__list li:has(> a:focus-visible)::before { border-top: 1px solid var(--green); }
+@media (hover: hover) { .topics__list li:has(> a:hover)::before { border-top: 1px solid var(--green); } }
 
 /* ------------------------------------------------------------------ "Titel": centred section title */
 .title-block { text-align: center; }
@@ -700,14 +700,22 @@ main > .clients:last-child { padding-bottom: 120px; }
 /* The news cards, the event card and the curriculum cards lost their buttons in the file: the whole card is the link
    now, as each card of the file's reference (Swiss Re's news). The link is an empty layer over the card, named after
    what the button said (news: the post's title), so the card's title stays a plain heading; the focus ring is drawn
-   around it. Pointed at, or reached with the keyboard (proposal M4, picked 10 Dec), the card lifts 4 px (300 ms). Its
-   frame, shadow, picture and title stay as they are (the client, 10 Dec; until then the shadow deepened, the picture
-   zoomed 4 % and the title turned green). */
-.card-link { position: relative; transition: translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+   around it. Pointed at, or reached with the keyboard (proposal M4, picked 10 Dec), the card lifts 4 px (300 ms); its
+   picture and title stay as they are (the client, 10 Dec; until then the shadow deepened, the picture zoomed 4 % and
+   the title turned green). Since 15 Dec (Figma) its frame turns 1 px PRS green as it lifts (0.6 px ink at rest), drawn
+   inside the card like the line at rest, so the card keeps its size and its text stays where it is. Not in the
+   curriculum's list, whose rows neither lift nor have a frame. */
+.card-link { position: relative; transition: translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s var(--ease); }
 .card-link__a { position: absolute; inset: 0; z-index: 2; }
 .card-link .pic::after { display: none; } /* no shade on their pictures: they have no caption */
 .card-link:has(.card-link__a:focus-visible) { translate: 0 -4px; }
-@media (hover: hover) and (pointer: fine) { .card-link:hover { translate: 0 -4px; } }
+.news-tile::after { transition: box-shadow 0.3s var(--ease); }
+.news-tile:has(.card-link__a:focus-visible)::after, .event:has(.card-link__a:focus-visible),
+.courses:not(.is-list) .course:has(.card-link__a:focus-visible) { box-shadow: inset 0 0 0 1px var(--green); } /* no :is(): it can't hold ::after */
+@media (hover: hover) and (pointer: fine) {
+  .card-link:hover { translate: 0 -4px; }
+  .news-tile:hover::after, .event:hover, .courses:not(.is-list) .course:hover { box-shadow: inset 0 0 0 1px var(--green); }
+}
 
 /* ------------------------------------------------------------------ curriculum cards (Figma "Workshop" / "Seminar") */
 /* Since 9 Dec, 19:08 UTC a white card with a 0.6 px line (no shadow, no line above the title, no button); since 10 Dec,
@@ -779,9 +787,9 @@ main > .clients:last-child { padding-bottom: 120px; }
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease); -webkit-tap-highlight-color: transparent;
 }
 .chip small { font-size: inherit; font-weight: 300; }
-.chip[aria-pressed='true'] { background: var(--green); color: var(--white); box-shadow: inset 0 0 0 1px var(--green); }
+.chip:is([aria-pressed='true'], [aria-current='true']) { background: var(--green); color: var(--white); box-shadow: inset 0 0 0 1px var(--green); }
 @media (hover: hover) {
-  .chip:not([aria-pressed='true']):hover { box-shadow: inset 0 0 0 1px var(--green); }
+  .chip:not([aria-pressed='true'], [aria-current='true']):hover { box-shadow: inset 0 0 0 1px var(--green); }
 }
 .news-list__chips { margin-bottom: 40px; }
 @media (max-width: 639px) {
@@ -944,6 +952,37 @@ main > .clients:last-child { padding-bottom: 120px; }
 @media (hover: hover) { .legal__text a:hover { color: var(--green); } }
 .legal__note { color: var(--ink-soft); }
 .legal__uid { white-space: nowrap; }
+/* the three parts, one at a time (legal.astro; the client's presentation B, 15 Dec): each opens with its three buttons
+   (links, the current one green as a chosen chip), centred, 40 px above its title (phones 30); the title 90 px above
+   the first row (refinement: more space before the text; 60 in the proposal) */
+.legal-part__chips { justify-content: center; }
+.legal-part__chips .chip { text-decoration: none; }
+.legal-part .title-block { padding-block: 40px 90px; }
+
+/* ------------------------------------------------------------------ guest area (guest.astro; the client, 15 Dec, evening, answer 16) */
+/* Centred: the page's title; 30 px below it the instruction (22/33 light, as the intros' texts); 40 px below that the
+   password field (400 px; phones the page's width) and 40 px below the field the button, the contact form's spaces.
+   Opened, the course materials take the field's place, 40 px below "Kursunterlagen": a row each between hairlines
+   (610 px, the contact form's width), the title 18/27 at the left, the kind and size in grey at the right, the row
+   green under the pointer; 40 px below them the way out. */
+.guest { display: flex; flex-direction: column; align-items: center; gap: 30px; text-align: center; }
+.guest__title { max-width: 100%; }
+.guest .form { align-items: center; max-width: 400px; }
+.guest__field { align-self: stretch; text-align: left; }
+html:not(.js) .guest .form { display: none; } /* nothing opens without the script: the note says so */
+.guest .form[aria-busy='true'] .btn { cursor: progress; }
+.guest__open { display: flex; flex-direction: column; align-items: center; gap: 40px; width: 100%; max-width: 610px; }
+.guest__open [tabindex='-1']:focus { outline: none; }
+.guest__list { align-self: stretch; text-align: left; border-bottom: var(--hair); }
+.guest__list li { border-top: var(--hair); }
+.guest__doc { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-block: 15px; font-size: 18px; line-height: 1.5; transition: color 0.2s var(--ease); }
+.guest__name { min-width: 0; overflow-wrap: anywhere; }
+.guest__meta { flex: none; font-size: 14px; color: var(--ink-soft); }
+.guest__doc[aria-busy='true'] { cursor: progress; color: var(--ink-soft); }
+@media (hover: hover) { .guest__doc:hover { color: var(--green); } }
+.guest__note { color: var(--ink-soft); }
+.guest__leave { font-size: 16px; line-height: 1.5; text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s var(--ease); }
+@media (hover: hover) { .guest__leave:hover { color: var(--green); } }
 
 /* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 10 Dec, evening) */
 /* Cards ("Aktuelles", 396 × 528 px at 1440; "Phone Aktuelles", 350 px): white, with a 0.6 px line drawn over the
@@ -1006,11 +1045,6 @@ main > .clients:last-child { padding-bottom: 120px; }
 @media (hover: hover) {
   :is(.news-more__all, .news-share a, .news-share button):hover { color: var(--green); }
 }
-/* the other posts below (news/[slug].astro): 120 px below the sharing links (phones 90), a hairline, 30 px below it
-   "Weitere Beiträge" and on the right the way to all posts; the row of cards 40 px below (phones 30) */
-.news-more__head { padding-top: 120px; }
-.news-more__bar { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-top: 30px; border-top: var(--hair); }
-.news-more__all { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); }
 .news-prose { overflow-wrap: break-word; }
 .news-prose p, .news-prose li { font-size: 22px; line-height: 1.5; font-weight: 300; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4; }
 .news-prose > p { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
@@ -1047,7 +1081,10 @@ main > .clients:last-child { padding-bottom: 120px; }
 .news-more__track::-webkit-scrollbar { display: none; }
 .news-more__track > .news-tile { scroll-snap-align: start; }
 .news-more__nav { display: flex; justify-content: center; gap: 15px; padding-top: 40px; }
-.news-more__foot { display: flex; justify-content: center; padding-top: 40px; } /* "Alle Beiträge →" on the home page (A1) */
+/* the way to all posts (the home page and below a post; the client, 15 Dec, evening): above the cards at the right edge
+   of the column, 40 px above them (phones 30); 16/24 with its arrow 10 px after it */
+.news-more__top { display: flex; justify-content: flex-end; padding-bottom: 40px; }
+.news-more__all { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); }
 @media (max-width: 1099px) {
   .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .news-more__track { grid-auto-columns: calc((100% - 30px) / 2); }
@@ -1071,7 +1108,7 @@ main > .clients:last-child { padding-bottom: 120px; }
   .news-post__cover, .news-post__body { padding-top: 60px; }
   .news-post__body .news-post__col { gap: 60px; }
   .news-cover__pic { aspect-ratio: 3 / 2; }
-  .news-more__head { padding-top: 90px; }
+  .news-more__top { padding-bottom: 30px; }
 }
 
 /* ------------------------------------------------------------------ event tab (proposals A1.2 and M13, 10 Dec) */
@@ -1156,7 +1193,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .intro__row { grid-template-columns: minmax(0, 193fr) minmax(0, 415fr); width: 89.36%; }
   .intro__text, .hero__sub { font-size: 18px; } /* 18/27 light on iPads and phones (2 Dec, evening) */
   .intro--tailored .intro__label { font-size: 20px; margin-block: 0; } /* 20 px, not trimmed */
-  .title-block .h1 { font-size: 26px; line-height: 1.4; }
+  .title-block .h1, .guest__title { font-size: 26px; line-height: 1.4; }
 
   /* text column indented 30 px, 44 px to the portrait photo (298 × 420) */
   .tb__grid { grid-template-columns: minmax(0, 372fr) minmax(0, 298fr); column-gap: 44px; }
@@ -1210,7 +1247,9 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .intro__row { display: flex; flex-direction: column; gap: 40px; width: auto; } /* 40 px (9 Dec; 30 before) */
   .intro--tailored .intro__label, .intro__label--20 { font-size: 18px; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
   .title-block { padding-inline: 20px; }
-  .title-block .h1 { font-size: 26px; line-height: 1.4; }
+  .title-block .h1, .guest__title { font-size: 26px; line-height: 1.4; }
+  .legal-part__chips { flex-direction: row; flex-wrap: wrap; justify-content: center; } /* a row, centred, where they fit */
+  .legal-part .title-block { padding-top: 30px; }
 
   .tb__grid { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 40px; } /* full width before the picture loads; 40 px (9 Dec) */
   .tb__text { padding-left: 0; }

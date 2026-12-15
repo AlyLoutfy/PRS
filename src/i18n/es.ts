@@ -116,7 +116,7 @@ const es: Interface = {
   },
   news: {
     more: 'Más novedades',
-    topics: { label: 'Filtrar por tema', all: 'Todas', company: 'Empresa', projects: 'Proyectos', research: 'Investigación y docencia' },
+    topics: { label: 'Filtrar por tema', all: 'Todas', company: 'Empresa', projects: 'Proyectos', research: 'Investigación y docencia', interviews: 'Entrevistas' },
     count: ['1 entrada', '{n} entradas'],
     read: { time: '{n} min de lectura' },
     share: { label: 'Compartir', email: 'Correo electrónico', copy: 'Copiar enlace', copied: 'Enlace copiado' },
@@ -125,6 +125,20 @@ const es: Interface = {
     preview: { title: 'Vista previa', text: 'Aquí aparece la entrada abierta en el Studio.' },
   },
   notFound: { title: 'Página no encontrada', cta: 'Ir a la página de inicio' },
+  guest: {
+    title: 'Área de invitados',
+    lead: 'Introduzca la contraseña a continuación.',
+    password: 'Contraseña',
+    enter: 'Entrar',
+    wrong: 'La contraseña no es correcta. Inténtelo de nuevo.',
+    materials: 'Materiales del curso',
+    empty: 'Por el momento no hay materiales del curso disponibles.',
+    gone: 'Este documento ya no está disponible.',
+    failed: 'No se ha podido abrir el documento. Inténtelo de nuevo.',
+    leave: 'Salir del área de invitados',
+    unsupported: 'Su navegador no admite el área de invitados. Utilice un navegador actualizado.',
+    script: 'El área de invitados necesita JavaScript. Actívelo en su navegador.',
+  },
 };
 
 export default es;

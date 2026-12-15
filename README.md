@@ -23,27 +23,30 @@ npm run check     # type check only
 
 ```text
 src/
-├── pages/              /<lang>/… for de, en and es (/ opens /de/), the news posts, the Studio's preview of a post
-│                       (/<lang>/preview/), 404, search.json per language; the proposals for the client
+├── pages/              /<lang>/… for de, en and es (/ opens /de/), the news posts, the guest area (/<lang>/guest/),
+│                       the Studio's preview of a post (/<lang>/preview/), 404, search.json per language, the files
+│                       the site serves itself (media/[file].ts, /media/…); the proposals for the client
 │                       (/<lang>/proposals/, on the preview only, see *Proposals* under *Deployment*)
 ├── layouts/Base.astro  the page frame: head, fonts, visitor numbers, first-visit intro, header, footer, event tab
 ├── components/         the Figma components (Header, Hero, Footer, EnquiryForm, NewsArticle, NewsCard, Picture, …)
 ├── styles/global.css   all styles: tokens first, one block per component, the iPad and phone layouts last
 ├── scripts/            behaviour, one module per part of the site, loaded by main.ts (header, search, hero, motion,
 │                       pictures, filters, carousels, to-top, event; shared helpers in dom.ts); the enquiry form
-│                       (form.ts), a news post's "copy link" (share.ts), the moving illustrations (illustrations.ts)
-│                       and the Studio's preview (preview.ts)
+│                       (form.ts), a news post's "copy link" (share.ts), the moving illustrations (illustrations.ts),
+│                       the guest area (guest.ts) and the Studio's preview (preview.ts)
 ├── cms/                the build-time Sanity loader (site.ts), Portable Text to HTML (portable-text.ts), a news
 │                       post's cover, pictures, videos, quotations and files as HTML (news-html.ts) and the crop of a
-│                       picture (crop.ts), both shared with the Studio's preview
+│                       picture (crop.ts), both shared with the Studio's preview; the files served from /media/
+│                       (media.ts) and the guest area's locked materials (guest.ts)
 ├── content.ts, data/   the loaded content as the pages use it (team, courses, offices, clients, news)
 ├── i18n/               the languages (config.ts), interface texts in de, en and es (menus, labels, form messages)
 │                       and the URL helpers (index.ts)
 └── lib/                base-path URLs (url.ts), section spacing (space.ts), the search index (search.ts),
-                        HTML escaping and safe links (html.ts), digit grouping (format.ts)
+                        HTML escaping and safe links (html.ts), digit grouping (format.ts), the guest area's
+                        encryption (guest-crypto.ts, shared by the build and the browser)
 public/                 logo (brand/), favicon; fonts/ is filled at build time and never committed
 studio/                 the Sanity Studio: content model (schemaTypes/), menu (structure.ts), the news posts' Preview
-                        tab (preview/)
+                        tab (preview/), the guest area's password and lock fields (components/guest/)
 tools/
 ├── fonts/              the licensed fonts, encrypted, and their unpacker
 ├── figma-sync/         keeps the site in step with the Figma file; checks/ holds the browser checks
@@ -81,31 +84,39 @@ all three languages again.
 
 **How content reaches the site.** The site stays static. At build time `src/cms/site.ts` reads the published content
 (the dataset is public, no token) and fetches every picture in the sizes the design needs; Astro saves them with the
-site as AVIF and WebP (`/_astro/…`, see *Pictures* under *Design*), so visitors load nothing from Sanity, except a
-file a news post links to (when clicked) and the four video files of the old website's posts (see *News*).
+site as AVIF and WebP (`/_astro/…`, see *Pictures* under *Design*), so visitors load nothing from Sanity. The files a
+news post links to, the old website's video files and the guest area's encrypted files are fetched at build time too
+and served by the site itself, at `/media/<name>` (`src/cms/media.ts`, `src/pages/media/[file].ts`; the client,
+15 Dec: host the videos as works best and say where in the privacy policy); the build keeps them in
+`node_modules/.astro/media`, which the deployment caches with the pictures.
 Publishing in the Studio calls a Sanity webhook, which starts `.github/workflows/pages.yml`; about two minutes later
 the change is online. If Sanity cannot be reached, the build stops and the previous deployment stays online.
 
 **News.** `/<lang>/news/` lists the posts, newest first, with buttons above them that show the posts of one topic
-(*News › Topic*; *All*, chosen at first, every post; the client, 15 Dec: as it is). The topic is also the word on each
+(*News › Topic*; *All*, chosen at first, every post; the client, 15 Dec: as it is) and, since the client's message of
+15 Dec, *Interviews*: the posts ticked *Interview*, which stay under their topic too. The topic is also the word on each
 post's card and above its title (the client, 14 Dec, night: one list, in place of the old blog's categories). Each
 post has its own page, `/<lang>/news/<web address>/`. Posts are not translated: each stays in the language it was
 written in (the client, 15 Dec) and appears on every language's site, marked with its language. A post's page
 (layout A, the client's choice of 14 Dec) shows the way back to the news page, the post's topic, date and reading
 time, its title and its *Short introduction*, then its main picture (across the page when it is large and in
 landscape, otherwise at its own size), its text with its pictures, galleries, videos and quotations where they are
-placed, the links to share it (LinkedIn, e-mail, copy link) and, under *Weitere Beiträge*, the newest 12 other posts
-and *Alle Beiträge* (`MORE` in `pages/[lang]/news/[slug].astro`).
-Its card on the news page shows the short introduction too; until a post has one, the beginning of its first
-paragraph, which is also the description of a shared link. Don't change the web address of a published post: links
+placed, the links to share it (LinkedIn, e-mail, copy link) and the newest 12 other posts, with *Alle Beiträge* above
+them at the right (`MORE` in `pages/[lang]/news/[slug].astro`; no heading or divider since the client's answer of
+15 Dec). Its card shows the short introduction too, on the news page and, since 15 Dec, on the home page's
+*Aktuelles* (topic, title, introduction and date, no picture; *Alle Beiträge* above the cards at the right, the arrows
+below them); until a post has one, the beginning of its first paragraph, which is also the description of a shared
+link. Don't change the web address of a published post: links
 to it would break.
 
 **The old website's posts** (15 Dec): all 107 are in the Studio, 16 entered by 14 Dec and the other 91 imported on
-15 Dec, with their pictures, YouTube videos and files. Four play the old website's own video files (*Video file*: the
-file and a still picture), which visitors' browsers load from Sanity's file server (`cdn.sanity.io`; see *Before
-launch*). Their links to the old website lead to the matching pages here, in the page's language (a post to its
-post, a person to the team page …; `oldSiteLink` in `src/cms/news-html.ts`); their hashtags stay as words. The
-short introductions drafted for them wait for the client (see *Proposals*).
+15 Dec, with their pictures, YouTube videos and files (both copies of each paper kept, the client, 15 Dec). Four
+play the old website's own video files (*Video file*: the file and a still picture), served by the site like the
+files (see above). Their links to the old website lead to the matching pages here, in the page's language (a post to
+its post, a person to the team page …; `oldSiteLink` in `src/cms/news-html.ts`); their hashtags stay as words. Each
+has a short introduction, drafted from the post itself and approved by the client on 15 Dec with their notes: Moja
+Buholzer (not Monika; corrected in the three posts that named her), the posts' own dates and wording where two drafts
+had changed them, and one introduction based only on what its article says.
 
 **Preview.** A news post opens in the Studio with two tabs, *Editor* and *Preview*. The preview shows the post as its
 page will look, in the post's language and as it is typed, unpublished changes included, at a phone's, an iPad's or
@@ -191,14 +202,10 @@ Locally, and on a host that serves the site from the domain root, leave `BASE_PA
 `SITE_URL` set to the real domain.
 
 **Proposals** (the client, 15 Dec): options for the client to compare before one goes into the site, on the preview
-only, listed at `/<lang>/proposals/` (linked from nowhere):
-- three layouts of a news post, `news/a|b|c/<post>/` (`components/proposals/NewsOption.astro`, `lib/proposal-news.ts`);
-- three ways to present the imprint, privacy policy and picture credits, `legal/a|b|c/` (`lib/proposal-legal.ts`;
-  `PrivacyText.astro` holds the privacy review of 12 Dec, and *Show the changes* marks it);
-- the home page with three timings of the hero's texts, `/<lang>/?hero=a|b|c`, and three ways to mark its chapters,
-  `/<lang>/?chapters=a|b|c` (`HomeOptions.astro`, `scripts/hero.ts`, `styles/proposals-home.css`);
-- the draft introductions of the 107 news cards, `intros/` (`src/data/intro-drafts.json`; not in the Studio until the
-  client approves them).
+only, listed at `/<lang>/proposals/` (linked from nowhere). Open since the client's answers of 15 Dec, evening: refined
+variations of the home page's chapter breaks (option A), `/<lang>/?chapters=a|a1|a2|a3` (`HomeOptions.astro`,
+`styles/proposals-home.css`, the keys in `lib/proposals.ts`). Chosen that evening and on the website: the news post's
+layout A, hero timing B and the legal page's presentation B; the news cards' introductions are in the Studio.
 
 A small box at the top right switches between the options (`ProposalBar.astro`). Everything hangs on `proposals` in
 `src/lib/proposals.ts` (`PUBLIC_NOINDEX`), and the proposals' styles are written into their pages
@@ -252,6 +259,35 @@ brings a random alias for the address; put `https://formsubmit.co/ajax/<alias>` 
 too). The same variable switches to another service (e.g. Formspree, `https://formspree.io/f/…`); it must accept
 cross-origin JSON POSTs. Changing the address in the Studio needs a new activation. The privacy policy has to say
 where enquiries are sent (see *Before launch*).
+
+## Guest area
+
+The person icon in the header leads to `/<lang>/guest/` (the client, 15 Dec: a password-protected area for course
+participants; it led to the team page before): the heading and the instruction above one password field, the button
+directly below it (`pages/[lang]/guest.astro`, `scripts/guest.ts`). The right password opens the list of course
+materials, and a click downloads a document under the name it was uploaded with. A wrong password shows a short
+message, and the visitor types again. A link to a document (`?doc=…`, the list's own links) asks for the password
+first. The area stays open while the browser tab is open; *Leave the guest area* closes it.
+
+**In the Studio**, *Guest area* (one document):
+1. *Password*: set it once (at least 10 characters; four or five unrelated words are best). *Change the password*
+   asks for the current one and keeps the materials as they are. *Forgot it? Start again* sets a new password, after
+   which every file has to be uploaded again: the old ones can no longer be opened.
+2. *Course materials*: a title in each language and the file. The Studio encrypts the file in the browser before
+   uploading it, so Sanity only ever holds the encrypted copy.
+3. *Publish*. The site is rebuilt as after any change (about two minutes).
+
+**How it is protected.** The site is static and its Sanity data are public, so no server checks the password.
+Instead the list of materials and the files are encrypted (AES-256-GCM): the area's lock is a key pair whose private
+key is sealed with a key derived from the password (PBKDF2-SHA-256, 600,000 rounds); the build seals the list with
+the public key, and the visitor's browser opens both with the password (`lib/guest-crypto.ts`, `cms/guest.ts`,
+`studio/components/guest/`). The password itself is stored nowhere; the tab keeps the key derived from it (session
+storage, `prs-guest`) until it is closed or the visitor leaves the area. The files are served by the site
+(`/media/<name>.bin`), encrypted. Limits: the materials' titles, file names and sizes are readable in Sanity's public
+data (`guestArea`), though not on the site; anyone who has the password can pass the files on; and a short or common
+password could be found by trying many against the public data, so choose a long one and change it when a course
+group changes. Stronger protection would need a private dataset, read with a token at build time, or a host that
+checks access on its server.
 
 ## Visitor numbers
 
@@ -441,24 +477,22 @@ AVIF looks the same (the site's pictures compared side by side, 10 Dec) and the 
 2. **Enquiry form:** enquiries go to solutions@prs-zug.com through FormSubmit (see *Enquiry form*). PRS has to click
    *Activate Form* in the e-mail FormSubmit sends with the first enquiry; until then a visitor sees the failure
    message with the address. Best: someone at PRS sends the first enquiry themselves.
-3. **Legal:** the imprint and privacy policy are the current website's English text, shown in English in all three
-   languages until PRS settles them (the client, 12 Dec); PRS provides the final text (Studio: *Imprint & privacy*).
-   The privacy policy still names Visitor Analytics cookies (two of its links are dead), comments and likes with
-   Gravatar, Mailchimp and an events app, which the new site doesn't use, and says no third party handles the contact
-   form, which FormSubmit now does. A colour-coded review version (red: no longer accurate; blue highlight: proposed
-   wording, mainly for FormSubmit, browser storage and the YouTube videos; black: unchanged; grey: notes and open
-   points such as the host and where FormSubmit processes data) was prepared on 12 Dec as a shared document for the
-   client; nothing is removed or replaced until they decide. On 15 Dec the client asked for it back, with three
-   presentations of the legal texts in the new design (see *Proposals*). The four video files of the old website's
-   posts load from Sanity's file server (`cdn.sanity.io`, so it receives visitors' IP addresses): name it in the
-   policy, or serve the files from the site's own host. The form's
-   consent sentence should match the final policy. PRS should also check the English and Spanish picture credits and
-   the English and Spanish texts of the news page's introduction, the Academy's curriculum and the web design credit
-   (translated from the file's German).
+3. **Legal:** the legal page shows the imprint, the privacy policy and the picture credits one at a time, chosen with
+   three buttons, each with its own address for the footer's links (presentation B, the client, 15 Dec), in English
+   in all three languages until PRS settles them (the client, 12 Dec). The privacy policy is the review version the
+   client approved on 15 Dec: it no longer names what the new website doesn't use (Visitor Analytics, comments and
+   likes with Gravatar, Mailchimp, the events app) and names what it does (FormSubmit for the form, the browser's
+   storage, YouTube for the posts' YouTube videos, the site's own host for the other videos and the files, the guest
+   area's entry). The form's consent sentence should match it. PRS should also check the English and Spanish picture
+   credits and the English and Spanish texts of the news page's introduction, the Academy's curriculum and the web
+   design credit (translated from the file's German).
 4. **Pictures still missing:** the portraits of Oscar Cerdán and Guido Monteverde (grey until set in the Studio; the
    client sends them later) and the Academy formats' pictures (moving drawings until then).
 5. **Visitor numbers:** choose the service (the site is prepared for Plausible, see *Visitor numbers*) and name it
    in the privacy policy.
+6. **Guest area:** it has a temporary password and a sample document for testing (both given to PRS directly, never
+   written here). In the Studio, *Guest area*: *Change the password* to PRS's own, delete the sample document, add
+   the course materials and publish (see *Guest area*).
 
 Settled on 12 Dec: the rights to the hero and all other photos and the permission to show the client logos are
 confirmed; the style-guide green `#5E8A68` stays (3.95 : 1 against white, below the 4.5 : 1 WCAG AA asks for small
@@ -471,3 +505,7 @@ home, as in Figma then; the file sets it 16/24 like the other figures' labels si
 written). The logo (`public/brand/prs-logo.svg`, the client's SVG of 12 Dec) has
 its letters set from the client's font, Berthold Akzidenz Grotesk Medium, as outlines (with the font's kerning, which
 the client's file also used); the font itself is licensed and not in the repository.
+
+Settled on 15 Dec: the titles Aktuar CONAC / Aktuarin CONAC, Actuary CONAC and Actuario CONAC / Actuaria CONAC, as in
+the Studio (checked with the team); the PRS Prime Re Services link stays as it is; *Sortierung* stays; all 107 posts
+show at once on the news page (no *Show more*); no upcoming-event card at any size.

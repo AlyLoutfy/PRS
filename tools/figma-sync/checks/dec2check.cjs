@@ -1,9 +1,10 @@
 // Checks for the review comments of 1 Dec: logo intro (once per visit, not with reduced motion or at an anchor; the
 // client's version B since 14 Dec, evening),
 // hero (14 Dec: the first slide waits on its colour while the intro plays, then its picture fades in at once as the
-// screen opens; on a change the slide comes with its picture; 14 Dec, evening: once the picture is whole it stands on
-// its own for a second, then the title rises (0.8 s) and its text 0.3 s later; once both are in place a line closes
-// around the current circle over 7 s, then the next slide comes; afresh around a pressed one),
+// screen opens; on a change the slide comes with its picture; timing B, the client's choice of 15 Dec: the title
+// rises (0.8 s) 1 s after the first picture starts to show and 1.6 s after a change starts, its text 0.6 s after it
+// and its button 0.6 s after the text; once all are in place a line closes around the current circle over 7 s, then
+// the next slide comes; afresh around a pressed one),
 // painting captions on hover, team e-mail and LinkedIn links.
 // usage: node dec2check.cjs <base url of the site, e.g. http://127.0.0.1:4400>
 const { chromium } = require('playwright');
@@ -31,9 +32,9 @@ const ok = (cond, msg) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
     ok(parts.square === 'intro-in 50+400' && parts.column === 'intro-part 500+800, intro-done 1300+0' && parts.word === 'intro-sweep 1300+650' && parts.screen === 'intro-open 2350+950',
       `intro: the square, then the column opens, then the letters are uncovered, then the screen opens (${JSON.stringify(parts)})`);
     // the first slide (the client, 14 Dec): it waits on its colour while the intro plays; as the intro's screen starts
-    // to open, its picture fades in at once, quick at first so the colour shows only briefly; once it is whole it
-    // stands on its own for about a second (14 Dec, evening), then its title rises and its text follows; once both are
-    // in place its reading time starts. Every frame for 7 s, from here (the line's progress too)
+    // to open, its picture fades in at once, quick at first so the colour shows only briefly; a second later, as the
+    // intro has gone, its title rises, then its text and then its button (timing B, 15 Dec); once all are in place its
+    // reading time starts. Every frame for 7 s, from here (the line's progress too)
     const frames = (slide, ring, ms) => page.evaluate(([slide, ring, ms]) => new Promise((done) => {
       const s = document.querySelectorAll('.hero__slide')[slide], img = s.querySelector('img');
       const circle = document.querySelector(`.hero__dot[data-dot="${ring}"] circle`);
@@ -59,11 +60,12 @@ const ok = (cond, msg) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
     ok(waiting.intro && waiting.title === 0 && waiting.pic === 0, `hero: the first slide waits on its colour while the intro plays (${JSON.stringify(waiting)})`);
     ok(starts > 1800 && starts < 3200 && lit - starts < 400 && full - starts < 900,
       `hero: as the intro's screen opens, the picture fades in at once, quick at first (from ${starts} ms, half ${lit}, nearly whole ${full})`);
-    ok(title - whole > 850 && title - whole < 1350 && !first.some((x) => x.t < title && (x.sub > 0 || x.go > 0)),
-      `hero: the whole picture on its own for about a second, then the title (picture whole at ${whole} ms, title from ${title})`);
-    ok(titleIn - title > 650 && titleIn - title < 1100 && subIn - titleIn > 150 && subIn - titleIn < 500 && Math.abs(goIn - subIn) < 60,
-      `hero: the title rises in 0.8 s, its text and button 0.3 s later (title ${title}–${titleIn} ms, text in place ${subIn}, button ${goIn})`);
-    ok(ringFrom >= Math.max(subIn, goIn) - 60 && ringFrom - subIn < 300, `hero: the reading time starts once the texts and button are in place (line from ${ringFrom} ms, texts ${subIn})`);
+    const subFrom = from(first, 'sub', 0.02), goFrom = from(first, 'go', 0.02);
+    ok(title - starts > 850 && title - starts < 1300 && title >= at(1200).t && !first.some((x) => x.t < title && (x.sub > 0 || x.go > 0)),
+      `hero: the title a second after the picture starts to show, as the intro has gone (picture from ${starts} ms, whole ${whole}; title from ${title})`);
+    ok(titleIn - title > 650 && titleIn - title < 1100 && subFrom - title > 500 && subFrom - title < 750 && goFrom - subFrom > 500 && goFrom - subFrom < 750 && goIn - subIn > 450 && goIn - subIn < 800,
+      `hero: the title rises in 0.8 s, its text 0.6 s after it, its button 0.6 s after the text (title ${title}–${titleIn} ms, text ${subFrom}–${subIn}, button ${goFrom}–${goIn})`);
+    ok(ringFrom >= goIn - 60 && ringFrom - goIn < 300, `hero: the reading time starts once the texts and the button are in place (line from ${ringFrom} ms, button ${goIn})`);
     const after = await page.evaluate(() => ({ el: !!document.querySelector('[data-intro]'), cls: document.documentElement.classList.contains('is-intro') }));
     ok(!after.el && !after.cls, `intro removed after it played (${JSON.stringify(after)})`);
     ok(end.title === 1 && end.sub === 1 && end.go === 1 && end.pic === 1, `hero: the first slide complete after the intro (${JSON.stringify(end)})`);
@@ -77,30 +79,31 @@ const ok = (cond, msg) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${msg}`);
     await page.waitForTimeout(1000);
     const r2 = await ring(0);
     ok(r1 > 0.05 && r1 < 0.6 && Math.abs(r2 - r1 - 1 / 7) < 0.04, `hero: a line closes around the current circle, 1/7 of it a second (${r1} → ${r2})`);
-    // change slide: its texts leave; the next slide fades in over it with its picture (1.6 s), stands on its own for
-    // a second, then its texts come (the same pacing as the first, 14 Dec, evening); the line around the pressed
-    // circle starts once they are in place
+    // change slide: its texts leave; the next slide fades in over it with its picture (1.6 s); as it is whole its title
+    // rises, then its text and its button (timing B, 15 Dec); the line around the pressed circle starts once they are
+    // in place
     await page.click('.hero__dot[data-dot="1"]');
     await page.mouse.move(5, 5); // off the hero again
     const change = await frames(1, 1, 4300);
-    const slideIn = from(change, 'slide', 1), cTitle = from(change, 'title', 0.02), cSub = from(change, 'sub', 1), cRing = from(change, 'ring', 0);
-    ok(change.every((x) => x.active === 1) && slideIn > 1300 && slideIn < 1900 && cTitle - slideIn > 850 && cTitle - slideIn < 1350 && change.at(-1).title === 1 && change.at(-1).sub === 1,
-      `slide change: the slide comes in (whole at ${slideIn} ms), stands on its own for a second, then its title (from ${cTitle} ms)`);
+    const slideIn = from(change, 'slide', 1), cTitle = from(change, 'title', 0.02), cSubFrom = from(change, 'sub', 0.02), cGoFrom = from(change, 'go', 0.02), cGo = from(change, 'go', 1), cRing = from(change, 'ring', 0);
+    ok(change.every((x) => x.active === 1) && slideIn > 1300 && slideIn < 1900 && Math.abs(cTitle - slideIn) < 300 && cSubFrom - cTitle > 500 && cSubFrom - cTitle < 750 && cGoFrom - cSubFrom > 500 && cGoFrom - cSubFrom < 750
+      && change.at(-1).title === 1 && change.at(-1).sub === 1 && change.at(-1).go === 1,
+      `slide change: the slide comes in (whole at ${slideIn} ms), then its title (from ${cTitle} ms), text (${cSubFrom}) and button (${cGoFrom})`);
     ok(change.every((x) => x.pic === 1), `slide change: the slide comes with its picture, not its colour first (picture ${[...new Set(change.map((x) => x.pic))].join(', ')})`);
     const r3 = await ring(1), r0 = await ring(0);
-    ok(cRing >= cSub - 60 && cRing - cSub < 300 && r3 > 0 && r3 < 0.3 && r0 === null,
-      `slide change: the line starts afresh around the pressed circle once the texts are in place, the one before gone (from ${cRing} ms, texts ${cSub}; ${r3}, ${r0})`);
+    ok(cRing >= cGo - 60 && cRing - cGo < 300 && r3 > 0 && r3 < 0.3 && r0 === null,
+      `slide change: the line starts afresh around the pressed circle once the texts and button are in place, the one before gone (from ${cRing} ms, button ${cGo}; ${r3}, ${r0})`);
     // next page in the same visit: no intro
     await page.goto(base + '/de/about/', { waitUntil: 'domcontentloaded' });
     const next = await page.evaluate(() => ({ el: !!document.querySelector('[data-intro]'), cls: document.documentElement.classList.contains('is-intro') }));
     ok(!next.el && !next.cls, `no intro on the next page of the visit (${JSON.stringify(next)})`);
-    // back on the home page without the intro: the first slide's picture fades in at once; once it is whole, a second
-    // on its own, then its texts
+    // back on the home page without the intro: the first slide's picture fades in at once, and a second after it
+    // starts to show, as it is nearly whole, its title rises (timing B)
     await page.goto(base + '/de/', { waitUntil: 'domcontentloaded' });
     const again = await frames(0, 0, 3800);
     const [p0, p9, pw, t0] = [from(again, 'pic', 0.05), from(again, 'pic', 0.9), from(again, 'pic', 1), from(again, 'title', 0.02)];
-    ok(p0 < 600 && p9 - p0 < 900 && t0 - pw > 850 && t0 - pw < 1350 && again.at(-1).pic === 1 && again.at(-1).title === 1 && again.at(-1).sub === 1,
-      `hero without the intro: the picture fades in at once, then a second on its own, then the title (picture from ${p0} ms, nearly whole ${p9}, whole ${pw}; title from ${t0} ms)`);
+    ok(p0 < 600 && p9 - p0 < 900 && t0 - p0 > 850 && t0 - p0 < 1300 && again.at(-1).pic === 1 && again.at(-1).title === 1 && again.at(-1).sub === 1,
+      `hero without the intro: the picture fades in at once, and a second after it starts the title (picture from ${p0} ms, nearly whole ${p9}, whole ${pw}; title from ${t0} ms)`);
     ok(!errors.length, `no script errors (${errors.join('; ')})`);
     await ctx.close();
   }

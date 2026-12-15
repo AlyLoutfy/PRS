@@ -13,6 +13,7 @@ import {HomeIcon} from '@sanity/icons/Home'
 import {ImagesIcon} from '@sanity/icons/Images'
 import {ComposeIcon} from '@sanity/icons/Compose'
 import {InfoOutlineIcon} from '@sanity/icons/InfoOutline'
+import {LockIcon} from '@sanity/icons/Lock'
 import {PinIcon} from '@sanity/icons/Pin'
 import {StarIcon} from '@sanity/icons/Star'
 import {ThListIcon} from '@sanity/icons/ThList'
@@ -31,6 +32,7 @@ const pages: Entry[] = [
   ['newsPage', 'News page', DocumentTextIcon],
   ['contact', 'Contact', EnvelopeIcon],
   ['legal', 'Imprint & privacy', DocumentTextIcon],
+  ['guestArea', 'Guest area', LockIcon],
 ]
 const shared: Entry[] = [
   ['event', 'Upcoming event', CalendarIcon],

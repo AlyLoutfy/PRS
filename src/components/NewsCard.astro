@@ -6,8 +6,9 @@
 // (until it has one, its first paragraph: the client, 14 Dec; Figma's cards have no text) and, at the foot of the
 // card, the date. No line or button: the whole card opens the post, as the cards of the file's reference (Swiss
 // Re's news, each card a link); its link is named after the post's title. On the news page and in the rows of posts
-// (NewsRow.astro); `plain`: without the picture and the introduction (the home page, 12 Dec). The title and the
-// introduction are in the post's language. `data-key`: the post's topic, for the news page's chips (filters.ts).
+// (NewsRow.astro); `plain`: without the picture (the home page: text only since 12 Dec, with the introduction since
+// 15 Dec, evening). The title and the introduction are in the post's language. `data-key`: the post's topic, and
+// "interviews" for an interview, for the news page's chips (filters.ts).
 import CardImage from './CardImage.astro';
 import { shorten } from '../cms/news-html';
 import { getContent, formatCardDate, newsHref, type Locale } from '../i18n';
@@ -22,14 +23,14 @@ const { post, lang, plain = false } = Astro.props;
 const c = getContent(lang);
 const url = newsHref(lang, post.slug);
 ---
-<article class="news-tile card-link" data-key={post.topic}>
+<article class="news-tile card-link" data-key={[post.topic, post.interview && 'interviews'].filter(Boolean).join(' ') || undefined}>
   {!plain && <CardImage img={post.image} alt={post.imageAlt} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 397px, (min-width: 1100px) calc(28.94vw - 20px), (min-width: 640px) calc(50vw - 75px), calc(100vw - 40px)" />}
   <div class="news-tile__text">
     {post.topic && <p class="b4">{c.news.topics[post.topic]}</p>}
     <div class="news-tile__head">
       <h2 class="h4" lang={post.lang}>{post.title}</h2>
       {/* more than three lines' worth is cut off with "…" (global.css) */}
-      {!plain && post.summary && <p class="news-tile__intro" lang={post.lang}>{shorten(post.summary, 240)}</p>}
+      {post.summary && <p class="news-tile__intro" lang={post.lang}>{shorten(post.summary, 240)}</p>}
     </div>
     <div class="news-tile__foot"><p class="b4"><time datetime={post.date}>{formatCardDate(lang, post.date)}</time></p></div>
   </div>

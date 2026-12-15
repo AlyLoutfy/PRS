@@ -1,6 +1,6 @@
 // The search index (review of 3 Dec: "basic" words found nothing): every page and section with its whole text, the
 // About cards, the Academy formats, the upcoming event, the offices, the news page and every news post (8 Dec), the
-// legal pages, the 19 curriculum topics and the people — per language. Served as /<lang>/search.json (pages/[lang]/search.json.ts) and loaded by the search
+// legal pages, the guest area, the 19 curriculum topics and the people — per language. Served as /<lang>/search.json (pages/[lang]/search.json.ts) and loaded by the search
 // (scripts/search.ts) the first time it opens, so the pages stay light. `t` is the result's title, `m` the small line under
 // it, `d` the text that is searched but not shown.
 import { getContent, href, formatCardDate, newsHref, type Locale } from '../i18n';
@@ -48,6 +48,7 @@ export function searchIndex(lang: Locale): SearchItem[] {
     page(c.footer.imprint, c.legal.imprintText, href(lang, 'legal', 'impressum'), c.legal.title),
     page(c.footer.privacy, c.legal.privacyText, href(lang, 'legal', 'datenschutz'), c.legal.title),
     page(c.footer.credits, join(...[c.legal.photo, c.legal.design].flatMap((k) => (k ? [k.name, k.note] : [])), ...c.legal.artworks.flatMap((p) => [p.title, p.artist, p.year, p.credit])), href(lang, 'legal', 'bildnachweis'), c.legal.title),
+    page(c.guest.title, c.guest.lead, href(lang, 'guest')),
     ...courses.map((co) => ({ g: 'courses' as const, t: co.title[lang], d: co.text[lang], u: href(lang, 'curriculum', co.id), m: `${c.ui.format[co.format]} · ${co.hours} ${c.ui.format.hours}` })),
     ...team.map((p) => ({ g: 'people' as const, t: p.name, d: join(personTitle(p, lang), c.ui.countries[p.country]), u: href(lang, 'team'), m: c.ui.countries[p.country] })),
   ];

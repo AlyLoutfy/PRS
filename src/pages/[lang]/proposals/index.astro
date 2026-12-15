@@ -1,16 +1,12 @@
 ---
-// The client's questions of 15 Dec (lib/proposals.ts: the preview only, linked from nowhere), each with options to
-// compare on the website's own pages: the news post's layout and its way back (news/[v]/[slug].astro), the hero's
-// timing (the home page with ?hero=), the legal notice, privacy policy and picture credits (legal/[v].astro), the
-// home page's chapters (?chapters=) and the news cards' draft introductions (intros.astro). In English, as the
-// client's questions; the pages it leads to in the page's language. (The refinements of 14 Dec, this page's question
-// until then, were chosen on 15 Dec and are on the website.)
+// The proposals still open (lib/proposals.ts: the preview only, linked from nowhere): since the client's answers of
+// 15 Dec, evening, refined variations of the home page's chapter breaks (option A), each shown on the home page
+// (?chapters=<key>, HomeOptions.astro, styles/proposals-home.css). In English, as the client's questions; the home page
+// it leads to in the page's language. (The news post's layout A, hero timing B and legal presentation B, chosen the
+// same evening, are on the website; the news cards' introductions are in the Studio.)
 import Base from '../../../layouts/Base.astro';
 import ProposalStyles from '../../../components/proposals/ProposalStyles.astro';
-import { posts } from '../../../data/news';
-import { NEWS_SAMPLES } from '../../../lib/proposal-news';
-import drafts from '../../../data/intro-drafts.json';
-import { proposalAlternates, proposalHref, proposalPaths } from '../../../lib/proposals';
+import { chapterOptions, proposalAlternates, proposalPaths, type ChapterKey } from '../../../lib/proposals';
 import { withBase } from '../../../lib/url';
 import { getContent, type Locale } from '../../../i18n';
 
@@ -22,58 +18,27 @@ const home = (q: string) => withBase(`/${lang}/?${q}`);
 // the home page's chapter titles in the page's language (its TitleBlocks)
 const hc = getContent(lang);
 const [services, approach, clients, newsTitle] = [hc.home.services.title, hc.home.approach.title, hc.home.clients.title, hc.ui.news];
-const samples = NEWS_SAMPLES.map((slug) => posts.find((p) => p.slug === slug)!).filter(Boolean);
 
-// the news post: three layouts, each shown with three posts
-const news = [
-  {
-    v: 'a',
-    name: 'Page grid',
+const texts: Record<ChapterKey, { name: string; text: string; tip?: boolean }> = {
+  a: {
+    name: 'As shown on 15 December',
+    text: `${services} and ${clients} on a pale grey across the window, with a hard edge where each chapter starts and ends. For comparison.`,
+  },
+  a1: {
+    name: 'Warm ground, soft edges',
     tip: true,
-    text: 'As the other pages: the way back at the column’s edge, above the label column that holds the topic, date and reading time; title, introduction and text in the text column; the picture across the page.',
+    text: `${services} and ${clients} on the palette’s warm off-white, #FAFAF8, across the window. The ground fades in over the space above the chapter’s title and out over the space below its last part, so no edge shows.`,
   },
-  {
-    v: 'b',
-    name: 'One column',
-    text: 'Today’s centred column, with the way back moved into it, at its left edge above the topic and date. The picture at the column’s width.',
+  a2: {
+    name: 'Ground within the grid',
+    text: `The same warm ground, held within the page’s grid: its sides on the outer edges of the content, the window’s margins white. It fades in and out over the same spacing, so the chapter reads as a quiet panel in the layout.`,
   },
-  {
-    v: 'c',
-    name: 'Side column',
-    text: 'The way back, the facts and the sharing links in the label column, which stays in view while the text is read; title, picture and text beside it.',
+  a3: {
+    name: 'A wash at each opening',
+    text: `Every chapter opens on #FAFAF8 behind its title, which fades into white as the chapter goes on: each change of subject is marked in the same soft way, and no chapter has an end edge.`,
   },
-];
-
-// the hero: when each text starts to rise (it takes 0.8 s), in seconds, on the first slide (from the page opening,
-// on a return visit) and on a change (from its start); the picture as today: 1.2 s, and 1.6 s on a change
-const hero = [
-  { k: 'today', name: 'Today', first: [2.2, 2.5, 2.5], change: [2.6, 2.9, 2.9], intro: 4.6, text: 'The picture alone for a second once it is whole; then the headline, and 0.3 s later the text and the button together.' },
-  { k: 'a', name: 'A · Brisk', first: [0.5, 0.9, 1.3], change: [1.0, 1.4, 1.8], intro: 3.3, text: 'The headline as the picture comes in, then the text and the button 0.4 s apart. All in place after 2.1 s.' },
-  { k: 'b', name: 'B · Measured', tip: true, first: [1.0, 1.6, 2.2], change: [1.6, 2.2, 2.8], intro: 3.4, text: 'The headline as the picture is nearly whole, then the text and the button 0.6 s apart. All in place after 3 s.' },
-  { k: 'c', name: 'C · Calm', first: [1.5, 2.3, 3.1], change: [2.2, 3.0, 3.8], intro: 3.9, text: 'The headline once the picture is whole, then the text and the button 0.8 s apart. All in place after 3.9 s.' },
-];
-const RISE = 0.8;
-const s = (n: number) => `${n.toFixed(1)} s`;
-
-// the legal page: three presentations
-const legal = [
-  { v: 'a', name: 'One page with an index', tip: true, text: 'The three parts one after the other, as today, with their index in the label column: it stays in view and shows the part being read. On iPads and phones the index is a row at the top.' },
-  { v: 'b', name: 'Three pages', text: 'One part at a time, as the legal page shows it today, chosen with three buttons. Each part has its own address, so the three links in the footer lead straight to it.' },
-  { v: 'c', name: 'Compact', text: 'Each title in the label column; the legal notice as a list of facts, the privacy policy in sections that fold open, the paintings as small pictures with their credit lines.' },
-];
-
-// the home page's chapters: three options and the three references
-const chapters = [
-  { k: 'a', name: 'Alternating grounds', tip: true, text: `${services} and ${clients} on a very pale grey across the window, the other chapters white: the ground changes at every chapter, as on Swiss Re’s pages.` },
-  { k: 'b', name: 'Chapter lines', text: 'No colour: each chapter opens with a hairline across the column and its title on the left, as Arup’s clear section headings.' },
-  { k: 'c', name: 'One turn', text: `PRS’s own chapters white, each opening with a hairline; from ${clients} on, the quotes, the clients and the news share one pale grey ground, the turn from PRS to what others say.` },
-];
-const refs = [
-  { name: 'Swiss Re', url: 'https://www.swissre.com/', text: 'Very pale grey grounds (about #FBFBFC) mark a new section, e.g. the business sections against the news (“More stories” on a pale band).' },
-  { name: 'Munich Re', url: 'https://www.munichre.com/', text: 'The move from its editorial updates to the client groups (Insurers, Industry Clients, Investors): a change of subject the page makes visible.' },
-  { name: 'Arup', url: 'https://www.arup.com/', text: 'Clear section headings on the left (“Our work”, “Our people”, “Issues”), each starting a chapter, with plenty of space around.' },
-];
-const noted = (drafts as { note?: string }[]).filter((d) => d.note).length;
+};
+const options = chapterOptions.map((o) => ({ ...o, ...texts[o.k] }));
 ---
 <Base lang={lang} page="" title="Proposals" preview alternates={proposalAlternates()} offices={false}>
   <ProposalStyles />
@@ -82,211 +47,47 @@ const noted = (drafts as { note?: string }[]).filter((d) => d.note).length;
       <p class="pro__label">PRS website · 15 December 2026</p>
       <h1 class="h1">Proposals</h1>
       <p class="pro__text">
-        Your questions of 15 December, each with options to compare on the website’s own pages, and our
-        recommendation. Nothing here is on the website yet: it exists only on this preview, is not linked from the
-        website and is hidden from search engines. On each page, a small box at the top right switches between the
-        options and leads back here.
+        Your question of 15 December, evening: refined variations of option A for the chapter breaks, shown on the
+        home page itself, with our recommendation. Nothing here is on the website yet: it exists only on this preview,
+        is not linked from the website and is hidden from search engines. On the home page, a small box at the top right
+        switches between the variations and leads back here.
       </p>
-      <ol class="pro__toc" role="list">
-        <li><a class="pro__link" href="#pro-news">News articles: three layouts and the way back</a></li>
-        <li><a class="pro__link" href="#pro-hero">Home page hero: the headline sooner</a></li>
-        <li><a class="pro__link" href="#pro-legal">Legal notice, privacy policy and image credits</a></li>
-        <li><a class="pro__link" href="#pro-home">Chapters on the home page</a></li>
-        <li><a class="pro__link" href="#pro-intros">Introductions for the news cards</a></li>
-      </ol>
     </header>
-
-    <section class="pro__section" id="pro-news" aria-labelledby="pro-news-t">
-      <header>
-        <p class="pro__label">1 · News articles</p>
-        <h2 class="h2" id="pro-news-t">Three layouts for a post, and a way back in line with the rest of the site</h2>
-        <p class="pro__text">
-          The “Back to News” link sits where the curriculum’s way back sits: at the left edge of the page’s column. On
-          the curriculum it lines up with the label column below it; on a post the text is centred, so the link stands
-          apart. Each layout lines it up with what follows it, and keeps the post’s type and spacing.
-        </p>
-      </header>
-      <div class="pro__cards">
-        {news.map((o) => (
-          <div class:list={['pro__card', o.tip && 'pro__card--tip']}>
-            <p class="pro__label">Layout {o.v.toUpperCase()}{o.tip && <span class="pro__tip"> · recommended</span>}</p>
-            <h3>{o.name}</h3>
-            <p>{o.text}</p>
-            <p class="pro__links">
-              {samples.map((p, i) => <a href={proposalHref(lang, `news/${o.v}/${p.slug}`)} title={p.title}>Example {i + 1}</a>)}
-            </p>
-          </div>
-        ))}
-      </div>
-      <p class="pro__note">
-        The examples: {samples.map((p, i) => `${i + 1} “${p.title}”`).join(', ')}. Their introductions are the drafts of
-        section 5. Desktop, iPad and phone: on iPads and phones the three share one column and differ in where the way
-        back and the facts sit.
-      </p>
-      <div class="pro__advice">
-        <p class="pro__label">Our recommendation</p>
-        <p class="pro__text">
-          Layout A. The way back, the topic and the date line up with the label column as on the curriculum and About
-          us, the text keeps its width, and the post reads as a page of the same website. B is the smallest change to
-          today’s post; C suits long texts, with the facts and sharing links always at hand.
-        </p>
-      </div>
-    </section>
-
-    <section class="pro__section" id="pro-hero" aria-labelledby="pro-hero-t">
-      <header>
-        <p class="pro__label">2 · Home page hero</p>
-        <h2 class="h2" id="pro-hero-t">The first headline sooner: three timings</h2>
-        <p class="pro__text">
-          The first picture comes in as today. On all three slides the headline comes first, then the smaller text,
-          then the button. Today the first headline waits for the picture to be whole and a second more (2.2 s); in
-          the three timings it comes between 0.5 and 1.5 s.
-        </p>
-      </header>
-      <figure class="ptime">
-        <div class="ptime__legend" aria-hidden="true">
-          <span><i class="ptime__bar--pic"></i>Picture</span>
-          <span><i class="ptime__bar--h"></i>Headline</span>
-          <span><i class="ptime__bar--t"></i>Text</span>
-          <span><i class="ptime__bar--b"></i>Button</span>
-        </div>
-        {[['first', 'First slide, from the page opening', 1.2], ['change', 'Slides 2 and 3, from the change', 1.6]].map(([key, title, pic]) => (
-          <>
-            <p class="ptime__title">{title}</p>
-            <div class="ptime__head" aria-hidden="true">
-              <span></span>
-              <div class="ptime__scale">{[0, 1, 2, 3, 4, 5].map((n) => <span style={`--at:${n}`}>{n} s</span>)}</div>
-            </div>
-            {hero.map((h) => {
-              const [a, b, c] = h[key as 'first' | 'change'];
-              return (
-                <div class="ptime__row">
-                  <span class="ptime__name">{h.name}</span>
-                  <div class="ptime__track" role="img" aria-label={`${h.name}: headline ${s(a)}, text ${s(b)}, button ${s(c)}`}>
-                    <span class="ptime__bar ptime__bar--pic" style={`--from:0;--to:${pic}`}></span>
-                    <span class="ptime__bar ptime__bar--h" style={`--from:${a};--to:${a + RISE}`}></span>
-                    <span class="ptime__bar ptime__bar--t" style={`--from:${b};--to:${b + RISE}`}></span>
-                    <span class="ptime__bar ptime__bar--b" style={`--from:${c};--to:${c + RISE}`}></span>
-                  </div>
-                  <p class="ptime__times">Headline {s(a)} · text {s(b)} · button {s(c)} · all in place {s(c + RISE)}</p>
-                </div>
-              );
-            })}
-          </>
-        ))}
-      </figure>
-      <div class="pro__cards pro__cards--4">
-        {hero.map((h) => (
-          <div class:list={['pro__card', h.tip && 'pro__card--tip']}>
-            <p class="pro__label">{h.k === 'today' ? 'As today' : `Timing ${h.k.toUpperCase()}`}{h.tip && <span class="pro__tip"> · recommended</span>}</p>
-            <h3>{h.name}</h3>
-            <p>{h.text}</p>
-            <p class="pro__links"><a href={home(`hero=${h.k}`)}>Play on the home page</a></p>
-          </div>
-        ))}
-      </div>
-      <p class="pro__note">
-        On a first visit the logo intro plays first, and the first headline follows once it has gone: today at 4.6 s,
-        with A at 3.3 s, B at 3.4 s, C at 3.9 s. To see it again, open the link in a new private window. Reduced motion
-        shows everything at once, as today.
-      </p>
-      <div class="pro__advice">
-        <p class="pro__label">Our recommendation</p>
-        <p class="pro__text">
-          Timing B: the headline more than a second sooner, while the picture finishes coming in, and the three texts
-          one after the other at a pace that is easy to follow. A feels quicker and more energetic; C is the calmest.
-        </p>
-      </div>
-    </section>
-
-    <section class="pro__section" id="pro-legal" aria-labelledby="pro-legal-t">
-      <header>
-        <p class="pro__label">3 · Legal notice, privacy policy and image credits</p>
-        <h2 class="h2" id="pro-legal-t">Three presentations, with the privacy policy as proposed on 12 December</h2>
-        <p class="pro__text">
-          Each option shows the three parts together: the legal notice and the picture credits as they are in the
-          Studio today, and the privacy policy as proposed in our review of 12 December, which removes what the new
-          website no longer does (Visitor Analytics, comments and likes, the events app, Mailchimp) and adds what it
-          does (browser storage, YouTube videos, the form service FormSubmit). “Show the changes” above the privacy
-          policy marks them as in the review: red what goes, blue what is new, grey our notes.
-        </p>
-        <p class="pro__text">
-          Two notes are new since then: 18 posts now show YouTube videos (two on 12 December), and four of the old
-          website’s posts show its own video files, which come from Sanity’s file service; the policy would have to
-          name Sanity, unless the four videos are served from the website’s own host.
-        </p>
-      </header>
-      <div class="pro__cards">
-        {legal.map((o) => (
-          <div class:list={['pro__card', o.tip && 'pro__card--tip']}>
-            <p class="pro__label">Option {o.v.toUpperCase()}{o.tip && <span class="pro__tip"> · recommended</span>}</p>
-            <h3>{o.name}</h3>
-            <p>{o.text}</p>
-            <p class="pro__links"><a href={proposalHref(lang, `legal/${o.v}`)}>Open option {o.v.toUpperCase()}</a></p>
-          </div>
-        ))}
-      </div>
-      <div class="pro__advice">
-        <p class="pro__label">Our recommendation</p>
-        <p class="pro__text">
-          Option A: one page, as visitors expect a legal page to be, with an index that shows where each part starts
-          and the text at a comfortable width. The wording of the privacy policy is a separate decision, best checked
-          with PRS’s adviser before it goes live; the open points are listed at its end.
-        </p>
-      </div>
-    </section>
 
     <section class="pro__section" id="pro-home" aria-labelledby="pro-home-t">
       <header>
-        <p class="pro__label">4 · Chapters on the home page</p>
-        <h2 class="h2" id="pro-home-t">Subtle chapter breaks, keeping the space</h2>
+        <p class="pro__label">Chapters on the home page</p>
+        <h2 class="h2" id="pro-home-t">Option A, refined: the PRS palette and softer breaks</h2>
         <p class="pro__text">
           The home page has four chapters after its opening, each starting with a centred title:{' '}
-          {`${services}, ${approach}, ${clients} and ${newsTitle}`}. The options mark where a chapter starts without
-          changing the spacing or the content. Once one works here, it can be used on Expertise and PRS Academy.
+          {`${services}, ${approach}, ${clients} and ${newsTitle}`}. All variations keep option A’s idea, a change of
+          ground as on Swiss Re’s pages, and change what you noted: the grey gives way to #FAFAF8, the warm off-white
+          now in the PRS palette (the text colour #35342F at about 2 % on white, where the grey was cooler and darker),
+          and the edges give way to gradients that follow the page’s spacing. Spacing and content stay as they are.
         </p>
       </header>
-      <div class="pro__refs">
-        {refs.map((r) => (
-          <div class="pro__ref">
-            <h3>{r.name}</h3>
-            <p>{r.text}</p>
-            <a href={r.url} target="_blank" rel="noopener">{r.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>
-          </div>
-        ))}
-      </div>
-      <div class="pro__cards">
-        {chapters.map((o) => (
+      <div class="pro__cards pro__cards--4">
+        {options.map((o) => (
           <div class:list={['pro__card', o.tip && 'pro__card--tip']}>
-            <p class="pro__label">Option {o.k.toUpperCase()}{o.tip && <span class="pro__tip"> · recommended</span>}</p>
+            <p class="pro__label">{o.short}{o.tip && <span class="pro__tip"> · recommended</span>}</p>
             <h3>{o.name}</h3>
             <p>{o.text}</p>
             <p class="pro__links"><a href={home(`chapters=${o.k}`)}>See it on the home page</a></p>
           </div>
         ))}
       </div>
+      <p class="pro__note">
+        On iPads and phones the gradients follow their own, shorter spacing. Once a variation works here, it can be used
+        on Expertise and PRS Academy too.
+      </p>
       <div class="pro__advice">
         <p class="pro__label">Our recommendation</p>
         <p class="pro__text">
-          Option A: the pale grey you liked at Swiss Re, at every other chapter, so each change of subject shows as a
-          change of ground while the page stays light. B is the most restrained; C groups the page into two halves.
-          The grey and the lines can be combined, e.g. A with the lines of B.
+          A1: the alternation you liked at Swiss Re, in the palette’s own tone, with breaks that arrive gradually rather
+          than at an edge. A2 ties the ground to the grid, at the cost of a visible side edge; A3 is the lightest touch,
+          marking only where each chapter begins.
         </p>
       </div>
-    </section>
-
-    <section class="pro__section" id="pro-intros" aria-labelledby="pro-intros-t">
-      <header>
-        <p class="pro__label">5 · News cards</p>
-        <h2 class="h2" id="pro-intros-t">A short introduction for each of the {drafts.length} posts</h2>
-        <p class="pro__text">
-          All posts of the old website are now on the new one ({posts.length} in all). Each has a draft introduction,
-          written from the post itself in its own language, that fits the card’s three lines at the Figma sizes;{' '}
-          {noted} carry a note where the post gives little to go on or does not agree with another post. Once approved,
-          they go into the Studio (each post’s “Short introduction”).
-        </p>
-        <p class="pro__links"><a href={proposalHref(lang, 'intros')}>Read the drafts</a></p>
-      </header>
     </section>
   </div>
 </Base>

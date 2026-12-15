@@ -3,8 +3,9 @@
 // without it; open: one row of 19 px boxes, 78/73 px apart,
 // the icon 10 px right of the box, the row 30/20 px below the bar's text and 40 px above the portraits (desktop 30
 // until 12 Dec)); since 14 Dec, evening: "Sortierung", on desktop 148 px below the introduction's text (iPads 137 as
-// before), its row 16 px high 1 px down (the bar 17 px, 57 px above the portraits), the arrow 61 px after the text
-// (phones 30) and on the row's middle,
+// before), its row 16 px high 1 px down (the bar 17 px, 57 px above the portraits), the arrow 31 px after the text
+// (phones 30; the file's 30 on every size since 15 Dec, 19:15 UTC, 61 on desktop and iPads before) and on the row's
+// middle,
 // the three orders, re-shuffle, keyboard. usage: node filtercheck.cjs <base> [screenshot dir]
 const { chromium } = require('playwright');
 const base = process.argv[2], out = process.argv[3];
@@ -42,7 +43,7 @@ const AZ = ['Lucas Arceo Adaui', 'José Borrego', 'Moja Buholzer', 'Oscar Cerdá
     const top = a.sec + a.secPad, below = phone ? 140 : w < 1100 ? 137 : 148, bar = phone ? 52 : 57;
     check(!a.hidden && a.text === 'Sortierung' && a.color === 'rgb(94, 138, 104)' && a.font === '16px 400', `${w}: filter shown, "Sortierung" 16 px regular, green`, `${a.text} ${a.color} ${a.font}`);
     check(Math.abs(a.below - below) < 1 && Math.abs(a.tgH - (phone ? 12 : 17)) < 0.6, `${w}: "Sortierung" ${below} px below the introduction's text, the bar ${phone ? 12 : 17} px high`, `${a.below.toFixed(1)}, h ${a.tgH}`);
-    check(Math.abs(a.gap - (phone ? 30 : 61)) < 0.5 && Math.abs(a.mid - (phone ? 5.5 : 7.5)) < 0.5, `${w}: the arrow ${phone ? 30 : 61} px after the text, ${phone ? 5.5 : 7.5} px below its capitals' top to its middle`, `${a.gap.toFixed(1)}, ${a.mid.toFixed(2)}`);
+    check(Math.abs(a.gap - (phone ? 30 : 31)) < 0.5 && Math.abs(a.mid - (phone ? 5.5 : 7.5)) < 0.5, `${w}: the arrow ${phone ? 30 : 31} px after the text, ${phone ? 5.5 : 7.5} px below its capitals' top to its middle`, `${a.gap.toFixed(1)}, ${a.mid.toFixed(2)}`);
     check(Math.abs(a.gridTop - a.tgTop - bar) < 0.6 && Math.abs(a.gridTop - top) < 0.6, `${w}: portraits ${bar} px below the bar's top, at the top of the section (Figma)`, `${(a.gridTop - a.tgTop).toFixed(1)} / ${(a.gridTop - top).toFixed(1)}`);
     const closedGrid = a.gridTop + (await p.evaluate(() => scrollY));
     check(Math.abs(a.tgLeft - a.gridLeft) < 0.6, `${w}: "Sortierung" on the portraits' left edge`, `${a.tgLeft} / ${a.gridLeft}`);

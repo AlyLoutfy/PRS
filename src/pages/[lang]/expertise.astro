@@ -79,14 +79,15 @@ const reviews = { href: href(lang, '', 'kunden'), label: c.buttons.reviews };
   </section>
 
   {/* a client's words below the text, then the button to the client quotes on the home page (Figma "Zitat", 15 Dec:
-      150 px below the text, 120 above the logos; phones 100 and 90); without a quote (Studio) the button follows the
-      text, 40 px below it, as before */}
+      150 px below the text, 120 above the logos; phones 120 and 80 since 19:15 UTC, 100 and 90 before). Since then the
+      quote has a section of its own, 60 px above and below it (phones 40), on #FAFAF8 fading to white from the top
+      (space.ts); without a quote (Studio) the button follows the text, 40 px below it, as before */}
   {x.clients.quote ? (
     <>
-      <Intro label={x.clients.title} id="kunden" space={{ d: [180, 150], p: [120, 100] }}>
+      <Intro label={x.clients.title} id="kunden" space={{ d: [180, 90], p: [120, 80] }}>
         <p class="intro__text">{x.clients.text}</p>
       </Intro>
-      <QuoteBlock lang={lang} quote={x.clients.quote} by={x.clients.quoteBy} button={reviews} space={{ d: [0, 60], p: [0, 90] }} />
+      <QuoteBlock lang={lang} quote={x.clients.quote} by={x.clients.quoteBy} button={reviews} space={{ d: [60, 60], p: [40, 40], ground: { d: 'bottom' } }} />
     </>
   ) : (
     <Intro label={x.clients.title} id="kunden" space={{ d: [180, 120], p: [120, 100] }}>
@@ -94,7 +95,7 @@ const reviews = { href: href(lang, '', 'kunden'), label: c.buttons.reviews };
       <Button {...reviews} />
     </Intro>
   )}
-  <Clients label={x.clients.title} space={{ d: [60, 0], p: [0, 0] }} />
+  <Clients label={x.clients.title} space={{ d: [60, 0], p: [x.clients.quote ? 40 : 0, 0] }} />
 
   {/* the enquiry that ends the PRS Academy page, here after the logos (refinement A3, the client, 15 Dec; Studio:
       Expertise › Enquiry): as there 180 px above it (phones 120) and 120 px above the offices (phones 90), which the

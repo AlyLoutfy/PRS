@@ -51,10 +51,11 @@ const sizes = [
   // (phones 40, 23 px from the sides), 30 px above the bottom edge; one link over the card, to the enquiry
   const spaces = {
     '/de/': { desktop: [60, 120], iPad: [40, 120], phone: [40, 90] },
-    // phones: 100 px below the topics and 120 above the enquiry, from the sections around the card (10 Dec, evening;
-    // Lehrplan 150 since 14 Dec, afternoon); desktop and iPads: since 14 Dec, afternoon, PRS Academy 90 / 30 (60 / 0
-    // from 12 Dec, night) and Lehrplan 120 / 0 (150 / 60 before)
-    '/de/academy/': { desktop: [90, 30], iPad: [90, 30], phone: [0, 0] },
+    // phones: 80 / 20 since Figma 15 Dec, 19:15 UTC, so still 100 px below the topics and above the quotes (0 / 0
+    // before, the sections around the card giving that space: 10 Dec, evening; Lehrplan 150 since 14 Dec, afternoon);
+    // desktop and iPads: since 14 Dec, afternoon, PRS Academy 90 / 30 (60 / 0 from 12 Dec, night) and Lehrplan 120 / 0
+    // (150 / 60 before)
+    '/de/academy/': { desktop: [90, 30], iPad: [90, 30], phone: [80, 20] },
     '/de/curriculum/': { desktop: [120, 0], iPad: [120, 0], phone: [100, 30] },
   };
   for (const [path, want] of Object.entries(spaces)) {

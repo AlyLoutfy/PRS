@@ -63,7 +63,8 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
 
   await p.goto(base + '/de/about/', { waitUntil: 'networkidle' });
   const story = await p.evaluate(() => { const a = document.querySelector('#story .btn'); return a && [a.textContent.trim(), a.getAttribute('href')]; });
-  check(story && story[0] === 'PRS Academy kennenlernen' && /\/de\/academy\/$/.test(story[1]), 'About: "Unsere Geschichte" → "PRS Academy kennenlernen"', JSON.stringify(story));
+  // «Zur PRS Academy» as in Figma since 15 Dec, 19:15 UTC («PRS Academy kennenlernen» before)
+  check(story && story[0] === 'Zur PRS Academy' && /\/de\/academy\/$/.test(story[1]), 'About: "Unsere Geschichte" → "Zur PRS Academy"', JSON.stringify(story));
 
   await p.goto(base + '/de/expertise/', { waitUntil: 'networkidle' });
   // below the client quote since 15 Dec (Figma "Zitat"; below the text of "Unsere Kunden" before); named after where it

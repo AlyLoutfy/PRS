@@ -53,7 +53,8 @@ const title: Space = { d: [120, 80], t: [80, 60], p: [80, 60] };
   <Hero lang={lang} />
 
   {/* iPad: 120 / 80 px (9 Dec, 19:08 UTC; 120 / 120 before). Each button names where it leads (refinement A5, the
-      client, 15 Dec): here "Mehr über uns", the services' "Expertise ansehen", the Academy's "PRS Academy kennenlernen". */}
+      client, 15 Dec): here "Mehr über uns", the services' "Expertise ansehen", the Academy's "Zur PRS Academy" (as the
+      hero's since Figma 15 Dec, 19:15 UTC; "PRS Academy kennenlernen" before). */}
   <Intro label={h.intro.label} space={{ d: [120, 90], t: [120, 80], p: [100, 80] }}>
     <p class="intro__text">{h.intro.text}</p>
     <Button class="only-tablet" href={href(lang, 'about')} label={c.buttons.about} />
@@ -68,7 +69,9 @@ const title: Space = { d: [120, 80], t: [80, 60], p: [80, 60] };
     <Button href={href(lang, 'expertise')} label={c.buttons.overview} />
   </Intro>
 
-  <TextImage title={h.method.title} text={h.method.text} image={h.method.image} alt={h.method.alt} space={{ d: [60, 60], t: [40, 40], p: [40, 40] }} />
+  {/* Grounds (Figma 15 Dec, 19:15 UTC): #FAFAF8 fading to white across the section (space.ts), the #FAFAF8 side behind
+      the text: here from the left on desktop and iPad, from below on phones (where the photo stands above the text) */}
+  <TextImage title={h.method.title} text={h.method.text} image={h.method.image} alt={h.method.alt} space={{ d: [60, 60], t: [40, 40], p: [40, 40], ground: { d: 'right', p: 'top' } }} />
 
   {/* desktop: 90 px above the cards' lines (10 Dec, evening; 60 before) */}
   <section class="cards-section sp gutter" style={spaceStyle({ d: [90, 100], t: [40, 80], p: [40, 80] })} aria-label={h.services.title}>
@@ -103,7 +106,8 @@ const title: Space = { d: [120, 80], t: [80, 60], p: [80, 60] };
     </div>
   </section>
 
-  <TextImage title={h.audience.title} text={h.audience.text} image={h.audience.image} alt={h.audience.alt} space={{ d: [60, 90], t: [40, 80], p: [40, 80] }} />
+  {/* #FAFAF8 from the top on desktop and phones, from the right on iPads (Figma 15 Dec, 19:15 UTC) */}
+  <TextImage title={h.audience.title} text={h.audience.text} image={h.audience.image} alt={h.audience.alt} space={{ d: [60, 90], t: [40, 80], p: [40, 80], ground: { d: 'bottom', t: 'left', p: 'bottom' } }} />
 
   <TitleBlock title={h.clients.title} id="kunden" space={title} />
   {/* iPad and phone 40 px above and below the quotes ("iPad/Phone Testimonials", 11 Dec) */}
@@ -113,10 +117,11 @@ const title: Space = { d: [120, 80], t: [80, 60], p: [80, 60] };
   {(c.event.show || latest.length > 0) && (
     <div data-event-end={latest.length ? undefined : c.event.end}>
       <TitleBlock title={c.ui.news} id="aktuelles" space={title} />
-      {/* 120 px above the offices (phones 90; 11 Dec, evening) */}
-      <EventCard lang={lang} level={3} space={{ d: [60, 120], t: [40, 120], p: [40, 90] }} />
+      {/* 120 px above the offices (phones 90; 11 Dec, evening); #FAFAF8 rising from the bottom on every size (Figma
+          15 Dec, 19:15 UTC), behind the event and the posts that stand in its place */}
+      <EventCard lang={lang} level={3} space={{ d: [60, 120], t: [40, 120], p: [40, 90], ground: { d: 'top' } }} />
       {latest.length > 0 && (
-        <NewsRow lang={lang} posts={latest} label={c.ui.news} space={{ d: [60, 120], t: [40, 120], p: [40, 90] }} plain instead={c.event.show} all />
+        <NewsRow lang={lang} posts={latest} label={c.ui.news} space={{ d: [60, 120], t: [40, 120], p: [40, 90], ground: { d: 'top' } }} plain instead={c.event.show} all />
       )}
     </div>
   )}

@@ -1,11 +1,12 @@
 // Revision of 14 Dec 21:44 – 15 Dec 11:42 UTC: Expertise, a client's words below "Unsere Kunden" (Figma "Zitat",
 // "Phone Zitat"; no iPad frame: as desktop, in the iPad's type). The introduction without its button, 150 px (phones
-// 100) above the quote; the quote in the intro's text column (x 415 at 1440, phones 20), at most 610 px wide, in the
+// 120 since 15 Dec, 19:15 UTC; 100 before) above the quote; the quote in the intro's text column (x 415 at 1440,
+// phones 20), as wide as the column (823 px at 1440 since 19:15 UTC; at most 610 before), in the
 // titles' type (55/63.25, iPads and phones 35/44) and in ink, in its language's marks; 40 px below it who said it
 // (12/18, as the testimonials since the client's answer of 15 Dec, evening: the name semibold, the rest regular;
 // Weltbank, World Bank, Banco Mundial), 40 px below that the button to the client quotes on the home page ("Kundenstimmen lesen", the
-// Studio's label since refinement A5; the file still says "Kundenrezensionen lesen"), 120 px (phones 90) above the
-// logos' hairline. The texts from the Studio (Expertise › Our clients › Quote, Quote by).
+// Studio's label since refinement A5; the file still says "Kundenrezensionen lesen"), 120 px (phones 80 since 19:15
+// UTC; 90 before) above the logos' hairline. The texts from the Studio (Expertise › Our clients › Quote, Quote by).
 // usage: node dec15check.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
 const { chromium, devices } = require('playwright');
 const base = process.argv[2];
@@ -39,7 +40,7 @@ const SIZES = [
       const by = q.parentElement.querySelector('.quote__by'), name = by.querySelector('strong'), btn = q.parentElement.querySelector('.btn');
       return {
         introBtns: [...intro.querySelectorAll('.btn')].filter((e) => e.checkVisibility()).length,
-        text: t(intro.querySelector('.intro__text')),
+        text: t(intro.querySelector('.intro__text')), col: intro.querySelector('.intro__body').getBoundingClientRect().width,
         quote: { ...t(q), font: font(q), color: getComputedStyle(q).color, words: q.textContent, lines: Math.round(q.getBoundingClientRect().height / parseFloat(getComputedStyle(q).lineHeight)) },
         by: { ...by.getBoundingClientRect().toJSON(), font: font(by), name: name && font(name), nameWords: name?.textContent, words: by.textContent.trim() },
         btn: { ...btn.getBoundingClientRect().toJSON(), words: btn.textContent.trim(), href: btn.getAttribute('href') },
@@ -47,10 +48,10 @@ const SIZES = [
       };
     });
     if (!g) { check(false, `${name}: the client quote on Expertise`); await ctx.close(); continue; }
-    const type = name === 'desktop' ? '55px/63.25px 450' : '35px/44px 450', above = phone ? 100 : 150, below = phone ? 90 : 120;
+    const type = name === 'desktop' ? '55px/63.25px 450' : '35px/44px 450', above = phone ? 120 : 150, below = phone ? 80 : 120;
     check(g.introBtns === 0 && near(g.quote.top - g.text.bottom, above) && near(g.quote.left, g.text.left) && (!phone || near(g.quote.left, 20))
-      && (name !== 'desktop' || near(g.quote.left, 415)) && g.quote.width <= (phone ? 350 : 610) + 0.5,
-      `${name}: "Unsere Kunden" without a button; the quote ${above} px below its text, in its column${name === 'desktop' ? ' (415)' : phone ? ' (20)' : ''}, at most ${phone ? 350 : 610} px wide`,
+      && (name !== 'desktop' || near(g.quote.left, 415)) && near(g.quote.width, g.col, 0.5) && (name !== 'desktop' || near(g.quote.width, 823, 0.5)),
+      `${name}: "Unsere Kunden" without a button; the quote ${above} px below its text, in its column${name === 'desktop' ? ' (415)' : phone ? ' (20)' : ''}, as wide as the column${name === 'desktop' ? ' (823)' : ''}`,
       `${g.introBtns} buttons, ${(g.quote.top - g.text.bottom).toFixed(1)} @${g.quote.left.toFixed(1)} ${g.quote.width.toFixed(1)} wide, ${g.quote.lines} lines`);
     check(g.quote.font === type && g.quote.color === 'rgb(53, 52, 47)' && /^«[^«»]+»$/.test(g.quote.words),
       `${name}: the quote ${type.split(' ')[0]} in ink, in «»`, `${g.quote.font} ${g.quote.color} ${g.quote.words.slice(0, 24)}…`);

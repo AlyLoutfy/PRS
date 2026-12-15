@@ -119,7 +119,7 @@ export const settings = defineType({
         ls('event', '“View the event”', {
           description: 'The upcoming event’s banner at the bottom of the screen; opens the event on the PRS Academy page',
         }),
-        ls('academyPrs', '“Discover the PRS Academy”', {
+        ls('academyPrs', '“Explore the PRS Academy”', {
           description: 'Home page (card “Shared Expertise”), Expertise (card “PRS Academy”) and About us (card “Our story”)',
         }),
         ls('team', '“Meet the team”', {description: 'About us, card “Our team”'}),
@@ -392,9 +392,9 @@ export const about = defineType({
               options: {
                 list: [
                   {title: 'No button', value: 'none'},
-                  {title: '“Discover the PRS Academy” → PRS Academy', value: 'academy'},
-                  {title: '“Get to know us” → Team', value: 'team'},
-                  {title: '“View our expertise” → Expertise', value: 'overview'},
+                  {title: '“Explore the PRS Academy” → PRS Academy', value: 'academy'},
+                  {title: '“Meet the team” → Team', value: 'team'},
+                  {title: '“Explore our expertise” → Expertise', value: 'overview'},
                   {title: '“Read the news” → News page', value: 'news'},
                 ],
                 layout: 'radio',

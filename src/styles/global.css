@@ -11,6 +11,7 @@
   --grey: #f2f2f2;
   --red: #bf472c;
   --tile: #ebebea; /* #35342f at 10 % on white: image placeholders, portrait background */
+  --warm: #fafaf8; /* "Background Colour" of the style guide (15 Dec): section grounds, fading to white (space.ts) */
   --ink-soft: #6b6a65; /* secondary text: search groups and hints, captions, notes */
   --white: #fff;
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.3l3.2 3.2L12 3.6' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E"); /* the white tick of a ticked box */
@@ -489,8 +490,9 @@ html { scroll-padding-top: var(--bar-h); }
 
 /* ------------------------------------------------------------------ section spacing */
 /* Space above and below a section's content, set per section from the Figma frames (src/lib/space.ts): desktop,
-   then tablet and phone, each falling back to the larger layout. */
-.sp { padding-top: var(--sp-dt, 0px); padding-bottom: var(--sp-db, 0px); }
+   then tablet and phone, each falling back to the larger layout. The same goes for a section's ground, the
+   #FAFAF8-to-white gradient Figma gives some sections (since 15 Dec, 19:15 UTC); it spans the whole section. */
+.sp { padding-top: var(--sp-dt, 0px); padding-bottom: var(--sp-db, 0px); background-image: var(--sp-dg, none); }
 
 /* ------------------------------------------------------------------ "Einleitung": label + text */
 /* a page's opening intro at least 382 px high on desktop (Intro.astro; none on iPads and phones) */
@@ -661,9 +663,9 @@ html { scroll-padding-top: var(--bar-h); }
 .quotes__nav { display: flex; justify-content: center; gap: 15px; padding-top: 40px; }
 
 /* ------------------------------------------------------------------ one quote, large (Figma "Zitat", 15 Dec) */
-/* in the text column of the intro above it (x 415 at 1440), at most 610 px wide: the quote, who said it and the button
-   40 px apart (QuoteBlock.astro) */
-.quote-block__body { grid-column: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 40px; max-width: 610px; }
+/* in the text column of the intro above it (x 415 at 1440), filling it (823 px at 1440; Figma 15 Dec, 19:15 UTC, at
+   most 610 px before): the quote, who said it and the button 40 px apart (QuoteBlock.astro) */
+.quote-block__body { grid-column: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 40px; }
 
 /* ------------------------------------------------------------------ client logos (Figma "Kunden"), auto-scrolling */
 .clients__rule { padding-inline: var(--wide); }
@@ -846,8 +848,9 @@ main > .clients:last-child { padding-bottom: 120px; }
 @media (hover: hover) { .member__link:hover { color: var(--green); } }
 
 /* ------------------------------------------------------------------ team filter (Figma "Filter", "Filter Container", 8 Dec) */
-/* "Sortierung ▾" ("Filter" until 14 Dec, evening; 16 px, green; the arrow 10 × 5 px, 1.6 px, 61 px to its right,
-   phones 30; 30 everywhere before) on the portraits' left edge. Since 8 Dec, 22:29 UTC it sits in the
+/* "Sortierung ▾" ("Filter" until 14 Dec, evening; 16 px, green; the arrow 10 × 5 px, 1.6 px, 31 px to its right,
+   phones 30: the file's 30 on every size since 15 Dec, 19:15 UTC, 60 on desktop and iPads from 14 Dec, evening, 30
+   before) on the portraits' left edge. Since 8 Dec, 22:29 UTC it sits in the
    introduction's space below: its text 148 px below the introduction's text (137 before 14 Dec, evening, and on
    iPads; phone 140 px since 9 Dec, 12:49 UTC; 88 before), the bar 40 px (30 until 12 Dec; phone 40 px) above the
    portraits, which stay where they are without it (the filter is pulled up by its own height: 57 px, the text's box
@@ -860,7 +863,7 @@ main > .clients:last-child { padding-bottom: 120px; }
 .team-filter { display: flex; flex-direction: column; align-items: flex-start; max-width: 1346px; margin: -57px auto 40px; } /* no line box around the button */
 /* the file's row: 1 px down, 16 px high, the text's capitals at its top, the arrow on its middle */
 .team-filter__toggle {
-  display: flex; align-items: center; gap: 61px; height: 17px; padding-top: 1px; font-size: 16px; line-height: 1.5; font-weight: 400; color: var(--green);
+  display: flex; align-items: center; gap: 31px; height: 17px; padding-top: 1px; font-size: 16px; line-height: 1.5; font-weight: 400; color: var(--green);
 }
 .team-filter__label { align-self: flex-start; margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 .team-filter__chevron { display: block; width: 13px; height: 8px; margin-inline: -1.5px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: square; transition: transform 0.2s var(--ease); }
@@ -1183,7 +1186,10 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .topics__cols { grid-template-columns: minmax(0, 1fr); }
   .topics__list:first-child::after { display: none; } /* no second hairline where the halves meet */
 
-  .sp { padding-top: var(--sp-tt, var(--sp-dt, 0px)); padding-bottom: var(--sp-tb, var(--sp-db, 0px)); }
+  .sp {
+    padding-top: var(--sp-tt, var(--sp-dt, 0px)); padding-bottom: var(--sp-tb, var(--sp-db, 0px));
+    background-image: var(--sp-tg, var(--sp-dg, none));
+  }
 
   .hero { height: clamp(640px, 77.94vw, 705px); } /* 650 px at 834 (2 Dec, 16:40) */
   /* like desktop (iPad hero, 1 Dec): 47 px title, the text 641 px wide */
@@ -1236,7 +1242,10 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
 
   /* below the bar (since 1 Dec, 19:31) */
   .hero { height: 600px; }
-  .sp { padding-top: var(--sp-pt, var(--sp-tt, var(--sp-dt, 0px))); padding-bottom: var(--sp-pb, var(--sp-tb, var(--sp-db, 0px))); }
+  .sp {
+    padding-top: var(--sp-pt, var(--sp-tt, var(--sp-dt, 0px))); padding-bottom: var(--sp-pb, var(--sp-tb, var(--sp-db, 0px)));
+    background-image: var(--sp-pg, var(--sp-tg, var(--sp-dg, none)));
+  }
 
   /* the text with its button 30 px above the circles (14 Dec, afternoon; the text 60 px above them before), the circles
      30 px above the bottom (2 Dec) */

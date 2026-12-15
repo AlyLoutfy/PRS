@@ -3,6 +3,35 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Figma revision of 15 Dec, 11:42–19:15 UTC**
+- Colour: the style guide's new *Background Colour* #FAFAF8 joins the palette (`--warm`). The sections the file fills
+  with it show #FAFAF8 fading to white across the whole section, in the direction each size's frame gives:
+  - Home: *Genau in der Methode …* from the left on desktop and iPads (behind the text), from the bottom on phones
+    (below the photo); *Für alle, die Risiken …* from the top on desktop and phones, from the right on iPads; the
+    upcoming event, and the posts that stand in its place, from the bottom.
+  - Expertise: the client's quote, from the top, now in a section of its own, 60 px above and below it (phones 40).
+  - PRS Academy: the quotes from the bottom, into the enquiry below them, which is plain #FAFAF8.
+  Set per section where the page uses it (`ground` in `src/lib/space.ts`).
+- Expertise: the quote fills the text column, 823 px at 1440 (at most 610 before), so it takes fewer lines. Phones: the
+  quote 120 px below the introduction's text (100 before), the logos 80 px below its button (90 before).
+- PRS Academy, phones: the enquiry 160 px below the quotes (120 before); the topics, the event card and the quotes
+  stay where they were. Desktop and iPads unchanged.
+- Hero: slide 2 «Deshalb prüfen wir, auf welchen Annahmen ein Modell beruht und wann seine Ergebnisse belastbar sind.»
+  with the button «Expertise ansehen», slide 3 «PRS gehört vollständig seinen Mitarbeitenden. Es gibt keine externen
+  Investoren.»; English and Spanish in the same sense (Studio: *Home page › Rotating pictures*). The iPad and phone
+  frames now say «Zur PRS Academy» on slide 1 too, as the site already did.
+- Buttons (Studio: *Settings › Buttons*): every way to the Academy says «Zur PRS Academy» (English "Explore the PRS
+  Academy", Spanish «Conoce la PRS Academy»; «PRS Academy kennenlernen» before), the way to the news on About us «Zu
+  den Beiträgen» («Aktuelles lesen» before; English and Spanish unchanged). The menus keep «PRS Academy kennenlernen»,
+  as the file's.
+- Team: the arrow after «Sortierung» 30 px from it on every size (60 on desktop and iPads before).
+- Kept: the Expertise card's button says «Zur PRS Academy» like every other button to the Academy (refinement A5; the
+  frame: «Die PRS Academy kennenlernen»). The iPad home frame's two paintings under *Arbeitsweise*, new in the file,
+  were already there. Applied with the client's answers below: the Lehrplan topics' green top rule, the boxed cards'
+  green frame.
+- Checks: `dec15ccheck.cjs` (new: each ground's colours and direction on every size, the new space, the hero's and the
+  buttons' words); `dec15check.cjs`, `filtercheck.cjs`, `dec3check.cjs` and `dec4check.cjs` brought up to date.
+
 **The client's answers of 15 Dec, evening, and their notes on Figma**
 - Hero: the texts come with timing B ("Measured", the middle one of the preview's three): the title 1 s after the
   first picture starts to show and 1.6 s after a change starts, its text 0.6 s after it and the button 0.6 s after

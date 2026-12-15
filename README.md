@@ -409,12 +409,20 @@ until the map or the address is clicked; then Google Maps opens with the office'
   The site makes it at least that high (`Intro.astro`), so a longer text, in English or Spanish say, pushes what
   follows down rather than coming closer to it than 147 px. iPads and phones keep 180 and 140 px below the text.
 - Person icon (14 Dec, evening): the desktop bar shows a person after the magnifier, the phone menu one at the left of
-  its foot. The file does not say what it opens; since the client asked for the latest Figma header (15 Dec) it is
-  on the site and leads to the team page until PRS decides (`PERSON` in `Header.astro`).
+  its foot. The file does not say what it opens; it leads to the guest area for course participants (the client,
+  15 Dec, evening; the team page before; `PERSON` in `Header.astro`).
 - News page (14 Dec, evening): the desktop frame no longer has the upcoming event's card, the phone frame still does.
   The card is left out on every screen until PRS says otherwise.
-- Team filter: the desktop frame puts the arrow 60 px after "Sortierung", the phone frame 30 px; iPads follow the
-  desktop. "Sort order" and "Ordenar" are ours.
+- Team filter: every frame puts the arrow 30 px after "Sortierung" (15 Dec, 19:15 UTC; the desktop frame 60 px
+  before); iPads follow the desktop. "Sort order" and "Ordenar" are ours.
+- Grounds (15 Dec, 19:15 UTC): where the file fills a section with the style guide's "Background Colour" #FAFAF8
+  fading to white, the site does the same across the whole section, in the direction the frame of each size gives
+  (`ground` in `src/lib/space.ts`, `--warm` in `global.css`). iPads without a frame of their own (Expertise, PRS
+  Academy) follow the desktop. The Academy's enquiry is plain #FAFAF8, as in the file.
+- Academy buttons (15 Dec, 19:15 UTC): in the file the hero (on every size), the home page's card and About us now
+  say «Zur PRS Academy»; the Expertise frame's card still says «Die PRS Academy kennenlernen». The site keeps one label for every
+  button to the Academy (refinement A5), so that card says «Zur PRS Academy» too. The menu keeps «PRS Academy
+  kennenlernen», as in the file's menus.
 - Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and two home photos next to the
   text by about 7 % (*Genau in der Methode* on desktop, *Für alle, die Risiken tragen* on phones). They are shown
   undistorted with the same framing.

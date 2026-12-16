@@ -9,7 +9,9 @@ import Footer from '../components/Footer.astro';
 import EventBanner from '../components/EventBanner.astro';
 import Icon from '../components/Icon.astro';
 import Analytics from '../components/Analytics.astro';
+import SiteOptions from '../components/proposals/SiteOptions.astro';
 import { defaultLocale, getContent, href, locales, type Locale, type PageSlug } from '../i18n';
+import { proposals } from '../lib/proposals';
 import { withBase } from '../lib/url';
 
 // Fonts: the design's Suisse Intl (300, 400, 600) and SangBleu Republic Book (450), self-hosted from public/fonts
@@ -174,6 +176,9 @@ const addressed = site && !notFound && !preview;
       </>
     )}
     <a class="skip-link" href="#main">{c.ui.skip}</a>
+    {/* the open proposals on the page itself, on the preview only (lib/proposals.ts): before the header and the page,
+        so they apply before the page is drawn, and after the skip link, which stays the first thing to reach */}
+    {proposals && !preview && !notFound && <SiteOptions lang={lang} page={page} post={!!published} />}
     <Header lang={lang} page={page} alternates={alternates} />
     <main id="main" tabindex="-1">
       <slot />

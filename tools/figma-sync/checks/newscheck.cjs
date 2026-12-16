@@ -24,7 +24,7 @@
 // nor higher than 85 % of the screen (frank-is-65, a portrait); 80/60 px below it the text (22/33 light, iPads and
 // phones 18/27) in the column, its pictures where placed (the main picture left out where the text repeats it), 60 px
 // from the paragraphs; 80/60 px below the text the sharing links under a hairline (LinkedIn, e-mail, copy link: the
-// post's address); 120/90 px below them "Alle Beiträge" (to the news page) on its own at the column's right edge (the
+// post's address; since 16 Dec without «Teilen» and their underlines, the partners' arrow after each); 120/90 px below them "Alle Beiträge" (to the news page) on its own at the column's right edge (the
 // client, 15 Dec, evening: no hairline nor "Weitere Beiträge" any more), the row of the other posts, newest first
 // (since the old blog's posts came in, 15 Dec: the newest 12), 40/30 px below; the
 // 50 px arrows 40 px below it (its
@@ -104,8 +104,13 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
           })(),
           col: r(q('.news-post__body .news-post__col')),
           parts: [...q('.news-post__text').children].map((e) => ({ tag: e.tagName, cls: e.className, ...cap(e), font: font(e), pic: e.querySelector('.news-fig__pic') && r(e.querySelector('.news-fig__pic')) })),
-          share: { ...r(q('.news-share')), line: getComputedStyle(q('.news-share')).borderTopStyle, label: q('.news-share__label').textContent.trim(),
-            links: [...q('.news-share').querySelectorAll('a, button')].map((a) => ({ text: a.textContent.trim(), href: a.getAttribute('href'), copy: a.dataset.copy, blank: a.target })) },
+          share: { ...r(q('.news-share')), line: getComputedStyle(q('.news-share')).borderTopStyle, shown: q('.news-share').innerText.replace(/\s+/g, ' ').trim(),
+            name: q('.news-share__list').getAttribute('aria-label'),
+            links: [...q('.news-share').querySelectorAll('a, button')].map((a) => {
+              const cs = getComputedStyle(a), after = getComputedStyle(a, '::after');
+              return { text: a.textContent.trim(), href: a.getAttribute('href'), copy: a.dataset.copy, blank: a.target, deco: cs.textDecorationLine,
+                font: `${cs.fontSize}/${cs.lineHeight}`, arrow: `${after.width} ${after.height} ${after.marginLeft} ${after.maskImage !== 'none' || after.webkitMaskImage !== 'none'}` };
+            }) },
           canonical: q('link[rel="canonical"]')?.href,
           more: q('.news-more__top') && { ...r(q('.news-more__top .news-more__all')), bar: !!q('.news-more__bar, .news-more__head'),
             heads: [...document.querySelectorAll('.news-more h2')].filter((h) => !h.closest('.news-tile')).length,
@@ -208,12 +213,16 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
       if (slug === 'world-bank-workshop-albania') check(figs.length === 2, `${w} ${slug}: of the gallery's three pictures the two that are not the main picture`, String(figs.length));
       const last = a.parts[a.parts.length - 1], url = a.canonical;
       const [li, mail, copy] = a.share.links;
-      check(near(a.share.t - last.b, step(80, 60), 1) && a.share.line === 'solid' && near(a.share.l, col.l, 1) && near(a.share.w, col.w, 1) && a.share.label === 'Teilen'
+      check(near(a.share.t - last.b, step(80, 60), 1) && a.share.line === 'solid' && near(a.share.l, col.l, 1) && near(a.share.w, col.w, 1)
+        && a.share.shown === 'LinkedIn E-Mail Link kopieren' && a.share.name === 'Teilen'
         && li?.text === 'LinkedIn' && li.href === `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` && li.blank === '_blank'
         && mail?.text === 'E-Mail' && mail.href.startsWith('mailto:?subject=') && mail.href.endsWith(`&body=${encodeURIComponent(url)}`)
         && copy?.text === 'Link kopieren' && copy.copy === url,
-        `${w} ${slug}: ${step(80, 60)} px below the text, under a hairline, "Teilen": LinkedIn (new tab), E-Mail and "Link kopieren", with the post's address`,
-        `${(a.share.t - last.b).toFixed(1)} ${a.share.line} ${a.share.label}: ${a.share.links.map((x) => x.text).join(', ')} · ${url}`);
+        `${w} ${slug}: ${step(80, 60)} px below the text, under a hairline, only LinkedIn (new tab), E-Mail and "Link kopieren" with the post's address (no «Teilen» shown since 16 Dec; screen readers hear it as the list's name)`,
+        `${(a.share.t - last.b).toFixed(1)} ${a.share.line} "${a.share.shown}" (${a.share.name}) · ${url}`);
+      // as the partners' links (the client, 16 Dec): no underline, the 8 px arrow 8 px after each, 16/24
+      check(a.share.links.length === 3 && a.share.links.every((x) => x.deco === 'none' && x.arrow === '8px 8px 8px true' && x.font === '16px/24px'),
+        `${w} ${slug}: the sharing links as the partners' links: no underline, the small arrow 8 px after each`, a.share.links.map((x) => `${x.text}: ${x.deco}, ${x.arrow}, ${x.font}`).join('; '));
       check(a.more && near(a.more.t - a.share.b, step(120, 90), 1) && !a.more.bar && a.more.heads === 0 && /\/PRS\/de\/news\/$/.test(a.more.all) && a.more.allText === 'Alle Beiträge',
         `${w} ${slug}: ${step(120, 90)} px below the sharing links "Alle Beiträge" (to the news page) on its own, without a hairline or "Weitere Beiträge"`, a.more && `${(a.more.t - a.share.b).toFixed(1)} ${a.more.bar} ${a.more.heads} · ${a.more.allText} ${a.more.all}`);
     }

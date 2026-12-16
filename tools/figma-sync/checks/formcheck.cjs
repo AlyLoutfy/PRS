@@ -56,7 +56,7 @@ const THANKS = 'Vielen Dank.', FAILED = 'Das hat leider nicht geklappt.';
     await p.fill('#f-message', 'Testnachricht');
     await p.check('#f-consent');
     if (honey) await p.evaluate(() => { document.querySelector('[name="_honey"]').value = 'spam'; });
-    await p.click('[data-form] [data-form-submit]'); // the contact form's (the guest panel's in the bar has one too)
+    await p.click('[data-form] [data-form-submit]'); // the contact form's
     await p.waitForTimeout(800);
     const out = await p.evaluate(() => {
       const r = document.querySelector('[data-form-result]'), btn = document.querySelector('[data-form] [data-form-submit]');

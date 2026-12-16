@@ -95,8 +95,8 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   const sb = await p.evaluate(() => {
     const r = (s) => document.querySelector(s).getBoundingClientRect();
     const i = document.querySelector('.search input');
-    return { w: r('.search').width, left: r('.search').left, h: r('.search__bar').height, top: r('.search__bar').top, icon: Math.round(r('.search__field svg').left),
-      text: Math.round(r('.search input').left), x: Math.round(r('.search__close svg').left), ph: i.placeholder, size: getComputedStyle(i).fontSize, focus: document.activeElement === i };
+    return { w: r('.search').width, left: r('.search').left, h: r('.search .palette__bar').height, top: r('.search .palette__bar').top, icon: Math.round(r('.search .palette__field svg').left),
+      text: Math.round(r('.search input').left), x: Math.round(r('.search .palette__close svg').left), ph: i.placeholder, size: getComputedStyle(i).fontSize, focus: document.activeElement === i };
   });
   check(sb.w === 680 && sb.left === 380 && sb.h === 56 && sb.top === 150 && sb.icon === 410 && sb.text === 456 && sb.x === 1014 && sb.ph === 'Website durchsuchen …' && sb.size === '16px' && sb.focus,
     'search: the palette in the middle (680 px; row 56 px; magnifier at 410, "Website durchsuchen …" 16 px at 456, cross at 1014)', JSON.stringify(sb));
@@ -135,7 +135,7 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
     const vis = (s) => { const e = document.querySelector(s); return !!e && e.checkVisibility() && getComputedStyle(e).display !== 'none'; };
     const r = (s) => document.querySelector(s).getBoundingClientRect();
     return { searchIcon: vis('.icon-search'), cross: vis('.icon-menu .x'), lines: vis('.icon-menu .lines'), label: document.querySelector('[data-menu-toggle]').getAttribute('aria-label'),
-      icon: Math.round(r('.search__field svg').left), text: Math.round(r('.search input').left), x: Math.round(r('.search__close svg').left) };
+      icon: Math.round(r('.search .palette__field svg').left), text: Math.round(r('.search input').left), x: Math.round(r('.search .palette__close svg').left) };
   });
   await p.click('[data-menu-toggle]');
   await p.waitForTimeout(600);

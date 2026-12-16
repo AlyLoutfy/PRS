@@ -1,15 +1,16 @@
 // The guest area for course participants (the client, 15 Dec, answer 16): the header's person icon leads to
 // /<lang>/guest/, a simple page in the site's design: the heading and the instruction above one password field, the
-// button directly below it, all centred. Since 15 Dec, late evening, the icon opens the panel first (Figma
-// «Gastbereich»): at the right edge, as high as the window, 351.2 px wide; the title and the 16 px cross 20.6 px from
-// its top and sides, a line 56.6 px from its top, the field 40 px below it, «Passwort vergessen?» (to the contact form)
-// and «Anmelden» 40 px apart; the cross, Escape and a click on the page close it, the focus back where it was; a wrong
-// password says so under the field, the right one opens the page with the materials, and once open in the visit the
-// icon goes straight there. A wrong password shows the short message under the field and lets the
-// visitor type again; the right one opens the course materials, whose files arrive decrypted under their own names;
-// a link to a document (?doc=) asks for the password first; the area stays open for the visit (a reload) and
-// "Leave the guest area" closes it. The page and the files hold nothing readable: the list and the files are
-// encrypted (README, *Guest area*).
+// button directly below it, all centred. While a password is set, the icon opens the panel first: since 16 Dec the
+// search's variation with a password (the client: "two variations of the same component"; at the right edge, as high
+// as the window, 15 to 16 Dec): where the search opens and as wide, its row as the search's (the person, the field,
+// the cross), the field's letters as the search's and the contact form's (16/24 light), only the password (no title,
+// e-mail, link or button), Enter sends it, the keys at its foot for mice; the icon again, the cross, Escape and a click
+// on the page close it, the focus back where it was; a wrong password says so below the row, the right one opens the
+// page with the materials, and once open in the visit the icon goes straight there. On the page, a wrong password
+// shows the short message under the field and lets the visitor type again; the right one opens the course materials,
+// whose files arrive decrypted under their own names; a link to a document (?doc=) asks for the password first; the
+// area stays open for the visit (a reload) and "Leave the guest area" closes it. The page and the files hold nothing
+// readable: the list and the files are encrypted (README, *Guest area*).
 // The password comes from GUEST_PASSWORD and is never stored in the repository; without it only the closed page is
 // checked.
 // usage: GUEST_PASSWORD=… node guestcheck.cjs <base url>   (e.g. http://127.0.0.1:8766/PRS)
@@ -22,7 +23,7 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
 const near = (x, y, t = 1) => Math.abs(x - y) <= t;
 const TEXTS = {
   de: { title: 'Gastbereich' },
-  en: { title: 'Guest area', lead: 'Please enter the password below.', password: 'Password', enter: 'Sign in', wrong: 'The password is incorrect. Please try again.', forgot: 'Forgot your password?', close: 'Close the guest area' },
+  en: { title: 'Guest area', lead: 'Please enter the password below.', password: 'Password', enter: 'Sign in', wrong: 'The password is incorrect. Please try again.', close: 'Close the guest area' },
   es: { title: 'Área de invitados' },
 };
 const SIZES = [
@@ -96,32 +97,57 @@ const layout = (p) => p.evaluate(() => {
     await ctx.close();
   }
 
-  // the panel
+  // the panel: the search's variation with a password (the client, 16 Dec): the search's panel, row, field and keys
   const panelState = (p) => p.evaluate(() => {
     const panel = document.querySelector('#guest-panel');
-    const box = (s) => { const e = panel.querySelector(s); return e && e.checkVisibility() ? e.getBoundingClientRect().toJSON() : null; };
-    // a text trimmed to its capitals (global.css, "vertical trim"): from their top to its baseline
-    const trimmed = (s) => {
-      const e = panel.querySelector(s);
-      if (!e || !e.checkVisibility()) return null;
-      const r = e.getBoundingClientRect(), c = getComputedStyle(e);
-      return { left: r.left, right: r.right, top: r.top - parseFloat(c.marginTop), bottom: r.bottom + parseFloat(c.marginBottom) };
-    };
-    const r = panel.getBoundingClientRect();
+    const q = (s) => panel.querySelector(s);
+    const rect = (e) => e && e.getBoundingClientRect().toJSON();
+    const shown = (e) => !!e && e.checkVisibility();
+    const input = q('#guest-panel-password');
+    const cs = getComputedStyle(input);
+    const menuX = document.querySelector('.icon-menu .x');
     return {
       open: document.querySelector('.site-header').classList.contains('is-guest') && getComputedStyle(panel).visibility === 'visible',
-      panel: r.toJSON(), win: [innerWidth, innerHeight], y: scrollY, overflow: document.documentElement.scrollWidth > innerWidth,
-      title: trimmed('.guest-panel__title'), cross: box('.guest-panel__close svg'), head: box('.guest-panel__head'), field: box('.guest-panel__field .field__input'),
-      forgot: trimmed('.guest-panel__forgot'), button: box('.guest-panel__form .btn'), error: box('#guest-panel-error'),
+      panel: rect(panel), bar: rect(q('.palette__bar')), icon: rect(q('.palette__field svg')), input: rect(input), cross: rect(q('.palette__close svg')),
+      note: shown(q('#guest-panel-error')) ? { ...rect(q('#guest-panel-error')), text: q('#guest-panel-error').textContent.trim() } : null,
+      keys: shown(q('.palette__keys')) ? [...q('.palette__keys').querySelectorAll(':scope > span > span')].map((e) => e.textContent.trim()) : null,
+      lines: [getComputedStyle(q('.palette__bar')).borderBottomWidth, shown(q('.palette__keys')) ? getComputedStyle(q('.palette__keys')).borderTopWidth : ''],
+      font: `${cs.fontFamily.split(',')[0]} ${cs.fontSize}/${cs.lineHeight} ${cs.fontWeight} ${cs.color}`,
+      ph: [getComputedStyle(input, '::placeholder').color, getComputedStyle(input, '::placeholder').opacity],
       words: {
-        title: panel.querySelector('.guest-panel__title').textContent.trim(), close: panel.querySelector('.guest-panel__close').getAttribute('aria-label'),
-        forgot: panel.querySelector('.guest-panel__forgot').textContent.trim(), button: panel.querySelector('.guest-panel__form .btn').textContent.trim(),
-        error: panel.querySelector('#guest-panel-error').textContent.trim(),
+        name: panel.getAttribute('aria-label'), role: panel.getAttribute('role'), modal: panel.getAttribute('aria-modal'), placeholder: input.placeholder,
+        label: document.querySelector(`label[for="${input.id}"]`)?.textContent.trim(), close: q('.palette__close').getAttribute('aria-label'),
+        enterkey: input.getAttribute('enterkeyhint'), type: input.type,
       },
-      forgotHref: panel.querySelector('.guest-panel__forgot').getAttribute('href'),
+      fields: panel.querySelectorAll('input, select, textarea').length,
+      extra: panel.querySelectorAll('a, [type="submit"], .btn, h1, h2, h3, h4').length,
+      value: input.value, invalid: input.getAttribute('aria-invalid'),
+      selected: input.value.length > 0 && input.selectionStart === 0 && input.selectionEnd === input.value.length,
+      expanded: [...document.querySelectorAll('[data-guest-opener]')].map((a) => a.getAttribute('aria-expanded')).join(),
+      menuCross: shown(menuX) && getComputedStyle(menuX).display !== 'none',
+      menuLabel: document.querySelector('[data-menu-toggle]').getAttribute('aria-label'),
+      searchIcon: document.querySelector('[data-search-toggle]').checkVisibility(),
+      win: [innerWidth, innerHeight], y: scrollY, overflow: document.documentElement.scrollWidth > innerWidth,
       focus: document.activeElement?.id || document.activeElement?.className || '',
     };
   });
+  // the search's panel at the same size, to compare
+  const searchState = (p) => p.evaluate(() => {
+    const s = document.querySelector('#search');
+    const rect = (e) => e && e.getBoundingClientRect().toJSON();
+    const input = s.querySelector('input');
+    const cs = getComputedStyle(input);
+    return {
+      panel: rect(s), bar: rect(s.querySelector('.palette__bar')), icon: rect(s.querySelector('.palette__field svg')), input: rect(input),
+      cross: rect(s.querySelector('.palette__close svg')), font: `${cs.fontFamily.split(',')[0]} ${cs.fontSize}/${cs.lineHeight} ${cs.fontWeight} ${cs.color}`,
+    };
+  });
+  // the two panels' look and motion while closed (the same rules: global.css «palette»)
+  const closedStyle = (p) => p.evaluate(() => ['#search', '#guest-panel'].map((sel) => {
+    const c = getComputedStyle(document.querySelector(sel));
+    return [c.position, c.transition, c.boxShadow, c.backgroundColor, c.opacity, c.scale, c.clipPath, c.zIndex].join(' | ');
+  }));
+  const INPUT = '16px/24px 300 rgb(53, 52, 47)'; // the contact form's field (the client, 16 Dec)
   for (const [name, o] of SIZES) {
     const ctx = await b.newContext(o);
     await ctx.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
@@ -130,9 +156,9 @@ const layout = (p) => p.evaluate(() => {
     await p.evaluate(() => scrollTo(0, 400));
     await p.waitForTimeout(300);
     const desk = name === 'desktop';
-    const opener = desk ? '.bar__person' : '[data-menu-toggle]';
-    const attrs = await p.evaluate((s) => { const a = document.querySelector(s); return a && `${a.getAttribute('aria-haspopup')} ${a.getAttribute('aria-controls')}`; }, desk ? '.bar__person' : '.menu__person');
-    check(attrs === 'dialog guest-panel', `${name}: the person icon announces the panel`, attrs);
+    const phone = name === 'phone';
+    const attrs = await p.evaluate((s) => { const a = document.querySelector(s); return a && `${a.getAttribute('aria-haspopup')} ${a.getAttribute('aria-controls')} ${a.getAttribute('aria-expanded')}`; }, desk ? '.bar__person' : '.menu__person');
+    check(attrs === 'dialog guest-panel false', `${name}: the person icon announces the panel`, attrs);
     // a pointer's click where the icon is (Playwright's own click would first scroll the sticky bar's icon "into view")
     const tap = async (sel) => { const r = await p.locator(sel).boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); };
     const open = async () => {
@@ -140,69 +166,88 @@ const layout = (p) => p.evaluate(() => {
       else { await tap('[data-menu-toggle]'); await p.waitForTimeout(500); await tap('.menu__person'); }
       await p.waitForTimeout(700);
     };
+    const shut = async () => { await p.keyboard.press('Escape'); await p.waitForTimeout(600); };
+    // the search first, to compare
+    const closed = await closedStyle(p);
+    check(closed[0] === closed[1], `${name}: the guest panel looks and moves as the search while closed (position, motion, frame, colour)`, closed[1]);
+    await tap('[data-search-toggle]');
+    await p.waitForTimeout(700);
+    const se = await searchState(p);
+    await shut();
     const y0 = await p.evaluate(() => scrollY);
     await open();
     let s = await panelState(p);
-    const w = Math.min(351.2, s.win[0]);
-    check(s.open && near(s.panel.right, s.win[0], 0.5) && near(s.panel.top, 0, 0.5) && near(s.panel.height, s.win[1], 0.5) && near(s.panel.width, w, 0.5) && !s.overflow,
-      `${name}: the icon opens the panel at the right, as high as the window, ${w} px wide`, `${s.panel.left.toFixed(1)},${s.panel.top} ${s.panel.width.toFixed(1)}×${s.panel.height} of ${s.win.join('×')}`);
-    check(s.y === y0, `${name}: the page stays where it was`, `${y0} → ${s.y}`);
-    const L = s.panel.left;
-    const g = {
-      title: s.title && [s.title.left - L, s.title.top].map((x) => +x.toFixed(1)),
-      cross: s.cross && [s.panel.right - s.cross.right, s.cross.top, s.cross.width, s.cross.height].map((x) => +x.toFixed(1)),
-      line: s.head && +s.head.bottom.toFixed(1),
-      field: s.field && [s.field.left - L, s.field.top, s.field.width].map((x) => +x.toFixed(1)),
-      forgot: s.forgot && s.field && +(s.forgot.top - s.field.bottom).toFixed(1),
-      button: s.button && s.forgot && +(s.button.top - s.forgot.bottom).toFixed(1),
-    };
-    check(g.title && near(g.title[0], 20.6, 0.6) && near(g.title[1], 20.6, 1) && g.cross && near(g.cross[0], 20.6, 0.6) && near(g.cross[1], 20.6, 0.6) && near(g.cross[2], 16, 0.1)
-      && near(g.line, 56.6, 0.6) && g.field && near(g.field[0], 20.6, 0.6) && near(g.field[1], 96.6, 1) && near(g.field[2], w - 41.2, 0.6) && near(g.forgot, 40, 1) && near(g.button, 40, 1),
-      `${name}: as the Figma frame: title and 16 px cross 20.6 px in, the line at 56.6, the field at 96.6, 40 px between field, link and button`, JSON.stringify(g));
+    const same = (a, b, keys) => a && b && keys.every((k) => near(a[k], b[k], 0.5));
+    check(s.open && same(s.panel, se.panel, ['left', 'top', 'width']) && near(s.bar.height, 56, 0.5) && !s.overflow,
+      `${name}: the icon opens it where the search opens, as wide (${se.panel.width.toFixed(1)} px at ${se.panel.left.toFixed(1)},${se.panel.top.toFixed(1)}), its row 56 px high`,
+      `${s.panel.left.toFixed(1)},${s.panel.top.toFixed(1)} ${s.panel.width.toFixed(1)} wide, row ${s.bar.height}`);
+    check(same(s.icon, se.icon, ['left', 'top', 'width']) && same(s.input, se.input, ['left', 'top', 'height']) && same(s.cross, se.cross, ['left', 'top', 'width']),
+      `${name}: the person, the field and the cross where the search has its magnifier, field and cross`,
+      `icon ${s.icon.left.toFixed(1)}/${se.icon.left.toFixed(1)}, field ${s.input.left.toFixed(1)}/${se.input.left.toFixed(1)}, cross ${s.cross.left.toFixed(1)}/${se.cross.left.toFixed(1)}`);
+    check(s.font === se.font && s.font.endsWith(INPUT) && s.ph[0] === 'rgb(53, 52, 47)' && s.ph[1] === '1',
+      `${name}: the field's letters as the search's and the contact form's (16/24 light, the placeholder as dark)`, `${s.font}; search ${se.font}; placeholder ${s.ph.join(' ')}`);
     const t = TEXTS.en;
-    check(s.words.title === t.title && s.words.close === t.close && s.words.forgot === t.forgot && s.words.button === t.enter && s.focus === 'guest-panel-password',
-      `${name}: "${t.title}", the cross "${t.close}", "${t.forgot}" and "${t.enter}"; the field takes the focus`, `${JSON.stringify(s.words)} focus ${s.focus}`);
-    check(/\/en\/contact\/#anfrage$/.test(s.forgotHref), `${name}: "${t.forgot}" leads to the contact form`, s.forgotHref);
+    check(s.fields === 1 && s.words.type === 'password' && s.extra === 0 && s.words.placeholder === t.password && s.words.label === t.password && s.words.name === t.title
+      && s.words.close === t.close && s.words.role === 'dialog' && s.words.modal === null && s.words.enterkey === 'go',
+      `${name}: only the password field ("${t.password}"): no title, e-mail, link or button; the panel named "${t.title}", the cross "${t.close}"`, JSON.stringify({ ...s.words, fields: s.fields, extra: s.extra }));
+    check(s.focus === 'guest-panel-password' && s.y === y0 && s.expanded.split(',').every((x) => x === 'true'),
+      `${name}: the field takes the focus, the page stays where it was, the icon says the panel is open`, `focus ${s.focus}, ${y0} → ${s.y}, ${s.expanded}`);
+    if (phone) {
+      check(s.keys === null && s.lines[0] === '1px', 'phone: no keys; the row over its line, as the search', `${JSON.stringify(s.keys)} ${s.lines}`);
+    } else {
+      check(JSON.stringify(s.keys) === JSON.stringify(['to sign in', 'to close']) && s.lines.join() === '0px,1px',
+        `${name}: at its foot the keys "↵ to sign in", "Esc to close" over one line (none doubled under the row)`, `${JSON.stringify(s.keys)} ${s.lines}`);
+    }
+    if (!desk) check(s.menuCross && s.menuLabel === t.close && !s.searchIcon, `${name}: the menu button is the cross that closes it, as for the search`, `${s.menuCross} "${s.menuLabel}" search icon ${s.searchIcon}`);
     const back = desk ? 'bar__person' : 'icon-btn icon-menu';
-    // Escape
-    await p.keyboard.press('Escape');
-    await p.waitForTimeout(600);
+    await shut();
     s = await panelState(p);
-    check(!s.open && s.focus.includes(back), `${name}: Escape closes it, the focus back on ${desk ? 'the icon' : 'the menu button'}`, s.focus);
+    check(!s.open && s.focus.includes(back) && s.expanded.split(',').every((x) => x === 'false'), `${name}: Escape closes it, the focus back on ${desk ? 'the icon' : 'the menu button'}`, s.focus);
     // the cross
     await open();
-    await p.click('.guest-panel__close');
+    await p.click('#guest-panel .palette__close');
     await p.waitForTimeout(600);
     s = await panelState(p);
     check(!s.open && s.focus.includes(back), `${name}: the cross closes it`, s.focus);
-    // a click on the page beside it
+    // a click on the page beside or below it
     await open();
     s = await panelState(p);
-    if (s.panel.left > 40) {
-      await p.mouse.click(Math.max(10, s.panel.left / 2), s.win[1] / 2);
+    if (phone) await p.mouse.click(s.win[0] / 2, s.win[1] - 60);
+    else await p.mouse.click(Math.max(10, s.panel.left / 2), s.win[1] - 60);
+    await p.waitForTimeout(600);
+    s = await panelState(p);
+    check(!s.open, `${name}: a click on the page closes it`);
+    if (phone) await p.waitForTimeout(300);
+    // desktop: the icon again
+    if (desk) {
+      await open();
+      await tap('.bar__person');
       await p.waitForTimeout(600);
       s = await panelState(p);
-      check(!s.open, `${name}: a click on the page beside it closes it`);
-    } else {
-      // phones: the panel fills nearly the whole width; close it and let it slide away before the menu is opened again
-      await p.keyboard.press('Escape');
-      await p.waitForTimeout(600);
+      check(!s.open && s.focus.includes(back), 'desktop: the person icon closes it again, as the magnifier the search');
     }
-    // a wrong password
+    // a wrong password, sent with Enter
     await open();
     await p.fill('#guest-panel-password', 'not-the-password-123');
-    await p.click('.guest-panel__form .btn');
+    await p.press('#guest-panel-password', 'Enter');
     await p.waitForSelector('#guest-panel-error:not([hidden])', { timeout: 20000 }).catch(() => {});
     s = await panelState(p);
-    const sel = await p.evaluate(() => { const i = document.querySelector('#guest-panel-password'); return i.selectionStart === 0 && i.selectionEnd === i.value.length && document.activeElement === i && i.getAttribute('aria-invalid') === 'true'; });
-    check(s.open && s.words.error === t.wrong && s.error && s.error.top >= s.field.bottom - 0.5 && sel && /\/en\/expertise\/$/.test(p.url()),
-      `${name}: a wrong password says so under the field, its text selected, the panel open`, s.words.error);
+    check(s.open && s.note?.text === t.wrong && s.note.top >= s.bar.bottom - 0.5 && s.selected && s.invalid === 'true' && s.focus === 'guest-panel-password' && /\/en\/expertise\/$/.test(p.url()),
+      `${name}: Enter sends it; a wrong password says so below the row, its text selected, the panel open`, s.note?.text);
+    const textLeft = s.input.left;
+    const noteText = await p.evaluate(() => { const n = document.querySelector('#guest-panel-error'); return n.getBoundingClientRect().left + parseFloat(getComputedStyle(n).paddingLeft); });
+    check(near(noteText, textLeft, 1), `${name}: the note in line with the field's text, as the search's results`, `${noteText.toFixed(1)} / ${textLeft.toFixed(1)}`);
+    // closed and opened again: an empty field
+    await shut();
+    await open();
+    s = await panelState(p);
+    check(s.open && s.value === '' && !s.note && s.invalid === null, `${name}: opened again, the field is empty and the note gone`, JSON.stringify({ value: s.value, note: s.note }));
     if (password && desk) {
       await p.fill('#guest-panel-password', password);
-      await Promise.all([p.waitForURL(/\/en\/guest\/$/, { timeout: 20000 }).catch(() => {}), p.click('.guest-panel__form .btn')]);
+      await Promise.all([p.waitForURL(/\/en\/guest\/$/, { timeout: 20000 }).catch(() => {}), p.press('#guest-panel-password', 'Enter')]);
       await p.waitForSelector('[data-guest-open]:not([hidden])', { timeout: 20000 }).catch(() => {});
       const gl = await layout(p);
-      check(/\/en\/guest\/$/.test(p.url()) && !!gl.open && !gl.input && gl.docs.length > 0, 'desktop: the right password opens the guest page with the materials', p.url());
+      check(/\/en\/guest\/$/.test(p.url()) && !!gl.open && !gl.input && gl.docs.length > 0, 'desktop: the right password, with Enter, opens the guest page with the materials', p.url());
       // once open in the visit, the icon goes straight to the page
       await p.goto(`${base}/en/expertise/`, { waitUntil: 'networkidle' });
       await Promise.all([p.waitForURL(/\/en\/guest\/$/, { timeout: 10000 }).catch(() => {}), p.click('.bar__person')]);

@@ -1,15 +1,19 @@
 ---
-// The guest area's panel (Figma "Gastbereich", 02_Components, 15 Dec, 22:22 UTC): the person icon in the bar (and in
-// the menu of iPads and phones) opens it at the right edge of the window, as high as the window, over the dimmed page;
-// the cross, Escape or a click on the page closes it (header.ts). The file's frame, 351.2 px wide and white, with its
-// line on the left (0.6 px, in the text colour): 20.6 px from its top and sides «Gastbereich» (18/27 regular, trimmed)
-// and the cross (16 px) at the right, level with it; 20 px below them a line across the panel; 40 px below that, 20.6
-// px in, the password field (the contact form's, 310 px), «Passwort vergessen?» 40 px below it (16/24 light; to the
-// contact form) and «Anmelden» 40 px below that, a button as every button of the site. The file's e-mail field is left
-// out: the guest area has one password for all its guests (the Studio's "Guest area"), not an account for each.
-// The right password keeps its key for the visit and opens the guest area's page with the course materials; a wrong
-// one says so under the field (guest-panel.ts). Not on the guest area's own page, and not while no password is set;
-// without the script the icon is a link to the page.
+// The guest area's panel: the search's variation with a password (the client, 16 Dec: "the search function and
+// Gästebereich should feel like two variations of the same component"), in the same elements (global.css «palette»):
+// on desktops and iPads the panel in the middle of the window (at most 680 px wide, framed like the cards, fading in
+// from 98 %), on phones the bar under the header, unrolling downwards. Its row, 56 px high: the person (the icon that
+// opens it, as the magnifier opens the search), 30 px on the password field (the contact form's letters, 16/24 light,
+// «Passwort») and the cross that closes it; at its foot, for mice and trackpads, the keys (↵ anmelden, Esc
+// schliessen). Only the password: no title, no e-mail or name, no «Passwort vergessen?» and no button (the client,
+// 16 Dec): Enter signs in (the keyboard's «Go» on phones and iPads). A wrong password says so below the row, where the
+// search lists what it found.
+// The person icon in the bar (in the menu of iPads and phones) opens it while the Studio has a password for the area,
+// except on the area's own page; the icon again, the cross, Escape or a click on the page closes it (header.ts). The
+// right password keeps its key for the visit and opens the guest area's page with the course materials
+// (guest-panel.ts). Without the script the icon is a link to that page.
+// 15 Dec, late evening, to 16 Dec: a panel at the right edge, as high as the window (Figma "Gastbereich"), with its
+// title, «Passwort vergessen?» and «Anmelden».
 import Icon from './Icon.astro';
 import type { GuestLock } from '../cms/guest';
 import { getContent, href, type Locale } from '../i18n';
@@ -20,33 +24,36 @@ interface Props {
   lock: GuestLock;
 }
 const { lang, lock } = Astro.props;
-const g = getContent(lang).guest;
+const c = getContent(lang);
+const g = c.guest;
+const keyClose = c.ui.searchKeys[2];
 const data = jsonScript({ lock, href: href(lang, 'guest'), wrong: g.wrong });
 ---
-<div class="guest-panel" id="guest-panel" role="dialog" aria-modal="true" aria-labelledby="guest-panel-title" data-guest-panel>
-  <div class="guest-panel__head">
-    <h2 class="guest-panel__title" id="guest-panel-title">{g.title}</h2>
-    <button class="icon-btn guest-panel__close" type="button" aria-label={g.close} data-guest-close><Icon name="cross" /></button>
-  </div>
-  <form class="form guest-panel__form" method="post" novalidate data-guest-panel-form>
-    <div class="field guest-panel__field" data-field="password">
+<div class="palette guest-panel" id="guest-panel" role="dialog" aria-label={g.title} data-guest-panel>
+  <form class="palette__bar" method="post" novalidate data-guest-panel-form>
+    <div class="palette__field">
+      <Icon name="person" />
       <label class="sr-only" for="guest-panel-password">{g.password}</label>
       <input
-        class="field__input"
+        class="palette__input"
         id="guest-panel-password"
         name="password"
         type="password"
         autocomplete="current-password"
         autocapitalize="none"
         spellcheck="false"
+        enterkeyhint="go"
         required
         aria-describedby="guest-panel-error"
         placeholder={g.password}
       />
-      <p class="field__error" id="guest-panel-error" role="alert" hidden></p>
     </div>
-    <a class="guest-panel__forgot" href={href(lang, 'contact', 'anfrage')}>{g.forgot}</a>
-    <button class="btn" type="submit" data-form-submit>{g.enter}</button>
+    <button class="icon-btn palette__close" type="button" aria-label={g.close} data-guest-close><Icon name="cross" /></button>
   </form>
+  <p class="palette__note" id="guest-panel-error" role="alert" hidden></p>
+  <p class="palette__keys" aria-hidden="true">
+    <span><kbd><Icon name="key-enter" /></kbd><span>{g.keyEnter}</span></span>
+    <span><kbd><span>Esc</span></kbd><span>{keyClose}</span></span>
+  </p>
   <script type="application/json" data-guest-lock set:html={data} />
 </div>

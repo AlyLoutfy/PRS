@@ -4,8 +4,9 @@
 // - "Kontakt" (18/27 regular) and the address (16/24 light since 15 Dec, 22:22 UTC; 7 lines with a blank one) side
 //   by side 120 px below the bar (phones 100: the address 40 px below the label), the map's picture box 290 × 205
 //   (phones 350 × 248, 90 px below the address) with no line around it and nothing on it, the credit 20 px below it
-//   (12/18 regular in black, also on phones, whose frame sets the line's letters 12/18; the link not underlined): only
-//   the file's line «© OpenMapTiles», word for word (the client, 15 Dec, late evening);
+//   (12/18 regular in black, also on phones, whose frame sets the line's letters 12/18; the links not underlined):
+//   «© OpenMapTiles © OpenStreetMap», the two credits the licences require (the client, 16 Dec; the file's line
+//   «© OpenMapTiles» alone 15 to 16 Dec);
 // - the form 100 px below the credit: only the file's boxes (Vorname | Nachname, E-Mail *, Firma, Nachricht *;
 //   phones one per row), 53 px high (the message's 150), 40 px apart, the consent box (20 px) 40 px below, its text
 //   15 px to its right, the button (194 × 50, green from the start) 40 px below that, the offices band 120 px below
@@ -74,8 +75,9 @@ const FIG = {
     const f = FIG[w];
     check(g.label.text === 'Kontakt' && g.label.font === `18px/27px 400 ${INK}` && g.address.font === `16px/24px 300 ${INK}` && g.address.lines === 7,
       `${name}: "Kontakt" 18/27 regular, the address 16/24 light in 7 lines`, `${g.label.font}; ${g.address.font}, ${g.address.lines} lines`);
-    check(g.credit.font === `12px/18px 400 ${BLACK}` && g.credit.deco === 'none' && g.credit.text === '© OpenMapTiles' && g.credit.href === 'https://openmaptiles.org/',
-      `${name}: below the map only the file's line «© OpenMapTiles» (the client, 15 Dec, late evening), 12/18 regular in black, its link to openmaptiles.org not underlined`, `${g.credit.font}, ${g.credit.deco}, ${g.credit.text}, ${g.credit.href}`);
+    check(g.credit.font === `12px/18px 400 ${BLACK}` && g.credit.deco === 'none' && g.credit.text === '© OpenMapTiles © OpenStreetMap'
+      && g.credit.href === 'https://openmaptiles.org/,https://www.openstreetmap.org/copyright' && g.credit.lines === 1,
+      `${name}: below the map «© OpenMapTiles © OpenStreetMap» on one line (the licences' credits, the client 16 Dec), 12/18 regular in black, the links to openmaptiles.org and openstreetmap.org/copyright not underlined`, `${g.credit.font}, ${g.credit.deco}, ${g.credit.text}, ${g.credit.href}, ${g.credit.lines} lines`);
     check(g.map.frame === 'none' && g.map.on.join() === 'picture' && g.extra === 0 && g.resize === 'none',
       `${name}: no line around the map and nothing on it (its marker is in the picture, version C, 14 Dec); no topic to choose; no handle on the message box`, `${g.map.frame}; ${g.map.on.join()}; ${g.extra} extra; resize ${g.resize}`);
     check(g.button.color === GREEN && /94, 138, 104/.test(g.button.ring) && g.button.disabled === null,
@@ -102,7 +104,7 @@ const FIG = {
         `map ${(g.map.t - capBottom).toFixed(1)}, credit ${(g.credit.t - g.map.b).toFixed(1)}, form ${(g.boxes[0].t - g.credit.t - g.credit.h).toFixed(1)}, rows ${gaps.map((x) => x.toFixed(1))}, offices ${(g.offices - g.button.b).toFixed(1)}`);
     }
     // pressing the button with nothing filled in shows what is missing
-    await p.click('[data-form] [data-form-submit]'); // the contact form's (the guest panel's in the bar has one too)
+    await p.click('[data-form] [data-form-submit]'); // the contact form's
     const errs = await p.evaluate(() => [...document.querySelectorAll('[data-form] .field__error')].filter((e) => !e.hidden).length);
     check(errs === 3, `${name}: pressing the button with nothing filled in names the three missing fields`, `${errs}`);
     // desktop: under the pointer the button fills green only once e-mail, message and consent are filled (3 Dec)

@@ -1,23 +1,28 @@
-// Proposals for the client to compare before one is built into the site: since the client chose option A1 for the
-// home page's chapter breaks (15 Dec, late evening; A, A2 and A3 went), the tone of its ground. An overview at
-// /<lang>/proposals/ and the tones on the home page, on the preview only (PUBLIC_NOINDEX, which only the GitHub Pages
-// preview sets), for no search engine and linked from nowhere. Once the client has chosen, the chosen one goes into
-// the site and the rest goes.
+// Proposals for the client to compare before one is built into the site, on the preview only (PUBLIC_NOINDEX, which
+// only the GitHub Pages preview sets), for no search engine and linked from nowhere: an overview at /<lang>/proposals/
+// and the proposals themselves on the website's own pages (components/proposals/SiteOptions.astro). Open since the
+// client's answers of 16 Dec: the grounds page by page (#F7F7F4 or white, ?ground=p on every page) and a news post's
+// spaces after the legal page (?article=a|b on a post). Once the client has chosen, the chosen one goes into the site
+// and the rest goes.
 import { locales, staticLangPaths, type Locale } from '../i18n';
 import { withBase } from './url';
 
 export const proposals = import.meta.env.PUBLIC_NOINDEX === 'true';
 
-/** the home page's chapter breaks, option A1, in three tones of its ground (today's #FAFAF8, then each the same small
- *  step darker, as warm) and the three side by side (?chapters=<k>; styles in styles/proposals-home.css, with the
- *  same tones, texts in pages/[lang]/proposals/index.astro) */
-export const chapterOptions = [
-  { k: 'a1', short: '#FAFAF8', tone: '#fafaf8' },
-  { k: 'a1-2', short: '#F7F7F4', tone: '#f7f7f4' },
-  { k: 'a1-3', short: '#F4F4F0', tone: '#f4f4f0' },
-  { k: 'a1-side', short: 'Side by side', tone: undefined },
+/** the grounds: today's, or the proposal (styles/proposals-ground.css); kept for the visit, so the rhythm can be
+ *  followed from page to page */
+export const groundOptions = [
+  { k: 'today', short: 'Today' },
+  { k: 'p', short: '#F7F7F4 proposal' },
 ] as const;
-export type ChapterKey = (typeof chapterOptions)[number]['k'];
+
+/** a news post's spaces (styles/proposals-article.css): today's, or after the legal page with the picture 150 px
+ *  below the introduction (A) or where it is (B) */
+export const articleOptions = [
+  { k: 'today', short: 'Today' },
+  { k: 'a', short: 'A · picture 150' },
+  { k: 'b', short: 'B · picture 80' },
+] as const;
 
 /** a proposal page in each language (none outside the preview); `more` adds its own parameters, e.g. the version
  *  (undefined: a rest parameter's empty part) */

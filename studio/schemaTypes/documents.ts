@@ -125,7 +125,7 @@ export const settings = defineType({
           description: 'Home page (card “Shared Expertise”) and About us (card “Our story”)',
         }),
         ls('academyExpertise', '“Explore the PRS Academy” (Expertise)', {
-          description: 'Expertise, card “PRS Academy” (German: «Zur PRS Akademie», the client, 15 Dec, late evening)',
+          description: 'Expertise, card “PRS Academy” (“PRS Academy” in every language: a name, never translated)',
         }),
         ls('team', '“Meet the team”', {description: 'About us, card “Our team”'}),
         ls('overview', '“View our expertise”', {description: 'Home page (Our services) and About us (card “Expertise”)'}),

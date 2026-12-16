@@ -191,14 +191,15 @@ const PARTNERS = [
     const family = await p.evaluate(() => getComputedStyle(document.body).fontFamily.split(',')[0].replace(/["']/g, '').trim());
     const used = new Set();
     for (const f of await fontsOf('#search-q')) used.add(f); // the placeholder
-    for (const f of await fontsOf('.search__keys, .search__keys *')) used.add(f);
+    for (const f of await fontsOf('.search .palette__keys, .search .palette__keys *')) used.add(f);
     await p.fill('[data-search-input]', l === 'de' ? 'Aktuar' : 'Solvency');
     await p.waitForTimeout(400);
     for (const f of await fontsOf('.search__results, .search__results *')) used.add(f);
     await p.fill('[data-search-input]', 'qqqxxzz');
     await p.waitForTimeout(400);
     for (const f of await fontsOf('.search__empty')) used.add(f);
-    check(used.size === 1 && [...used][0] === family, `search (${l}): every text in the site's font, none from the system`, [...used].join(', '));
+    // the site's own faces only: the field is Light since 16 Dec (the contact form's 16/24 Light), the rest Regular
+    check(used.size > 0 && [...used].every((f) => f === family || f === `${family} Light`), `search (${l}): every text in the site's font, none from the system`, [...used].join(', '));
     // the keys: the arrows drawn and centred in their keys (their ink too), "Esc" and the words centred on the keys
     const keys = await p.evaluate(() => {
       // the centre of an element's margin box: a text trimmed to its capitals (global.css) is centred by that box
@@ -207,7 +208,7 @@ const PARTNERS = [
         const top = r.top - parseFloat(cs.marginTop), bottom = r.bottom + parseFloat(cs.marginBottom);
         return [r.left + r.width / 2, (top + bottom) / 2];
       };
-      return [...document.querySelectorAll('.search__keys kbd')].map((k) => {
+      return [...document.querySelectorAll('.search .palette__keys kbd')].map((k) => {
         const kr = k.getBoundingClientRect();
         const inner = k.querySelector('svg, span');
         const [kx, ky] = c(k);

@@ -25,7 +25,7 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   await p.goto(base + '/de/', { waitUntil: 'networkidle' });
   await p.click('[data-search-toggle]');
   await p.waitForTimeout(600);
-  const icons = await p.evaluate(() => [...document.querySelectorAll('.search__field svg, .icon-btn svg, .event-banner__close svg')].map((s) => getComputedStyle(s).overflow));
+  const icons = await p.evaluate(() => [...document.querySelectorAll('.palette__field svg, .icon-btn svg, .event-banner__close svg')].map((s) => getComputedStyle(s).overflow));
   check(icons.length >= 4 && icons.every((o) => o === 'visible'), 'icons: not clipped to their box (search bar magnifier, bar buttons, event card cross)', icons.join(','));
 
   // 2. each hero slide has one link, its button below the text (14 Dec, afternoon), naming the page it opens: Academy,

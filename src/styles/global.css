@@ -82,7 +82,7 @@ main:focus { outline: none; }
    margins do not collapse. */
 .h1, .h2, .h4, .b2, .b3, .b5, .intro__label, .intro__text, .intro__list, .card__text, .card__list, .quote__text,
 .member__lines > p, .office__lines, .menu__title, .menu__contact, .links a, .lang__label,
-.search input, .search__keys kbd span, .search__keys > span > span, .topics__no, .topics__title, .courses__view button,
+.palette__input, .palette__keys kbd span, .palette__keys > span > span, .topics__no, .topics__title, .courses__view button,
 .contact-head__lines, .office-map__credit { margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em)); }
 /* long words break with a hyphen where the line is too short (3 Dec, review; especially the titles), in the
    page's language; only words of 10 letters or more, at least 4 letters on each side of the break */
@@ -312,39 +312,61 @@ html { scroll-padding-top: var(--bar-h); }
 }
 .scrim.is-on { opacity: 1; visibility: visible; transition: opacity 0.3s linear; }
 
-/* ------------------------------------------------------------------ search (Figma "Search", "iPhone Search", 9 Dec, 23:47 UTC) */
-/* A palette (proposal 2.1.1, 10 Dec) in the elements of the Figma search. Desktop and iPads: a panel in the middle of
-   the window, at most 680 px wide, framed like the cards (hairline, soft shadow); it fades in growing from 98 %. Its row:
-   the magnifier (16 px), 30 px on "Website durchsuchen …" (16/24) and the cross that closes it, 30 px from the sides,
-   56 px high over a hairline. Below it the results in groups (grey labels 16/24, results 18/27, the chosen one green),
-   in line with the text, or until something is typed the main pages; at its foot, for mice and trackpads, the keys that
-   move through them. Phones ("iPhone Search"): the bar under the header, across the screen (20 px edges and gaps). */
-.search {
-  --search-side: 30px; --search-gap: 30px;
+/* ------------------------------------------------------------------ palette: the search and the guest panel */
+/* One component in two variations (the client, 16 Dec: "the search function and Gästebereich should feel like two
+   variations of the same component"): the search (Figma "Search", "iPhone Search", 9 Dec, 23:47 UTC; a palette,
+   proposal 2.1.1, 10 Dec) and the guest area's panel (GuestPanel.astro; at the right edge, as high as the window,
+   15 to 16 Dec). Desktop and iPads: a panel in the middle of the window, at most 680 px wide, framed like the cards
+   (hairline, soft shadow); it fades in growing from 98 %. Its row, 56 px high: the icon that opened it (16 px: the
+   magnifier, the person), 30 px on the field and the cross that closes it, 30 px from the sides. The field's letters
+   are the contact form's, 16/24 light in the text colour, its placeholder as dark (the client, 16 Dec: one input
+   typography for the contact form, the search and the guest panel; the search's regular before). Below the row, over
+   a hairline, the search's results in groups (grey labels 16/24, results 18/27, the chosen one green), in line with
+   the text, or until something is typed the main pages; the guest panel's only text there is a wrong password's note,
+   as the search's «Keine Treffer». At the foot, for mice and trackpads, the keys. Phones ("iPhone Search"): the bar
+   under the header, across the screen (20 px edges and gaps), unrolling downwards. */
+.palette {
+  --palette-side: 30px; --palette-gap: 30px;
   position: fixed; z-index: 1; left: 50%; top: calc(var(--bar-h) + clamp(30px, 10vh, 120px));
   width: min(680px, 100% - 2 * var(--gutter)); translate: -50% 0;
   background: var(--white); box-shadow: inset 0 0 0 var(--line-w) var(--line-c), 0 12px 34px rgba(53, 52, 47, 0.2);
   opacity: 0; scale: 0.98; visibility: hidden;
   transition: opacity 0.2s linear, scale 0.3s var(--ease-out), visibility 0s linear 0.3s;
 }
-.site-header.is-search .search { opacity: 1; scale: 1; visibility: visible; transition: opacity 0.2s linear, scale 0.35s var(--ease-out); }
-.search__bar {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--search-gap); height: 56px;
-  padding: 0 var(--search-side); border-bottom: var(--hair);
+.site-header.is-search .search, .site-header.is-guest .guest-panel {
+  opacity: 1; scale: 1; visibility: visible; transition: opacity 0.2s linear, scale 0.35s var(--ease-out);
 }
-.search__field { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--search-gap); }
-.search__field svg { width: 16px; height: 16px; flex: none; }
-.search input {
+.palette__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--palette-gap); height: 56px;
+  padding: 0 var(--palette-side); border-bottom: var(--hair);
+}
+.palette__field { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--palette-gap); }
+.palette__field svg { width: 16px; height: 16px; flex: none; }
+.palette__input {
   flex: 1; min-width: 0; height: 1lh; border: 0; outline: 0; border-radius: 0; background: none; color: var(--ink); font: inherit;
-  font-size: 16px; line-height: 1.5; padding: 0;
+  font-size: 16px; line-height: 1.5; font-weight: 300; padding: 0;
 }
-.search input::placeholder { color: var(--ink); opacity: 1; } /* as dark as the text in the file */
-.search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-.search__close { flex: none; width: 16px; height: 16px; }
-.search__close svg { width: 16px; height: 16px; }
+.palette__input::placeholder { color: var(--ink); opacity: 1; } /* as dark as the text, as in the file and the contact form */
+.palette__input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.palette__close { flex: none; width: 16px; height: 16px; }
+.palette__close svg { width: 16px; height: 16px; }
+.palette__keys { display: none; }
+/* the keys (the client, 14 Dec): every text in the site's font, the arrows drawn (Icon.astro; the font has no ↵, and its
+   arrows sat high), each centred in its 21 px key; "Esc" and the words beside it trimmed to their capitals (above) and
+   centred on the keys, so they share one line with them. 4 px between keys, 7 px to the word (a space before). */
+@media (hover: hover) and (pointer: fine) {
+  .palette__keys { display: flex; gap: 25px; padding: 12px var(--palette-side); border-top: var(--hair); font-size: 12px; line-height: 1.6; color: var(--ink-soft); }
+  .palette__keys > span { display: flex; align-items: center; gap: 4px; }
+  .palette__keys > span > span { margin-left: 3px; }
+  .palette__keys kbd {
+    display: grid; place-items: center; min-width: 21px; height: 21px; padding: 0 5px;
+    font: inherit; color: var(--ink); border-radius: 3px; box-shadow: inset 0 0 0 var(--line-w) var(--line-c);
+  }
+}
+/* the search's results, and the guest panel's note, in line with the field's text */
 .search__results {
   max-height: min(55vh, 480px); overflow: auto; overscroll-behavior: contain;
-  padding: 0 var(--search-side) 0 calc(var(--search-side) + 16px + var(--search-gap));
+  padding: 0 var(--palette-side) 0 calc(var(--palette-side) + 16px + var(--palette-gap));
 }
 .search__results:not(:empty) { padding-block: 25px; }
 .search__group { margin-top: 18px; }
@@ -353,30 +375,27 @@ html { scroll-padding-top: var(--bar-h); }
 .search__item { display: block; padding: 6px 0; font-size: 18px; line-height: 1.5; transition: color 0.2s var(--ease); }
 .search__item small { display: block; font-size: 14px; color: var(--ink-soft); }
 .search__item:hover, .search__item.is-active { color: var(--green); }
-.search__empty { font-size: 18px; color: var(--ink-soft); }
-.search__keys { display: none; }
-/* the keys (the client, 14 Dec): every text in the site's font, the arrows drawn (Icon.astro; the font has no ↵, and its
-   arrows sat high), each centred in its 21 px key; "Esc" and the words beside it trimmed to their capitals (above) and
-   centred on the keys, so they share one line with them. 4 px between keys, 7 px to the word (a space before). */
-@media (hover: hover) and (pointer: fine) {
-  .search__keys { display: flex; gap: 25px; padding: 12px var(--search-side); border-top: var(--hair); font-size: 12px; line-height: 1.6; color: var(--ink-soft); }
-  .search__keys > span { display: flex; align-items: center; gap: 4px; }
-  .search__keys > span > span { margin-left: 3px; }
-  .search__keys kbd {
-    display: grid; place-items: center; min-width: 21px; height: 21px; padding: 0 5px;
-    font: inherit; color: var(--ink); border-radius: 3px; box-shadow: inset 0 0 0 var(--line-w) var(--line-c);
-  }
-}
+.search__empty, .palette__note { font-size: 18px; line-height: 1.5; color: var(--ink-soft); }
+.palette__note { padding: 25px var(--palette-side) 25px calc(var(--palette-side) + 16px + var(--palette-gap)); }
+/* the guest panel holds only its row until a note or the keys follow it: no line under the row where the frame's
+   own line is (desktop, iPads) */
+.guest-panel .palette__bar { border-bottom: 0; }
+.guest-panel .palette__note { border-top: var(--hair); }
+.guest-panel[aria-busy='true'], .guest-panel[aria-busy='true'] input { cursor: progress; }
+@media print { .palette { display: none; } }
 @media (max-width: 639px) {
-  .search {
-    --search-side: 20px; --search-gap: 20px;
+  .palette {
+    --palette-side: 20px; --palette-gap: 20px;
     left: 0; right: 0; top: var(--bar-h); width: auto; max-height: calc(100dvh - var(--bar-h)); overflow-y: auto; overscroll-behavior: contain;
     translate: none; scale: none; opacity: 1; box-shadow: none;
     clip-path: inset(0 0 100% 0); transition: clip-path 0.45s var(--ease-out), visibility 0s linear 0.45s;
   }
-  .site-header.is-search .search { scale: none; clip-path: inset(0 0 0 0); transition: clip-path 0.45s var(--ease-out); }
+  .site-header.is-search .search, .site-header.is-guest .guest-panel { scale: none; clip-path: inset(0 0 0 0); transition: clip-path 0.45s var(--ease-out); }
   .search__results { max-height: none; overflow: visible; }
-  .search__keys { display: none; }
+  .palette__keys { display: none; }
+  /* no frame on phones: the row keeps its line, as the search's */
+  .guest-panel .palette__bar { border-bottom: var(--hair); }
+  .guest-panel .palette__note { border-top: 0; }
 }
 
 /* ------------------------------------------------------------------ hero (Figma "Hero") */
@@ -510,8 +529,9 @@ html { scroll-padding-top: var(--bar-h); }
 /* a partner's name that leads to its website (the client, 14 Dec): as the other names, without a line; the site's green
    under the pointer, the green focus ring for the keyboard. A block of its line's height, so a finger finds it. */
 .intro__list a { display: inline-block; transition: color 0.2s var(--ease); }
-/* a small arrow, 8 px, 8 px after the name, says it opens the partner's own website (refinement B7, the client, 15 Dec) */
-.intro__list a[target='_blank']::after {
+/* a small arrow, 8 px, 8 px after the name, says it opens the partner's own website (refinement B7, the client, 15 Dec);
+   the same after a news post's sharing links (the client, 16 Dec) */
+.intro__list a[target='_blank']::after, .news-share :is(a, button)::after {
   content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 8px; background: currentColor;
   -webkit-mask: var(--out) center / contain no-repeat; mask: var(--out) center / contain no-repeat;
   --out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M0.5 7.5 7.4 0.6M2 0.6h5.4V6'/%3E%3C/svg%3E");
@@ -980,7 +1000,8 @@ main > .clients:last-child { padding-bottom: 120px; }
 .legal__uid { white-space: nowrap; }
 /* the three parts, one at a time (legal.astro; the client's presentation B, 15 Dec): each opens with its three buttons
    (links, the current one green as a chosen chip), centred, 60 px below the bar and 60 px above its title; the
-   title's baseline 150 px above the first row (the client, 15 Dec, late evening; 40 and 90 before). Phones: 30 and 90 */
+   title's baseline 150 px above the first row (the client, 15 Dec, late evening; 40 and 90 before). Phones: 60 and 140
+   (the client, 16 Dec; 30 and 90 before) */
 .legal-part__chips { justify-content: center; }
 .legal-part__chips .chip { text-decoration: none; }
 .legal-part .title-block { padding-block: 60px 150px; }
@@ -1009,41 +1030,6 @@ html:not(.js) .guest .form { display: none; } /* nothing opens without the scrip
 .guest__note { color: var(--ink-soft); }
 .guest__leave { font-size: 16px; line-height: 1.5; text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s var(--ease); }
 @media (hover: hover) { .guest__leave:hover { color: var(--green); } }
-
-/* ------------------------------------------------------------------ guest panel (Figma "Gastbereich", 02_Components, 15 Dec, 22:22 UTC) */
-/* GuestPanel.astro: the person icon opens it at the right edge of the window, as high as the window (the client, 15 Dec,
-   late evening), over the dimmed page; it slides in from the edge (0.45 s) and back out (0.35 s). The file's frame:
-   351.2 px wide (phones at most the screen's width), white, its line (0.6 px, in the text colour) on the left, where it
-   meets the page. 20.6 px from its top and sides «Gastbereich» (18/27 regular, trimmed to its capitals) and the cross
-   (16 px), level at their tops; 20 px below them a line across the panel, which takes no room (the file's lines take
-   none); 40 px below the line, 20.6 px in, the column of 310 px: the password field (the contact form's), «Passwort
-   vergessen?» (16/24 light, trimmed) and «Anmelden» (a button as every button of the site), 40 px apart. */
-.guest-panel {
-  position: fixed; z-index: 3; top: 0; right: 0; width: min(351.2px, 100%); height: 100vh; height: 100dvh;
-  overflow-y: auto; overscroll-behavior: contain; padding-top: 20.6px;
-  background: var(--white); box-shadow: inset var(--line-w) 0 0 var(--line-c);
-  visibility: hidden; translate: 100% 0; transition: translate 0.35s var(--ease-out), visibility 0s linear 0.35s;
-}
-.site-header.is-guest .guest-panel { visibility: visible; translate: 0 0; transition: translate 0.45s var(--ease-out); }
-.guest-panel__head {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 0 20.6px 20px;
-  box-shadow: 0 var(--line-w) 0 var(--line-c);
-}
-.guest-panel__title {
-  min-width: 0; font-family: var(--sans); font-size: 18px; line-height: 1.5; font-weight: 400;
-  margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em));
-}
-.guest-panel__close { flex: none; width: 16px; height: 16px; }
-.guest-panel__close svg { width: 16px; height: 16px; }
-.guest-panel__form { max-width: none; margin-top: 40px; padding: 0 20.6px 30px; }
-.guest-panel__field { align-self: stretch; }
-.guest-panel__forgot {
-  font-size: 16px; line-height: 1.5; font-weight: 300; transition: color 0.2s var(--ease);
-  margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em));
-}
-@media (hover: hover) { .guest-panel__forgot:hover { color: var(--green); } }
-.guest-panel .form[aria-busy='true'] .btn { cursor: progress; }
-@media print { .guest-panel { display: none; } }
 
 /* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 10 Dec, evening) */
 /* Cards ("Aktuelles", 396 × 528 px at 1440; "Phone Aktuelles", 350 px): white, with a 0.6 px line drawn over the
@@ -1099,10 +1085,12 @@ html:not(.js) .guest .form { display: none; } /* nothing opens without the scrip
 /* a quotation: under a hairline, the words in SangBleu (H2), who said them 20 px below in grey */
 .news-quote { display: flex; flex-direction: column; gap: 20px; padding-top: 30px; border-top: var(--hair); }
 .news-quote figcaption { color: var(--ink-soft); }
-.news-share { display: flex; flex-wrap: wrap; align-items: baseline; align-self: stretch; column-gap: 30px; row-gap: 10px; padding-top: 30px; border-top: var(--hair); font-size: 16px; line-height: 1.5; }
-.news-share__label { color: var(--ink-soft); }
+/* the sharing links (NewsShare.astro): 16/24 under the hairline that closes the text, 30 px apart; as the partners'
+   links (the client, 16 Dec): no line under them, the small arrow after each (above), green under the pointer.
+   «Teilen» before them and the underlines until 16 Dec. */
+.news-share { align-self: stretch; padding-top: 30px; border-top: var(--hair); font-size: 16px; line-height: 1.5; }
 .news-share__list { display: flex; flex-wrap: wrap; column-gap: 30px; row-gap: 10px; }
-.news-share :is(a, button) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: color 0.2s var(--ease); }
+.news-share :is(a, button) { display: inline-block; transition: color 0.2s var(--ease); }
 @media (hover: hover) {
   :is(.news-more__all, .news-share a, .news-share button):hover { color: var(--green); }
 }
@@ -1235,11 +1223,11 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .bar__nav, .bar__contact, .lang, .bar__person { display: none; }
   .bar__tools { gap: 20px; } /* search and menu 20 px apart (Figma "iPad Navigation", "Phone", 10 Dec, evening) */
   .icon-menu { display: grid; }
-  /* open menu or search (Figma "Phone Drop-down", "iPhone Search"): only the cross that closes it, at the right end of
-     the menu button's 22 px */
-  .site-header:is(.is-open, .is-search) .icon-search { display: none; }
-  .site-header.is-search .icon-menu .lines { display: none; }
-  .site-header.is-search .icon-menu .x { display: block; }
+  /* open menu, search or guest panel (Figma "Phone Drop-down", "iPhone Search"; the guest panel as the search since
+     16 Dec): only the cross that closes it, at the right end of the menu button's 22 px */
+  .site-header:is(.is-open, .is-search, .is-guest) .icon-search { display: none; }
+  .site-header:is(.is-search, .is-guest) .icon-menu .lines { display: none; }
+  .site-header:is(.is-search, .is-guest) .icon-menu .x { display: block; }
   /* the Academy topics in one column (two would be too narrow in the iPad's text column; no iPad frame) */
   .topics__cols { grid-template-columns: minmax(0, 1fr); }
   .topics__list:first-child::after { display: none; } /* no second hairline where the halves meet */
@@ -1320,7 +1308,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .title-block { padding-inline: 20px; }
   .title-block .h1, .guest__title { font-size: 26px; line-height: 1.4; }
   .legal-part__chips { flex-direction: row; flex-wrap: wrap; justify-content: center; } /* a row, centred, where they fit */
-  .legal-part .title-block { padding-block: 30px 90px; }
+  .legal-part .title-block { padding-block: 60px 140px; } /* 60 / 60 / 140 on phones (the client, 16 Dec; 60 / 30 / 90 before) */
 
   .tb__grid { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 40px; } /* full width before the picture loads; 40 px (9 Dec) */
   .tb__text { padding-left: 0; }
@@ -1413,8 +1401,9 @@ textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; paddi
    60 px below the address, phones 90 px, as wide as the column.
    The map (OfficeMap.astro): the file's picture box (290 × 205; phones 350 × 248, the same shape) holds a picture
    of the streets around the Zug office with its marker in the centre (the client's version C, 14 Dec, evening; the
-   file's picture is a placeholder); no line around it. Its credit line 20 px below it, «© OpenMapTiles» as in the
-   file (the client, 15 Dec, late evening: only that line): 12/18 regular in black, the link not underlined.
+   file's picture is a placeholder); no line around it. Its credit line 20 px below it, «© OpenMapTiles
+   © OpenStreetMap», the two credits the licences require (the client, 16 Dec; «© OpenMapTiles» alone, as in the
+   file, 15 to 16 Dec): 12/18 regular in black, the links not underlined.
    Pointed at, the map zooms in 4 % around its centre (0.6 s); a click opens Google Maps. */
 .contact-head { display: grid; grid-template-columns: repeat(2, minmax(0, 290px)); gap: 30px; align-items: start; }
 .contact-head__lines { font-size: 16px; line-height: 1.5; font-weight: 300; }

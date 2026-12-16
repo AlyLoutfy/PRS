@@ -2,7 +2,7 @@
 // The proposals' switch (preview only): a small white box at the top right, under the header, on a proposal shown on
 // the website's own pages, with the way back to all proposals and, row by row, the versions to compare (the current
 // one in green). It stays out of the page's layout and folds to its first line (on phones at first). Its styles:
-// styles/proposal-bar.css, written into the pages that show it (ProposalStyles.astro, HomeOptions.astro), so nothing
+// styles/proposal-bar.css, written into the pages that show it (ProposalStyles.astro, SiteOptions.astro), so nothing
 // of it reaches the website's own styles.
 interface Item { text: string; href: string; current?: boolean }
 interface Props { back: string; rows: { label: string; items: Item[] }[]; hidden?: boolean }

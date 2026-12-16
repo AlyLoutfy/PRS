@@ -1,0 +1,23 @@
+/* A news post's spaces after the legal page, the client's request of 16 Dec ("Please use the existing spacing rules from
+   the Legal Notice as a reference rather than introducing an entirely new spacing system. The article structure
+   itself can remain unchanged."), on the preview only: html[data-article='a'|'b'] (SiteOptions.astro, ?article=).
+   Written into the post's page by SiteOptions.astro, so nothing of it is in the website's own styles.
+   The legal page: its buttons 60 px below the bar, its title's capitals 60 px below them, its text 150 px below the
+   title's baseline (phones 140). On a post the way back takes the buttons' place and the topic and date the title's:
+   - both: «‹ Aktuelles» with its capitals 60 px below the bar (today 61, phones 41) and the topic and date 60 px below
+     its baseline (today 50); the title 30 px below them and the introduction 40 px below the title stay (phones 20
+     and 30: they belong together, as a title and its subtitle);
+   - A: the main picture 150 px below the introduction's baseline (phones 140), as the legal text below its title
+     (today 80, phones 60);
+   - B: the picture where it is, 80 px below (phones 60).
+   The link's line is 24 px high, its capitals 5 px below its top and its baseline 17 px (Suisse Intl, 16 px): the
+   head's top padding 129 px puts the topic and date's line at 129 (capitals at 132), the link's top at 129 − 74 = 55
+   (capitals at 60, baseline at 72) and its foot 50 px above the topic and date. */
+:is([data-article='a'], [data-article='b']) .news-post__head { padding-top: 129px; }
+:is([data-article='a'], [data-article='b']) .news-post .back { margin: -74px 0 50px; }
+[data-article='a'] .news-post__cover:not([hidden]),
+[data-article='a'] .news-post__cover[hidden] + .news-post__body { padding-top: 150px; }
+@media (max-width: 639px) {
+  [data-article='a'] .news-post__cover:not([hidden]),
+  [data-article='a'] .news-post__cover[hidden] + .news-post__body { padding-top: 140px; }
+}

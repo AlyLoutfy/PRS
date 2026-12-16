@@ -1,7 +1,7 @@
 /* The proposals' switch (components/proposals/ProposalBar.astro; preview only): a small white box at the top right,
    15 px under the header and from the window's edge, above the page (below the header and its menus), 14/21; under its
    first line ("Proposals", the way to all of them) a row for each choice, the current one green. It folds to its
-   first line. Written into the proposals' pages (ProposalStyles.astro) and the home page (HomeOptions.astro). */
+   first line. Written into the proposals' overview (ProposalStyles.astro) and the website's pages (SiteOptions.astro). */
 .pbar { position: fixed; z-index: 50; top: calc(var(--bar-h) + 15px); right: 15px; max-width: calc(100% - 30px); }
 .pbar[hidden] { display: none; }
 .pbar__box {

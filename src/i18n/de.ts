@@ -170,16 +170,17 @@ const de = {
   },
   notFound: { title: 'Seite nicht gefunden', cta: 'Zur Startseite' },
   // the guest area for course participants, behind the person icon (pages/[lang]/guest.astro; the client, 15 Dec,
-  // evening, answer 16: title, instruction, field and button as given in English, localised); the panel the icon
-  // opens (Figma "Gastbereich", 15 Dec, 22:22 UTC; GuestPanel.astro): its title, the cross that closes it, «Passwort
-  // vergessen?» (to the contact form) and «Anmelden» («Weiter» on the page until then)
+  // evening, answer 16: title, instruction, field and button as given in English, localised; «Anmelden» since 15 Dec,
+  // «Weiter» before); the panel the icon opens, the search's variation with a password (GuestPanel.astro, the client,
+  // 16 Dec): its name for screen readers (the title), the cross that closes it and the word beside its Enter key, as
+  // the search's keys say what they do
   guest: {
     title: 'Gastbereich',
     lead: 'Bitte geben Sie unten das Passwort ein.',
     password: 'Passwort',
     enter: 'Anmelden',
+    keyEnter: 'anmelden',
     close: 'Gastbereich schliessen',
-    forgot: 'Passwort vergessen?',
     wrong: 'Das Passwort ist nicht korrekt. Bitte versuchen Sie es erneut.',
     materials: 'Kursunterlagen',
     empty: 'Zurzeit sind keine Kursunterlagen verfügbar.',

@@ -11,12 +11,13 @@
 // desktop); at its foot, between two hairlines, the person, the language (globe, "DE", chevron: the three languages
 // unroll below it) and Kontakt. Everything in it is closed whenever it opens (header.ts).
 // The person (Figma, 14 Dec) leads to the guest area for course participants (the client, 15 Dec, evening, answer 16;
-// the team page before): PERSON below. Since 15 Dec, late evening, it opens the guest area's panel at the right edge
-// of the window (Figma "Gastbereich"; GuestPanel.astro, header.ts) while a password is set, except on the guest area's
-// own page; once the area was opened in the visit, and without the script, it leads to the page.
+// the team page before): PERSON below. It opens the guest area's panel (GuestPanel.astro, header.ts) while a password
+// is set, except on the guest area's own page; once the area was opened in the visit, and without the script, it
+// leads to the page.
 // The search (proposal 2.1.1) opens from the magnifier: on desktop and iPads a panel in the middle
 // of the window, on phones the slim bar under the header of "iPhone Search" — magnifier, "Website durchsuchen …" and
-// a cross that closes it; until something is typed it suggests the main pages (search.ts).
+// a cross that closes it; until something is typed it suggests the main pages (search.ts). The guest panel is the
+// same component with a password in place of the search (the client, 16 Dec; global.css «palette»).
 import Icon from './Icon.astro';
 import MenuLinks from './MenuLinks.astro';
 import GuestPanel from './GuestPanel.astro';
@@ -46,7 +47,7 @@ const PERSON: PageSlug = 'guest';
 const person = { href: href(lang, PERSON), label: c.guest.title, current: page === PERSON ? ('page' as const) : undefined };
 // the panel it opens: while the Studio has a password for the area, and not on the area's own page
 const lock = page === PERSON ? undefined : (await loadGuest()).lock;
-const opens = lock ? { 'data-guest-opener': '', 'aria-haspopup': 'dialog' as const, 'aria-controls': 'guest-panel' } : {};
+const opens = lock ? { 'data-guest-opener': '', 'aria-haspopup': 'dialog' as const, 'aria-controls': 'guest-panel', 'aria-expanded': 'false' as const } : {};
 
 // search: the labels, the main pages it suggests, and the address of the index, which it loads when it first opens
 // (src/lib/search.ts)
@@ -143,12 +144,13 @@ const [keyMove, keyOpen, keyClose] = c.ui.searchKeys;
     </nav>
   </div>
 
-  <div class="search" id="search" data-search role="search">
-    <div class="search__bar">
-      <div class="search__field">
+  <div class="palette search" id="search" data-search role="search">
+    <div class="palette__bar">
+      <div class="palette__field">
         <Icon name="search" />
         <label class="sr-only" id="search-label" for="search-q">{c.ui.search}</label>
         <input
+          class="palette__input"
           id="search-q"
           type="search"
           role="combobox"
@@ -162,13 +164,13 @@ const [keyMove, keyOpen, keyClose] = c.ui.searchKeys;
           data-search-input
         />
       </div>
-      <button class="icon-btn search__close" type="button" data-search-close aria-label={c.ui.searchClose}><Icon name="cross" /></button>
+      <button class="icon-btn palette__close" type="button" data-search-close aria-label={c.ui.searchClose}><Icon name="cross" /></button>
     </div>
     {/* the results or suggestions (a list of options named by the field's label: search.ts), the keys that move
         through them (with a mouse or trackpad; screen readers hear the list's own keys) and, for screen readers, the
         number of results */}
     <div class="search__results" id="search-results" data-search-results></div>
-    <p class="search__keys" aria-hidden="true">
+    <p class="palette__keys" aria-hidden="true">
       <span><kbd><Icon name="key-up" /></kbd><kbd><Icon name="key-down" /></kbd><span>{keyMove}</span></span>
       <span><kbd><Icon name="key-enter" /></kbd><span>{keyOpen}</span></span>
       <span><kbd><span>Esc</span></kbd><span>{keyClose}</span></span>

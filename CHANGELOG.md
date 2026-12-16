@@ -3,6 +3,28 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**The client's answers and refinements of 16 Dec**
+- PRS Academy is a name, in English with a Y in every language: the Expertise card's German button says «Zur PRS
+  Academy» («Zur PRS Akademie» before; Studio: *Settings › Buttons*). The rest of the website already wrote it so; the
+  news archive keeps its posts as published (the former name «Prime Re Academy»).
+- Guest area: a second version of the search. The person icon opens the search's panel (its width, place, opening and
+  closing, field, close button and Esc) with one password field and nothing else; Enter sends it, the keys below say ↵
+  «anmelden» and Esc «schliessen», a wrong password is noted below the field. On phones it is the phone search. Both
+  share one component (`.palette` in global.css). «Passwort vergessen?» removed.
+- Input fields: the search's and the guest area's set as the contact form's: Suisse Intl Light 16/24 in the ink
+  colour, the placeholder too, centred on its row (the search's was Regular).
+- Contact: both credits below the map, «© OpenMapTiles © OpenStreetMap», each linked to its terms: the licences
+  require both (OpenStreetMap: the map's data, ODbL; OpenMapTiles: the tiles' schema, CC BY 4.0). OpenFreeMap, which
+  serves the tiles, asks for none.
+- Legal pages, phones: 60 / 60 / 140 px from the bar to the buttons, the title and the text (60 / 30 / 90 before).
+  Desktop and iPads unchanged.
+- News post: the share links without «Teilen» and without underlines, each with the partner links' small diagonal
+  arrow and its hover. The type checked on every post at every size: all of it follows the type system; only the
+  italics of seven posts are slanted by the browser, as the fonts have no italic.
+- Proposals (preview only): the grounds of every page, #F7F7F4 or white (`?ground=p` on any page), with every page
+  whole on the proposals page, today and with the proposal; a news post's spaces after the legal pages, A and B
+  (`?article=a|b` on a post). The chapter breaks' three tones removed (#F7F7F4 chosen).
+
 **The client's message of 15 Dec, late evening, with Figma 19:15–22:22 UTC**
 - Guest area: the person icon opens a panel at the right edge of the window, as high as the window and 351 px wide
   (phones: the screen's width), as the file's component "Gastbereich": the title and a cross, the password field,

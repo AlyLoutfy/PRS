@@ -1,6 +1,7 @@
 /* The proposals, on the preview only (lib/proposals.ts): the overview (pages/[lang]/proposals/index.astro). Written into
    that page with the switch's styles (proposal-bar.css) by ProposalStyles.astro, so a production build has none of it;
-   the home page's options have their own (proposals-home.css, written into that page). */
+   the proposals on the website's own pages have their own (proposals-ground.css, proposals-article.css, written into
+   those pages by SiteOptions.astro). */
 
 /* ------------------------------------------------------------------ the overview */
 .pro { padding-block: 60px 120px; }
@@ -10,37 +11,58 @@
 .pro__label { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
 .pro__text { font-size: 18px; line-height: 1.5; font-weight: 300; text-wrap: pretty; }
 .pro__text + .pro__text { margin-top: -10px; }
-.pro__note { font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+.pro__note { font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; max-width: 823px; }
 .pro :is(.pro__text, .pro__note) a, .pro__link {
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 0.2s var(--ease);
 }
 @media (hover: hover) { .pro a:hover { color: var(--green); } }
-
-/* the options side by side (iPads and phones: one under the other), each under a hairline, the recommended one
-   under a green line */
-.pro__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
-.pro__card { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: var(--hair); }
-.pro__card--tip { border-top: 2px solid var(--green); padding-top: 19px; }
-.pro__card h3 { font-size: 18px; line-height: 1.5; font-weight: 400; }
-.pro__card p:not(.pro__label, .pro__note) { font-size: 16px; line-height: 1.5; font-weight: 300; text-wrap: pretty; }
-.pro__tip { color: var(--green); }
 .pro__links { display: flex; flex-wrap: wrap; gap: 6px 20px; padding-top: 4px; font-size: 16px; line-height: 1.5; }
 .pro__links a { display: inline-flex; align-items: center; gap: 8px; color: var(--green); }
 .pro__links a::after { content: '→'; }
 .pro__advice { max-width: 823px; display: flex; flex-direction: column; gap: 20px; padding-top: 40px; border-top: var(--hair); }
-.pro__side { display: flex; flex-direction: column; gap: 6px; }
 
-/* A1's tones side by side on every size, each a strip of the home page's ground at its true size: fading in from
-   white over 120 px and out over 100 px, as above a chapter's title and below its last part on desktop */
-.pro__tones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
-.pro__tone { display: flex; flex-direction: column; gap: 12px; }
-.pro__swatch { height: 400px; background: linear-gradient(#fff, var(--tone) 120px, var(--tone) calc(100% - 100px), #fff); }
+/* the whole site at a glance: each page whole, in a row that scrolls sideways (Proposal, then Today), at the same
+   scale, with a rail beside it marking its grounds; the row runs to the window's right edge, so the next page shows */
+.pro__site { display: flex; flex-direction: column; gap: 20px; }
+.pro__row { display: flex; flex-direction: column; gap: 12px; }
+.pro__rowname { font-size: 16px; line-height: 1.5; font-weight: 600; }
+.pro__strip {
+  display: flex; align-items: flex-start; gap: 24px; overflow-x: auto; overscroll-behavior-x: contain;
+  padding: 4px var(--side) 16px 4px; margin-inline: -4px calc(-1 * var(--side));
+}
+.pro__page { flex: none; display: flex; flex-direction: column; gap: 8px; }
+.pro__shot {
+  position: relative; display: block; width: calc(var(--w) + 10px); padding-left: 10px;
+  transition: opacity 0.2s var(--ease);
+}
+.pro__shot img { display: block; width: var(--w); height: var(--h); box-shadow: 0 0 0 1px rgb(53 52 47 / 0.18); background: #fff; }
+@media (hover: hover) { .pro__shot:hover img { box-shadow: 0 0 0 1px var(--green); } }
+.pro__shot:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+.pro__rail { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+.pro__mark { position: absolute; left: 0; width: 4px; }
+.pro__mark--f7f7f4, .pro__key--f7f7f4 { background: #b9b8ab; }
+.pro__mark--fafaf8, .pro__key--fafaf8 { background: repeating-linear-gradient(#cfcec6 0 3px, transparent 3px 5px); }
+.pro__pagename { font-size: 14px; line-height: 1.5; padding-left: 10px; }
+.pro__legend { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.pro__legend > span { display: inline-flex; align-items: center; gap: 8px; }
+.pro__key { display: inline-block; width: 4px; height: 18px; }
+
+/* the pages, each under a hairline */
+.pro__pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 30px; max-width: 1100px; }
+.pro__card { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: var(--hair); }
+.pro__card h3 { font-size: 18px; line-height: 1.5; font-weight: 400; }
+.pro__card p:not(.pro__label, .pro__note, .pro__links) { font-size: 16px; line-height: 1.5; font-weight: 300; text-wrap: pretty; }
+.pro__card strong { font-weight: 600; }
+
+/* the spaces, side by side */
+.pro__table { max-width: 1100px; overflow-x: auto; }
+.pro__table table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 16px; line-height: 1.5; font-weight: 300; }
+.pro__table :is(th, td) { padding: 12px 16px 12px 0; border-bottom: var(--hair); text-align: left; vertical-align: top; }
+.pro__table thead th { font-size: 14px; font-weight: 400; color: var(--ink-soft); }
+.pro__table tbody th { font-weight: 400; }
+.pro__table td:nth-child(4) { color: var(--green); }
 
 @media (max-width: 1099px) {
   .pro__section { padding-top: 90px; }
-  .pro__cards { grid-template-columns: minmax(0, 1fr); max-width: 823px; }
-}
-@media (max-width: 639px) {
-  .pro__tones { gap: 10px; }
-  .pro__swatch { height: 320px; }
+  .pro__pages { grid-template-columns: minmax(0, 1fr); max-width: 823px; }
 }

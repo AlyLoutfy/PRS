@@ -4,10 +4,10 @@
 //   to the page. The language box is a <details> beside them.
 // - iPads and phones: the menu, under the bar, with the page behind dimmed.
 // - everywhere: the search (search.ts), from the magnifier (proposal 2.1.1; its key Ctrl K / ⌘ K went on 11 Dec).
-// - everywhere: the guest area's panel (GuestPanel.astro, guest-panel.ts), from the person icon (Figma "Gastbereich",
-//   15 Dec, 22:22 UTC): at the right edge, as high as the window, over the dimmed page; everything else, the bar too,
-//   is out of reach meanwhile; its cross, Escape or a click on the page closes it and the focus goes back to the icon
-//   (or, from the menu, to the menu button).
+// - everywhere: the guest area's panel (GuestPanel.astro, guest-panel.ts), from the person icon: the search's
+//   variation with a password, opening and closing as it does (the client, 16 Dec; at the right edge, over the bar,
+//   15 to 16 Dec). The icon again, its cross, Escape or a click on the page closes it and the focus goes back to the
+//   icon (or, from the menu, to the menu button, which is its cross meanwhile on iPads and phones, as for the search).
 // In the boxes and the menu, the chevron after "PRS Academy" shows and hides its links; they are hidden whenever a box
 // or the menu opens (the client: only a press on the chevron shows them).
 import { $, $$, desk, phone } from './dom';
@@ -22,8 +22,9 @@ const menuPanel = $('[data-menu]');
 const langMenu = $<HTMLDetailsElement>('[data-lang-menu]');
 const drops = $$('[data-drop]');
 const search = initSearch();
-const guestPanel = $('[data-guest-panel]');
 const guest = initGuestPanel();
+const guestOpeners = $$<HTMLAnchorElement>('[data-guest-opener]');
+const guestClose = $<HTMLButtonElement>('[data-guest-close]');
 let guestOpener: HTMLElement | null = null;
 
 let lastPointer = '';
@@ -45,6 +46,7 @@ function setPanel(next: Panel) {
   if (!header) return;
   if (next) { closeLang(); setDrop(null); }
   if (next !== 'menu') foldAll(menuPanel);
+  if (panel === 'guest' && next !== 'guest') guest?.closed();
   panel = next;
   header.classList.toggle('is-open', next === 'menu');
   header.classList.toggle('is-search', next === 'search');
@@ -56,23 +58,21 @@ function setPanel(next: Panel) {
     btn.setAttribute('aria-expanded', String(open));
     btn.setAttribute('aria-label', (open ? btn.dataset.labelClose : btn.dataset.labelOpen) ?? '');
   }
-  // iPads and phones (Figma "iPhone Search", 3 Dec): while the search is open, the menu button is a cross that closes it
+  guestOpeners.forEach((a) => a.setAttribute('aria-expanded', String(next === 'guest')));
+  // iPads and phones (Figma "iPhone Search", 3 Dec): while the search is open, the menu button is a cross that closes
+  // it; the guest panel's too (16 Dec)
   if (menuBtn) {
-    menuBtn.setAttribute('aria-controls', next === 'search' ? 'search' : 'menu');
-    if (next === 'search') {
+    menuBtn.setAttribute('aria-controls', next === 'search' ? 'search' : next === 'guest' ? 'guest-panel' : 'menu');
+    if (next === 'search' || next === 'guest') {
       menuBtn.setAttribute('aria-expanded', 'true');
-      menuBtn.setAttribute('aria-label', searchBtn?.dataset.labelClose ?? '');
+      menuBtn.setAttribute('aria-label', (next === 'search' ? searchBtn?.dataset.labelClose : guestClose?.getAttribute('aria-label')) ?? '');
     }
   }
-  // the page stays still under a phone's menu or search
+  // the page stays still under a phone's menu, search or guest panel
   document.documentElement.style.overflow = next && phone.matches ? 'hidden' : '';
-  // the search and the menu cover the dimmed page: it is out of reach for the keyboard and screen readers meanwhile
+  // the panels cover the dimmed page: it is out of reach for the keyboard and screen readers meanwhile (the bar stays)
   for (const el of Array.from(document.body.children)) {
     if (el !== header && el !== scrim && el instanceof HTMLElement && el.tagName !== 'SCRIPT') el.inert = next !== null;
-  }
-  // the guest panel covers the bar as well: only the panel is in reach
-  for (const el of Array.from(header.children)) {
-    if (el !== guestPanel && el instanceof HTMLElement) el.inert = next === 'guest';
   }
   if (next === 'search') search?.opened();
   if (next === 'guest') guest?.opened();
@@ -89,20 +89,22 @@ function closePanel() {
 for (const mq of [desk, phone]) mq.addEventListener('change', () => { setPanel(null); setDrop(null); closeLang(); });
 menuBtn?.addEventListener('click', () => {
   const was = panel;
-  setPanel(panel ? null : 'menu'); // an open search is closed by it (the button shows the cross then)
+  setPanel(panel ? null : 'menu'); // an open search or guest panel is closed by it (the button shows the cross then)
   if (was === 'search') searchBtn?.focus();
 });
 searchBtn?.addEventListener('click', () => setPanel(panel === 'search' ? null : 'search'));
 $('[data-search-close]')?.addEventListener('click', () => { setPanel(null); searchBtn?.focus(); });
 scrim?.addEventListener('click', () => (panel === 'guest' ? closePanel() : setPanel(null)));
-// the person icon: the guest panel, unless the area was opened in this visit (or cannot be): then its page
-$$<HTMLAnchorElement>('[data-guest-opener]').forEach((a) => a.addEventListener('click', (e) => {
+// the person icon: the guest panel (closed again by the icon, as the magnifier closes the search), unless the area
+// was opened in this visit (or cannot be): then its page
+guestOpeners.forEach((a) => a.addEventListener('click', (e) => {
   if (!guest?.wanted()) return;
   e.preventDefault();
+  if (panel === 'guest') { closePanel(); return; }
   guestOpener = a.closest('[data-menu]') ? menuBtn : a; // the menu closes: its button takes the focus back
   setPanel('guest');
 }));
-$('[data-guest-close]')?.addEventListener('click', closePanel);
+guestClose?.addEventListener('click', closePanel);
 // links to a part of the page you are on close the menu and the boxes (not the person icon that opened the guest panel)
 $$<HTMLAnchorElement>('.menu a, .drop__box a').forEach((a) => a.addEventListener('click', (e) => {
   if (e.defaultPrevented) return;

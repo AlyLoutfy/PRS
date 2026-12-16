@@ -3,6 +3,13 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**Figma, 16 Dec, 13:26 UTC** (no change to the site)
+- The «Gastbereich» component without its e-mail field and «Passwort vergessen?»: the site's guest area already has
+  only the password field (the client, 16 Dec); it stays a second version of the search, as the client asked, not
+  the component's side panel with its «Anmelden» button.
+- The style guide's warm swatch reads #F7F7F4 (#FAFAF8 before), the tone the client chose. The frames still use
+  #FAFAF8, and so does the site until the client has approved where #F7F7F4 goes (the proposal on the preview).
+
 **The client's answers and refinements of 16 Dec**
 - PRS Academy is a name, in English with a Y in every language: the Expertise card's German button says «Zur PRS
   Academy» («Zur PRS Akademie» before; Studio: *Settings › Buttons*). The rest of the website already wrote it so; the

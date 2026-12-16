@@ -446,9 +446,11 @@ Google Maps opens with the office's address, in a new tab.
 - Person icon (14 Dec, evening): the desktop bar shows a person after the magnifier, the phone menu one at the left of
   its foot. It opens the guest area for course participants (the client, 15 Dec, evening; the team page before;
   `PERSON` in `Header.astro`): since 16 Dec as a second version of the search (the client; see *Guest area*), not the
-  Figma component "Gastbereich" at the right edge of the window (15 Dec, late evening, until 16 Dec): one password
-  field, no e-mail or user name (the client, 16 Dec: "We only need a password field"), no title, button or «Passwort
-  vergessen». The guest page's own button says «Anmelden» («Weiter» before).
+  Figma component "Gastbereich" at the right edge of the window (15 Dec, late evening, until 16 Dec; on 16 Dec,
+  13:26 UTC, the file dropped its e-mail field and «Passwort vergessen?» but kept its title and «Anmelden» button):
+  one password field, no e-mail or user name (the client, 16 Dec: "We only need a password field"), no title, button
+  or «Passwort vergessen»; Enter signs in, as the client asked. The guest page's own button says «Anmelden» («Weiter»
+  before).
 - News page (14 Dec, evening): the desktop frame no longer has the upcoming event's card, the phone frame still does.
   The card is left out on every screen until PRS says otherwise.
 - Team filter: every frame puts the arrow 30 px after "Sortierung" (15 Dec, 19:15 UTC; the desktop frame 60 px
@@ -456,7 +458,9 @@ Google Maps opens with the office's address, in a new tab.
 - Grounds (15 Dec, 19:15 UTC): where the file fills a section with the style guide's "Background Colour" #FAFAF8
   fading to white, the site does the same across the whole section, in the direction the frame of each size gives
   (`ground` in `src/lib/space.ts`, `--warm` in `global.css`). iPads without a frame of their own (Expertise, PRS
-  Academy) follow the desktop. The Academy's enquiry is plain #FAFAF8, as in the file.
+  Academy) follow the desktop. The Academy's enquiry is plain #FAFAF8, as in the file. Since 16 Dec, 13:26 UTC, the
+  style guide's swatch reads #F7F7F4, the tone the client chose; the frames still use #FAFAF8, and so does the site
+  until the client has approved where #F7F7F4 goes (*Proposals*): the tone and its places then go in together.
 - Academy buttons (15 Dec, 19:15 UTC): in the file the hero (on every size), the home page's card and About us now
   say «Zur PRS Academy»; the Expertise frame's card still says «Die PRS Academy kennenlernen». Every button to the
   Academy says «Zur PRS Academy» (English "Explore the PRS Academy", Spanish «Conoce la PRS Academy»), the Expertise

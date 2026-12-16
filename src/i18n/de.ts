@@ -58,7 +58,7 @@ const de = {
     /** the chips above the curriculum's topics (proposal 4.1.2, 10 Dec): the areas (src/cms/site.ts, COURSE_AREAS) */
     areas: { label: 'Nach Bereich filtern', all: 'Alle', models: 'Risikomodelle', calibration: 'Kalibrierung', solvency: 'Solvenz', reserving: 'Reservierung', reinsurance: 'Rückversicherung' },
     /** the map beside the enquiry form, and the credit its drawing needs */
-    map: { open: 'In Google Maps öffnen', credit: 'OpenStreetMap-Mitwirkende' },
+    map: { open: 'In Google Maps öffnen' },
     figure: 'Abb.',
     flow: ['Daten', 'Modell', 'Produkt', 'Bericht'],
     band: ['Toleranzband', 'Abweichung', 'Korrigiert'],
@@ -155,8 +155,8 @@ const de = {
   news: {
     more: 'Weitere Beiträge',
     /** the posts' topics (src/cms/site.ts, NEWS_TOPICS): on a post's card, above its title and as the chips above the
-     *  posts (proposal 5.1.5, 10 Dec; the client, 14 Dec, night: the one list); `all`: the chip chosen at first;
-     *  `interviews`: the last chip, the posts marked as interviews besides their topic (the client, 15 Dec, evening) */
+     *  posts (proposal 5.1.5, 10 Dec; the client, 14 Dec, night: the one list; `interviews` the fourth since 15 Dec,
+     *  late evening); `all`: the chip chosen at first */
     topics: { label: 'Nach Thema filtern', all: 'Alle', company: 'Unternehmen', projects: 'Projekte', research: 'Forschung & Lehre', interviews: 'Interviews' },
     count: ['1 Beitrag', '{n} Beiträge'],
     /** a post's reading time beside its date (layout A, 14 Dec) */
@@ -170,12 +170,16 @@ const de = {
   },
   notFound: { title: 'Seite nicht gefunden', cta: 'Zur Startseite' },
   // the guest area for course participants, behind the person icon (pages/[lang]/guest.astro; the client, 15 Dec,
-  // evening, answer 16: title, instruction, field and button as given in English, localised)
+  // evening, answer 16: title, instruction, field and button as given in English, localised); the panel the icon
+  // opens (Figma "Gastbereich", 15 Dec, 22:22 UTC; GuestPanel.astro): its title, the cross that closes it, «Passwort
+  // vergessen?» (to the contact form) and «Anmelden» («Weiter» on the page until then)
   guest: {
     title: 'Gastbereich',
     lead: 'Bitte geben Sie unten das Passwort ein.',
     password: 'Passwort',
-    enter: 'Weiter',
+    enter: 'Anmelden',
+    close: 'Gastbereich schliessen',
+    forgot: 'Passwort vergessen?',
     wrong: 'Das Passwort ist nicht korrekt. Bitte versuchen Sie es erneut.',
     materials: 'Kursunterlagen',
     empty: 'Zurzeit sind keine Kursunterlagen verfügbar.',

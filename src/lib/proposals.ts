@@ -1,21 +1,21 @@
-// Proposals for the client to compare before one is built into the site: since the client's answers of 15 Dec,
-// evening (the news post's layout A, hero timing B and legal presentation B are on the website, the introductions in
-// the Studio), refined variations of the home page's chapter breaks (option A). An overview at /<lang>/proposals/ and
-// the variations on the home page, on the preview only (PUBLIC_NOINDEX, which only the GitHub Pages preview sets), for
-// no search engine and linked from nowhere. Once the client has chosen, the chosen one goes into the site and the rest
-// goes.
+// Proposals for the client to compare before one is built into the site: since the client chose option A1 for the
+// home page's chapter breaks (15 Dec, late evening; A, A2 and A3 went), the tone of its ground. An overview at
+// /<lang>/proposals/ and the tones on the home page, on the preview only (PUBLIC_NOINDEX, which only the GitHub Pages
+// preview sets), for no search engine and linked from nowhere. Once the client has chosen, the chosen one goes into
+// the site and the rest goes.
 import { locales, staticLangPaths, type Locale } from '../i18n';
 import { withBase } from './url';
 
 export const proposals = import.meta.env.PUBLIC_NOINDEX === 'true';
 
-/** the home page's chapter breaks: option A as shown on 15 Dec and its refined variations (?chapters=<k>; styles in
- *  styles/proposals-home.css, texts in pages/[lang]/proposals/index.astro) */
+/** the home page's chapter breaks, option A1, in three tones of its ground (today's #FAFAF8, then each the same small
+ *  step darker, as warm) and the three side by side (?chapters=<k>; styles in styles/proposals-home.css, with the
+ *  same tones, texts in pages/[lang]/proposals/index.astro) */
 export const chapterOptions = [
-  { k: 'a', short: 'A' },
-  { k: 'a1', short: 'A1' },
-  { k: 'a2', short: 'A2' },
-  { k: 'a3', short: 'A3' },
+  { k: 'a1', short: '#FAFAF8', tone: '#fafaf8' },
+  { k: 'a1-2', short: '#F7F7F4', tone: '#f7f7f4' },
+  { k: 'a1-3', short: '#F4F4F0', tone: '#f4f4f0' },
+  { k: 'a1-side', short: 'Side by side', tone: undefined },
 ] as const;
 export type ChapterKey = (typeof chapterOptions)[number]['k'];
 

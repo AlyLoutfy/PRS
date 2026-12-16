@@ -8,7 +8,8 @@
 //   40 px below the title and 30 px above the bottom edge, all 20 px from the side; its cross takes it off the page and
 //   the next; on PRS Academy it stays as the folded tab (proposals A1.2 and M13): 15 px from the left and bottom edges,
 //   52 px high and as wide as its content (the 7 px dot 20 px inside the frame's line, the label 10 px after it, the
-//   short dates 12 px after that, the chevron 20 px further on and 20 px from the edge), the file's three soft shadows;
+//   short dates 12 px after that, the chevron 20 px further on and 20 px from the edge), no shadow (the banner's three
+//   soft shadows taken out in Figma, 15 Dec, 22:22 UTC);
 // - (news tiles and a post's arrows: newscheck.cjs, since the tiles of 9 Dec, 13:23 UTC);
 // - team: the name 20 px above the lines (the cards 9 px inside their rows until 12:49 UTC, now flush: dec9ccheck);
 // - (curriculum cards: dec9dcheck.cjs, since 9 Dec, 19:08 UTC);
@@ -149,10 +150,10 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
       await ctx.close();
       continue;
     }
-    // the file's shadows: a 0.5 px ring at 15 % black, 0 3 7.5 px at 4 %, 0 0 20 px at 5 %
-    const shadows = (s) => /rgba\(0, 0, 0, 0\.15\) 0px 0px 0px 0\.5px/.test(s) && /rgba\(0, 0, 0, 0\.04\) 0px 3px 7\.5px/.test(s) && /rgba\(0, 0, 0, 0\.05\) 0px 0px 20px/.test(s);
-    check(f.on && near(f.left, 15, 0.1) && near(f.bottom, 15, 0.1) && near(f.h, 52, 0.1) && shadows(f.shadow) && f.cross === '0',
-      `event tab (${name}, PRS Academy): folded once closed, 15 px from the left and bottom edges, 52 px high, the banner's three soft shadows, no cross`, JSON.stringify({ on: f.on, left: f.left, bottom: f.bottom, h: f.h, shadow: f.shadow, cross: f.cross }));
+    // no shadow since Figma, 15 Dec, 22:22 UTC (the banner's three soft shadows, a 0.5 px ring at 15 % black, 0 3 7.5 px
+    // at 4 % and 0 0 20 px at 5 %, taken out)
+    check(f.on && near(f.left, 15, 0.1) && near(f.bottom, 15, 0.1) && near(f.h, 52, 0.1) && f.shadow === 'none' && f.cross === '0',
+      `event tab (${name}, PRS Academy): folded once closed, 15 px from the left and bottom edges, 52 px high, no shadow, no cross`, JSON.stringify({ on: f.on, left: f.left, bottom: f.bottom, h: f.h, shadow: f.shadow, cross: f.cross }));
     const phone = name === 'phone';
     // (the short dates come from the event's start and end in the Studio; without a start there are none)
     const dates = !phone && f.when !== null;
@@ -190,8 +191,8 @@ const BOX = `window.__box = (el) => { const r = el.getBoundingClientRect(), cs =
   {
     const { ctx, p } = await open(sizes[0][1], '/de/contact/');
     const r = await p.evaluate(() => {
-      const R = window.__r, f = [...document.querySelectorAll('.field__input')].map((x) => x.getBoundingClientRect());
-      const box = document.querySelector('.consent input').getBoundingClientRect(), btn = document.querySelector('.form .btn').getBoundingClientRect();
+      const R = window.__r, f = [...document.querySelectorAll('[data-form] .field__input')].map((x) => x.getBoundingClientRect());
+      const box = document.querySelector('.consent input').getBoundingClientRect(), btn = document.querySelector('[data-form] .btn').getBoundingClientRect();
       const rows = [...new Set(f.map((x) => x.top))].map((t) => f.find((x) => x.top === t));
       return { apart: rows.slice(1).map((x, i) => R(x.top - rows[i].bottom)), consent: R(box.top - rows.at(-1).bottom), btn: R(btn.top - box.bottom) };
     });

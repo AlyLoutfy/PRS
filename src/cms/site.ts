@@ -50,7 +50,7 @@ export interface Credit { name: string; href?: string; note?: string }
 export interface Copy {
   /** the description, and the picture a shared link shows unless the page has its own (a news post's photo) */
   meta: { description: string; image: string };
-  buttons: Record<'more' | 'about' | 'event' | 'academyPrs' | 'team' | 'overview' | 'news' | 'reviews' | 'curriculum' | 'workshop' | 'seminar' | 'enquiry' | 'course', string>;
+  buttons: Record<'more' | 'about' | 'event' | 'academyPrs' | 'academyExpertise' | 'team' | 'overview' | 'news' | 'reviews' | 'curriculum' | 'workshop' | 'seminar' | 'enquiry' | 'course', string>;
   testimonials: Testimonial[];
   event: {
     /** switched on in the Studio and not over yet */
@@ -373,11 +373,14 @@ async function build(): Promise<Site> {
   ]);
   const aboutCards: Doc[] = d.about.cards ?? [];
   const aboutArt = await Promise.all(aboutCards.map((c) => painting(c.painting, assets, `About us › Cards › «${c.title?.de ?? ''}»`)));
-  // the partners (About us › Partners): each name as the partner writes it, and its website when it is of a safe kind
-  const partners = ((d.about.partners?.list ?? []) as Doc[]).flatMap((p) => {
-    const name = typeof p.name === 'string' ? p.name.trim() : '';
-    return name ? [{ name, href: safeHref(typeof p.url === 'string' ? p.url : undefined) }] : [];
-  });
+  // the partners (About us › Partners): each name as the partner writes it, and its website when it is of a safe kind;
+  // in alphabetical order of the names as shown, whatever the order in the Studio (the client, 15 Dec, late evening)
+  const partners = ((d.about.partners?.list ?? []) as Doc[])
+    .flatMap((p) => {
+      const name = typeof p.name === 'string' ? p.name.trim() : '';
+      return name ? [{ name, href: safeHref(typeof p.url === 'string' ? p.url : undefined) }] : [];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, 'de', { sensitivity: 'base', numeric: true }));
   // picture credits: every painting on the site once (a painting may hang on two pages), by painter
   const artworks = [...aboutArt, practiceArt, sharedArt, academyArt, homePracticeArt, homeSharedArt]
     .filter((p): p is Localized<Painting> => !!p)
@@ -536,8 +539,9 @@ export const loadSite = (): Promise<Site> => (site ??= build());
 // translated: its text and pictures are the same on every language's page; `lang` is the language it is written in.
 
 /** a post's topic, on its card, above its title and in the news page's filter (Studio: News post › Topic; the client,
- *  14 Dec, night: the one list, in place of the old blog's categories; the names are the site's, src/i18n: news.topics) */
-export const NEWS_TOPICS = ['company', 'projects', 'research'] as const;
+ *  14 Dec, night: the one list, in place of the old blog's categories; «Interviews» the fourth since 15 Dec, late
+ *  evening; the names are the site's, src/i18n: news.topics) */
+export const NEWS_TOPICS = ['company', 'projects', 'research', 'interviews'] as const;
 export type NewsTopic = (typeof NEWS_TOPICS)[number];
 export interface NewsPost {
   slug: string;
@@ -549,9 +553,6 @@ export interface NewsPost {
   lang: Locale;
   /** none only for a post saved without one before the Studio required it */
   topic?: NewsTopic;
-  /** also listed under "Interviews" in the news page's filter, besides its topic (Studio: News post › Interview; the
-   *  client, 15 Dec, evening) */
-  interview: boolean;
   /** main picture, 397 × 281 (the tiles of the news page and under a post); none: the grey placeholder */
   image?: Img;
   /** what it shows (altOf) */
@@ -677,7 +678,6 @@ async function buildNews(): Promise<News> {
       author: d.author || undefined,
       lang,
       topic: oneOf(NEWS_TOPICS, d.topic),
-      interview: d.interview === true,
       image: await render(d.mainImage, assets, CARD),
       imageAlt: altOf(d.mainImage),
       share: await sharePicture(d.mainImage, assets),

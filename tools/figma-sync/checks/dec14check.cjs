@@ -6,14 +6,14 @@
 //   valley (General settings › Picture for shared links, 1200 × 630 JPEG) unless a news post has its own; the same
 //   title, description and picture for X/Twitter; the old public/og.jpg gone;
 // - partners (04.1): a name with a website leads there in a new tab; at rest exactly like the other names (no line),
-//   the site's green under the pointer, the green focus ring for the keyboard, the list's lines unchanged;
+//   the site's green under the pointer, the green focus ring for the keyboard, the list's lines unchanged; since 15 Dec,
+//   late evening, in alphabetical order of the names shown (the client);
 // - search (05.1): every text in the site's font (no glyph from a system font), the key arrows drawn and centred in
 //   their keys, "Esc" and the words beside the keys on one line, centred on the keys.
-// - news (the answers of 14 Dec, night): one list, the topic (Unternehmen, Projekte, Forschung & Lehre), on the cards
-//   (the old blog's categories gone), in the filter, where "Alle" is chosen at first and "Interviews" follows the
-//   topics (15 Dec, evening: the interviews, which stay under their topic too), and above a post's title; under a post
-//   the other posts, newest first (the newest 12 since the old blog's posts came in, 15 Dec); the search finds a post by
-//   its topic.
+// - news (the answers of 14 Dec, night): one list, the topic (Unternehmen, Projekte, Forschung & Lehre and, since
+//   15 Dec, late evening, Interviews, the interviews' own category), on the cards (the old blog's categories gone), in
+//   the filter, where "Alle" is chosen at first, and above a post's title; under a post the other posts, newest first
+//   (the newest 12 since the old blog's posts came in, 15 Dec); the search finds a post by its topic.
 // (The hero's first photo, 02.2, is checked in dec2check.)
 // usage: node dec14check.cjs <base url of the site, e.g. http://127.0.0.1:8766/PRS>
 const { chromium, devices } = require('playwright');
@@ -24,13 +24,15 @@ const LANGS = ['de', 'en', 'es'];
 const GREEN = 'rgb(94, 138, 104)';
 // the partners and the websites their names lead to (the links set in Figma; PRS Prime Re Brokers' and Progressia's
 // since the client confirmed them, 14 Dec, evening)
+// since 15 Dec, late evening, in alphabetical order of the names shown (the client; «Progressia» before «PRS», as the
+// alphabet has it with capitals and small letters alike)
 const PARTNERS = [
-  ['PRS Prime Re Services', 'https://www.prs-zug.com/services-1'],
-  ['PRS Capital Solutions', 'https://www.prs-capital.com/'],
-  ['PRS Prime Re Brokers', 'https://www.prs-brokers.com/'],
   ['Abelica Global', 'https://www.abelicaglobal.com/'],
   ['CSF computer solutions facility', 'https://csf.ch/de'],
   ['Progressia', 'https://www.abelicaglobal.com/'],
+  ['PRS Capital Solutions', 'https://www.prs-capital.com/'],
+  ['PRS Prime Re Brokers', 'https://www.prs-brokers.com/'],
+  ['PRS Prime Re Services', 'https://www.prs-zug.com/services-1'],
   ['Trewitax', 'https://www.trewitax.com/'],
 ];
 
@@ -228,20 +230,18 @@ const PARTNERS = [
     await p.keyboard.press('Escape');
   }
 
-  // 4) news: one list, the topic
-  const KEYS = ['company', 'projects', 'research'];
+  // 4) news: one list, the topic; the interviews the fourth (the client, 15 Dec, late evening)
+  const KEYS = ['company', 'projects', 'research', 'interviews'];
   const TOPICS = {
-    de: ['Alle', 'Unternehmen', 'Projekte', 'Forschung & Lehre'],
-    en: ['All', 'Company', 'Projects', 'Research & teaching'],
-    es: ['Todas', 'Empresa', 'Proyectos', 'Investigación y docencia'],
+    de: ['Alle', 'Unternehmen', 'Projekte', 'Forschung & Lehre', 'Interviews'],
+    en: ['All', 'Company', 'Projects', 'Research & teaching', 'Interviews'],
+    es: ['Todas', 'Empresa', 'Proyectos', 'Investigación y docencia', 'Entrevistas'],
   };
-  // after the topics, the interviews (the client, 15 Dec, evening): the posts marked as such, under their topic as well
-  const INTERVIEWS = { de: 'Interviews', en: 'Interviews', es: 'Entrevistas' };
   // the old blog's categories, as the cards showed them until 14 Dec, night
   const OLD = /^(News|Noticia|Interview|Entrevista|Publikation|Publication|Publicación|Workshop|Taller)$/;
   const grid = () => p.evaluate(() => ({
     cards: [...document.querySelectorAll('.news-grid .news-tile')].map((t) => ({
-      key: t.dataset.key.split(' ')[0], interview: t.dataset.key.split(' ').includes('interviews'), label: t.querySelector('.news-tile__text > .b4')?.textContent.trim() ?? '', href: t.querySelector('a').href, shown: !t.hidden,
+      key: t.dataset.key, label: t.querySelector('.news-tile__text > .b4')?.textContent.trim() ?? '', href: t.querySelector('a').href, shown: !t.hidden,
     })),
     chips: [...document.querySelectorAll('.news-list__chips .chip')].map((c) => ({ key: c.dataset.chip, text: c.textContent.trim(), pressed: c.getAttribute('aria-pressed') })),
   }));
@@ -252,8 +252,8 @@ const PARTNERS = [
     const name = (k) => TOPICS[l][KEYS.indexOf(k) + 1];
     check(g.cards.length > 1 && g.cards.every((c) => KEYS.includes(c.key) && c.label === name(c.key)) && !g.cards.some((c) => OLD.test(c.label)),
       `news (${l}): every card shows its post's topic, no old category`, KEYS.map((k) => `${name(k)} ${g.cards.filter((c) => c.key === k).length}`).join(', '));
-    check(g.chips.map((c) => c.text).join(' | ') === [...TOPICS[l], INTERVIEWS[l]].join(' | ') && g.chips[0].pressed === 'true' && g.chips.slice(1).every((c) => c.pressed === 'false') && g.cards.every((c) => c.shown),
-      `news (${l}): the filter's chips are "${TOPICS[l][0]}", the three topics and "${INTERVIEWS[l]}", "${TOPICS[l][0]}" chosen at first, every post shown`, g.chips.map((c) => `${c.text}=${c.pressed}`).join(' '));
+    check(g.chips.map((c) => c.text).join(' | ') === TOPICS[l].join(' | ') && g.chips[0].pressed === 'true' && g.chips.slice(1).every((c) => c.pressed === 'false') && g.cards.every((c) => c.shown),
+      `news (${l}): the filter's chips are "${TOPICS[l][0]}" and the four topics, "${TOPICS[l][0]}" chosen at first, every post shown`, g.chips.map((c) => `${c.text}=${c.pressed}`).join(' '));
     if (l === 'de') order = g.cards.map((c) => c.href);
   }
   // choosing a topic shows its posts alone; a second press, or "Alle", every post again with "Alle" chosen
@@ -267,15 +267,15 @@ const PARTNERS = [
   await chip('Projekte').click();
   const again = await state();
   check(again.pressed === 'Alle' && again.shown.length === again.all.length, 'news: a second press on "Projekte" shows every post, "Alle" chosen again', `${again.pressed}: ${again.shown.length}`);
-  // "Interviews": the interviews alone, whatever their topic; each stays under its topic too
+  // "Interviews": the interviews alone (25 since 15 Dec, late evening), each card saying so; none under another topic
   await chip('Interviews').click();
   const talks = await state();
-  check(talks.pressed === 'Interviews' && talks.shown.length >= 20 && talks.shown.length < talks.all.length && talks.shown.every((c) => c.interview) && new Set(talks.shown.map((c) => c.key)).size > 1,
-    'news: "Interviews" shows only the interviews, of more than one topic', `${talks.pressed}: ${talks.shown.length} of ${talks.all.length} (${[...new Set(talks.shown.map((c) => c.key))].join(', ')})`);
+  check(talks.pressed === 'Interviews' && talks.shown.length >= 20 && talks.shown.length < talks.all.length && talks.shown.every((c) => c.key === 'interviews' && c.label === 'Interviews'),
+    'news: "Interviews" shows only the interviews, each card labelled "Interviews"', `${talks.pressed}: ${talks.shown.length} of ${talks.all.length}`);
   await chip('Forschung & Lehre').click();
   const research = await state();
-  check(research.pressed === 'Forschung & Lehre' && research.shown.every((c) => c.key === 'research') && research.shown.some((c) => c.interview) && research.shown.some((c) => !c.interview),
-    'news: the interviews stay under their topic ("Forschung & Lehre" shows its interviews and its other posts)', `${research.shown.length}, of them ${research.shown.filter((c) => c.interview).length} interviews`);
+  check(research.pressed === 'Forschung & Lehre' && research.shown.length > 0 && research.shown.every((c) => c.key === 'research'),
+    'news: "Forschung & Lehre" shows its own posts alone (no interviews)', `${research.shown.length} of ${research.all.length}`);
   await chip('Alle').click();
   const back = await state();
   check(back.pressed === 'Alle' && back.shown.length === back.all.length, 'news: "Alle" after a topic shows every post, "Alle" chosen', `${back.pressed}: ${back.shown.length}`);
@@ -287,6 +287,13 @@ const PARTNERS = [
     more: [...document.querySelectorAll('.news-more .news-tile a')].map((a) => a.href),
   }));
   check(post.topic === top.label, 'news: above a post\'s title its topic, as on its card', `${post.topic} · ${top.label}`);
+  // an interview: "Interviews" above its title too, its own headline as published
+  const talk = talks.shown[0];
+  if (talk) {
+    await p.goto(talk.href, { waitUntil: 'networkidle' });
+    const t = await p.evaluate(() => document.querySelector('.news-post__meta > span.b4:not([hidden])')?.textContent.trim());
+    check(t === 'Interviews', 'news: above an interview\'s title "Interviews", as on its card and in the filter', t);
+  }
   check(post.more.join() === order.filter((u) => u !== top.href).slice(0, 12).join(), 'below a post: the newest 12 other posts, newest first', `${post.more.length} of ${order.length - 1}`);
   // the home page's newest posts: the topic too
   await p.goto(`${base}/de/`, { waitUntil: 'domcontentloaded' });

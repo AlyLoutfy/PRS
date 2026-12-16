@@ -1,16 +1,16 @@
 // The guest area (pages/[lang]/guest.astro): the password, with the lock's salt, gives the key that opens the lock's
 // private key; that opens the list of course materials and each file (lib/guest-crypto.ts). A wrong password shows the
-// short message under the field, its text selected, so the visitor simply types again. Opened, the area stays open
-// for the visit: the password's key (never the password) in the tab's session storage, "prs-guest", with the lock's
-// id; a new password in the Studio (a new key) or "Leave the guest area" closes it. A link to a document
+// short message under the field, its text selected, so the visitor simply types again. Opened, here or in the bar's
+// panel (guest-panel.ts), the area stays open for the visit: the password's key (never the password) in the tab's
+// session storage (guest-key.ts); a new password in the Studio (a new key) or "Leave the guest area" closes it. A link to a document
 // (?doc=<id>) opens the area's form first and then the document. A document is fetched sealed, opened here and handed
 // to the browser as a download, under the name it was uploaded with.
 import { fromBase64, open, openKey, openPrivateKey, passwordKey, supported, toBase64 } from '../lib/guest-crypto';
 import type { GuestData, GuestDoc } from '../cms/guest';
 import { intlLocale, type Locale } from '../i18n/config';
+import { STORE } from './guest-key';
 
 interface Data extends GuestData { lang: Locale; wrong: string; gone: string; failed: string; unsupported: string }
-const STORE = 'prs-guest';
 
 export function initGuest(root: HTMLElement) {
   const data = JSON.parse(root.ownerDocument.querySelector('[data-guest-data]')?.textContent || '{}') as Data;

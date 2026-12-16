@@ -1,9 +1,8 @@
 ---
-// The proposals still open (lib/proposals.ts: the preview only, linked from nowhere): since the client's answers of
-// 15 Dec, evening, refined variations of the home page's chapter breaks (option A), each shown on the home page
-// (?chapters=<key>, HomeOptions.astro, styles/proposals-home.css). In English, as the client's questions; the home page
-// it leads to in the page's language. (The news post's layout A, hero timing B and legal presentation B, chosen the
-// same evening, are on the website; the news cards' introductions are in the Studio.)
+// The proposals still open (lib/proposals.ts: the preview only, linked from nowhere): since the client chose option A1
+// for the home page's chapter breaks (15 Dec, late evening), three tones of its ground, side by side here and each on
+// the home page (?chapters=<key>, HomeOptions.astro, styles/proposals-home.css), with the three side by side there
+// too. In English, as the client's questions; the home page it leads to in the page's language.
 import Base from '../../../layouts/Base.astro';
 import ProposalStyles from '../../../components/proposals/ProposalStyles.astro';
 import { chapterOptions, proposalAlternates, proposalPaths, type ChapterKey } from '../../../lib/proposals';
@@ -17,28 +16,25 @@ const lang = Astro.params.lang as Locale;
 const home = (q: string) => withBase(`/${lang}/?${q}`);
 // the home page's chapter titles in the page's language (its TitleBlocks)
 const hc = getContent(lang);
-const [services, approach, clients, newsTitle] = [hc.home.services.title, hc.home.approach.title, hc.home.clients.title, hc.ui.news];
+const [services, clients] = [hc.home.services.title, hc.home.clients.title];
 
-const texts: Record<ChapterKey, { name: string; text: string; tip?: boolean }> = {
-  a: {
-    name: 'As shown on 15 December',
-    text: `${services} and ${clients} on a pale grey across the window, with a hard edge where each chapter starts and ends. For comparison.`,
-  },
+type Tone = Exclude<ChapterKey, 'a1-side'>;
+const texts: Record<Tone, { name: string; text: string; tip?: boolean }> = {
   a1: {
-    name: 'Warm ground, soft edges',
+    name: 'Today, for reference',
+    text: 'The palette’s off-white as shown on 15 December, about 2 % below white in lightness. The chapters stay very quiet: on a bright screen their start can pass unnoticed.',
+  },
+  'a1-2': {
+    name: 'A shade darker',
     tip: true,
-    text: `${services} and ${clients} on the palette’s warm off-white, #FAFAF8, across the window. The ground fades in over the space above the chapter’s title and out over the space below its last part, so no edge shows.`,
+    text: 'About 3 % below white, as light as the grey of option A but in the palette’s warm tone. The start of each chapter registers at a glance, and the ground stays in the background.',
   },
-  a2: {
-    name: 'Ground within the grid',
-    text: `The same warm ground, held within the page’s grid: its sides on the outer edges of the content, the window’s margins white. It fades in and out over the same spacing, so the chapter reads as a quiet panel in the layout.`,
-  },
-  a3: {
-    name: 'A wash at each opening',
-    text: `Every chapter opens on #FAFAF8 behind its title, which fades into white as the chapter goes on: each change of subject is marked in the same soft way, and no chapter has an end edge.`,
+  'a1-3': {
+    name: 'A little darker again',
+    text: 'About 4 % below white: the chapters read as a ground of their own on any screen, still pale enough for the cards, photos and lines on it to stay crisp.',
   },
 };
-const options = chapterOptions.map((o) => ({ ...o, ...texts[o.k] }));
+const tones = chapterOptions.flatMap((o) => (o.tone ? [{ ...o, ...texts[o.k as Tone], tone: o.tone }] : []));
 ---
 <Base lang={lang} page="" title="Proposals" preview alternates={proposalAlternates()} offices={false}>
   <ProposalStyles />
@@ -47,45 +43,61 @@ const options = chapterOptions.map((o) => ({ ...o, ...texts[o.k] }));
       <p class="pro__label">PRS website · 15 December 2026</p>
       <h1 class="h1">Proposals</h1>
       <p class="pro__text">
-        Your question of 15 December, evening: refined variations of option A for the chapter breaks, shown on the
-        home page itself, with our recommendation. Nothing here is on the website yet: it exists only on this preview,
-        is not linked from the website and is hidden from search engines. On the home page, a small box at the top right
-        switches between the variations and leads back here.
+        Your question of 15 December, late evening: three tones for the ground of option A1, side by side here and on
+        the home page itself, with our recommendation. Nothing here is on the website yet: it exists only on this
+        preview, is not linked from the website and is hidden from search engines. On the home page, a small box at the
+        top right changes the tone where you are on the page, and leads back here.
       </p>
     </header>
 
     <section class="pro__section" id="pro-home" aria-labelledby="pro-home-t">
       <header>
         <p class="pro__label">Chapters on the home page</p>
-        <h2 class="h2" id="pro-home-t">Option A, refined: the PRS palette and softer breaks</h2>
+        <h2 class="h2" id="pro-home-t">Option A1 in three tones</h2>
         <p class="pro__text">
-          The home page has four chapters after its opening, each starting with a centred title:{' '}
-          {`${services}, ${approach}, ${clients} and ${newsTitle}`}. All variations keep option A’s idea, a change of
-          ground as on Swiss Re’s pages, and change what you noted: the grey gives way to #FAFAF8, the warm off-white
-          now in the PRS palette (the text colour #35342F at about 2 % on white, where the grey was cooler and darker),
-          and the edges give way to gradients that follow the page’s spacing. Spacing and content stay as they are.
+          {`The chapters “${services}” and “${clients}”`} stand on a warm ground across the window, which fades in above
+          each chapter’s title and out below its last part, as in A1. Only the tone changes: today’s #FAFAF8 as the reference, then two
+          tones each the same small step darker, with the same warmth. Layout, gradients and spacing stay as they are.
         </p>
       </header>
-      <div class="pro__cards pro__cards--4">
-        {options.map((o) => (
-          <div class:list={['pro__card', o.tip && 'pro__card--tip']}>
-            <p class="pro__label">{o.short}{o.tip && <span class="pro__tip"> · recommended</span>}</p>
-            <h3>{o.name}</h3>
-            <p>{o.text}</p>
-            <p class="pro__links"><a href={home(`chapters=${o.k}`)}>See it on the home page</a></p>
+      <div class="pro__tones" aria-hidden="true">
+        {tones.map((t) => (
+          <div class="pro__tone">
+            <div class="pro__swatch" style={`--tone:${t.tone}`}></div>
+            <p class="pro__label">{t.short}</p>
           </div>
         ))}
       </div>
+      <div class="pro__cards">
+        {tones.map((t) => (
+          <div class:list={['pro__card', t.tip && 'pro__card--tip']}>
+            <p class="pro__label">{t.short}{t.tip && <span class="pro__tip"> · recommended</span>}</p>
+            <h3>{t.name}</h3>
+            <p>{t.text}</p>
+            <p class="pro__links"><a href={home(`chapters=${t.k}`)}>See it on the home page</a></p>
+          </div>
+        ))}
+      </div>
+      <div class="pro__side">
+        <p class="pro__links"><a href={home('chapters=a1-side')}>All three side by side on the home page</a></p>
+        <p class="pro__note">
+          The chapters’ ground in three bands across the window, left to right, each named at the top of the chapter.
+        </p>
+      </div>
       <p class="pro__note">
-        On iPads and phones the gradients follow their own, shorter spacing. Once a variation works here, it can be used
-        on Expertise and PRS Academy too.
+        The swatches show the ground at its true size, fading in over 120 px and out over 100 px as above a chapter’s
+        title and below its last part on desktop (iPads and phones follow their own, shorter spacing). Tones this pale
+        look a little different from screen to screen, so they are best compared on the kind of screen most visitors
+        use, such as a laptop at its usual brightness. Inside a chapter the ground is even: the #FAFAF8 gradient that
+        Figma gives the method section gives way to the chapter’s tone. The other gradients from Figma, behind the
+        audience and Aktuelles, keep #FAFAF8.
       </p>
       <div class="pro__advice">
         <p class="pro__label">Our recommendation</p>
         <p class="pro__text">
-          A1: the alternation you liked at Swiss Re, in the palette’s own tone, with breaks that arrive gradually rather
-          than at an edge. A2 ties the ground to the grid, at the cost of a visible side edge; A3 is the lightest touch,
-          marking only where each chapter begins.
+          #F7F7F4, a shade darker: just enough for a new chapter to register as you scroll, while the page stays as
+          light and calm as A1 today. #F4F4F0 suits if the chapters should stand out a little more; #FAFAF8 keeps them
+          at the edge of notice.
         </p>
       </div>
     </section>

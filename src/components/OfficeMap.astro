@@ -4,9 +4,11 @@
 // (the logo's square standing on its corner) in the centre (the client's version C of three, 14 Dec, evening; a map in
 // the site's colours without a marker before). One picture for each size it is shown at, so its names are equally
 // large on every screen (tools/map/draw.cjs: 290 px wide on desktops, 350 on phones, 500 on larger phones and iPads),
-// and the credits its licences require, 20 px below it: its tiles' (OpenMapTiles, CC BY 4.0) and its data's
-// (OpenStreetMap, ODbL; the link leads to its copyright page, which names the licence). Only those (the client,
-// 15 Dec); OpenFreeMap, which serves the tiles, asks for no credit of its own. It is a picture of the site's own, so nothing is loaded
+// and 20 px below it the one credit line of the Figma file, «© OpenMapTiles», word for word, 12/18 on every size (the
+// client, 15 Dec, late evening: only that line; it links to openmaptiles.org, as in the file). The tiles are
+// OpenMapTiles' (CC BY 4.0); the streets in them are OpenStreetMap data (ODbL), whose licence asks for
+// «© OpenStreetMap-Mitwirkende» as well: until 15 Dec, late evening, it stood beside it, and the README says how to
+// bring it back (`credits` below). It is a picture of the site's own, so nothing is loaded
 // from Google or anyone else until it is clicked or tapped: then Google Maps opens in a new tab, searching the
 // office's address (as the address beside it does, OfficeLines.astro `map`); no banner or label over it (the client).
 // 290 × 205 px beside the address on desktop; iPads and phones: below it, as wide as the column. Pointed at with a
@@ -21,10 +23,7 @@ interface Props { lang: Locale }
 const { lang } = Astro.props;
 const c = getContent(lang);
 const place = mapsPlace(offices[0]);
-const credits: [string, string][] = [
-  ['OpenMapTiles', 'https://openmaptiles.org/'],
-  [c.ui.map.credit, 'https://www.openstreetmap.org/copyright'],
-];
+const credits: [string, string][] = [['OpenMapTiles', 'https://openmaptiles.org/']];
 ---
 {place && (
   <div class="office-map">

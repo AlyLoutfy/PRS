@@ -131,12 +131,12 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
   // contact form: the button as every button (grey until the * fields were filled, 3 Dec – 12 Dec); under the pointer
   // it fills green only once they are filled (3 Dec); pressing it names what is missing
   await p.goto(base + '/de/contact/', { waitUntil: 'networkidle' });
-  const btnColor = await p.evaluate(() => getComputedStyle(document.querySelector('[data-form-submit]')).color);
-  await p.hover('[data-form-submit]');
+  const btnColor = await p.evaluate(() => getComputedStyle(document.querySelector('[data-form] [data-form-submit]')).color);
+  await p.hover('[data-form] [data-form-submit]');
   await p.waitForTimeout(300);
-  const hoverBg = await p.evaluate(() => getComputedStyle(document.querySelector('[data-form-submit]'), '::before').backgroundColor);
-  await p.click('[data-form-submit]');
-  const missing = await p.evaluate(() => [...document.querySelectorAll('.field__error')].filter((e) => !e.hidden).length);
+  const hoverBg = await p.evaluate(() => getComputedStyle(document.querySelector('[data-form] [data-form-submit]'), '::before').backgroundColor);
+  await p.click('[data-form] [data-form-submit]');
+  const missing = await p.evaluate(() => [...document.querySelectorAll('[data-form] .field__error')].filter((e) => !e.hidden).length);
   check(btnColor === 'rgb(94, 138, 104)' && hoverBg === 'rgb(255, 255, 255)' && missing === 3,
     'form: button green, not filled on hover while fields with * are empty; pressing it names the three missing fields', `${btnColor}, hover ${hoverBg}, ${missing} missing`);
 

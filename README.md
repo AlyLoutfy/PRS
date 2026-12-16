@@ -63,7 +63,8 @@ texts in German, English and Spanish, pictures with their crop and focus point, 
 curriculum, the upcoming event, testimonials, client logos, offices, news, the Impressum and Datenschutz texts (each
 subheading starts a row of the legal page), the picture credits (each painting's *Image credit* and the link to its
 source; the photographer and the web design, with what they made and a link each, under *General settings ›
-Credits*), the partners on *About us* (each name with its website, if the name should open it), button labels, the
+Credits*), the partners on *About us* (each name with its website, if the name should open it; the page lists them in
+alphabetical order of their names, the client, 15 Dec), button labels, the
 descriptions for search engines and the picture for shared links. Layout, design, menus and interface texts (`src/i18n`) stay in the
 code, so editing cannot break the design. Missing English or Spanish texts fall back to German.
 
@@ -93,9 +94,10 @@ Publishing in the Studio calls a Sanity webhook, which starts `.github/workflows
 the change is online. If Sanity cannot be reached, the build stops and the previous deployment stays online.
 
 **News.** `/<lang>/news/` lists the posts, newest first, with buttons above them that show the posts of one topic
-(*News › Topic*; *All*, chosen at first, every post; the client, 15 Dec: as it is) and, since the client's message of
-15 Dec, *Interviews*: the posts ticked *Interview*, which stay under their topic too. The topic is also the word on each
-post's card and above its title (the client, 14 Dec, night: one list, in place of the old blog's categories). Each
+(*News › Topic*: Unternehmen, Projekte, Forschung & Lehre and, since the client's message of 15 Dec, late evening,
+Interviews, the interviews' own topic; *All*, chosen at first, every post; the client, 15 Dec: as it is). The topic
+is also the word on each post's card and above its title (the client, 14 Dec, night: one list, in place of the old
+blog's categories). Each
 post has its own page, `/<lang>/news/<web address>/`. Posts are not translated: each stays in the language it was
 written in (the client, 15 Dec) and appears on every language's site, marked with its language. A post's page
 (layout A, the client's choice of 14 Dec) shows the way back to the news page, the post's topic, date and reading
@@ -137,7 +139,7 @@ has had no changes for 60 days, this one and the nightly build: Actions → the 
 back on, and until then such a post appears with the next build (any publish).
 
 **Topics, areas and picture descriptions** (10 Dec). The buttons above the news posts and the curriculum's topics
-show one topic or area: a post's *Topic* (Company, Projects, Research & teaching; every post needs one) and, under
+show one topic or area: a post's *Topic* (Company, Projects, Research & teaching, Interviews; every post needs one) and, under
 *Curriculum › Topics*, a topic's *Area* (Risk models, Calibration, Solvency, Reserving, Reinsurance); a topic without
 an area shows under *All* only. Pictures that carry meaning — a news post's, the home page's *How we work* cards, the PRS Academy formats
 and the event — have an *Image description* for screen readers and search engines, or are ticked *Only decorates*;
@@ -202,10 +204,13 @@ Locally, and on a host that serves the site from the domain root, leave `BASE_PA
 `SITE_URL` set to the real domain.
 
 **Proposals** (the client, 15 Dec): options for the client to compare before one goes into the site, on the preview
-only, listed at `/<lang>/proposals/` (linked from nowhere). Open since the client's answers of 15 Dec, evening: refined
-variations of the home page's chapter breaks (option A), `/<lang>/?chapters=a|a1|a2|a3` (`HomeOptions.astro`,
-`styles/proposals-home.css`, the keys in `lib/proposals.ts`). Chosen that evening and on the website: the news post's
-layout A, hero timing B and the legal page's presentation B; the news cards' introductions are in the Studio.
+only, listed at `/<lang>/proposals/` (linked from nowhere). Open since the client chose option A1 for the home page's
+chapter breaks (15 Dec, late evening; A, A2 and A3 removed): the tone of its ground, today's #FAFAF8, #F7F7F4 or
+#F4F4F0 (each the same small step darker, as warm), `/<lang>/?chapters=a1|a1-2|a1-3`, and the three side by side in
+bands across the window, `?chapters=a1-side` (`HomeOptions.astro`, `styles/proposals-home.css`, the keys and tones in
+`lib/proposals.ts`). The switch changes the tone in place, where the page is scrolled to. Chosen on 15 Dec, evening,
+and on the website: the news post's layout A, hero timing B and the legal page's presentation B; the news cards'
+introductions are in the Studio.
 
 A small box at the top right switches between the options (`ProposalBar.astro`). Everything hangs on `proposals` in
 `src/lib/proposals.ts` (`PUBLIC_NOINDEX`), and the proposals' styles are written into their pages
@@ -262,12 +267,18 @@ where enquiries are sent (see *Before launch*).
 
 ## Guest area
 
-The person icon in the header leads to `/<lang>/guest/` (the client, 15 Dec: a password-protected area for course
-participants; it led to the team page before): the heading and the instruction above one password field, the button
-directly below it (`pages/[lang]/guest.astro`, `scripts/guest.ts`). The right password opens the list of course
-materials, and a click downloads a document under the name it was uploaded with. A wrong password shows a short
-message, and the visitor types again. A link to a document (`?doc=…`, the list's own links) asks for the password
-first. The area stays open while the browser tab is open; *Leave the guest area* closes it.
+The person icon in the header opens the guest area (the client, 15 Dec: a password-protected area for course
+participants; it led to the team page before). Since 15 Dec, late evening, it opens a panel at the right edge of the
+window, as high as the window and 351 px wide (on a phone as wide as the screen; Figma "Gastbereich"): the title
+*Gastbereich* and a cross to close it, the password field, *Passwort vergessen?* (to the contact form) and *Anmelden*
+(`GuestPanel.astro`, `scripts/guest-panel.ts`, `scripts/header.ts`). The page stays where it was, behind it; the cross,
+Esc or a click beside the panel closes it, and the keyboard focus returns to the icon. The right password goes on to
+`/<lang>/guest/` with the list of course materials open; a wrong one shows a short message under the field, and the
+visitor types again. Once the area is open, the icon leads straight to that page. The page itself works on its own as
+before: the heading and the instruction above one password field, the button directly below it
+(`pages/[lang]/guest.astro`, `scripts/guest.ts`); there, a click on a material downloads it under the name it was
+uploaded with. A link to a document (`?doc=…`, the list's own links) asks for the password first. The area stays open
+while the browser tab is open; *Leave the guest area* closes it.
 
 **In the Studio**, *Guest area* (one document):
 1. *Password*: set it once (at least 10 characters; four or five unrelated words are best). *Change the password*
@@ -362,11 +373,15 @@ rests on a link to it, or the link has the keyboard's focus (not on slow connect
 **Map** (contact page): the file's picture box beside the address (below it on iPads and phones) holds a picture of the
 streets around the Zug office in the look of OpenStreetMap's own map, simplified and toned down, with the logo's
 square as the marker (the client's version C of 14 Dec; `src/assets/map/`, one picture for each size it is shown at,
-drawn with `tools/map/draw.cjs` after `npm install` in `tools/map`). Below it only the credits its licences require
-(the client, 15 Dec): © OpenMapTiles (the tiles, CC BY 4.0) and © OpenStreetMap contributors (the data, ODbL; the
-link leads to OpenStreetMap's copyright page, which names the licence). OpenFreeMap, which serves the tiles while the
-picture is drawn, asks for no credit of its own. Pointed at, it zooms in a little. Nothing is loaded from Google
-until the map or the address is clicked; then Google Maps opens with the office's address, in a new tab.
+drawn with `tools/map/draw.cjs` after `npm install` in `tools/map`). Below it only the Figma file's credit line,
+«© OpenMapTiles», word for word, 12/18 on every size, its link to openmaptiles.org (the client, 15 Dec, late evening).
+The picture's tiles are OpenMapTiles' (CC BY 4.0); the streets in them are OpenStreetMap data (ODbL), whose licence
+asks for a credit to OpenStreetMap's contributors as well. It stood beside the other until 15 Dec, late evening. To
+bring it back, add `[c.ui.map.credit, 'https://www.openstreetmap.org/copyright']` to `credits` in
+`components/OfficeMap.astro` and `credit` to `ui.map` in `src/i18n` («OpenStreetMap-Mitwirkende», "OpenStreetMap
+contributors", «colaboradores de OpenStreetMap»). OpenFreeMap, which serves the tiles while the picture is drawn,
+asks for no credit of its own. Pointed at, it zooms in a little. Nothing is loaded from Google until the map or the
+address is clicked; then Google Maps opens with the office's address, in a new tab.
 
 **Where the design was open or inconsistent:**
 - Picture placeholders: the file's empty pictures of the three service fields and of the Academy's workshop and
@@ -390,18 +405,19 @@ until the map or the address is clicked; then Google Maps opens with the office'
 - Lists use the font's own dot, centred in the indent, as the file draws them (Expertise, news posts, legal page).
 - Legal page: the imprint and privacy policy are the file's text 1:1 (12 Dec, evening), the current website's in
   English, on all three language sites until PRS settles them, in a column of at most 640 px (refinement B5, 15 Dec,
-  for lines easier to read); the links the file underlines are underlined, the
+  for lines easier to read). Desktop and iPads: 60 px from the bar to the three buttons, 60 px from the buttons to the
+  title and 150 px from the title to the text (the client, 15 Dec, late evening; desktops 120 / 40 / 90 before, iPads
+  60 / 40 / 90); phones keep 60 / 30 / 90, as the request names no phone spacing. The links the file underlines are underlined, the
   picture sources (Wikimedia Commons, The Met, Städel) link to the pages their pictures come from (Studio: each
   painting's *Link to the picture's source*).
-- Hero buttons (14 Dec, afternoon): each slide has a button 40 px below its text, naming the page it opens; the
-  desktop frame names them "Zur PRS Academy", "Unsere Expertise" and "Über PRS". The iPad and phone home frames and
-  the *Hero* components still show the button's default "Mehr erfahren"; the site shows each slide's own words on
-  every screen (Studio: *Home page › Rotating pictures › Button*; empty: "Mehr erfahren"; no *Button leads to*: no button). The
-  English and Spanish words are ours until PRS settles them. The link reaches over the slide's text, so a click on the
-  title or subtitle still opens the page (since 4 Dec); the button turns green only under the pointer itself (the
-  client, 15 Dec; pointing at the text did it before), and the texts no longer turn pale green. With the button the
-  text stands 40 px higher, so the hero is at least 600 px high on narrow desktops and 640 px on narrow iPads (560 and
-  600 before): the longest titles keep 50 px or more below the bar.
+- Hero buttons (14 Dec, afternoon): each slide has a button 40 px below its text, naming the page it opens, as the
+  latest frames do: «Zur PRS Academy», «Expertise ansehen» and «Über PRS» (15 Dec, 19:15 UTC); in English "Explore the
+  PRS Academy", "Explore our expertise" and "About PRS", in Spanish «Conoce la PRS Academy», «Ver nuestra expertise»
+  and «Sobre PRS» (the second ones since 15 Dec, late evening: "Our expertise", «Nuestra experiencia» before; Studio:
+  *Home page › Rotating pictures › Button*; empty: "Mehr erfahren"; no *Button leads to*: no button). Only the button
+  is a link (the client, 15 Dec; it reached over the slide's text before), and it turns green only under the pointer
+  itself. With the button the text stands 40 px higher, so the hero is at least 600 px high on narrow desktops and
+  640 px on narrow iPads (560 and 600 before): the longest titles keep 50 px or more below the bar.
 - The file's two frames "PRS Prime Re Solutions — Proposals" (500 and 1440 px wide, 14 Dec) are captures of the
   proposals page, not website frames; they are not applied. Neither is "Albania: AFSA final phase — PRS Prime Re
   Solutions" (14 Dec, evening), a capture of the live English post page.
@@ -409,8 +425,11 @@ until the map or the address is clicked; then Google Maps opens with the office'
   The site makes it at least that high (`Intro.astro`), so a longer text, in English or Spanish say, pushes what
   follows down rather than coming closer to it than 147 px. iPads and phones keep 180 and 140 px below the text.
 - Person icon (14 Dec, evening): the desktop bar shows a person after the magnifier, the phone menu one at the left of
-  its foot. The file does not say what it opens; it leads to the guest area for course participants (the client,
-  15 Dec, evening; the team page before; `PERSON` in `Header.astro`).
+  its foot. It opens the guest area for course participants (the client, 15 Dec, evening; the team page before;
+  `PERSON` in `Header.astro`): since 15 Dec, late evening, its panel at the right edge of the window (Figma
+  "Gastbereich"; see *Guest area*). The panel's button says «Anmelden», as the component's, and so does the guest
+  page's («Weiter» before). The component also has an e-mail field above the password; the panel leaves it out, as the
+  area has one password for all participants and no accounts, so an address would not be checked.
 - News page (14 Dec, evening): the desktop frame no longer has the upcoming event's card, the phone frame still does.
   The card is left out on every screen until PRS says otherwise.
 - Team filter: every frame puts the arrow 30 px after "Sortierung" (15 Dec, 19:15 UTC; the desktop frame 60 px
@@ -420,9 +439,19 @@ until the map or the address is clicked; then Google Maps opens with the office'
   (`ground` in `src/lib/space.ts`, `--warm` in `global.css`). iPads without a frame of their own (Expertise, PRS
   Academy) follow the desktop. The Academy's enquiry is plain #FAFAF8, as in the file.
 - Academy buttons (15 Dec, 19:15 UTC): in the file the hero (on every size), the home page's card and About us now
-  say «Zur PRS Academy»; the Expertise frame's card still says «Die PRS Academy kennenlernen». The site keeps one label for every
-  button to the Academy (refinement A5), so that card says «Zur PRS Academy» too. The menu keeps «PRS Academy
-  kennenlernen», as in the file's menus.
+  say «Zur PRS Academy»; the Expertise frame's card still says «Die PRS Academy kennenlernen». That card says «Zur PRS
+  Akademie», the client's words of 15 Dec, late evening (English "Explore the PRS Academy", Spanish «Conoce la PRS
+  Academy»; Studio: *Settings › Buttons › “Explore the PRS Academy” (Expertise)*); every other button to the Academy says «Zur PRS
+  Academy». The menu keeps «PRS Academy kennenlernen», as in the file's menus.
+- Highlight lines (the client, 15 Dec, late evening): every green line that marks what is pointed at or chosen is
+  1.2 px (1 px before): the boxed cards' frame (news, event, the curriculum's cards and the module opened from the
+  Academy page), the Lehrplan list's rules and the Academy's topics' rules, the chips' and the back-to-top button's
+  line.
+  The Lehrplan hovers follow the file's examples, for every item of each layout: «Lehrplan · Raster» the card's frame
+  and its title green; «Lehrplan · Liste» the rules above and below the row and its title green, its facts and
+  chevron ink; «PRS Academy · Lehrplan modules» the rules above and below the topic and its number and title green.
+- Removed in the file on 15 Dec, 22:22 UTC, and on the site: the event banner's three soft shadows (also on its
+  folded tab) and the iPad home introduction's «Mehr erfahren» button.
 - Hero pictures are stretched in Figma (the hero grew to 710 px without new crops), and two home photos next to the
   text by about 7 % (*Genau in der Methode* on desktop, *Für alle, die Risiken tragen* on phones). They are shown
   undistorted with the same framing.

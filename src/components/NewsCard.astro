@@ -1,14 +1,14 @@
 ---
 // A news post as a card (Figma "Aktuelles" and "Phone Aktuelles", 10 Dec, evening): a white card with a 0.6 px line,
 // the picture across its top (the grey box while there is none), below it the post's topic (Unternehmen, Projekte,
-// Forschung & Lehre: Studio, News post › Topic; the client, 14 Dec, night: as in the news page's filter and above the
+// Forschung & Lehre, Interviews: Studio, News post › Topic; the client, 14 Dec, night: as in the news page's filter and above the
 // post's title, without the old blog's categories), the title, the post's short introduction in three lines at most
 // (until it has one, its first paragraph: the client, 14 Dec; Figma's cards have no text) and, at the foot of the
 // card, the date. No line or button: the whole card opens the post, as the cards of the file's reference (Swiss
 // Re's news, each card a link); its link is named after the post's title. On the news page and in the rows of posts
 // (NewsRow.astro); `plain`: without the picture (the home page: text only since 12 Dec, with the introduction since
-// 15 Dec, evening). The title and the introduction are in the post's language. `data-key`: the post's topic, and
-// "interviews" for an interview, for the news page's chips (filters.ts).
+// 15 Dec, evening). The title and the introduction are in the post's language. `data-key`: the post's topic, for the
+// news page's chips (filters.ts).
 import CardImage from './CardImage.astro';
 import { shorten } from '../cms/news-html';
 import { getContent, formatCardDate, newsHref, type Locale } from '../i18n';
@@ -23,7 +23,7 @@ const { post, lang, plain = false } = Astro.props;
 const c = getContent(lang);
 const url = newsHref(lang, post.slug);
 ---
-<article class="news-tile card-link" data-key={[post.topic, post.interview && 'interviews'].filter(Boolean).join(' ') || undefined}>
+<article class="news-tile card-link" data-key={post.topic}>
   {!plain && <CardImage img={post.image} alt={post.imageAlt} label={c.ui.placeholder} class="card__media news-tile__pic" sizes="(min-width: 1440px) 397px, (min-width: 1100px) calc(28.94vw - 20px), (min-width: 640px) calc(50vw - 75px), calc(100vw - 40px)" />}
   <div class="news-tile__text">
     {post.topic && <p class="b4">{c.news.topics[post.topic]}</p>}

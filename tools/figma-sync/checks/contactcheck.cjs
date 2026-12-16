@@ -1,10 +1,11 @@
 // Contact page against Figma "Kontakt" (1440) and "Phone Kontakt" (390), 12 Dec: the client asked for the page exactly
 // as designed. Positions are those of the file (texts: their capitals to the baseline, as Figma's trimmed boxes),
 // allowing 1 px for the 60 px bar (the file's is 59.7) and the font's rounding.
-// - "Kontakt" (18/27 regular) and the address (18/27 light, 7 lines with a blank one) side by side 120 px below the
-//   bar (phones 100: the address 40 px below the label), the map's picture box 290 × 205 (phones 350 × 248, 90 px
-//   below the address) with no line around it and nothing on it, the credits 20 px below it (12/18 regular in black,
-//   the links not underlined; one line, as the file's: only the two the licences require since 15 Dec);
+// - "Kontakt" (18/27 regular) and the address (16/24 light since 15 Dec, 22:22 UTC; 7 lines with a blank one) side
+//   by side 120 px below the bar (phones 100: the address 40 px below the label), the map's picture box 290 × 205
+//   (phones 350 × 248, 90 px below the address) with no line around it and nothing on it, the credit 20 px below it
+//   (12/18 regular in black, also on phones, whose frame sets the line's letters 12/18; the link not underlined): only
+//   the file's line «© OpenMapTiles», word for word (the client, 15 Dec, late evening);
 // - the form 100 px below the credit: only the file's boxes (Vorname | Nachname, E-Mail *, Firma, Nachricht *;
 //   phones one per row), 53 px high (the message's 150), 40 px apart, the consent box (20 px) 40 px below, its text
 //   15 px to its right, the button (194 × 50, green from the start) 40 px below that, the offices band 120 px below
@@ -17,18 +18,18 @@ let bad = 0;
 const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${info ? ` (${info})` : ''}`); };
 const near = (a, b, d = 1) => Math.abs(a - b) <= d;
 const INK = 'rgb(53, 52, 47)', GREEN = 'rgb(94, 138, 104)', BLACK = 'rgb(0, 0, 0)';
-// the file's numbers (document y; x from the left edge). The map's credits take one line, as the file's (from 14 Dec,
-// evening, until 15 Dec they took two, and everything below them stood 18 px lower)
+// the file's numbers (document y; x from the left edge), 15 Dec, 22:22 UTC: the address 156 px high at 16/24 (175 at
+// 18/27 before), so on phones everything below it stands 19 px higher than before
 const FIG = {
   1440: {
-    label: [95, 179.7], address: [415, 179.7, 175], map: [735, 179.7, 290, 205], credit: [735, 404.7],
+    label: [95, 179.7], address: [415, 179.7, 156], map: [735, 179.7, 290, 205], credit: [735, 404.7],
     boxes: [[415, 513.7, 290, 53], [735, 513.7, 290, 53], [415, 606.7, 610, 53], [415, 699.7, 610, 53], [415, 792.7, 610, 150]],
     tick: [415, 982.7], tickText: [450, 986.7], button: [415, 1042.7, 194, 50], offices: 1212.7,
   },
   390: {
-    label: [20, 159.7], address: [20, 212.7, 175], map: [20, 477.7, 350, 247.7], credit: [20, 745.4],
-    boxes: [[20, 854.4, 350, 53], [20, 947.4, 350, 53], [20, 1040.4, 350, 53], [20, 1133.4, 350, 53], [20, 1226.4, 350, 150]],
-    tick: [20, 1416.4], tickText: [55, 1420.4], button: [20, 1476.4, 194, 50], offices: 1616.4,
+    label: [20, 159.7], address: [20, 212.7, 156], map: [20, 458.7, 350, 247.7], credit: [20, 726.4],
+    boxes: [[20, 835.4, 350, 53], [20, 928.4, 350, 53], [20, 1021.4, 350, 53], [20, 1114.4, 350, 53], [20, 1207.4, 350, 150]],
+    tick: [20, 1397.4], tickText: [55, 1401.4], button: [20, 1457.4, 194, 50], offices: 1597.4,
   },
 };
 (async () => {
@@ -55,26 +56,26 @@ const FIG = {
       const font = (el) => { const cs = getComputedStyle(el); return `${cs.fontSize}/${cs.lineHeight} ${cs.fontWeight} ${cs.color}`; };
       const q = (s) => document.querySelector(s);
       const label = q('.intro__label'), lines = q('.contact-head__lines'), link = q('.office-map__link'), credit = q('.office-map__credit');
-      const tickLabel = q('.consent label'), btn = q('[data-form-submit]');
+      const tickLabel = q('.consent label'), btn = q('[data-form] [data-form-submit]');
       return {
         label: { ...cap(label), font: font(label), text: label.textContent.trim() },
         address: { ...cap(lines), font: font(lines) },
         map: { ...box(link), frame: getComputedStyle(link, '::after').content, on: [...link.children].map((c) => c.className || c.tagName.toLowerCase()) },
-        credit: { ...cap(credit), font: font(credit), deco: getComputedStyle(credit.querySelector('a')).textDecorationLine, text: credit.textContent.trim() },
-        boxes: [...document.querySelectorAll('.form .field__input')].map(box),
-        resize: getComputedStyle(q('.form textarea')).resize,
+        credit: { ...cap(credit), font: font(credit), deco: getComputedStyle(credit.querySelector('a')).textDecorationLine, text: credit.textContent.trim().replace(/\s+/g, ' '), href: [...credit.querySelectorAll('a')].map((a) => a.href).join() },
+        boxes: [...document.querySelectorAll('[data-form] .field__input')].map(box),
+        resize: getComputedStyle(q('[data-form] textarea')).resize,
         tick: box(q('.consent input')), tickText: cap(tickLabel),
         button: { ...box(btn), color: getComputedStyle(btn).color, ring: getComputedStyle(btn, '::before').boxShadow, disabled: btn.getAttribute('aria-disabled') },
         offices: box(q('.offices')).t,
-        extra: document.querySelectorAll('.form .chip, .form select, .form [name="about"], .form__more, .office-map__open').length,
+        extra: document.querySelectorAll('[data-form] .chip, [data-form] select, [data-form] [name="about"], .form__more, .office-map__open').length,
       };
     });
     const name = w >= 1100 ? 'desktop' : w >= 640 ? 'iPad' : 'phone';
     const f = FIG[w];
-    check(g.label.text === 'Kontakt' && g.label.font === `18px/27px 400 ${INK}` && g.address.font === `18px/27px 300 ${INK}` && g.address.lines === 7,
-      `${name}: "Kontakt" 18/27 regular, the address 18/27 light in 7 lines`, `${g.label.font}; ${g.address.font}, ${g.address.lines} lines`);
-    check(g.credit.font === `12px/18px 400 ${BLACK}` && g.credit.deco === 'none' && g.credit.text === '© OpenMapTiles © OpenStreetMap-Mitwirkende',
-      `${name}: only the credits the map's licences require (its tiles' and its data's; the client, 15 Dec) 12/18 regular in black, the links not underlined`, `${g.credit.font}, ${g.credit.deco}, ${g.credit.text}`);
+    check(g.label.text === 'Kontakt' && g.label.font === `18px/27px 400 ${INK}` && g.address.font === `16px/24px 300 ${INK}` && g.address.lines === 7,
+      `${name}: "Kontakt" 18/27 regular, the address 16/24 light in 7 lines`, `${g.label.font}; ${g.address.font}, ${g.address.lines} lines`);
+    check(g.credit.font === `12px/18px 400 ${BLACK}` && g.credit.deco === 'none' && g.credit.text === '© OpenMapTiles' && g.credit.href === 'https://openmaptiles.org/',
+      `${name}: below the map only the file's line «© OpenMapTiles» (the client, 15 Dec, late evening), 12/18 regular in black, its link to openmaptiles.org not underlined`, `${g.credit.font}, ${g.credit.deco}, ${g.credit.text}, ${g.credit.href}`);
     check(g.map.frame === 'none' && g.map.on.join() === 'picture' && g.extra === 0 && g.resize === 'none',
       `${name}: no line around the map and nothing on it (its marker is in the picture, version C, 14 Dec); no topic to choose; no handle on the message box`, `${g.map.frame}; ${g.map.on.join()}; ${g.extra} extra; resize ${g.resize}`);
     check(g.button.color === GREEN && /94, 138, 104/.test(g.button.ring) && g.button.disabled === null,
@@ -101,16 +102,16 @@ const FIG = {
         `map ${(g.map.t - capBottom).toFixed(1)}, credit ${(g.credit.t - g.map.b).toFixed(1)}, form ${(g.boxes[0].t - g.credit.t - g.credit.h).toFixed(1)}, rows ${gaps.map((x) => x.toFixed(1))}, offices ${(g.offices - g.button.b).toFixed(1)}`);
     }
     // pressing the button with nothing filled in shows what is missing
-    await p.click('[data-form-submit]');
-    const errs = await p.evaluate(() => [...document.querySelectorAll('.field__error')].filter((e) => !e.hidden).length);
+    await p.click('[data-form] [data-form-submit]'); // the contact form's (the guest panel's in the bar has one too)
+    const errs = await p.evaluate(() => [...document.querySelectorAll('[data-form] .field__error')].filter((e) => !e.hidden).length);
     check(errs === 3, `${name}: pressing the button with nothing filled in names the three missing fields`, `${errs}`);
     // desktop: under the pointer the button fills green only once e-mail, message and consent are filled (3 Dec)
     if (name === 'desktop') {
       const fill = async () => {
         await p.mouse.move(0, 0);
-        await p.hover('[data-form-submit]');
+        await p.hover('[data-form] [data-form-submit]');
         await p.waitForTimeout(300);
-        return p.evaluate(() => getComputedStyle(document.querySelector('[data-form-submit]'), '::before').backgroundColor);
+        return p.evaluate(() => getComputedStyle(document.querySelector('[data-form] [data-form-submit]'), '::before').backgroundColor);
       };
       const before = await fill();
       await p.fill('#f-email', 'name@example.com');

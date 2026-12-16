@@ -1,9 +1,9 @@
 // News: the posts of the news page (Website → News). Unlike the pages, these are many documents: editors create,
 // publish, unpublish and delete them. The form is the article template (the client, 12 Dec; layout A, 14 Dec): a
 // title, its web address, a short introduction, an optional main picture and the text (subheadings, paragraphs, links,
-// pictures, videos, quotations and files, shown where they are placed) and its topic (Company, Projects or Research &
-// teaching: on its card, in the news page's filter and above its title; the client, 14 Dec, night, in place of the old
-// blog's categories); the date is filled in with the moment the post is created and the reading time is counted by
+// pictures, videos, quotations and files, shown where they are placed) and its topic (Company, Projects, Research &
+// teaching or Interviews: on its card, in the news page's filter and above its title; the client, 14 Dec, night, in
+// place of the old blog's categories; Interviews since 15 Dec, late evening, in place of a tick box); the date is filled in with the moment the post is created and the reading time is counted by
 // the website. Each post has its own address (…/news/web-address/); shared on LinkedIn, the link shows the title, the
 // introduction and the picture (or General settings › Picture for shared links). The author is kept but not shown (the
 // client, 14 Dec). A post is not translated: its one text is shown unchanged on the German, English and Spanish site;
@@ -19,6 +19,7 @@ export const NEWS_TOPICS = [
   {title: 'Company', value: 'company'},
   {title: 'Projects', value: 'projects'},
   {title: 'Research & teaching', value: 'research'},
+  {title: 'Interviews', value: 'interviews'},
 ]
 
 export const POST_LANGUAGES = [
@@ -301,14 +302,6 @@ export const news = defineType({
         'Shown on the post’s card, above its title and in the news page’s filter, in the visitor’s language: the filter’s buttons show the posts of one topic (“All”: every post).',
       options: {list: NEWS_TOPICS, layout: 'radio', direction: 'horizontal'},
       validation: (r) => r.required(),
-    }),
-    defineField({
-      name: 'interview',
-      title: 'Interview',
-      type: 'boolean',
-      description:
-        'Ticked: the post is also listed under “Interviews” in the news page’s filter, as well as under its topic.',
-      initialValue: false,
     }),
     defineField({
       fieldset: 'more',

@@ -115,12 +115,17 @@ export const settings = defineType({
         ls('more', '“Learn more”', {
           description: 'The rotating pictures at the top of the home page, on a picture without words of its own for its button',
         }),
-        ls('about', '“More about us”', {description: 'Home page, under the introduction (iPads only); opens About us'}),
+        ls('about', '“More about us”', {
+          description: 'Not shown at the moment: it stood under the home page’s introduction on iPads until Figma left it out (15 Dec)',
+        }),
         ls('event', '“View the event”', {
           description: 'The upcoming event’s banner at the bottom of the screen; opens the event on the PRS Academy page',
         }),
         ls('academyPrs', '“Explore the PRS Academy”', {
-          description: 'Home page (card “Shared Expertise”), Expertise (card “PRS Academy”) and About us (card “Our story”)',
+          description: 'Home page (card “Shared Expertise”) and About us (card “Our story”)',
+        }),
+        ls('academyExpertise', '“Explore the PRS Academy” (Expertise)', {
+          description: 'Expertise, card “PRS Academy” (German: «Zur PRS Akademie», the client, 15 Dec, late evening)',
         }),
         ls('team', '“Meet the team”', {description: 'About us, card “Our team”'}),
         ls('overview', '“View our expertise”', {description: 'Home page (Our services) and About us (card “Expertise”)'}),
@@ -419,7 +424,7 @@ export const about = defineType({
           title: 'Partners',
           type: 'array',
           description:
-            'One per line, as each partner writes its name (the same in every language), with its website if the name should open it. Drag to change the order.',
+            'One per line, as each partner writes its name (the same in every language), with its website if the name should open it. The website lists them in alphabetical order.',
           of: [
             defineArrayMember({
               type: 'object',

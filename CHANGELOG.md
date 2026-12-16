@@ -3,6 +3,49 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**The client's message of 15 Dec, late evening, with Figma 19:15–22:22 UTC**
+- Guest area: the person icon opens a panel at the right edge of the window, as high as the window and 351 px wide
+  (phones: the screen's width), as the file's component "Gastbereich": the title and a cross, the password field,
+  «Passwort vergessen?» (to the contact form) and «Anmelden». The page stays where it is behind it; the cross, Esc or
+  a click beside it closes it. The right password opens the guest page with the course materials; once open, the icon
+  leads straight there. The guest page's own button says «Anmelden» too («Weiter» before).
+- Highlight lines: every green line that marks what is pointed at or chosen is 1.2 px (1 px before): the boxed cards'
+  frame, the module opened from the Academy page, the chips, the back-to-top button. The Lehrplan's hovers follow the
+  file's three examples for every item: «Lehrplan · Raster» the card's frame and its title green; «Lehrplan · Liste»
+  the rules above and below the row and its title green, the facts and chevron ink; «PRS Academy · Lehrplan modules»
+  the rules above and below the topic and its number and title green.
+- Chapter breaks (preview only): option A1 in three tones of its ground, today's #FAFAF8, #F7F7F4 and #F4F4F0, each a
+  small step darker in the same warm tone, switchable in place on the home page (`?chapters=a1|a1-2|a1-3`) and side
+  by side in three bands across the window (`?chapters=a1-side`); options A, A2 and A3 removed. The proposals page
+  shows the three as swatches. Fixed in A1: the *Kunden* chapter now fades out at its end, and the method section's own
+  gradient no longer shows as a lighter box inside the chapter.
+- Hero: the second button in English "Explore our expertise", in Spanish «Ver nuestra expertise» ("Our expertise",
+  «Nuestra experiencia» before), as the file's German «Expertise ansehen».
+- Expertise: the Academy card's button says «Zur PRS Akademie», the client's words (English "Explore the PRS Academy",
+  Spanish «Conoce la PRS Academy»; Studio: *Settings › Buttons*, a field of its own). About us: its buttons checked
+  against the latest frames; they match.
+- News archive: the three posts about Monika Buholzer (the interview, the welcome post and the FINMA post) name her as
+  the originals do again: «Monika Buholzer» in their titles, introductions and texts, «Moja Buholzer» only in the
+  interview's profile box, where the original has it (the client: the archive as published; the change of 15 Dec,
+  evening, undone).
+- News: «Interviews» is the fourth topic, in the filter, on the cards and above the post's title; the 25 interviews
+  move to it (14 from Unternehmen, 9 from Forschung & Lehre, 2 from Projekte). The Studio's *Interview* tick box is
+  gone; the topic says it. Headlines unchanged.
+- About us: the partners in alphabetical order of their names.
+- Contact: below the map only the file's line «© OpenMapTiles», word for word (the credit to OpenStreetMap's
+  contributors removed; the README says how to bring it back); the address beside the map 16/24 on every size (18/27
+  before), as in the file, so on phones the map and form stand 19 px higher.
+- Legal page, desktop and iPads: 60 px from the bar to the buttons, 60 px from the buttons to the title, 150 px from
+  the title to the text (desktops 120 / 40 / 90 before, iPads 60 / 40 / 90). Phones keep 60 / 30 / 90.
+- Removed as in the file: the event banner's three soft shadows (also on the folded tab) and the iPad home
+  introduction's «Mehr erfahren» button.
+- Kept: «Forschung & Lehre», as in the file (the message wrote «Forschung und Lehre»); the map credit 12/18 on phones
+  too (the phone frame's line is 12/18; only its text box has the body style); the guest panel without the
+  component's e-mail field (one password for all participants, no accounts to check an address against).
+- Checks: `guestcheck.cjs` (the panel: size, place, closing, focus, passwords), `dec15bcheck.cjs` (the hovers at
+  1.2 px), `coursescheck.cjs`, `dec14check.cjs` (four topics, the partners' order), `contactcheck.cjs`,
+  `dec4check.cjs`, `dec9bcheck.cjs` and `dec9dcheck.cjs` brought up to date.
+
 **Figma revision of 15 Dec, 11:42–19:15 UTC**
 - Colour: the style guide's new *Background Colour* #FAFAF8 joins the palette (`--warm`). The sections the file fills
   with it show #FAFAF8 fading to white across the whole section, in the direction each size's frame gives:

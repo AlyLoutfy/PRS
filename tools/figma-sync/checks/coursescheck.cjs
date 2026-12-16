@@ -89,8 +89,8 @@ const url = `${base}/de/curriculum/`;
         const go = r.querySelector('.course__go'), box = go.getBoundingClientRect(), [out, inn] = [...go.querySelectorAll('svg')].map((s) => s.getBoundingClientRect().left - box.left);
         return { translate: getComputedStyle(r).translate, shadow: getComputedStyle(r).boxShadow, title: getComputedStyle(r.querySelector('.h4')).color, go: getComputedStyle(go).color, out: Math.round(out), in: Math.round(inn), width: Math.round(box.width) };
       });
-      check(h.translate === 'none' && h.shadow === 'none' && h.title === GREEN && h.go === GREEN && h.out >= h.width && Math.abs(h.in) <= 1,
-        'desktop: a row pointed at stays in place, its title and caret turn green, the caret moves on', JSON.stringify(h));
+      check(h.translate === 'none' && h.shadow === 'none' && h.title === GREEN && h.go === INK && h.out >= h.width && Math.abs(h.in) <= 1,
+        'desktop: a row pointed at stays in place, its title turns green (the caret ink, as in Figma «Lehrplan · Liste», 15 Dec, late evening), the caret moves on', JSON.stringify(h));
     }
 
     await p.reload({ waitUntil: 'networkidle' });

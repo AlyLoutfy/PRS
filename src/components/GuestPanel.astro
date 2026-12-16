@@ -1,0 +1,52 @@
+---
+// The guest area's panel (Figma "Gastbereich", 02_Components, 15 Dec, 22:22 UTC): the person icon in the bar (and in
+// the menu of iPads and phones) opens it at the right edge of the window, as high as the window, over the dimmed page;
+// the cross, Escape or a click on the page closes it (header.ts). The file's frame, 351.2 px wide and white, with its
+// line on the left (0.6 px, in the text colour): 20.6 px from its top and sides «Gastbereich» (18/27 regular, trimmed)
+// and the cross (16 px) at the right, level with it; 20 px below them a line across the panel; 40 px below that, 20.6
+// px in, the password field (the contact form's, 310 px), «Passwort vergessen?» 40 px below it (16/24 light; to the
+// contact form) and «Anmelden» 40 px below that, a button as every button of the site. The file's e-mail field is left
+// out: the guest area has one password for all its guests (the Studio's "Guest area"), not an account for each.
+// The right password keeps its key for the visit and opens the guest area's page with the course materials; a wrong
+// one says so under the field (guest-panel.ts). Not on the guest area's own page, and not while no password is set;
+// without the script the icon is a link to the page.
+import Icon from './Icon.astro';
+import type { GuestLock } from '../cms/guest';
+import { getContent, href, type Locale } from '../i18n';
+import { jsonScript } from '../lib/html';
+
+interface Props {
+  lang: Locale;
+  lock: GuestLock;
+}
+const { lang, lock } = Astro.props;
+const g = getContent(lang).guest;
+const data = jsonScript({ lock, href: href(lang, 'guest'), wrong: g.wrong });
+---
+<div class="guest-panel" id="guest-panel" role="dialog" aria-modal="true" aria-labelledby="guest-panel-title" data-guest-panel>
+  <div class="guest-panel__head">
+    <h2 class="guest-panel__title" id="guest-panel-title">{g.title}</h2>
+    <button class="icon-btn guest-panel__close" type="button" aria-label={g.close} data-guest-close><Icon name="cross" /></button>
+  </div>
+  <form class="form guest-panel__form" method="post" novalidate data-guest-panel-form>
+    <div class="field guest-panel__field" data-field="password">
+      <label class="sr-only" for="guest-panel-password">{g.password}</label>
+      <input
+        class="field__input"
+        id="guest-panel-password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        autocapitalize="none"
+        spellcheck="false"
+        required
+        aria-describedby="guest-panel-error"
+        placeholder={g.password}
+      />
+      <p class="field__error" id="guest-panel-error" role="alert" hidden></p>
+    </div>
+    <a class="guest-panel__forgot" href={href(lang, 'contact', 'anfrage')}>{g.forgot}</a>
+    <button class="btn" type="submit" data-form-submit>{g.enter}</button>
+  </form>
+  <script type="application/json" data-guest-lock set:html={data} />
+</div>

@@ -11,12 +11,16 @@
 // desktop); at its foot, between two hairlines, the person, the language (globe, "DE", chevron: the three languages
 // unroll below it) and Kontakt. Everything in it is closed whenever it opens (header.ts).
 // The person (Figma, 14 Dec) leads to the guest area for course participants (the client, 15 Dec, evening, answer 16;
-// the team page before): PERSON below.
+// the team page before): PERSON below. Since 15 Dec, late evening, it opens the guest area's panel at the right edge
+// of the window (Figma "Gastbereich"; GuestPanel.astro, header.ts) while a password is set, except on the guest area's
+// own page; once the area was opened in the visit, and without the script, it leads to the page.
 // The search (proposal 2.1.1) opens from the magnifier: on desktop and iPads a panel in the middle
 // of the window, on phones the slim bar under the header of "iPhone Search" — magnifier, "Website durchsuchen …" and
 // a cross that closes it; until something is typed it suggests the main pages (search.ts).
 import Icon from './Icon.astro';
 import MenuLinks from './MenuLinks.astro';
+import GuestPanel from './GuestPanel.astro';
+import { loadGuest } from '../cms/guest';
 import { getContent, href, locales, type Locale, type PageSlug } from '../i18n';
 import type { NavGroup, NavLink } from '../i18n/de';
 import { news } from '../data/news';
@@ -40,6 +44,9 @@ const languages = locales.map((l) => ({ code: l, name: getContent(l).name, href:
 // where the person icon leads, and its name for screen readers
 const PERSON: PageSlug = 'guest';
 const person = { href: href(lang, PERSON), label: c.guest.title, current: page === PERSON ? ('page' as const) : undefined };
+// the panel it opens: while the Studio has a password for the area, and not on the area's own page
+const lock = page === PERSON ? undefined : (await loadGuest()).lock;
+const opens = lock ? { 'data-guest-opener': '', 'aria-haspopup': 'dialog' as const, 'aria-controls': 'guest-panel' } : {};
 
 // search: the labels, the main pages it suggests, and the address of the index, which it loads when it first opens
 // (src/lib/search.ts)
@@ -94,7 +101,7 @@ const [keyMove, keyOpen, keyClose] = c.ui.searchKeys;
       <button class="icon-btn icon-search" type="button" data-search-toggle aria-expanded="false" aria-controls="search" aria-label={c.ui.searchOpen} data-label-open={c.ui.searchOpen} data-label-close={c.ui.searchClose}>
         <Icon name="search" />
       </button>
-      <a class="icon-btn icon-person bar__person" href={person.href} aria-label={person.label} aria-current={person.current}><Icon name="person" /></a>
+      <a class="icon-btn icon-person bar__person" href={person.href} aria-label={person.label} aria-current={person.current} {...opens}><Icon name="person" /></a>
       <button class="icon-btn icon-menu" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu" aria-label={c.ui.menuOpen} data-label-open={c.ui.menuOpen} data-label-close={c.ui.menuClose}>
         <Icon name="menu" />
       </button>
@@ -118,7 +125,7 @@ const [keyMove, keyOpen, keyClose] = c.ui.searchKeys;
         ))}
       </div>
       <div class="menu__foot" style={`--g: ${c.nav.groups.length}`}>
-        <a class="icon-btn icon-person menu__person" href={person.href} aria-label={person.label} aria-current={person.current}><Icon name="person" /></a>
+        <a class="icon-btn icon-person menu__person" href={person.href} aria-label={person.label} aria-current={person.current} {...opens}><Icon name="person" /></a>
         <button class="lang__toggle" type="button" aria-expanded="false" aria-controls="menu-langs" data-links-more>
           <Icon name="globe" />
           <span class="lang__label"><span class="sr-only">{c.ui.language}: </span>{lang.toUpperCase()}</span>
@@ -169,5 +176,7 @@ const [keyMove, keyOpen, keyClose] = c.ui.searchKeys;
     <p class="sr-only" role="status" data-search-status></p>
     <script type="application/json" data-search-index set:html={searchData} />
   </div>
+
+  {lock && <GuestPanel lang={lang} lock={lock} />}
 </header>
 <div class="scrim" data-scrim></div>

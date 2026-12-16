@@ -1,12 +1,12 @@
 ---
 // Impressum, Datenschutz, Bildnachweis: the client's presentation B of three (15 Dec, evening), "three pages": one
 // part at a time, chosen with three buttons, each part with its own address (#impressum, #datenschutz,
-// #bildnachweis), so the footer's links, the contact form's consent and the search lead straight to it. The client's
-// two refinements: the buttons stand with the part's title, 40 px above it (30 on phones), instead of halfway between
-// the bar and the title; and the large titles have more space before the text, 90 px from their baseline to the first
-// row (60 in the proposal). Each part as the page was before (Figma "Impressum, Datenschutz, Bildnachweis", 11 Dec,
-// evening): its centred title over rows of a label and its text, 60 px apart (LegalRow), the text at most 640 px wide
-// (refinement B5, "the narrower layout"); the last row 120 px above the offices band (phones 60).
+// #bildnachweis), so the footer's links, the contact form's consent and the search lead straight to it. The buttons
+// stand high, 60 px below the bar, the part's title 60 px below them and its text 150 px below the title's baseline
+// (the client, 15 Dec, late evening; desktops 120 / 40 / 90 before, iPads 60 / 40 / 90). Phones keep 60 / 30 / 90.
+// Each part as the page was before (Figma "Impressum, Datenschutz, Bildnachweis", 11 Dec, evening): its centred title
+// over rows of a label and its text, 60 px apart (LegalRow), the text at most 640 px wide (refinement B5, "the
+// narrower layout"); the last row 120 px above the offices band (phones 60).
 // - Imprint and privacy policy: the Studio's texts ("Imprint & privacy"), each subheading starting a row; while a
 //   text is empty, a note says that it will follow. The privacy policy is the text the client approved on 15 Dec
 //   (the review of 12 Dec), with the videos of the news posts on the website's own host (answer 29).
@@ -36,8 +36,9 @@ const parts = [
   { id: 'datenschutz', title: l.privacy },
   { id: 'bildnachweis', title: l.credits },
 ] as const;
-/** a part: 120 px from the bar to its buttons (iPads and phones 60), its last row 120 px above the offices band (60) */
-const part: Space = { d: [120, 120], t: [60, 120], p: [60, 60] };
+/** a part: 60 px from the bar to its buttons (120 on desktops until 15 Dec, late evening), its last row 120 px above
+ *  the offices band (phones 60) */
+const part: Space = { d: [60, 120], t: [60, 120], p: [60, 60] };
 /** the Swiss company number (UID, CHE-123.456.789) on one line: browsers would break it after "CHE-". Only in the
  *  text: tags are passed over whole, so a link's address with the number (the register entry's) stays as it is. */
 const keepUid = (html: string) =>

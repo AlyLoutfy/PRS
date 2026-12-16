@@ -30,11 +30,12 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
 
   // 2. each hero slide has one link, its button below the text (14 Dec, afternoon), naming the page it opens: Academy,
   // Expertise, Über uns (Sanity «Button leads to», its words «Button»; the English and Spanish words of 15 Dec; the second
-  // «Expertise ansehen» as in Figma since 15 Dec, 19:15 UTC, «Unsere Expertise» before). Only
+  // «Expertise ansehen» as in Figma since 15 Dec, 19:15 UTC, «Unsere Expertise» before, in English and Spanish
+  // «Explore our expertise» and «Ver nuestra expertise» since 15 Dec, late evening). Only
   // the button is the link (the client, 15 Dec: the title and text plain; from 14 Dec the link reached over them);
   // pointed at, it turns green with white words.
   const WHITE = 'rgb(255, 255, 255)', GREEN = 'rgb(94, 138, 104)';
-  const LABELS = { de: ['Zur PRS Academy', 'Expertise ansehen', 'Über PRS'], en: ['Explore the PRS Academy', 'Our expertise', 'About PRS'], es: ['Conoce la PRS Academy', 'Nuestra experiencia', 'Sobre PRS'] };
+  const LABELS = { de: ['Zur PRS Academy', 'Expertise ansehen', 'Über PRS'], en: ['Explore the PRS Academy', 'Explore our expertise', 'About PRS'], es: ['Conoce la PRS Academy', 'Ver nuestra expertise', 'Sobre PRS'] };
   for (const l of ['de', 'en', 'es']) {
     await p.goto(`${base}/${l}/`, { waitUntil: 'networkidle' });
     const go = await p.$$eval('.hero__slide', (ss) => ss.map((s) => {

@@ -3,9 +3,8 @@
 //   posts' topics. A chip shows only its cards: the others fade, the rest glide into place, and the number shown is
 //   announced. "Alle" and a second press on the chosen chip show every card again. On the curriculum, as in the file,
 //   none is chosen at first (12 Dec) and "Alle" is no toggle; on the news page "Alle" is chosen at first and whenever
-//   every card shows (the client, 14 Dec, night; FilterChips.astro, allChosen). A card can belong to more than one
-//   chip (its data-key, words apart: a post's topic and "interviews", 15 Dec). The chips appear with this script;
-//   without it every card shows.
+//   every card shows (the client, 14 Dec, night; FilterChips.astro, allChosen). A card's data-key names its chip (a
+//   card could have several, words apart). The chips appear with this script; without it every card shows.
 // - The curriculum (A4.4): cards or a list. The choice is kept for the next visit (where the browser allows); a link to
 //   one topic shows the cards, which hold its text.
 // - The team (Figma "Filter", 8 Dec; 4.4.5): random order (a new one when chosen again), A–Z by surname, or by country

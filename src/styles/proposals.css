@@ -19,7 +19,6 @@
 /* the options side by side (iPads and phones: one under the other), each under a hairline, the recommended one
    under a green line */
 .pro__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
-.pro__cards--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .pro__card { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: var(--hair); }
 .pro__card--tip { border-top: 2px solid var(--green); padding-top: 19px; }
 .pro__card h3 { font-size: 18px; line-height: 1.5; font-weight: 400; }
@@ -29,8 +28,19 @@
 .pro__links a { display: inline-flex; align-items: center; gap: 8px; color: var(--green); }
 .pro__links a::after { content: '→'; }
 .pro__advice { max-width: 823px; display: flex; flex-direction: column; gap: 20px; padding-top: 40px; border-top: var(--hair); }
+.pro__side { display: flex; flex-direction: column; gap: 6px; }
+
+/* A1's tones side by side on every size, each a strip of the home page's ground at its true size: fading in from
+   white over 120 px and out over 100 px, as above a chapter's title and below its last part on desktop */
+.pro__tones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+.pro__tone { display: flex; flex-direction: column; gap: 12px; }
+.pro__swatch { height: 400px; background: linear-gradient(#fff, var(--tone) 120px, var(--tone) calc(100% - 100px), #fff); }
 
 @media (max-width: 1099px) {
   .pro__section { padding-top: 90px; }
-  .pro__cards, .pro__cards--4 { grid-template-columns: minmax(0, 1fr); max-width: 823px; }
+  .pro__cards { grid-template-columns: minmax(0, 1fr); max-width: 823px; }
+}
+@media (max-width: 639px) {
+  .pro__tones { gap: 10px; }
+  .pro__swatch { height: 320px; }
 }

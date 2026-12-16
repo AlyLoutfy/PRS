@@ -52,8 +52,6 @@ img, svg, canvas { display: block; max-width: 100%; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-/* where the iPad frame differs from the desktop and phone frames (home: "Mehr erfahren" buttons, 1 Dec) */
-@media (min-width: 1100px), (max-width: 639px) { .only-tablet { display: none !important; } }
 .skip-link { position: absolute; left: 16px; top: -60px; z-index: 100; background: var(--white); padding: 10px 16px; border: var(--hair); transition: top 0.2s; }
 .skip-link:focus-visible { top: 12px; }
 /* for keyboard users on computers only: on phones and iPads Safari can move the focus to it by itself, which showed
@@ -527,18 +525,28 @@ html { scroll-padding-top: var(--bar-h); }
 .topics__cols { grid-column: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 290px)); column-gap: 30px; align-items: start; }
 .topics__list { position: relative; }
 .topics__list li { position: relative; display: flex; }
-.topics__list li::before, .topics__list::after { content: ''; position: absolute; left: 0; right: 0; border-top: var(--hair); }
+.topics__list li::before, .topics__list::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 2px; pointer-events: none;
+  box-shadow: inset 0 var(--line-w) 0 var(--line-c); transition: box-shadow 0.2s var(--ease);
+}
 .topics__list li::before { top: 0; }
-.topics__list::after { bottom: 0; }
+.topics__list::after { top: calc(100% - var(--line-w)); }
 .topics__list a { flex: 1; display: flex; align-items: center; padding-block: 10px; transition: color 0.2s var(--ease); }
 .topics__no { flex: none; width: 45px; font-size: 12px; line-height: 1.5; }
 .topics__title { min-width: 0; font-size: 18px; line-height: 1.5; }
-/* Pointed at or reached with the keyboard (Figma, 15 Dec): only the topic's top rule changes, to 1 px PRS green (0.6 px
-   ink at rest), drawn from the same top edge, so nothing moves; the number and the title stay ink (the title turned
-   green until then). The rule below is the next topic's, or the column's closing line, and stays. */
-.topics__list li::before { transition: border-color 0.2s var(--ease); }
-.topics__list li:has(> a:focus-visible)::before { border-top: 1px solid var(--green); }
-@media (hover: hover) { .topics__list li:has(> a:hover)::before { border-top: 1px solid var(--green); } }
+/* Pointed at or reached with the keyboard (Figma "PRS Academy", module 04, 15 Dec, 22:22 UTC): the rules above and
+   below the topic turn 1.2 px PRS green (0.6 px ink at rest), each drawn from its own top edge, so nothing moves, and
+   its number and title turn green. The rule below is the next topic's, or the column's closing line; in one column
+   (iPads, phones) the first column's last topic closes on the second's first rule. (The top rule alone, 1 px, and
+   the text ink, from 15 Dec, afternoon, until then.) */
+.topics__list li:has(> a:focus-visible)::before, .topics__list li:has(> a:focus-visible) + li::before,
+.topics__list:has(> li:last-child > a:focus-visible)::after { box-shadow: inset 0 1.2px 0 var(--green); }
+.topics__list a:focus-visible { color: var(--green); }
+@media (hover: hover) {
+  .topics__list li:has(> a:hover)::before, .topics__list li:has(> a:hover) + li::before,
+  .topics__list:has(> li:last-child > a:hover)::after { box-shadow: inset 0 1.2px 0 var(--green); }
+  .topics__list a:hover { color: var(--green); }
+}
 
 /* ------------------------------------------------------------------ "Titel": centred section title */
 .title-block { text-align: center; }
@@ -704,19 +712,21 @@ main > .clients:last-child { padding-bottom: 120px; }
    what the button said (news: the post's title), so the card's title stays a plain heading; the focus ring is drawn
    around it. Pointed at, or reached with the keyboard (proposal M4, picked 10 Dec), the card lifts 4 px (300 ms); its
    picture and title stay as they are (the client, 10 Dec; until then the shadow deepened, the picture zoomed 4 % and
-   the title turned green). Since 15 Dec (Figma) its frame turns 1 px PRS green as it lifts (0.6 px ink at rest), drawn
-   inside the card like the line at rest, so the card keeps its size and its text stays where it is. Not in the
-   curriculum's list, whose rows neither lift nor have a frame. */
+   the title turned green). Since 15 Dec (Figma) its frame turns PRS green as it lifts (0.6 px ink at rest), 1.2 px
+   since Figma's examples of 15 Dec, 22:22 UTC (1 px before), drawn inside the card like the line at rest, so the card
+   keeps its size and its text stays where it is; on the curriculum's cards ("Lehrplan · Raster") the title turns
+   green too, their text and format row stay ink. Not in the curriculum's list, whose rows neither lift nor have a
+   frame (below). */
 .card-link { position: relative; transition: translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s var(--ease); }
 .card-link__a { position: absolute; inset: 0; z-index: 2; }
 .card-link .pic::after { display: none; } /* no shade on their pictures: they have no caption */
 .card-link:has(.card-link__a:focus-visible) { translate: 0 -4px; }
 .news-tile::after { transition: box-shadow 0.3s var(--ease); }
 .news-tile:has(.card-link__a:focus-visible)::after, .event:has(.card-link__a:focus-visible),
-.courses:not(.is-list) .course:has(.card-link__a:focus-visible) { box-shadow: inset 0 0 0 1px var(--green); } /* no :is(): it can't hold ::after */
+.courses:not(.is-list) .course:has(.card-link__a:focus-visible) { box-shadow: inset 0 0 0 1.2px var(--green); } /* no :is(): it can't hold ::after */
 @media (hover: hover) and (pointer: fine) {
   .card-link:hover { translate: 0 -4px; }
-  .news-tile:hover::after, .event:hover, .courses:not(.is-list) .course:hover { box-shadow: inset 0 0 0 1px var(--green); }
+  .news-tile:hover::after, .event:hover, .courses:not(.is-list) .course:hover { box-shadow: inset 0 0 0 1.2px var(--green); }
 }
 
 /* ------------------------------------------------------------------ curriculum cards (Figma "Workshop" / "Seminar") */
@@ -735,18 +745,21 @@ main > .clients:last-child { padding-bottom: 120px; }
 .course__meta { display: flex; align-items: center; gap: 5px; font-size: 12px; line-height: 18px; font-weight: 600; }
 .course__meta i { font-style: normal; }
 /* the topic a link leads to (the PRS Academy's list of topics, the search; the client, 12 Dec): its card's line turns
-   1 px PRS green (0.6 px ink at rest), drawn inside the card, so nothing moves; its title stays ink (it turned green
-   until then). Another topic chosen, the line is ink again. */
-.course:target { box-shadow: inset 0 0 0 1px var(--green); }
+   1.2 px PRS green (0.6 px ink at rest; 1 px until 15 Dec, late evening), drawn inside the card, so nothing moves;
+   its title stays ink (it turned green until then). Another topic chosen, the line is ink again. */
+.course:target { box-shadow: inset 0 0 0 1.2px var(--green); }
 .course__go { display: none; }
 /* Above the cards, 40 px from them (Figma "Lehrplan", 12 Dec; proposals 4.1.2 and A4.4, 10 Dec): the areas' chips on
    the left ("chips", below) and at the right "Raster" and "Liste" (16/24, trimmed, 20 px apart, the chosen one green),
    level with the chips' first row. Phones ("Phone Filter Lehrplan"): the chips on rows, the switch 40 px below them.
    The list (the file's second "Lehrplan" frames): the same cards as rows between hairlines, all 19 on about one
    screen, 20 px above and below each: the title (serif 20/28) and at the right a block of 290 px with the format and
-   the hours (12/18 semibold) and a chevron (5 × 10 px) at its end, 30 px apart. A row does not lift: pointed at, its
-   title and chevron turn green and the chevron moves on (proposal 6.1.6). Phones: "Seminar | 3 Stunden" 20 px below
-   the title, the chevron at the right, level with the middle of the row. */
+   the hours (12/18 semibold) and a chevron (5 × 10 px) at its end, 30 px apart. A row does not lift: pointed at (Figma
+   "Lehrplan · Liste", 15 Dec, 22:22 UTC), the rules above and below it turn 1.2 px PRS green, drawn over the hairlines
+   from their top edges, so nothing moves, and its title turns green; the format, the hours and the chevron stay ink,
+   and the chevron moves on (proposal 6.1.6; it turned green until then). Phones: "Seminar | 3 Stunden" 20 px below
+   the title, the chevron at the right, level with the middle of the row. Pointed at in the cards, the title turns
+   green as well (Figma "Lehrplan · Raster"). */
 .courses__bar { display: flex; align-items: flex-start; gap: 20px 30px; margin-bottom: 40px; }
 .courses__view { flex: none; display: flex; align-items: center; gap: 20px; min-height: 40px; margin-left: auto; }
 .courses__view button { font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); }
@@ -760,19 +773,29 @@ main > .clients:last-child { padding-bottom: 120px; }
 .courses.is-list .course__meta { display: contents; }
 .courses.is-list :is(.course__meta i, .card__text) { display: none; }
 .courses.is-list .course .h4 { font-size: 20px; line-height: 1.4; }
-.courses.is-list .course__go { display: inline-grid; justify-self: end; transition: color 0.3s var(--ease); }
-.courses.is-list .card-link:has(.card-link__a:focus-visible) .course__go { color: var(--green); }
-@media (hover: hover) and (pointer: fine) { .courses.is-list .card-link:hover .course__go { color: var(--green); } }
+.courses.is-list .course__go { display: inline-grid; justify-self: end; }
 .courses.is-list .card-link:is(:hover, :has(.card-link__a:focus-visible)) { translate: none; }
-.courses.is-list .course .h4 { transition: color 0.3s var(--ease); }
-.courses.is-list .card-link:has(.card-link__a:focus-visible) .h4 { color: var(--green); }
-@media (hover: hover) and (pointer: fine) { .courses.is-list .card-link:hover .h4 { color: var(--green); } }
+.courses.is-list .course::before, .courses.is-list .course::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 2px; pointer-events: none;
+  box-shadow: inset 0 1.2px 0 transparent; transition: box-shadow 0.3s var(--ease);
+}
+.courses.is-list .course::before { top: calc(-1 * var(--line-w)); } /* over the line above: the row before's, or the list's top line */
+.courses.is-list .course::after { top: 100%; } /* over its own line */
+.courses.is-list .course:has(.card-link__a:focus-visible)::before,
+.courses.is-list .course:has(.card-link__a:focus-visible)::after { box-shadow: inset 0 1.2px 0 var(--green); }
+.course .h4 { transition: color 0.3s var(--ease); }
+.course:has(.card-link__a:focus-visible) .h4 { color: var(--green); }
+@media (hover: hover) and (pointer: fine) {
+  .courses.is-list .course:hover::before, .courses.is-list .course:hover::after { box-shadow: inset 0 1.2px 0 var(--green); }
+  .course:hover .h4 { color: var(--green); }
+}
 
 /* ------------------------------------------------------------------ chips (Figma "Small Button", 12 Dec) */
 /* The filters of the news page and the curriculum (filters.ts; proposals 4.1.2 and 5.1.5, 10 Dec): white pills 40 px
    high with the buttons' green line, 20 px to the sides, 10 px apart, the name 12/18 in green and, on the curriculum,
    its number of topics 5 px after it (12/18 light). None chosen at first, as in the file ("Alle" chosen until 12 Dec);
-   the chosen one green with white text, as a button pointed at; pointed at, the others' line turns fully green. Larger
+   the chosen one green with white text, as a button pointed at; pointed at, the others' line turns fully green, 1.2 px
+   (15 Dec, late evening: the highlight lines' width; 1 px before). Larger
    screens: one row that goes on to a new one where the line ends. Phones: two on a row, rows and chips 10 px apart,
    as the file ("Phone Filter Lehrplan", the news page's too; 12 Dec, evening, where its 15 and 16 px went to 10). */
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -791,7 +814,7 @@ main > .clients:last-child { padding-bottom: 120px; }
 .chip small { font-size: inherit; font-weight: 300; }
 .chip:is([aria-pressed='true'], [aria-current='true']) { background: var(--green); color: var(--white); box-shadow: inset 0 0 0 1px var(--green); }
 @media (hover: hover) {
-  .chip:not([aria-pressed='true'], [aria-current='true']):hover { box-shadow: inset 0 0 0 1px var(--green); }
+  .chip:not([aria-pressed='true'], [aria-current='true']):hover { box-shadow: inset 0 0 0 1.2px var(--green); }
 }
 .news-list__chips { margin-bottom: 40px; }
 @media (max-width: 639px) {
@@ -936,7 +959,7 @@ main > .clients:last-child { padding-bottom: 120px; }
 }
 .to-top::before { box-shadow: inset 0 0 0 1px var(--hair-green), 0 0 5px rgba(0, 0, 0, 0.1); }
 .to-top.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s linear, transform 0.25s var(--ease-out), translate 0.45s var(--ease-out); }
-@media (hover: hover) { .to-top:hover::before { box-shadow: inset 0 0 0 1px var(--green), 0 0 5px rgba(0, 0, 0, 0.1); } }
+@media (hover: hover) { .to-top:hover::before { box-shadow: inset 0 0 0 1.2px var(--green), 0 0 5px rgba(0, 0, 0, 0.1); } } /* 1.2 px: the highlight lines (15 Dec, late evening) */
 
 /* ------------------------------------------------------------------ legal page (Figma "Impressum, Datenschutz, Bildnachweis", 11 Dec, evening) */
 /* rows of a label and its text (the "Einleitung" grid, LegalRow.astro), 60 px apart; the text 16/24 light, trimmed
@@ -956,11 +979,11 @@ main > .clients:last-child { padding-bottom: 120px; }
 .legal__note { color: var(--ink-soft); }
 .legal__uid { white-space: nowrap; }
 /* the three parts, one at a time (legal.astro; the client's presentation B, 15 Dec): each opens with its three buttons
-   (links, the current one green as a chosen chip), centred, 40 px above its title (phones 30); the title 90 px above
-   the first row (refinement: more space before the text; 60 in the proposal) */
+   (links, the current one green as a chosen chip), centred, 60 px below the bar and 60 px above its title; the
+   title's baseline 150 px above the first row (the client, 15 Dec, late evening; 40 and 90 before). Phones: 30 and 90 */
 .legal-part__chips { justify-content: center; }
 .legal-part__chips .chip { text-decoration: none; }
-.legal-part .title-block { padding-block: 40px 90px; }
+.legal-part .title-block { padding-block: 60px 150px; }
 
 /* ------------------------------------------------------------------ guest area (guest.astro; the client, 15 Dec, evening, answer 16) */
 /* Centred: the page's title; 30 px below it the instruction (22/33 light, as the intros' texts); 40 px below that the
@@ -986,6 +1009,41 @@ html:not(.js) .guest .form { display: none; } /* nothing opens without the scrip
 .guest__note { color: var(--ink-soft); }
 .guest__leave { font-size: 16px; line-height: 1.5; text-decoration: underline; text-underline-offset: 3px; transition: color 0.2s var(--ease); }
 @media (hover: hover) { .guest__leave:hover { color: var(--green); } }
+
+/* ------------------------------------------------------------------ guest panel (Figma "Gastbereich", 02_Components, 15 Dec, 22:22 UTC) */
+/* GuestPanel.astro: the person icon opens it at the right edge of the window, as high as the window (the client, 15 Dec,
+   late evening), over the dimmed page; it slides in from the edge (0.45 s) and back out (0.35 s). The file's frame:
+   351.2 px wide (phones at most the screen's width), white, its line (0.6 px, in the text colour) on the left, where it
+   meets the page. 20.6 px from its top and sides «Gastbereich» (18/27 regular, trimmed to its capitals) and the cross
+   (16 px), level at their tops; 20 px below them a line across the panel, which takes no room (the file's lines take
+   none); 40 px below the line, 20.6 px in, the column of 310 px: the password field (the contact form's), «Passwort
+   vergessen?» (16/24 light, trimmed) and «Anmelden» (a button as every button of the site), 40 px apart. */
+.guest-panel {
+  position: fixed; z-index: 3; top: 0; right: 0; width: min(351.2px, 100%); height: 100vh; height: 100dvh;
+  overflow-y: auto; overscroll-behavior: contain; padding-top: 20.6px;
+  background: var(--white); box-shadow: inset var(--line-w) 0 0 var(--line-c);
+  visibility: hidden; translate: 100% 0; transition: translate 0.35s var(--ease-out), visibility 0s linear 0.35s;
+}
+.site-header.is-guest .guest-panel { visibility: visible; translate: 0 0; transition: translate 0.45s var(--ease-out); }
+.guest-panel__head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 0 20.6px 20px;
+  box-shadow: 0 var(--line-w) 0 var(--line-c);
+}
+.guest-panel__title {
+  min-width: 0; font-family: var(--sans); font-size: 18px; line-height: 1.5; font-weight: 400;
+  margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em));
+}
+.guest-panel__close { flex: none; width: 16px; height: 16px; }
+.guest-panel__close svg { width: 16px; height: 16px; }
+.guest-panel__form { max-width: none; margin-top: 40px; padding: 0 20.6px 30px; }
+.guest-panel__field { align-self: stretch; }
+.guest-panel__forgot {
+  font-size: 16px; line-height: 1.5; font-weight: 300; transition: color 0.2s var(--ease);
+  margin-block: calc((1cap - 1lh) / 2 + var(--trim-up, 0em)) calc((1cap - 1lh) / 2 - var(--trim-up, 0em));
+}
+@media (hover: hover) { .guest-panel__forgot:hover { color: var(--green); } }
+.guest-panel .form[aria-busy='true'] .btn { cursor: progress; }
+@media print { .guest-panel { display: none; } }
 
 /* ------------------------------------------------------------------ news (Figma "Aktuelles", "Aktuelles Bericht", 10 Dec, evening) */
 /* Cards ("Aktuelles", 396 × 528 px at 1440; "Phone Aktuelles", 350 px): white, with a 0.6 px line drawn over the
@@ -1122,7 +1180,8 @@ html:not(.js) .guest .form { display: none; } /* nothing opens without the scrip
    stands 20 px in, and a 16 px cross turns in where the chevron was, 20 px from the side; the row stands 20 px below
    the top edge and 20 px above a hairline across the frame. From 250 ms the card fades in below it: 30 px below the
    hairline the date, the title 40 px below that and "Mehr erfahren" 40 px below the title, 30 px above the bottom
-   edge, all 20 px from the sides. The frame (0.6 px, in the text colour) and its three soft shadows are the file's.
+   edge, all 20 px from the sides. The frame (0.6 px, in the text colour) is the file's, without a shadow (Figma, 15 Dec,
+   22:22 UTC: its three soft shadows taken out).
    It comes in open from the left once the visitor starts scrolling down and moves away while the offices band or the
    footer is on screen (4 Dec); closed, it folds into the tab on the PRS Academy page and leaves every other page
    (the client, 11 Dec; event.ts). */
@@ -1130,7 +1189,6 @@ html:not(.js) .guest .form { display: none; } /* nothing opens without the scrip
   --open: cubic-bezier(0.16, 1, 0.3, 1);
   position: fixed; z-index: 45; left: 15px; bottom: 15px; width: var(--tab-w, auto); max-width: calc(100% - 30px);
   background: var(--white); border: var(--hair);
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15), 0 3px 7.5px rgba(0, 0, 0, 0.04), 0 0 20px rgba(0, 0, 0, 0.05);
   clip-path: inset(0 100% 0 0); transition: clip-path 0.45s var(--ease-out), width 0.45s var(--open);
 }
 /* in view, or while the keyboard is in it (the tab is the page's last stop) */
@@ -1185,6 +1243,10 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   /* the Academy topics in one column (two would be too narrow in the iPad's text column; no iPad frame) */
   .topics__cols { grid-template-columns: minmax(0, 1fr); }
   .topics__list:first-child::after { display: none; } /* no second hairline where the halves meet */
+  .topics__cols:has(> .topics__list:first-child > li:last-child > a:focus-visible) > .topics__list + .topics__list > li:first-child::before { box-shadow: inset 0 1.2px 0 var(--green); }
+  @media (hover: hover) {
+    .topics__cols:has(> .topics__list:first-child > li:last-child > a:hover) > .topics__list + .topics__list > li:first-child::before { box-shadow: inset 0 1.2px 0 var(--green); }
+  }
 
   .sp {
     padding-top: var(--sp-tt, var(--sp-dt, 0px)); padding-bottom: var(--sp-tb, var(--sp-db, 0px));
@@ -1258,7 +1320,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   .title-block { padding-inline: 20px; }
   .title-block .h1, .guest__title { font-size: 26px; line-height: 1.4; }
   .legal-part__chips { flex-direction: row; flex-wrap: wrap; justify-content: center; } /* a row, centred, where they fit */
-  .legal-part .title-block { padding-top: 30px; }
+  .legal-part .title-block { padding-block: 30px 90px; }
 
   .tb__grid { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 40px; } /* full width before the picture loads; 40 px (9 Dec) */
   .tb__text { padding-left: 0; }
@@ -1346,16 +1408,16 @@ textarea.field__input { height: auto; min-height: 150px; max-height: 70vh; paddi
 }
 
 /* ------------------------------------------------------------------ contact: address and map (Figma "Kontakt", "Phone Kontakt", 12 Dec) */
-/* The top of the contact page: in the introduction's text column the head office's lines (18/27 light, on every
-   size) and, 30 px to their right, the map, both 290 px wide; iPads: the map 60 px below the address, phones 90 px,
-   as wide as the column.
+/* The top of the contact page: in the introduction's text column the head office's lines (16/24 light, on every
+   size: Figma, 15 Dec, 22:22 UTC; 18/27 before) and, 30 px to their right, the map, both 290 px wide; iPads: the map
+   60 px below the address, phones 90 px, as wide as the column.
    The map (OfficeMap.astro): the file's picture box (290 × 205; phones 350 × 248, the same shape) holds a picture
    of the streets around the Zug office with its marker in the centre (the client's version C, 14 Dec, evening; the
-   file's picture is a placeholder); no line around it. The credits for the map's data and tiles 20 px below it, one
-   after another, wrapping where the column ends: 12/18 regular in black, as in the file, the links not underlined.
+   file's picture is a placeholder); no line around it. Its credit line 20 px below it, «© OpenMapTiles» as in the
+   file (the client, 15 Dec, late evening: only that line): 12/18 regular in black, the link not underlined.
    Pointed at, the map zooms in 4 % around its centre (0.6 s); a click opens Google Maps. */
 .contact-head { display: grid; grid-template-columns: repeat(2, minmax(0, 290px)); gap: 30px; align-items: start; }
-.contact-head__lines { font-size: 18px; line-height: 1.5; font-weight: 300; }
+.contact-head__lines { font-size: 16px; line-height: 1.5; font-weight: 300; }
 .office-map { display: flex; flex-direction: column; gap: 20px; }
 .office-map__link { position: relative; display: block; overflow: hidden; aspect-ratio: 290 / 205; background: var(--grey); }
 .office-map__link img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }

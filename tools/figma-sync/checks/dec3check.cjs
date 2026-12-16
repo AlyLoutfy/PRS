@@ -52,7 +52,9 @@ const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PA
       curBtn: [...cur.querySelectorAll('.btn')].filter((e) => e.checkVisibility()).map((e) => e.getAttribute('href')),
       color: text && getComputedStyle(text).color,
       list: lists.map((u) => [u.children.length, Math.round(u.getBoundingClientRect().left), Math.round(u.getBoundingClientRect().width), getComputedStyle(u).listStyleType,
-        [...u.children].every((li) => getComputedStyle(li, '::before').borderTopStyle === 'solid'), getComputedStyle(u, '::after').display]),
+        // each topic's hairline at the top (a line drawn inside its ::before since 15 Dec, late evening, so the green
+        // 1.2 px line can take its place on hover; a border before)
+        [...u.children].every((li) => /^rgb\([^)]*\) 0px (1|0\.5)px 0px 0px inset$/.test(getComputedStyle(li, '::before').boxShadow)), getComputedStyle(u, '::after').display]),
       item: lists[0] && Math.round(lists[0].children[0].getBoundingClientRect().height),
     };
   });

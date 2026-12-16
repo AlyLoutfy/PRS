@@ -4,10 +4,15 @@
 //   to the page. The language box is a <details> beside them.
 // - iPads and phones: the menu, under the bar, with the page behind dimmed.
 // - everywhere: the search (search.ts), from the magnifier (proposal 2.1.1; its key Ctrl K / ⌘ K went on 11 Dec).
+// - everywhere: the guest area's panel (GuestPanel.astro, guest-panel.ts), from the person icon (Figma "Gastbereich",
+//   15 Dec, 22:22 UTC): at the right edge, as high as the window, over the dimmed page; everything else, the bar too,
+//   is out of reach meanwhile; its cross, Escape or a click on the page closes it and the focus goes back to the icon
+//   (or, from the menu, to the menu button).
 // In the boxes and the menu, the chevron after "PRS Academy" shows and hides its links; they are hidden whenever a box
 // or the menu opens (the client: only a press on the chevron shows them).
 import { $, $$, desk, phone } from './dom';
 import { initSearch } from './search';
+import { initGuestPanel } from './guest-panel';
 
 const header = $('[data-header]');
 const scrim = $('[data-scrim]');
@@ -17,6 +22,9 @@ const menuPanel = $('[data-menu]');
 const langMenu = $<HTMLDetailsElement>('[data-lang-menu]');
 const drops = $$('[data-drop]');
 const search = initSearch();
+const guestPanel = $('[data-guest-panel]');
+const guest = initGuestPanel();
+let guestOpener: HTMLElement | null = null;
 
 let lastPointer = '';
 document.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; }, true);
@@ -30,7 +38,7 @@ $$<HTMLButtonElement>('[data-links-more]').forEach((b) => b.addEventListener('cl
 }));
 
 /* ------------------------------------------------------------------ iPads and phones: the menu; the search */
-type Panel = 'menu' | 'search' | null;
+type Panel = 'menu' | 'search' | 'guest' | null;
 let panel: Panel = null;
 
 function setPanel(next: Panel) {
@@ -40,6 +48,7 @@ function setPanel(next: Panel) {
   panel = next;
   header.classList.toggle('is-open', next === 'menu');
   header.classList.toggle('is-search', next === 'search');
+  header.classList.toggle('is-guest', next === 'guest');
   scrim?.classList.toggle('is-on', next !== null);
   for (const [btn, key] of [[menuBtn, 'menu'], [searchBtn, 'search']] as const) {
     if (!btn) continue;
@@ -61,7 +70,19 @@ function setPanel(next: Panel) {
   for (const el of Array.from(document.body.children)) {
     if (el !== header && el !== scrim && el instanceof HTMLElement && el.tagName !== 'SCRIPT') el.inert = next !== null;
   }
+  // the guest panel covers the bar as well: only the panel is in reach
+  for (const el of Array.from(header.children)) {
+    if (el !== guestPanel && el instanceof HTMLElement) el.inert = next === 'guest';
+  }
   if (next === 'search') search?.opened();
+  if (next === 'guest') guest?.opened();
+}
+/** closes what is open and gives the focus back to what opened it */
+function closePanel() {
+  const was = panel;
+  if (!was) return;
+  setPanel(null);
+  (was === 'menu' ? menuBtn : was === 'search' ? searchBtn : guestOpener)?.focus();
 }
 
 // turning an iPad (menu button ↔ desktop bar) closes whatever is open, which the other layout shows differently
@@ -73,19 +94,27 @@ menuBtn?.addEventListener('click', () => {
 });
 searchBtn?.addEventListener('click', () => setPanel(panel === 'search' ? null : 'search'));
 $('[data-search-close]')?.addEventListener('click', () => { setPanel(null); searchBtn?.focus(); });
-scrim?.addEventListener('click', () => setPanel(null));
-// links to a part of the page you are on close the menu and the boxes
-$$<HTMLAnchorElement>('.menu a, .drop__box a').forEach((a) => a.addEventListener('click', () => { setPanel(null); setDrop(null); }));
+scrim?.addEventListener('click', () => (panel === 'guest' ? closePanel() : setPanel(null)));
+// the person icon: the guest panel, unless the area was opened in this visit (or cannot be): then its page
+$$<HTMLAnchorElement>('[data-guest-opener]').forEach((a) => a.addEventListener('click', (e) => {
+  if (!guest?.wanted()) return;
+  e.preventDefault();
+  guestOpener = a.closest('[data-menu]') ? menuBtn : a; // the menu closes: its button takes the focus back
+  setPanel('guest');
+}));
+$('[data-guest-close]')?.addEventListener('click', closePanel);
+// links to a part of the page you are on close the menu and the boxes (not the person icon that opened the guest panel)
+$$<HTMLAnchorElement>('.menu a, .drop__box a').forEach((a) => a.addEventListener('click', (e) => {
+  if (e.defaultPrevented) return;
+  setPanel(null);
+  setDrop(null);
+}));
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (langMenu?.open) { closeLang(true); return; }
     if (openDrop) { const name = nameOf(openDrop); setDrop(null); name?.focus(); return; }
-    if (panel) {
-      const was = panel;
-      setPanel(null);
-      (was === 'menu' ? menuBtn : searchBtn)?.focus();
-    }
+    closePanel();
   }
 });
 
@@ -119,7 +148,7 @@ drops.forEach((drop) => {
   });
   // hover: open after a short rest on the name (passing over the bar does not flash it open); switch at once
   drop.addEventListener('pointerenter', (e) => {
-    if (e.pointerType !== 'mouse' || !desk.matches || panel === 'search') return;
+    if (e.pointerType !== 'mouse' || !desk.matches || panel === 'search' || panel === 'guest') return;
     clearTimeout(closeTimer);
     if (openDrop === drop) return;
     clearTimeout(openTimer);

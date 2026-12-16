@@ -7,7 +7,8 @@
 // (in the section's side margins and its space above and below, where nothing stands). Also the new space around the
 // Expertise quote (60 px above and below it, phones 40; the logos 40 px below it on phones) and the Academy's quotes
 // and enquiry (phones: the event card 80 / 20, the quotes 80 / 80, the enquiry 80 px above its label), the hero's new
-// sentences (slides 2 and 3) and the Academy buttons' words («Zur PRS Academy»).
+// sentences (slides 2 and 3) and the Academy buttons' words («Zur PRS Academy»; on the Expertise card «Zur PRS
+// Akademie» since 15 Dec, late evening, the client's words, its own field in the Studio).
 // usage: node dec15ccheck.cjs <base url> [screenshot dir]
 const { chromium, devices } = require('playwright');
 const zlib = require('zlib');
@@ -167,7 +168,9 @@ const unfix = () => {
     check(got.length === 0, `desktop ${path}: no ground`, JSON.stringify(got));
   }
 
-  // the hero's new sentences (slides 2 and 3) and the Academy buttons' words, in the three languages
+  // the hero's new sentences (slides 2 and 3) and the Academy buttons' words, in the three languages (the Expertise
+  // card's in German its own: «Zur PRS Akademie», the client, 15 Dec, late evening)
+  const EXPERTISE = { de: 'Zur PRS Akademie' };
   const T = {
     de: ['Deshalb prüfen wir, auf welchen Annahmen ein Modell beruht und wann seine Ergebnisse belastbar sind.', 'PRS gehört vollständig seinen Mitarbeitenden. Es gibt keine externen Investoren.', 'Zur PRS Academy', 'Zu den Beiträgen'],
     en: ['That is why we examine the assumptions a model rests on and when its results are reliable.', 'PRS is wholly owned by its employees. There are no external investors.', 'Explore the PRS Academy', 'Read the news'],
@@ -187,7 +190,8 @@ const unfix = () => {
       `${lang} About: the buttons to the Academy say "${academy}"${toNews.length ? `, to the news "${news}"` : ''}`, JSON.stringify(btns.map(([t]) => t)));
     await p.goto(`${base}/${lang}/expertise/`, { waitUntil: 'networkidle' });
     const xa = await p.evaluate(() => [...document.querySelectorAll('main .btn')].filter((e) => /\/academy\/$/.test(e.getAttribute('href'))).map((e) => e.textContent.trim()));
-    check(xa.length > 0 && xa.every((t) => t === academy), `${lang} Expertise: the Academy card's button "${academy}"`, xa.join(' | '));
+    const card = EXPERTISE[lang] || academy;
+    check(xa.length > 0 && xa.every((t) => t === card), `${lang} Expertise: the Academy card's button "${card}"`, xa.join(' | '));
   }
   await ctx.close();
   await b.close();

@@ -73,7 +73,7 @@ const reviews = { href: href(lang, '', 'kunden'), label: c.buttons.reviews };
         <h3 class="h4">{x.academy.card.title}</h3>
         <Painting painting={x.academy.card.painting} />
         <p class="card__text">{x.academy.card.text}</p>
-        <Button class="card__cta" href={href(lang, 'academy')} label={c.buttons.academyPrs} />
+        <Button class="card__cta" href={href(lang, 'academy')} label={c.buttons.academyExpertise || c.buttons.academyPrs} />
       </article>
     </div>
   </section>

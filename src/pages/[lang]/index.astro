@@ -1,12 +1,11 @@
 ---
-// Home — Figma 03_Web Design / "PRS Homepage" (desktop), "iPad Homepage", "iPhone 13 & 14 - 2".
-// The button marked only-tablet follows the iPad frame, which (1 Dec) differs from the desktop and phone frames
-// there. At the end, under the title "Aktuelles", the upcoming event's card (the file again since 10 Dec, evening),
+// Home — Figma 03_Web Design / "PRS Homepage" (desktop), "iPad Homepage", "iPhone 13 & 14 - 2". The introduction has
+// no button on any size (the iPad frame's «Mehr erfahren» hidden in Figma, 15 Dec, 22:22 UTC). At the end, under the title "Aktuelles", the upcoming event's card (the file again since 10 Dec, evening),
 // and while no event is on the newest posts, without their pictures (the client, 12 Dec: "more like a preview"); when
 // the event ends while the page is open, the posts take its place (event.ts). Without posts the title goes with the
 // event.
-// On the preview only, the open proposal for this page (HomeOptions.astro): variations of the chapter breaks
-// (?chapters=).
+// On the preview only, the open proposal for this page (HomeOptions.astro): the chapter breaks' option A1 in three
+// tones (?chapters=).
 import Base from '../../layouts/Base.astro';
 import Hero from '../../components/Hero.astro';
 import Intro from '../../components/Intro.astro';
@@ -53,11 +52,10 @@ const title: Space = { d: [120, 80], t: [80, 60], p: [80, 60] };
   <Hero lang={lang} />
 
   {/* iPad: 120 / 80 px (9 Dec, 19:08 UTC; 120 / 120 before). Each button names where it leads (refinement A5, the
-      client, 15 Dec): here "Mehr über uns", the services' "Expertise ansehen", the Academy's "Zur PRS Academy" (as the
-      hero's since Figma 15 Dec, 19:15 UTC; "PRS Academy kennenlernen" before). */}
+      client, 15 Dec): the services' "Expertise ansehen", the Academy's "Zur PRS Academy" (as the hero's since Figma
+      15 Dec, 19:15 UTC; "PRS Academy kennenlernen" before). */}
   <Intro label={h.intro.label} space={{ d: [120, 90], t: [120, 80], p: [100, 80] }}>
     <p class="intro__text">{h.intro.text}</p>
-    <Button class="only-tablet" href={href(lang, 'about')} label={c.buttons.about} />
   </Intro>
 
   <Stats items={h.stats} label={c.ui.facts} space={{ d: [120, 60], t: [80, 80], p: [80, 80] }} /> {/* desktop 60 px below (10 Dec, evening; 30 before); iPad 80 / 80 (120 / 90 before) */}

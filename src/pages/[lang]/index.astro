@@ -57,17 +57,18 @@ const title: Space = { d: [120, 80], t: [80, 60], p: [80, 60] };
 
   <TitleBlock title={h.services.title} id="leistungen" space={title} />
   {/* iPad: the sections below the titles 40 px apart (9 Dec, 19:08 UTC; 60 before), as on phones */}
-  <Intro label={h.services.label} space={{ d: [60, 60], t: [40, 40], p: [40, 40] }} tailored>
+  {/* The two chapters of the page (the client, 17 Dec; space.ts, `ground`): #F7F7F4 behind the method and the three
+      services, then behind the audience and the clients, fading in and out over the white space of the sections
+      either side (here below the button, under the trio above "Arbeitsweise", under the duo, above "Aktuelles") */}
+  <Intro label={h.services.label} space={{ d: [60, 60], t: [40, 40], p: [40, 40], ground: 'into' }} tailored>
     <p class="intro__text">{h.services.text}</p>
     <Button href={href(lang, 'expertise')} label={c.buttons.overview} />
   </Intro>
 
-  {/* Grounds (Figma 15 Dec, 19:15 UTC): #FAFAF8 fading to white across the section (space.ts), the #FAFAF8 side behind
-      the text: here from the left on desktop and iPad, from below on phones (where the photo stands above the text) */}
-  <TextImage title={h.method.title} text={h.method.text} image={h.method.image} alt={h.method.alt} space={{ d: [60, 60], t: [40, 40], p: [40, 40], ground: { d: 'right', p: 'top' } }} />
+  <TextImage title={h.method.title} text={h.method.text} image={h.method.image} alt={h.method.alt} space={{ d: [60, 60], t: [40, 40], p: [40, 40], ground: 'chapter' }} />
 
   {/* desktop: 90 px above the cards' lines (10 Dec, evening; 60 before) */}
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [90, 100], t: [40, 80], p: [40, 80] })} aria-label={h.services.title}>
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [90, 100], t: [40, 80], p: [40, 80], ground: 'chapter' })} aria-label={h.services.title}>
     <div class="cards trio" data-rise>
       {h.trio.map((s, i) => (
         <article class="card">
@@ -80,8 +81,8 @@ const title: Space = { d: [120, 80], t: [80, 60], p: [80, 60] };
     </div>
   </section>
 
-  <TitleBlock title={h.approach.title} id="arbeitsweise" space={title} />
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 60], t: [40, 40], p: [40, 40] })} aria-label={h.approach.title}>
+  <TitleBlock title={h.approach.title} id="arbeitsweise" space={{ ...title, ground: 'out' }} />
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [60, 60], t: [40, 40], p: [40, 40], ground: 'into' })} aria-label={h.approach.title}>
     <div class="cards cards--duo" data-rise>
       <article class="card">
         <span class="line"></span>
@@ -99,22 +100,21 @@ const title: Space = { d: [120, 80], t: [80, 60], p: [80, 60] };
     </div>
   </section>
 
-  {/* #FAFAF8 from the top on desktop and phones, from the right on iPads (Figma 15 Dec, 19:15 UTC) */}
-  <TextImage title={h.audience.title} text={h.audience.text} image={h.audience.image} alt={h.audience.alt} space={{ d: [60, 90], t: [40, 80], p: [40, 80], ground: { d: 'bottom', t: 'left', p: 'bottom' } }} />
+  <TextImage title={h.audience.title} text={h.audience.text} image={h.audience.image} alt={h.audience.alt} space={{ d: [60, 90], t: [40, 80], p: [40, 80], ground: 'chapter' }} />
 
-  <TitleBlock title={h.clients.title} id="kunden" space={title} />
+  <TitleBlock title={h.clients.title} id="kunden" space={{ ...title, ground: 'chapter' }} />
   {/* iPad and phone 40 px above and below the quotes ("iPad/Phone Testimonials", 11 Dec) */}
-  <Quotes lang={lang} label={c.ui.voices} space={{ d: [60, 60], t: [40, 40] }} />
-  <Clients label={h.clients.title} space={{ d: [60, 90], t: [40, 90], p: [40, 80] }} /> {/* iPad 40 px below the title (60 before) */}
+  <Quotes lang={lang} label={c.ui.voices} space={{ d: [60, 60], t: [40, 40], ground: 'chapter' }} />
+  <Clients label={h.clients.title} space={{ d: [60, 90], t: [40, 90], p: [40, 80], ground: 'chapter' }} /> {/* iPad 40 px below the title (60 before) */}
 
   {(c.event.show || latest.length > 0) && (
     <div data-event-end={latest.length ? undefined : c.event.end}>
-      <TitleBlock title={c.ui.news} id="aktuelles" space={title} />
-      {/* 120 px above the offices (phones 90; 11 Dec, evening); #FAFAF8 rising from the bottom on every size (Figma
-          15 Dec, 19:15 UTC), behind the event and the posts that stand in its place */}
-      <EventCard lang={lang} level={3} space={{ d: [60, 120], t: [40, 120], p: [40, 90], ground: { d: 'top' } }} />
+      <TitleBlock title={c.ui.news} id="aktuelles" space={{ ...title, ground: 'out' }} />
+      {/* 120 px above the offices (phones 90; 11 Dec, evening), white since 17 Dec (#FAFAF8 rising from the bottom
+          before, Figma 15 Dec, 19:15 UTC) */}
+      <EventCard lang={lang} level={3} space={{ d: [60, 120], t: [40, 120], p: [40, 90] }} />
       {latest.length > 0 && (
-        <NewsRow lang={lang} posts={latest} label={c.ui.news} space={{ d: [60, 120], t: [40, 120], p: [40, 90], ground: { d: 'top' } }} plain instead={c.event.show} all />
+        <NewsRow lang={lang} posts={latest} label={c.ui.news} space={{ d: [60, 120], t: [40, 120], p: [40, 90] }} plain instead={c.event.show} all />
       )}
     </div>
   )}

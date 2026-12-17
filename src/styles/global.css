@@ -11,7 +11,7 @@
   --grey: #f2f2f2;
   --red: #bf472c;
   --tile: #ebebea; /* #35342f at 10 % on white: image placeholders, portrait background */
-  --warm: #fafaf8; /* "Background Colour" of the style guide (15 Dec): section grounds, fading to white (space.ts) */
+  --chapter: #f7f7f4; /* "Background Colour" of the style guide (#FAFAF8 until 16 Dec): the chapters' ground (space.ts) */
   --ink-soft: #6b6a65; /* secondary text: search groups and hints, captions, notes */
   --white: #fff;
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 7.3l3.2 3.2L12 3.6' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E"); /* the white tick of a ticked box */
@@ -46,6 +46,9 @@ body {
 }
 h1, h2, h3, h4, p, ul, ol, figure, blockquote, dl, dd { margin: 0; }
 h1, h2, h3, h4 { font-size: inherit; font-weight: inherit; }
+/* no italics anywhere (the client, 17 Dec: "We do not use italics within our visual identity"): what a browser sets
+   slanted stands upright in its own weight; the site has no italic fonts and the Studio offers no italic */
+em, i, cite, dfn, var, address { font-style: normal; }
 ul, ol { padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
 img, svg, canvas { display: block; max-width: 100%; }
@@ -507,18 +510,28 @@ html { scroll-padding-top: var(--bar-h); }
 
 /* ------------------------------------------------------------------ section spacing */
 /* Space above and below a section's content, set per section from the Figma frames (src/lib/space.ts): desktop,
-   then tablet and phone, each falling back to the larger layout. The same goes for a section's ground, the
-   #FAFAF8-to-white gradient Figma gives some sections (since 15 Dec, 19:15 UTC); it spans the whole section. */
-.sp { padding-top: var(--sp-dt, 0px); padding-bottom: var(--sp-db, 0px); background-image: var(--sp-dg, none); }
+   then tablet and phone, each falling back to the larger layout (--top and --bottom, set again below for iPads and
+   phones). A section in a chapter stands on #F7F7F4 (--chapter); the white sections either side of a chapter fade into
+   it and out of it over their own space next to it (the client, 17 Dec; space.ts, `ground`). */
+.sp {
+  --top: var(--sp-dt, 0px); --bottom: var(--sp-db, 0px);
+  padding-top: var(--top); padding-bottom: var(--bottom); background-image: var(--sp-g, none);
+}
 
 /* ------------------------------------------------------------------ "Einleitung": label + text */
 /* a page's opening intro at least 382 px high on desktop (Intro.astro; none on iPads and phones) */
 .intro--page { min-height: var(--intro-min); }
-/* the way back to the page above (BackLink.astro: a news post, the curriculum; the client, 15 Dec): at the left edge of
-   the page's column, 40 px above the page's first line, which stays where it is: the link's own line (24 px) and the
-   40 px below it sit in the space above that line (120 px below the bar, iPads too; phones 100) */
-.back { display: flex; align-items: center; gap: 10px; width: fit-content; margin: -64px 0 40px; font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); }
-.back__caret { scale: -1 1; }
+/* the way back to the page above (BackLink.astro: a news post, the curriculum; the client, 15 Dec), at the left edge of
+   the page's column. As the home page's «Alle Beiträge» (the client, 17 Dec: one design for the secondary links):
+   16/24, its arrow pointing back, 10 px from the text, all green under the pointer. Where the legal page has its
+   buttons (the client's choice of 17 Dec, proposal A): its capitals 60 px below the bar on every size, and the capitals
+   of the page's first line 60 px below its baseline; it takes no room of its own (its 24 px line and its margins add
+   up to nothing). Its capitals are 5 px below the top of its line, its baseline 17 px: on a post its line starts 74 px
+   above the topic and date's (129 px below the bar, their capitals 3 px further down), on the curriculum 77 px above
+   the title's, whose capitals are the top of its line (132 px below the bar). */
+.back { display: flex; align-items: center; gap: 10px; width: fit-content; margin: -74px 0 50px; font-size: 16px; line-height: 1.5; transition: color 0.2s var(--ease); }
+.intro .back { margin: -77px 0 53px; }
+.back__arrow { scale: -1 1; }
 @media (hover: hover) { .back:hover { color: var(--green); } }
 .intro__row { display: grid; grid-template-columns: 290px minmax(0, 823px); column-gap: 30px; }
 .intro__label { font-size: 18px; line-height: 1.5; }
@@ -530,11 +543,21 @@ html { scroll-padding-top: var(--bar-h); }
    under the pointer, the green focus ring for the keyboard. A block of its line's height, so a finger finds it. */
 .intro__list a { display: inline-block; transition: color 0.2s var(--ease); }
 /* a small arrow, 8 px, 8 px after the name, says it opens the partner's own website (refinement B7, the client, 15 Dec);
-   the same after a news post's sharing links (the client, 16 Dec) */
+   the same after a news post's «LinkedIn» and «E-Mail» (the client, 16 and 17 Dec); «Link kopieren» has a small copy
+   icon in its place (below) */
 .intro__list a[target='_blank']::after, .news-share :is(a, button)::after {
   content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 8px; background: currentColor;
   -webkit-mask: var(--out) center / contain no-repeat; mask: var(--out) center / contain no-repeat;
   --out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M0.5 7.5 7.4 0.6M2 0.6h5.4V6'/%3E%3C/svg%3E");
+}
+/* «Link kopieren» (the client, 17 Dec): two sheets, 11 px from the baseline to the capitals' height, 1 px lines as the
+   header's icons; for two seconds after a copy a tick in their place and «Link kopiert» (scripts/share.ts) */
+.news-share button::after {
+  width: 11px; height: 11px;
+  --out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' fill='none' stroke='black'%3E%3Cpath d='M3.5 3.5h7v7h-7zM7.5 3.5v-3h-7v7h3'/%3E%3C/svg%3E");
+}
+.news-share button.is-done::after {
+  --out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' fill='none' stroke='black'%3E%3Cpath d='M1 5.8l3 3 6-6.3'/%3E%3C/svg%3E");
 }
 @media (hover: hover) { .intro__list a:hover { color: var(--green); } }
 /* the Academy's 19 topics (Figma "Lehrplan", "Lehrplan Auflistung", 9 Dec, 23:47 UTC): in the text column, two columns
@@ -763,7 +786,6 @@ main > .clients:last-child { padding-bottom: 120px; }
 }
 @media (min-width: 640px) { .courses .cards { align-items: start; } }
 .course__meta { display: flex; align-items: center; gap: 5px; font-size: 12px; line-height: 18px; font-weight: 600; }
-.course__meta i { font-style: normal; }
 /* the topic a link leads to (the PRS Academy's list of topics, the search; the client, 12 Dec): its card's line turns
    1.2 px PRS green (0.6 px ink at rest; 1 px until 15 Dec, late evening), drawn inside the card, so nothing moves;
    its title stays ink (it turned green until then). Another topic chosen, the line is ink again. */
@@ -1059,20 +1081,24 @@ html:not(.js) .guest .form { display: none; } /* nothing opens without the scrip
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
 }
 
-/* A post in layout A, the client's choice of 14 Dec ("Classic editorial", proposals 06.1; NewsArticle.astro). In a
-   centred column of 823 px (the width of the site's texts), 120 px below the bar (phones 100; the way back to the news
-   page 40 px above, at the left edge of the page's column: .back, 15 Dec): the topic and date (12/18 semibold, as the
-   cards') and the reading time (12/18), 30 px below them the title (H1 55/115 %; iPads and phones 35/44) and 40 px below it the
-   short introduction, when the post has one (H2 26/140 %; iPads and phones 20 px). 80 px below (phones 60) the main
-   picture across the page's column (16:9, phones 3:2) or at its own size in the text column; 80 px below (phones 60)
-   the text, 22/33 light (iPads and phones 18/27), its paragraphs 40 px apart, its pictures, videos and quotations
-   60 px from them, each picture in its own proportions and never larger than its file nor higher than most of the
-   screen, its caption 10 px below (B6, grey); 80 px below the text (phones 60) the sharing links under a hairline. */
-.news-post__head { padding-top: 120px; }
+/* A post in layout A, the client's choice of 14 Dec ("Classic editorial", proposals 06.1; NewsArticle.astro), with the
+   legal page's spaces (the client's choice of 17 Dec, proposal A). In a centred column of 823 px (the width of the
+   site's texts): the way back to the news page (.back) 60 px below the bar, at the left edge of the page's column, and
+   60 px below it, on every size, the topic and date (12/18 semibold, as the cards') and the reading time (12/18), 30 px
+   below them the title (H1 55/115 %; iPads and phones 35/44) and 40 px below it the short introduction, when the post
+   has one (H2 26/140 %; iPads and phones 20 px). 150 px below (phones 140), as the legal text below its title, the
+   main picture across the page's column (16:9, phones 3:2) or at its own size in the text column, or the text when
+   there is no picture; 80 px below the picture (phones 60) the text, 22/33 light (iPads and phones 18/27), its
+   paragraphs 40 px apart, its pictures, videos and quotations 60 px from them, each picture in its own proportions and
+   never larger than its file nor higher than most of the screen, its caption 10 px below (B6, grey); 80 px below the
+   text (phones 60) the sharing links under a hairline. Until 17 Dec the topic and date 120 px below the bar (phones 100)
+   and the picture 80 px below the introduction (phones 60). */
+.news-post__head { padding-top: 129px; }
 .news-post__col { width: min(823px, 100%); margin-inline: auto; display: flex; flex-direction: column; align-items: flex-start; }
 .news-post__head .news-post__col { gap: 40px; }
 .news-post__meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 20px; row-gap: 4px; margin-bottom: -10px; font-size: 12px; line-height: 1.5; }
 .news-post__cover, .news-post__body { padding-top: 80px; }
+.news-post__cover:not([hidden]), .news-post__cover[hidden] + .news-post__body { padding-top: 150px; }
 .news-cover { display: flex; flex-direction: column; gap: 10px; }
 .news-cover__pic { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--tone, var(--tile)); }
 .news-cover__pic img, .news-fig__pic img { width: 100%; height: 100%; object-fit: cover; }
@@ -1152,9 +1178,9 @@ html:not(.js) .guest .form { display: none; } /* nothing opens without the scrip
   .news-tile__text { min-height: 0; padding-inline: 20px; gap: 22px; }
   .news-tile__foot { padding-top: 24.5px; }
   .news-more__track { --pad-x: 20px; grid-auto-columns: 100%; }
-  .news-post__head { padding-top: 100px; }
   .news-post__head .news-post__col { gap: 30px; }
   .news-post__cover, .news-post__body { padding-top: 60px; }
+  .news-post__cover:not([hidden]), .news-post__cover[hidden] + .news-post__body { padding-top: 140px; }
   .news-post__body .news-post__col { gap: 60px; }
   .news-cover__pic { aspect-ratio: 3 / 2; }
   .news-more__top { padding-bottom: 30px; }
@@ -1236,10 +1262,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
     .topics__cols:has(> .topics__list:first-child > li:last-child > a:hover) > .topics__list + .topics__list > li:first-child::before { box-shadow: inset 0 1.2px 0 var(--green); }
   }
 
-  .sp {
-    padding-top: var(--sp-tt, var(--sp-dt, 0px)); padding-bottom: var(--sp-tb, var(--sp-db, 0px));
-    background-image: var(--sp-tg, var(--sp-dg, none));
-  }
+  .sp { --top: var(--sp-tt, var(--sp-dt, 0px)); --bottom: var(--sp-tb, var(--sp-db, 0px)); }
 
   .hero { height: clamp(640px, 77.94vw, 705px); } /* 650 px at 834 (2 Dec, 16:40) */
   /* like desktop (iPad hero, 1 Dec): 47 px title, the text 641 px wide */
@@ -1293,8 +1316,7 @@ body:has(.event-banner.is-in.is-crowded.is-open) .to-top { visibility: hidden; o
   /* below the bar (since 1 Dec, 19:31) */
   .hero { height: 600px; }
   .sp {
-    padding-top: var(--sp-pt, var(--sp-tt, var(--sp-dt, 0px))); padding-bottom: var(--sp-pb, var(--sp-tb, var(--sp-db, 0px)));
-    background-image: var(--sp-pg, var(--sp-tg, var(--sp-dg, none)));
+    --top: var(--sp-pt, var(--sp-tt, var(--sp-dt, 0px))); --bottom: var(--sp-pb, var(--sp-tb, var(--sp-db, 0px)));
   }
 
   /* the text with its button 30 px above the circles (14 Dec, afternoon; the text 60 px above them before), the circles

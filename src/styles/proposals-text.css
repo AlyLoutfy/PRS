@@ -1,0 +1,18 @@
+/* A smaller text for the news posts, the client's request of 17 Dec ("Could we test a smaller body text size to give
+   the articles a more refined, editorial character? Please make a proposal using our existing Figma typography styles,
+   without introducing a new font or additional decorative elements"), on the preview only: html[data-text='a'|'b']
+   (SiteOptions.astro, ?text=). Written into a post's page by SiteOptions.astro, so nothing of it is in the website's
+   own styles.
+   Today the text is the file's B1, 22/33 light, on desktop and its Phone/B1, 18/27 light, on iPads and phones. Both
+   versions set it one style smaller in the file's scale: B2, 18/27 light, on desktop and B4, 16/24 light, on iPads and
+   phones, the lists and the "smaller subheadings" (semibold) with it. Nothing else changes: the spaces, the title, the
+   introduction, the pictures, the quotations and the captions stay as they are.
+   - A: in today's column, 823 px (the width of the site's texts), about 100 characters a line on desktop (today 80);
+   - B: in the legal text's column, 640 px, at the left edge of the title's, the sharing links' hairline with it: about
+     75 characters a line (phones: their column is narrower anyway).
+   (Measured on the lines that wrap, in five English posts.) */
+:is([data-text='a'], [data-text='b']) .news-prose :is(p, li, h3) { font-size: 18px; }
+@media (max-width: 1099px) {
+  :is([data-text='a'], [data-text='b']) .news-prose :is(p, li, h3) { font-size: 16px; }
+}
+[data-text='b'] :is(.news-post__text, .news-share) { max-width: 640px; }

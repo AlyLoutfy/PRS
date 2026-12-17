@@ -1,10 +1,11 @@
 ---
-// The way back to the page above (the client, 15 Dec): "‹ Aktuelles" on a news post, "‹ PRS Academy" on the
-// curriculum (refinement A2). The same on both: at the left edge of the page's column, 40 px above the page's first
-// line, which stays where it is (the link takes no room of its own: it sits in the space above that line); 16/24, the
-// caret pointing back, green under the pointer.
+// The way back to the page above (the client, 15 Dec): "← Aktuelles" on a news post, "← PRS Academy" on the
+// curriculum (refinement A2). The same on both, in the design of the home page's «Alle Beiträge» (the client, 17 Dec:
+// one design for the secondary links): 16/24, the same arrow pointing back, 10 px before the text, green under the
+// pointer; at the left edge of the page's column, 60 px below the bar and 60 px above the page's first line, taking no
+// room of its own (global.css, .back).
 import Icon from './Icon.astro';
 interface Props { href: string; label: string }
 const { href, label } = Astro.props;
 ---
-<a class="back" href={href}><Icon name="caret-right" class="back__caret" />{label}</a>
+<a class="back" href={href}><Icon name="arrow-right" class="back__arrow" />{label}</a>

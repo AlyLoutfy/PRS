@@ -38,7 +38,10 @@ const columns = [topics.slice(0, half), topics.slice(half)];
 
   <Stats items={a.stats} label={a.title} space={{ d: [5, 5], p: [0, 0] }} />
 
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [150, 0], p: [120, 0] })} aria-label={a.offer}>
+  {/* From "Unser Lehrplan" to the quotes, one chapter on #F7F7F4 (the client, 17 Dec; space.ts, `ground`): it fades
+      in over the white space below the two formats, half of the 180 px (phones 100) between them and "Unser Lehrplan",
+      and out over the space above the quotes, which stay white with the enquiry */}
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [150, 90], p: [120, 50], ground: 'into' })} aria-label={a.offer}>
     <div class="cards cards--duo">
       {a.formats.map((f, i) => (
         <article class="card">
@@ -52,13 +55,13 @@ const columns = [topics.slice(0, half), topics.slice(half)];
     </div>
   </section>
 
-  <Intro label={a.curriculum.title} space={{ d: [180, 90], p: [100, 80] }}>
+  <Intro label={a.curriculum.title} space={{ d: [90, 90], p: [50, 80], ground: 'chapter' }}>
     {a.curriculum.text && <p class="intro__text">{a.curriculum.text}</p>}
     <Button href={href(lang, 'curriculum')} label={c.buttons.curriculum} />
   </Intro>
   {/* the topics 30 px above the next section on desktop (12 Dec, night; 150 before), phones 20 (15 Dec, 19:15 UTC;
       100 before, the event card now 80 px above its own content, so it stays 100 px below the topics) */}
-  <section class="topics sp gutter" style={spaceStyle({ d: [0, 30], p: [0, 20] })} aria-label={a.curriculum.title}>
+  <section class="topics sp gutter" style={spaceStyle({ d: [0, 30], p: [0, 20], ground: 'chapter' })} aria-label={a.curriculum.title}>
     <div class="intro__row">
       <div class="topics__cols">
         {columns.map((col) => (
@@ -74,15 +77,16 @@ const columns = [topics.slice(0, half), topics.slice(half)];
 
   {/* 90 px above the card and 30 below it, so the quotes follow 120 px below (14 Dec, afternoon; 60 and none from
       12 Dec, night; 90 below before); phones 80 above and 20 below (Figma "Phone PRS Academy", 15 Dec, 19:15 UTC; none
-      before), so it still sits 100 px below the topics and above the quotes */}
-  <EventCard lang={lang} space={{ d: [90, 30], p: [80, 20] }} />
+      before), so it still sits 100 px below the topics and above the quotes. The card, the next course, belongs to
+      the curriculum's chapter; when it is switched off or has ended, the quotes follow the topics, still fading out
+      of the chapter above them */}
+  <EventCard lang={lang} space={{ d: [90, 30], p: [80, 20], ground: 'chapter' }} />
   {/* the academy's own quotes (11 Dec, evening; the home page's in red before), 90 px below the card (phones 80, and 80
-      below them; 100 and none before), on #FAFAF8 rising from the bottom into the enquiry's (Figma 15 Dec, 19:15 UTC) */}
-  <Quotes lang={lang} label={c.ui.voices} items={a.testimonials} space={{ d: [90, 90], p: [80, 80], ground: { d: 'top' } }} />
+      below them; 100 and none before) */}
+  <Quotes lang={lang} label={c.ui.voices} items={a.testimonials} space={{ d: [90, 90], p: [80, 80], ground: 'out' }} />
 
-  {/* 180 px below the quotes (14 Dec, afternoon; 150 before), since 15 Dec, 19:15 UTC 90 of them the quotes' own and the
-      enquiry on plain #FAFAF8 (phones 160: 80 and 80; 120 before) */}
-  <Intro label={a.enquiry.label} largeLabel space={{ d: [90, 120], p: [80, 90], ground: { d: 'solid' } }}>
+  {/* 180 px below the quotes (14 Dec, afternoon; 150 before): 90 of them the quotes' own (phones 160: 80 and 80) */}
+  <Intro label={a.enquiry.label} largeLabel space={{ d: [90, 120], p: [80, 90] }}>
     <p class="intro__text">{a.enquiry.text}</p>
     <Button href={enquiry(lang, 'PRS Academy')} label={c.buttons.enquiry} />
   </Intro>

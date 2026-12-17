@@ -1,18 +1,13 @@
-// Revision of 15 Dec, 14:20–19:15 UTC. The style guide's new "Background Colour" #FAFAF8 (--warm) and the sections the
-// file grounds with it: #FAFAF8 fading to white across the whole section (linear, stops at 0 and 1), in the direction
-// the file gives on each size, or plain #FAFAF8 (the Academy's enquiry). Home: "how we work" from the left (phones from
-// below), "for whom" from the top (iPads from the right), the event (or the posts in its place) from the bottom;
-// Expertise: the quote from the top; Academy: the quotes from the bottom, the enquiry plain. No other section has one.
-// Each ground is checked twice: its computed background, and its pixels at the start, middle and end of the gradient
-// (in the section's side margins and its space above and below, where nothing stands). Also the new space around the
-// Expertise quote (60 px above and below it, phones 40; the logos 40 px below it on phones) and the Academy's quotes
-// and enquiry (phones: the event card 80 / 20, the quotes 80 / 80, the enquiry 80 px above its label), the hero's new
-// sentences (slides 2 and 3) and the Academy buttons' words («Zur PRS Academy» everywhere, the Expertise card's too: «PRS
-// Academy» is a name, never translated, the client, 16 Dec; «Zur PRS Akademie» there 15 Dec, late evening, to 16 Dec).
-// usage: node dec15ccheck.cjs <base url> [screenshot dir]
+// Revision of 15 Dec, 14:20–19:15 UTC, as it stands since 17 Dec: the space the file gives around the Expertise quote (60
+// px above and below it, phones 40; the logos 60 px below it, phones 40; "Unsere Kunden" 90 px below its text, phones 80)
+// and the Academy's quotes and enquiry (the event card 90 / 30, phones 80 / 20; the quotes 90 / 90, phones 80 / 80; the
+// enquiry's label 180 px below the quotes' arrows, phones 160), the hero's new sentences (slides 2 and 3) and the Academy
+// buttons' words («Zur PRS Academy» everywhere, the Expertise card's too: «PRS Academy» is a name, never translated, the
+// client, 16 Dec). That revision's grounds (#FAFAF8, --warm) gave way on 17 Dec to the chapters on #F7F7F4, which
+// dec17check.cjs checks, with the pages that have none.
+// usage: node dec15ccheck.cjs <base url>
 const { chromium, devices } = require('playwright');
-const zlib = require('zlib');
-const base = process.argv[2], out = process.argv[3];
+const base = process.argv[2];
 let bad = 0;
 const check = (ok, what, info = '') => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}${info ? ` (${info})` : ''}`); };
 const SIZES = [
@@ -20,78 +15,6 @@ const SIZES = [
   ['iPad', { viewport: { width: 834, height: 1194 } }],
   ['phone', { ...devices['iPhone 13'] }],
 ];
-const WARM = [250, 250, 248], WHITE = [255, 255, 255];
-
-// a PNG screenshot's pixels (8-bit RGB or RGBA, not interlaced: what Chromium writes)
-function png(buf) {
-  let p = 8, w, h, ct;
-  const idat = [];
-  while (p < buf.length) {
-    const len = buf.readUInt32BE(p), type = buf.toString('ascii', p + 4, p + 8), data = buf.subarray(p + 8, p + 8 + len);
-    if (type === 'IHDR') {
-      w = data.readUInt32BE(0); h = data.readUInt32BE(4); ct = data[9];
-      if (data[8] !== 8 || data[12] !== 0) throw new Error('png: 8-bit, not interlaced only');
-    } else if (type === 'IDAT') idat.push(data);
-    else if (type === 'IEND') break;
-    p += 12 + len;
-  }
-  const bpp = ct === 6 ? 4 : ct === 2 ? 3 : 0;
-  if (!bpp) throw new Error(`png: colour type ${ct}`);
-  const raw = zlib.inflateSync(Buffer.concat(idat)), stride = w * bpp, px = Buffer.alloc(h * stride);
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (stride + 1)], line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)), o = y * stride;
-    for (let x = 0; x < stride; x++) {
-      const a = x >= bpp ? px[o + x - bpp] : 0, b = y ? px[o - stride + x] : 0, c = x >= bpp && y ? px[o - stride + x - bpp] : 0;
-      let v = line[x];
-      if (f === 1) v += a;
-      else if (f === 2) v += b;
-      else if (f === 3) v += (a + b) >> 1;
-      else if (f === 4) { const q = a + b - c, pa = Math.abs(q - a), pb = Math.abs(q - b), pc = Math.abs(q - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
-      px[o + x] = v & 255;
-    }
-  }
-  return { w, h, at: (x, y) => { const i = Math.round(y) * stride + Math.round(x) * bpp; return [px[i], px[i + 1], px[i + 2]]; } };
-}
-const close = (c, want, t = 1.5) => c.every((v, i) => Math.abs(v - want[i]) <= t);
-const mid = WARM.map((v, i) => (v + WHITE[i]) / 2);
-
-// the grounds the file gives, per page and size: the section (as named by `key` below) and its direction
-const GROUNDS = {
-  '/de/': {
-    desktop: { 'tb#0': 'right', 'tb#1': 'bottom', event: 'top', news: 'top' },
-    iPad: { 'tb#0': 'right', 'tb#1': 'left', event: 'top', news: 'top' },
-    phone: { 'tb#0': 'top', 'tb#1': 'bottom', event: 'top', news: 'top' },
-  },
-  '/de/expertise/': { desktop: { quote: 'bottom' }, iPad: { quote: 'bottom' }, phone: { quote: 'bottom' } },
-  '/de/academy/': {
-    desktop: { quotes: 'top', enquiry: 'solid' }, iPad: { quotes: 'top', enquiry: 'solid' }, phone: { quotes: 'top', enquiry: 'solid' },
-  },
-};
-const OTHERS = ['/de/about/', '/de/team/', '/de/contact/', '/de/news/', '/de/curriculum/', '/de/legal/', '/de/guest/'];
-
-// every section with space (.sp) on the page: a name, its computed ground (direction or 'solid'), whether it is shown
-const grounds = () => {
-  const all = [...document.querySelectorAll('.sp')], tb = [...document.querySelectorAll('.tb.sp')], intros = [...document.querySelectorAll('.intro.sp')];
-  const academy = /\/academy\/$/.test(location.pathname);
-  const key = (el) => el.matches('.tb') ? `tb#${tb.indexOf(el)}` : el.id === 'veranstaltung' ? 'event' : el.matches('.news-more') ? 'news'
-    : el.matches('.quote-block') ? 'quote' : el.matches('.quotes') ? 'quotes' : academy && el === intros[intros.length - 1] ? 'enquiry'
-    : `${el.className.split(' ')[0]}${el.id ? '#' + el.id : ''}`;
-  return all.map((el) => {
-    const bg = getComputedStyle(el).backgroundImage;
-    const m = /^linear-gradient\((?:to (right|left|top|bottom), )?rgb\(250, 250, 248\), rgb\((\d+), (\d+), (\d+)\)\)$/.exec(bg);
-    // (the browser leaves out "to bottom", the default: a gradient without a direction runs from the top)
-    const end = m && m.slice(2).join();
-    const dir = bg === 'none' ? null : !m ? `?${bg}` : end === '255,255,255' ? m[1] || 'bottom' : end === '250,250,248' && !m[1] ? 'solid' : `?${bg}`;
-    return { key: key(el), dir, shown: el.checkVisibility() };
-  });
-};
-// hide what stays on screen (the bar, the event tab, back to top), so it does not cover a section in its screenshot
-const unfix = () => {
-  for (const el of document.querySelectorAll('body *')) {
-    const p = getComputedStyle(el).position;
-    if (p === 'fixed' || p === 'sticky') el.style.setProperty('visibility', 'hidden', 'important');
-  }
-};
 
 (async () => {
   const b = await chromium.launch();
@@ -99,36 +22,6 @@ const unfix = () => {
     const ctx = await b.newContext(opts);
     await ctx.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
     const p = await ctx.newPage();
-    for (const [path, want] of Object.entries(GROUNDS)) {
-      await p.goto(base + path, { waitUntil: 'networkidle' });
-      if (path === '/de/' && name === 'desktop') {
-        check(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--warm').trim()) === '#fafaf8', 'the palette has --warm: #fafaf8');
-      }
-      const got = await p.evaluate(grounds);
-      const w = want[name], have = Object.fromEntries(got.filter((g) => g.dir).map((g) => [g.key, g.dir]));
-      const exp = Object.fromEntries(Object.entries(w).filter(([k]) => got.some((g) => g.key === k)));
-      check(JSON.stringify(Object.entries(have).sort()) === JSON.stringify(Object.entries(exp).sort()) && Object.keys(exp).length >= (path === '/de/' ? 3 : Object.keys(w).length),
-        `${name} ${path}: grounds as in the file, no others`, JSON.stringify(have));
-      // the pixels of each ground that is shown: #FAFAF8 at its start, half-way at its middle, white at its end
-      await p.evaluate(unfix);
-      for (const [i, g] of got.entries()) {
-        if (!g.dir || !g.shown || g.dir.startsWith('?')) continue;
-        const el = (await p.$$('.sp'))[i];
-        await el.scrollIntoViewIfNeeded();
-        await p.waitForTimeout(150);
-        // the whole section, also where it reaches beyond the window: a screenshot of the page, cut to the section (a
-        // screenshot of the element leaves what lies below the window blank where the element is nearly as high)
-        const r = await el.evaluate((e) => { const b = e.getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, width: b.width, height: b.height }; });
-        const img = png(await p.screenshot({ fullPage: true, clip: r, animations: 'disabled' })), s = img.w / r.width;
-        const W = r.width, H = r.height, at = (x, y) => img.at(Math.min(img.w - 1, x * s), Math.min(img.h - 1, y * s));
-        const P = { right: [[2, 2], [W / 2, 2], [W - 3, 2]], left: [[W - 3, 2], [W / 2, 2], [2, 2]], bottom: [[2, 2], [2, H / 2], [2, H - 3]], top: [[2, H - 3], [2, H / 2], [2, 2]], solid: [[2, 2], [W / 2, H - 3], [W - 3, H - 3]] }[g.dir];
-        const [a, m, z] = P.map(([x, y]) => at(x, y));
-        const ok = g.dir === 'solid' ? [a, m, z].every((c) => close(c, WARM)) : close(a, WARM) && close(m, mid, 2) && close(z, WHITE);
-        check(ok, `${name} ${path} ${g.key}: ${g.dir === 'solid' ? 'plain #FAFAF8' : `#FAFAF8 to white, to ${g.dir}`} across ${Math.round(W)} × ${Math.round(H)}`, `${a} … ${m} … ${z}`);
-        if (out && name === 'desktop') await p.screenshot({ fullPage: true, clip: r, path: `${out}/ground-${path.replace(/\W+/g, '-')}${g.key.replace('#', '')}.png` });
-      }
-    }
-
     // the space the file gives around the Expertise quote and the Academy's quotes and enquiry (paddings, and the
     // Academy's enquiry label below the quotes' arrows)
     const phone = name === 'phone';
@@ -157,17 +50,9 @@ const unfix = () => {
     await ctx.close();
   }
 
-  // the pages without a ground
   const ctx = await b.newContext(SIZES[0][1]);
   await ctx.addInitScript(() => sessionStorage.setItem('prs-intro', '1'));
   const p = await ctx.newPage();
-  for (const path of OTHERS) {
-    const res = await p.goto(base + path, { waitUntil: 'networkidle' });
-    if (!res || !res.ok()) { check(false, `${path}: loads`); continue; }
-    const got = (await p.evaluate(grounds)).filter((g) => g.dir);
-    check(got.length === 0, `desktop ${path}: no ground`, JSON.stringify(got));
-  }
-
   // the hero's new sentences (slides 2 and 3) and the Academy buttons' words, in the three languages (the Expertise
   // card's the same since 16 Dec: «PRS Academy» is never translated, the client)
   const T = {

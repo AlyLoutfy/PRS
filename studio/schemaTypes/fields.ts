@@ -50,7 +50,6 @@ export const localeBlock = localized('localeBlock', 'Text', {
       marks: {
         decorators: [
           {title: 'Bold', value: 'strong'},
-          {title: 'Italic', value: 'em'},
         ],
         annotations: [
           {

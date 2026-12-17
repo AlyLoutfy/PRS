@@ -14,17 +14,20 @@
 // on phones, no event card between them since 14 Dec, evening (Figma "Aktuelles"; 180/140 below the text and 120/100
 // above the chips before), the cards 40 px below the chips; 120/90 px above the offices band (11 Dec, evening).
 // A post in layout A (the client's choice of 14 Dec): in a centred column of 823 px (the page's column on iPads and
-// phones), 120/100 px below the bar the topic, the date ("08 Juni 2026", 12/18 semibold) and the reading time
-// ("1 Min. Lesezeit", 12/18 regular; "Min." since 15 Dec, A6); 40 px above them, at the left edge of the page's column
-// (the curriculum's place too; 15 Dec), the way back to the news page ("Aktuelles", to /de/news/); the title
+// phones), at the left edge of the page's column (the curriculum's place too; 15 Dec) the way back to the news page
+// ("Aktuelles", to /de/news/), its capitals 60 px below the bar, and 60 px below its baseline the capitals of the
+// topic, the date ("08 Juni 2026", 12/18 semibold) and the reading time ("1 Min. Lesezeit", 12/18 regular; "Min."
+// since 15 Dec, A6), their line 129 px below the bar on every size (the legal pages' spaces, the client's proposal A of
+// 17 Dec; 120/100 px below the bar and 40 px below the way back's line until then); the title
 // (H1 55/63.25, iPads and phones 35/44) 30/20 px below them; 40/30 px below the title the post's short introduction
 // (H2 26/36.4, iPads and phones 20/28; every post has one since the client approved them on 15 Dec, evening; without
-// one, none); 80/60 px below it the main picture: across the page's column, 16:9 (phones 3:2), when it is 1200 px wide or more and
+// one, none); 150/140 px below it (80/60 until 17 Dec) the main picture: across the page's column, 16:9 (phones 3:2), when it is 1200 px wide or more and
 // in landscape (world-bank-workshop-albania), else in the text column in its own proportions, no wider than its file
 // nor higher than 85 % of the screen (frank-is-65, a portrait); 80/60 px below it the text (22/33 light, iPads and
 // phones 18/27) in the column, its pictures where placed (the main picture left out where the text repeats it), 60 px
 // from the paragraphs; 80/60 px below the text the sharing links under a hairline (LinkedIn, e-mail, copy link: the
-// post's address; since 16 Dec without «Teilen» and their underlines, the partners' arrow after each); 120/90 px below them "Alle Beiträge" (to the news page) on its own at the column's right edge (the
+// post's address; since 16 Dec without «Teilen» and their underlines, the partners' arrow after LinkedIn and e-mail, since
+// 17 Dec a small copy icon after "Link kopieren", a tick for two seconds after a copy); 120/90 px below them "Alle Beiträge" (to the news page) on its own at the column's right edge (the
 // client, 15 Dec, evening: no hairline nor "Weitere Beiträge" any more), the row of the other posts, newest first
 // (since the old blog's posts came in, 15 Dec: the newest 12), 40/30 px below; the
 // 50 px arrows 40 px below it (its
@@ -183,10 +186,11 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
       await p.evaluate(() => document.fonts.ready);
       g = await geo();
       a = g.post;
-      check(near(a.meta.t - g.main.t, step(120, 100), 1) && near(a.meta.l, col.l, 1) && near(a.meta.t - a.back.b, 40, 1) && near(a.back.l, phone ? 20 : side, 1)
+      // the way back's 16/24 line: its capitals 5 px below its top, its baseline 17; the meta's 12/18: capitals 3 px down
+      check(near(a.back.t + 5 - g.main.t, 60, 1) && near(a.meta.t + 3 - (a.back.t + 17), 60, 1) && near(a.meta.t - g.main.t, 129, 1) && near(a.meta.l, col.l, 1) && near(a.back.l, phone ? 20 : side, 1)
         && /\/PRS\/de\/news\/$/.test(a.back.href) && a.back.text === 'Aktuelles',
-        `${w} ${slug}: the topic, date and reading time ${step(120, 100)} px below the bar at the column's left (${col.l.toFixed(1)}), the way back ("Aktuelles", to the news page) 40 px above them at the page's left (${phone ? 20 : side})`,
-        `${(a.meta.t - g.main.t).toFixed(1)} @${a.meta.l.toFixed(1)} / ${(a.meta.t - a.back.b).toFixed(1)} @${a.back.l.toFixed(1)} ${a.back.href}`);
+        `${w} ${slug}: the way back ("Aktuelles", to the news page) at the page's left (${phone ? 20 : side}), its capitals 60 px below the bar; the topic, date and reading time's capitals 60 px below its baseline, at the column's left (${col.l.toFixed(1)})`,
+        `${(a.back.t + 5 - g.main.t).toFixed(1)} / ${(a.meta.t + 3 - (a.back.t + 17)).toFixed(1)} (line ${(a.meta.t - g.main.t).toFixed(1)}) @${a.meta.l.toFixed(1)} / @${a.back.l.toFixed(1)} ${a.back.href}`);
       check(a.topic.length > 0 && a.date.font === '12px/18px 600 start' && a.time.font === '12px/18px 400 start' && /^\d{2}\s\S+\s\d{4}$/.test(a.date.text) && /^\d+\sMin\. Lesezeit$/.test(a.time.text),
         `${w} ${slug}: the topic and the date ("08 Juni 2026") 12/18 semibold, the reading time ("1 Min. Lesezeit") 12/18 regular`, `${a.topic} | ${a.date.font} ${a.date.text} | ${a.time.font} ${a.time.text}`);
       check(a.title.font === h1 && near(a.title.t - a.meta.b, step(30, 20), 1) && near(a.title.l, col.l, 1),
@@ -196,11 +200,11 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
         `${w} ${slug}: its short introduction ${lead.split(' ')[0]} ${step(40, 30)} px below the title`, `${a.lead.hidden ? 'hidden' : ''} ${a.lead.font} ${(a.lead.t - a.title.b).toFixed(1)} @${a.lead.l.toFixed(1)}`);
       const above = a.lead.hidden ? a.title.b : a.lead.b;
       const c = a.cover, ratio = c.file ? c.file[0] / c.file[1] : 0;
-      if (across) check(c.across && near(c.t - above, step(80, 60), 1) && near(c.l, side, 1) && near(c.w, w - 2 * side, 1) && near(c.h, c.w / (phone ? 1.5 : 16 / 9), 1),
-        `${w} ${slug}: the main picture ${step(80, 60)} px below the introduction, across the page's column (${(w - 2 * side).toFixed(1)} px), ${phone ? '3:2' : '16:9'}`,
+      if (across) check(c.across && near(c.t - above, step(150, 140), 1) && near(c.l, side, 1) && near(c.w, w - 2 * side, 1) && near(c.h, c.w / (phone ? 1.5 : 16 / 9), 1),
+        `${w} ${slug}: the main picture ${step(150, 140)} px below the introduction, across the page's column (${(w - 2 * side).toFixed(1)} px), ${phone ? '3:2' : '16:9'}`,
         `${(c.t - above).toFixed(1)} ${c.w.toFixed(1)}@${c.l.toFixed(1)} × ${c.h.toFixed(1)}`);
-      else check(!c.across && near(c.t - above, step(80, 60), 1) && near(c.l, col.l, 1) && near(c.w / c.h, ratio, 0.02) && c.w <= col.w + 0.5 && c.h <= 0.85 * h + 1 && c.w <= c.file[0] + 0.5,
-        `${w} ${slug}: the main picture (a portrait) ${step(80, 60)} px below the introduction in the text column, in its own proportions, no higher than 85 % of the screen`,
+      else check(!c.across && near(c.t - above, step(150, 140), 1) && near(c.l, col.l, 1) && near(c.w / c.h, ratio, 0.02) && c.w <= col.w + 0.5 && c.h <= 0.85 * h + 1 && c.w <= c.file[0] + 0.5,
+        `${w} ${slug}: the main picture (a portrait) ${step(150, 140)} px below the introduction in the text column, in its own proportions, no higher than 85 % of the screen`,
         `${(c.t - above).toFixed(1)} ${c.w.toFixed(1)} × ${c.h.toFixed(1)}@${c.l.toFixed(1)} file ${c.file}`);
       const first = a.parts[0], paras = a.parts.filter((x) => x.tag === 'P'), figs = a.parts.filter((x) => x.pic);
       check(near(first.t - c.b, step(80, 60), 1) && near(a.col.l, col.l, 1) && near(a.col.w, col.w, 1) && paras.every((x) => x.font === prose && near(x.l, col.l, 1) && near(x.w, col.w, 1)),
@@ -220,9 +224,11 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
         && copy?.text === 'Link kopieren' && copy.copy === url,
         `${w} ${slug}: ${step(80, 60)} px below the text, under a hairline, only LinkedIn (new tab), E-Mail and "Link kopieren" with the post's address (no «Teilen» shown since 16 Dec; screen readers hear it as the list's name)`,
         `${(a.share.t - last.b).toFixed(1)} ${a.share.line} "${a.share.shown}" (${a.share.name}) · ${url}`);
-      // as the partners' links (the client, 16 Dec): no underline, the 8 px arrow 8 px after each, 16/24
-      check(a.share.links.length === 3 && a.share.links.every((x) => x.deco === 'none' && x.arrow === '8px 8px 8px true' && x.font === '16px/24px'),
-        `${w} ${slug}: the sharing links as the partners' links: no underline, the small arrow 8 px after each`, a.share.links.map((x) => `${x.text}: ${x.deco}, ${x.arrow}, ${x.font}`).join('; '));
+      // as the partners' links (the client, 16 Dec): no underline, 16/24, the 8 px arrow 8 px after LinkedIn and
+      // e-mail; after "Link kopieren" the 11 px copy icon instead (17 Dec)
+      check(a.share.links.length === 3 && a.share.links.every((x) => x.deco === 'none' && x.font === '16px/24px')
+        && li.arrow === '8px 8px 8px true' && mail.arrow === '8px 8px 8px true' && copy.arrow === '11px 11px 8px true',
+        `${w} ${slug}: the sharing links as the partners' links: no underline, the small arrow 8 px after LinkedIn and E-Mail, the 11 px copy icon after "Link kopieren"`, a.share.links.map((x) => `${x.text}: ${x.deco}, ${x.arrow}, ${x.font}`).join('; '));
       check(a.more && near(a.more.t - a.share.b, step(120, 90), 1) && !a.more.bar && a.more.heads === 0 && /\/PRS\/de\/news\/$/.test(a.more.all) && a.more.allText === 'Alle Beiträge',
         `${w} ${slug}: ${step(120, 90)} px below the sharing links "Alle Beiträge" (to the news page) on its own, without a hairline or "Weitere Beiträge"`, a.more && `${(a.more.t - a.share.b).toFixed(1)} ${a.more.bar} ${a.more.heads} · ${a.more.allText} ${a.more.all}`);
     }
@@ -238,18 +244,25 @@ const noBanner = (p) => p.addStyleTag({ content: '.event-banner { display: none 
     check(order.length > 12 && a.titles.join('|') === others.join('|'),
       `${w}: below a post the newest 12 of the ${order.length - 1} other posts, newest first`, `${a.titles.length} of ${order.length}`);
     if (w === 1440) {
-      // "Link kopieren" puts the post's address on the clipboard and says "Link kopiert" for two seconds
+      // "Link kopieren" puts the post's address on the clipboard and says "Link kopiert" for two seconds, with a tick in
+      // the copy icon's place (17 Dec)
       await p.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
+      const icon = () => p.$eval('.news-share [data-copy]', (b) => getComputedStyle(b, '::after').maskImage || getComputedStyle(b, '::after').webkitMaskImage);
+      const before = await icon();
       await p.click('.news-share [data-copy]');
       // the label changes once the clipboard has taken the address (a promise): wait up to a second for it
       await p.waitForFunction(() => document.querySelector('.news-share [data-copy]').textContent !== 'Link kopieren', null, { timeout: 1000 }).catch(() => {});
       const said = await p.textContent('.news-share [data-copy]');
+      const tick = await icon();
       const clip = await p.evaluate(() => navigator.clipboard.readText());
       const heard = await p.textContent('.news-share [data-copy-status]');
       await p.waitForTimeout(2300);
       const back = await p.textContent('.news-share [data-copy]');
+      const after = await icon();
       check(said === 'Link kopiert' && heard === 'Link kopiert' && clip === a.canonical && back === 'Link kopieren',
         `${w}: "Link kopieren" copies the post's address and says "Link kopiert" (screen readers too), then turns back`, `${said} / ${heard} / ${clip} / ${back}`);
+      check(/M3\.5 3\.5h7v7h-7z/.test(before) && /M1 5\.8l3 3 6-6\.3/.test(tick) && after === before,
+        `${w}: the copy icon becomes a tick while "Link kopiert" shows, then the copy icon again`, [before, tick, after].map((x) => (x.match(/d='([^']+)'/) || x.match(/d=%27([^%]+)/) || [, x.slice(0, 40)])[1]).join(' / '));
       await p.screenshot({ path: `${process.env.OUT || '/tmp'}/post-1440.png`, fullPage: false });
     }
     const seen = g.tiles.filter((t) => t.box.l >= 0 && t.box.r <= w + 0.5), row = g.tiles[0];

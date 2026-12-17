@@ -95,22 +95,26 @@ the change is online. If Sanity cannot be reached, the build stops and the previ
 
 **News.** `/<lang>/news/` lists the posts, newest first, with buttons above them that show the posts of one topic
 (*News › Topic*: Unternehmen, Projekte, Forschung & Lehre and, since the client's message of 15 Dec, late evening,
-Interviews, the interviews' own topic; *All*, chosen at first, every post; the client, 15 Dec: as it is). The topic
-is also the word on each post's card and above its title (the client, 14 Dec, night: one list, in place of the old
-blog's categories). Each
-post has its own page, `/<lang>/news/<web address>/`. Posts are not translated: each stays in the language it was
-written in (the client, 15 Dec) and appears on every language's site, marked with its language. A post's page
-(layout A, the client's choice of 14 Dec) shows the way back to the news page, the post's topic, date and reading
-time, its title and its *Short introduction*, then its main picture (across the page when it is large and in
-landscape, otherwise at its own size), its text with its pictures, galleries, videos and quotations where they are
-placed, the links to share it (LinkedIn, e-mail, copy link; no label or underline, each with the partner links'
-small diagonal arrow, the client, 16 Dec) and the newest 12 other posts, with *Alle Beiträge* above
-them at the right (`MORE` in `pages/[lang]/news/[slug].astro`; no heading or divider since the client's answer of
-15 Dec). Its card shows the short introduction too, on the news page and, since 15 Dec, on the home page's
-*Aktuelles* (topic, title, introduction and date, no picture; *Alle Beiträge* above the cards at the right, the arrows
-below them); until a post has one, the beginning of its first paragraph, which is also the description of a shared
-link. Don't change the web address of a published post: links
-to it would break.
+Interviews, the interviews' own topic; *All*, chosen at first, every post; the client, 15 Dec: as it is). The topic is
+also the word on each post's card and above its title (the client, 14 Dec, night: one list, in place of the old blog's
+categories). Each post has its own page, `/<lang>/news/<web address>/`. Posts are not translated: each stays in the
+language it was written in (the client, 15 Dec) and appears on every language's site, marked with its language. A
+post's page (layout A, the client's choice of 14 Dec) shows the way back to the news page («← Aktuelles», in the
+design of *Alle Beiträge*: its font, size and arrow, pointing left, and its hover; the client, 17 Dec, like the
+curriculum's way back to the Academy), the post's topic, date and reading time, its title and its *Short
+introduction*, then its main picture (across the page when it is large and in landscape, otherwise at its own size),
+its text with its pictures, galleries, videos and quotations where they are placed, the links to share it (LinkedIn,
+e-mail, copy link; no label or underline; LinkedIn and e-mail with the partner links' small diagonal arrow, the copy
+link with a small copy icon that turns into a tick, with «Link kopiert», for 2 s once the link is copied; the client,
+16 and 17 Dec) and the newest 12 other posts, with *Alle Beiträge* above them at the right (`MORE` in
+`pages/[lang]/news/[slug].astro`; no heading or divider since the client's answer of 15 Dec). Its spaces are the legal
+pages' (the client's choice of 17 Dec, spacing A): 60 px from the bar to the way back's capitals and 60 px from its
+line to the topic and date, the main picture 150 px below the introduction (phones 140). No text is set in italics
+(the client, 17 Dec: italics are not part of the visual identity): the Studio's text editor has no italic button, and
+what older posts marked so is set upright. Its card shows the short introduction too, on the news page and, since 15
+Dec, on the home page's *Aktuelles* (topic, title, introduction and date, no picture; *Alle Beiträge* above the cards
+at the right, the arrows below them); until a post has one, the beginning of its first paragraph, which is also the
+description of a shared link. Don't change the web address of a published post: links to it would break.
 
 **The old website's posts** (15 Dec): all 107 are in the Studio, 16 entered by 14 Dec and the other 91 imported on
 15 Dec, with their pictures, YouTube videos and files (both copies of each paper kept, the client, 15 Dec). Four
@@ -204,30 +208,27 @@ Locally, and on a host that serves the site from the domain root, leave `BASE_PA
 `PUBLIC_NOINDEX` unset. **Production:** build at the domain root without `BASE_PATH` and `PUBLIC_NOINDEX`, with
 `SITE_URL` set to the real domain.
 
-**Proposals** (the client, 15 and 16 Dec): options for the client to compare before one goes into the site, on the
-preview only, listed at `/<lang>/proposals/` (linked from nowhere). Open since 16 Dec:
+**Proposals** (the client, 15 to 17 Dec): options for the client to compare before one goes into the site, on the
+preview only, listed at `/<lang>/proposals/` (linked from nowhere). Open since 17 Dec:
 
-- The grounds of every page, #F7F7F4 or white (the client: "prepare a proposal for every page of the website,
-  showing exactly where you would introduce #F7F7F4 and where you would retain white"): `?ground=p` on any page,
-  `?ground=today` back (`SiteOptions.astro`, `styles/proposals-ground.css`, where the principle is written down). The
-  choice stays on for the visit, so the rhythm can be followed from page to page. The proposals page shows every page
-  whole, today and with the proposal, from captures made by `tools/proposals-media/capture.cjs` (run it against a
-  served preview build after a change to the grounds; `astro.config.mjs` copies `tools/proposals-media/` into the
-  preview's files only). The tone itself, #F7F7F4, was chosen on 16 Dec; until its places are, the website keeps
-  Figma's #FAFAF8 grounds.
-- A news post's spaces after the legal pages (`?article=a|b` on a post, `styles/proposals-article.css`): 60 px from
-  the bar to «‹ Aktuelles» and 60 px from it to the topic and date; A sets the main picture 150 px below the
-  introduction (phones 140), as the legal text below its title, B leaves it 80 px below (phones 60), as today.
+- The chapters' tone (the client: "#F7F7F4 is still extremely light. I am wondering whether we could go a tiny bit
+  darker"): `?tone=f5f5f1` or `?tone=f3f3ef` on any page, `?tone=today` back (`styles/proposals-tone.css`, which only
+  changes `--chapter`). The choice stays on for the visit, so the chapters can be followed from page to page.
+- A smaller text for the news posts, from the file's own styles (the client: "Could we test a smaller body text size
+  … using our existing Figma typography styles"): `?text=a|b` on a post, `?text=today` back
+  (`styles/proposals-text.css`). A: B2 18/27 on desktop (B1 22/33 today), B4 16/24 on iPads and phones (Phone/B1 18/27
+  today), in today's 823 px column, about 100 characters a line on desktop (80 today); B: the same in the legal
+  text's 640 px column, about 75 characters a line.
 
-Chosen before and on the website: the news post's layout A, hero timing B and the legal page's presentation B; the
-news cards' introductions are in the Studio.
+Chosen before and on the website: the news post's layout A and spacing A, hero timing B, the legal page's
+presentation B and the tone #F7F7F4; the news cards' introductions are in the Studio.
 
 A small box at the top right switches between the options (`ProposalBar.astro`, inside `SiteOptions.astro`, which
-`Base.astro` puts on every page of the preview). Everything hangs on `proposals` in `src/lib/proposals.ts`
-(`PUBLIC_NOINDEX`), and the proposals' styles are written into their pages (`ProposalStyles.astro`,
-`SiteOptions.astro`) rather than imported, since Astro would build an imported stylesheet into the site's files even
-without its pages; so a production build has none of it. Once the client has chosen, the chosen option goes into the
-site and the rest is removed.
+`Base.astro` puts on every page of the preview: the tone's row everywhere, the text's on a post). Everything hangs on
+`proposals` in `src/lib/proposals.ts` (`PUBLIC_NOINDEX`), and the proposals' styles are written into their pages
+(`ProposalStyles.astro`, `SiteOptions.astro`) rather than imported, since Astro would build an imported stylesheet
+into the site's files even without its pages; so a production build has none of it. Once the client has chosen, the
+chosen option goes into the site and the rest is removed.
 
 ## Fonts
 
@@ -455,20 +456,29 @@ Google Maps opens with the office's address, in a new tab.
   The card is left out on every screen until PRS says otherwise.
 - Team filter: every frame puts the arrow 30 px after "Sortierung" (15 Dec, 19:15 UTC; the desktop frame 60 px
   before); iPads follow the desktop. "Sort order" and "Ordenar" are ours.
-- Grounds (15 Dec, 19:15 UTC): where the file fills a section with the style guide's "Background Colour" #FAFAF8
-  fading to white, the site does the same across the whole section, in the direction the frame of each size gives
-  (`ground` in `src/lib/space.ts`, `--warm` in `global.css`). iPads without a frame of their own (Expertise, PRS
-  Academy) follow the desktop. The Academy's enquiry is plain #FAFAF8, as in the file. Since 16 Dec, 13:26 UTC, the
-  style guide's swatch reads #F7F7F4, the tone the client chose; the frames still use #FAFAF8, and so does the site
-  until the client has approved where #F7F7F4 goes (*Proposals*): the tone and its places then go in together.
+- Chapters (the client, 17 Dec, in place of the file's #FAFAF8 grounds of 15 Dec): the tone #F7F7F4 (`--chapter` in
+  `global.css`; the style guide's swatch since 16 Dec, 13:26 UTC) marks a page's thematic chapters, and the rest of
+  the website is white. Home: the method («Genau in der Methode…», as in the file; the client's message says
+  «Präzise…») with the three services below it, and the audience («Für alle, die Risiken tragen oder beaufsichtigen»)
+  with «Unsere Kunden», its quotes and logos. Expertise: from «Unsere Kunden» to the offices band, the enquiry
+  included. PRS Academy: from «Unser Lehrplan» through its topics and the next course; the quotes and the enquiry
+  white. About us (its partners too), the team, the curriculum, the news, the posts, contact, the legal pages and the
+  guest area are white throughout. A chapter's sections are #F7F7F4 across their own spaces; the tone fades in over
+  the bottom space of the section before the chapter and out over the top space of the one after it (smoothstep in
+  five stops, 60 to 120 px on desktop, 40 to 80 on phones), so no edge shows (`ground` in `src/lib/space.ts`:
+  `chapter`, `into`, `out`). The frames still use #FAFAF8 in 15 layers (gradients in the home page's «Text + Bild»,
+  the Expertise quote and the Academy's testimonials and introduction, and their iPad and phone frames): the
+  client asked for them to be replaced with #F7F7F4 in the file, which needs edit access to it.
 - Academy buttons (15 Dec, 19:15 UTC): in the file the hero (on every size), the home page's card and About us now
   say «Zur PRS Academy»; the Expertise frame's card still says «Die PRS Academy kennenlernen». Every button to the
   Academy says «Zur PRS Academy» (English "Explore the PRS Academy", Spanish «Conoce la PRS Academy»), the Expertise
   card's too (Studio: *Settings › Buttons › “Explore the PRS Academy” (Expertise)*; «Zur PRS Akademie» 15 to 16 Dec).
   The menu keeps «PRS Academy kennenlernen», as in the file's menus.
 - «PRS Academy» is a name (the client, 16 Dec): written so, in English with a Y, in every language, like the company's
-  name; never «Akademie» or «Academia», in the menus, titles, buttons, forms and texts alike. The news archive keeps
-  the posts' own words, the Academy's former name «Prime Re Academy» included.
+  name; never «Akademie» or «Academia», in the menus, titles, buttons, forms and texts alike. The news archive writes
+  it so too since 17 Dec (the client asked for «PRS Academy» in the older posts as well), in place of the Academy's
+  former name «Prime Re Academy» (45 places in 22 posts: titles, introductions and texts; «Prime Re e-Academy» became
+  «PRS e-Academy»); the posts' web addresses and hashtags are unchanged.
 - Highlight lines (the client, 15 Dec, late evening): every green line that marks what is pointed at or chosen is
   1.2 px (1 px before): the boxed cards' frame (news, event, the curriculum's cards and the module opened from the
   Academy page), the Lehrplan list's rules and the Academy's topics' rules, the chips' and the back-to-top button's

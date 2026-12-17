@@ -1,9 +1,10 @@
 ---
 // A news post's sharing links (layout A, the client's choice of 14 Dec): under a hairline at the end of the text,
 // «LinkedIn», «E-Mail» and «Link kopieren», as the partners' links on About (the client, 16 Dec): no line under them,
-// the small diagonal arrow 8 px after each, green under the pointer; no «Teilen» before them (screen readers still
-// hear it as the list's name). LinkedIn's share page opens in a new tab and «E-Mail» the visitor's e-mail program,
-// each with the post's permanent address; «Link kopieren» copies the address (scripts/share.ts). Nothing is loaded
+// green under the pointer, the small diagonal arrow 8 px after «LinkedIn» and «E-Mail», a small copy icon after «Link
+// kopieren» (17 Dec); no «Teilen» before them (screen readers still hear it as the list's name). LinkedIn's share page
+// opens in a new tab and «E-Mail» the visitor's e-mail program, each with the post's permanent address; «Link
+// kopieren» copies the address and says so for two seconds, a tick for its icon (scripts/share.ts). Nothing is loaded
 // from LinkedIn until someone clicks. Shared, the post shows its title, its introduction and its picture (Base.astro).
 // In the Studio's preview the address is the post's once its web address is filled in (scripts/preview.ts).
 import { getContent, type Locale } from '../i18n';

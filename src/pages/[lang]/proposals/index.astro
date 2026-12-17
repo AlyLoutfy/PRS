@@ -1,16 +1,12 @@
 ---
-// The proposals still open (lib/proposals.ts: the preview only, linked from nowhere), from the client's answers of
-// 16 Dec: the grounds of every page, #F7F7F4 or white (?ground=p on the pages themselves, SiteOptions.astro,
-// styles/proposals-ground.css), with the whole site at a glance in captures of its pages (tools/proposals-media,
-// copied into the preview by astro.config.mjs; made by tools/proposals-media/capture.cjs); and a news post's spaces
-// after the legal page (?article=a|b on a post, styles/proposals-article.css). In English, as the client's
-// questions; the pages it leads to in the page's language.
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+// The proposals still open (lib/proposals.ts: the preview only, linked from nowhere), from the client's message of
+// 17 Dec: the chapters' tone (?tone= on every page, SiteOptions.astro, styles/proposals-tone.css) and a smaller text for
+// the news posts (?text=a|b on a post, styles/proposals-text.css). The chapters themselves, spacing A on the posts, the
+// back links, the sharing links, the italics and the Academy's name are on the website already. In English, as the
+// client's questions; the pages it leads to, and the sections it names, in the page's language.
 import Base from '../../../layouts/Base.astro';
 import ProposalStyles from '../../../components/proposals/ProposalStyles.astro';
-import { proposalAlternates, proposalPaths } from '../../../lib/proposals';
-import { withBase } from '../../../lib/url';
+import { proposalAlternates, proposalPaths, textOptions, toneOptions } from '../../../lib/proposals';
 import { getContent, href, newsHref, type Locale } from '../../../i18n';
 import { posts } from '../../../data/news';
 
@@ -20,201 +16,164 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Locale;
 const c = getContent(lang);
 const h = c.home;
+const x = c.expertise;
+const a = c.academy;
 const at = (path: string, q: string) => `${path}?${q}`;
 const page = (slug: Parameters<typeof href>[1]) => href(lang, slug);
-
-/** the captures (tools/proposals-media/grounds/captures.json): each page whole, today and with the proposal, 1440 px
- *  wide, and where its grounds are (px from the top) */
-interface Mark { top: number; bottom: number; tone: 'f7f7f4' | 'fafaf8' }
-/** height: the page's, px; shown: the px from its top in the picture (the news page is shown from its top only) */
-interface Capture { key: string; height: number; shown: number; today: { file: string; marks: Mark[] }; p: { file: string; marks: Mark[] } }
-const capturesFile = join(process.cwd(), 'tools/proposals-media/grounds/captures.json');
-const captures: Capture[] = existsSync(capturesFile) ? JSON.parse(readFileSync(capturesFile, 'utf8')).pages : [];
-const W = 1440;
-const THUMB = 180; // a capture's width on the overview (its file is twice that, for sharp screens)
-const scale = THUMB / W;
-
-/** the three conceptual graphics, as the website names them */
-const graphics = c.expertise.services.map((s) => s.title).join(', ');
+/** a section's name as the website shows it, without its full stop */
+const name = (s: string) => `«${s.replace(/\.$/, '')}»`;
 
 const example = posts.find((p) => p.slug === 'afsa-final-phase') ?? posts[0];
 const post = example ? newsHref(lang, example.slug) : page('news');
 
-/** the pages, with what stands on #F7F7F4 and what stays white */
-const pages: { key: string; name: string; href: string; tone: string[]; white: string[]; note?: string }[] = [
-  {
-    key: 'home', name: 'Home', href: page(''),
-    tone: [`«${h.audience.title.replace(/\.$/, '')}» and «${h.clients.title}» (the quotes and the logos), as one chapter: whom PRS works for, what they say and who they are`],
-    white: ['the hero, the introduction and the figures', `«${h.services.title}» with the method and the three graphics (${graphics})`, `«${h.approach.title}» with Practical and Shared Expertise`, `«${c.ui.news}»`],
-  },
-  {
-    key: 'expertise', name: 'Expertise', href: page('expertise'),
-    tone: [`«${c.expertise.clients.title}»: the introduction, the quotation and the logos`],
-    white: ['the introduction and the three graphics', `«${c.expertise.approach.title}» with Practical and Shared Expertise`, '«PRS Academy»', 'the enquiry'],
-  },
-  {
-    key: 'about', name: 'About us', href: page('about'),
-    tone: [`«${c.about.partners.label}»`],
-    white: ['the introduction and the six cards with their paintings'],
-    note: 'You suggested the tone between its chapters (positioning, approach, team). The page has none of its own yet: the introduction is followed by six cards that lead to them, with paintings, so the cards stay white and the partners close the page on #F7F7F4.',
-  },
-  {
-    key: 'academy', name: 'PRS Academy', href: page('academy'),
-    tone: ['the participants’ quotes'],
-    white: ['the introduction and the figures', 'Workshop and Seminar with their graphics', `«${c.academy.curriculum.title}»`, 'the upcoming event', 'the enquiry'],
-    note: `You suggested the introduction, the offerings, the curriculum and the testimonials. The introduction opens the page, white as every opening; Workshop and Seminar carry their graphics. «${c.academy.curriculum.title}» could take #F7F7F4 as a second chapter: we left it white so the participants’ voices stand alone. Tell us if you would like it.`,
-  },
-  { key: 'team', name: 'Team', href: page('team'), tone: [], white: ['the whole page: the portraits stand on their own grey'] },
-  { key: 'curriculum', name: 'Curriculum', href: page('curriculum'), tone: [], white: ['the whole page: the topics, the event and the enquiry'] },
-  { key: 'news', name: 'News', href: page('news'), tone: [], white: ['the whole page, and every post'] },
-  { key: 'post', name: 'A news post', href: post, tone: [], white: ['the whole page'] },
-  { key: 'contact', name: 'Contact', href: page('contact'), tone: [], white: ['the whole page: the map and the form'] },
-  { key: 'legal', name: 'Legal notice', href: page('legal'), tone: [], white: ['the whole page: imprint, privacy policy and picture credits'] },
+/** the tones to compare, as the swatches show them, with the greys and the white around them */
+const tones = toneOptions.map((o) => ({ k: o.k, hex: o.k === 'today' ? '#F7F7F4' : `#${o.k.toUpperCase()}`, name: o.short }));
+const swatches = [
+  { hex: '#FFFFFF', name: 'White', note: 'the website' },
+  ...tones.map((t) => ({ hex: t.hex, name: t.name, note: t.k === 'today' ? 'the chapters today' : 'to compare' })),
+  { hex: '#F2F2F2', name: '#F2F2F2', note: 'the graphic panels and the offices band' },
 ];
-const named = Object.fromEntries(pages.map((p) => [p.key, p]));
 
-/** a news post's spaces, px (desktop and iPad / phones) */
-const spaces: { gap: string; legal: string; today: string; a: string; b: string }[] = [
-  { gap: 'Bar → «‹ Aktuelles»', legal: '60 (bar → buttons)', today: '61 / 41', a: '60', b: '60' },
-  { gap: '«‹ Aktuelles» → topic and date', legal: '60 (buttons → title)', today: '50', a: '60', b: '60' },
-  { gap: 'Topic and date → title', legal: '—', today: '30 / 20', a: '30 / 20', b: '30 / 20' },
-  { gap: 'Title → introduction', legal: '—', today: '40 / 30', a: '40 / 30', b: '40 / 30' },
-  { gap: 'Introduction → main picture', legal: '150 / 140 (title → text)', today: '80 / 60', a: '150 / 140', b: '80 / 60' },
-  { gap: 'Main picture → text', legal: '—', today: '80 / 60', a: '80 / 60', b: '80 / 60' },
+/** the pages with chapters, and the rest */
+const pages: { name: string; href: string; tone: string[]; white: string[] }[] = [
+  {
+    name: 'Home', href: page(''),
+    tone: [
+      `${name(h.method.title)} with the three services below it`,
+      `${name(h.audience.title)} with ${name(h.clients.title)}: the quotes and the logos`,
+    ],
+    white: ['the opening and the figures', `${name(h.services.title)} with ${name(h.services.label)}`, name(h.approach.title), name(c.ui.news)],
+  },
+  {
+    name: 'Expertise', href: page('expertise'),
+    tone: [`${name(x.clients.title)} down to the offices: the introduction, the quotation, the logos and ${name(x.enquiry.label)}`],
+    white: ['the opening and the three services', name(x.approach.title), name(x.academy.title)],
+  },
+  {
+    name: 'PRS Academy', href: page('academy'),
+    tone: [`${name(a.curriculum.title)} with its topics and the next course`],
+    white: ['the opening and the figures', 'Workshop and Seminar', 'the participants’ quotes', name(a.enquiry.label)],
+  },
+];
+
+/** a news post's text today and in the two proposals */
+const text: { row: string; today: string; a: string; b: string }[] = [
+  { row: 'Text, desktop', today: 'B1 · 22/33 light', a: 'B2 · 18/27 light', b: 'B2 · 18/27 light' },
+  { row: 'Text, iPads and phones', today: 'Phone/B1 · 18/27 light', a: 'B4 · 16/24 light', b: 'B4 · 16/24 light' },
+  { row: 'Subheadings in the text', today: '22 / 18 semibold', a: '18 / 16 semibold', b: '18 / 16 semibold' },
+  { row: 'Text column, desktop and iPad', today: '823 px', a: '823 px', b: '640 px, as the legal pages' },
+  { row: 'Characters a line, desktop', today: 'about 80', a: 'about 100', b: 'about 75' },
+  { row: 'Title, introduction, quotations, captions', today: '—', a: 'as today', b: 'as today' },
 ];
 ---
 <Base lang={lang} page="" title="Proposals" preview alternates={proposalAlternates()} offices={false}>
   <ProposalStyles />
   <div class="pro gutter">
     <header class="pro__head">
-      <p class="pro__label">PRS website · 16 December 2026</p>
+      <p class="pro__label">PRS website · 17 December 2026</p>
       <h1 class="h1">Proposals</h1>
       <p class="pro__text">
-        Two proposals from your answers of 16 December: where #F7F7F4 goes on every page and where white stays, and a
-        news post’s spacing taken from the legal pages. Nothing here is on the website yet: it exists only on this
-        preview, is not linked from the website and is hidden from search engines. On the pages themselves, a small box
-        at the top right switches between today and the proposal; the choice stays on as you go from page to page, so
-        you can follow the rhythm across the whole site, on any screen.
+        Two questions from your message of 17 December, to compare on the pages themselves: the chapters’ tone, and a
+        smaller text for the news posts. Everything else is on the website already: the chapters as you described them,
+        spacing A on every post, the back links in the style of «Alle Beiträge», the copy icon, upright text and «PRS
+        Academy» in the older posts. This page exists only on this preview, is not linked from the website and is
+        hidden from search engines. On the pages, a small box at the top right switches between the versions; the
+        choice stays on as you go from page to page, on any screen.
       </p>
     </header>
 
-    <section class="pro__section" id="pro-grounds" aria-labelledby="pro-grounds-t">
+    <section class="pro__section" id="pro-tone" aria-labelledby="pro-tone-t">
       <header>
-        <p class="pro__label">Backgrounds</p>
-        <h2 class="h2" id="pro-grounds-t">#F7F7F4, page by page</h2>
+        <p class="pro__label">Chapter backgrounds</p>
+        <h2 class="h2" id="pro-tone-t">Tone and transitions</h2>
         <p class="pro__text">
-          White stays the ground of the website. #F7F7F4 marks the chapters about the people PRS works for and with:
-          whom it serves, what clients and participants say, who its clients and partners are. Everything that explains
-          the expertise stays on white: the pages’ openings, the conceptual graphics ({graphics}; Workshop and
-          Seminar), the pictures, the curriculum, the news and the forms.
+          The chapters are on the pages as you described them, and #FAFAF8 is gone: below, what stands on the tone and
+          what stays white. About us, with «Unsere Partner», and every other page are white throughout.
         </p>
         <p class="pro__text">
-          A chapter on #F7F7F4 runs across the window, behind its texts, cards, pictures and logos, never over them, and
-          fades in and out over its own white space as in A1, so no edge shows. The #FAFAF8 gradients from Figma
-          (behind the method, the audience, Aktuelles, the Expertise quotation and the Academy’s quotes and enquiry) give
-          way: inside a chapter to #F7F7F4, elsewhere to white. The website then has two grounds only.
+          On the transitions, we agree with your second thought: it was less the tone than where it started and
+          stopped. It used to end at a component’s edge, so a band began right above a title or ended right under the
+          logos. A chapter now keeps the full tone across its own white space, above its first component and below
+          its last, and fades in and out across the white space of the sections either side (60 to 120 px on desktop,
+          40 to 80 on phones), gently at both ends: no edge shows, and the tone stands around the chapter rather than
+          tight against it. The spaces between the sections are unchanged. On Expertise the chapter runs on to the
+          offices band at the foot of the page, as you asked.
         </p>
-        <p class="pro__links">
-          <a href={at(page(''), 'ground=p')}>Start on the home page with the proposal</a>
-          <a href={at(page(''), 'ground=today')}>Today’s grounds</a>
+        <p class="pro__text">
+          On the tone, we would keep #F7F7F4. With the softer transitions it reads as a chapter rather than a stripe,
+          and a darker tone comes close to the #F2F2F2 of the graphic panels (the three services on the home page) and
+          of the offices band, so the panels would lose their edge against it. To compare, the box on the pages
+          switches to a hair darker (#F5F5F1) or a step darker (#F3F3EF).
         </p>
       </header>
 
-      {captures.length > 0 && (
-        <div class="pro__site">
-          <p class="pro__label">The whole site at a glance, desktop: its ten pages side by side (the rows scroll sideways) · the bar beside each page marks its grounds</p>
-          {(['p', 'today'] as const).map((state) => (
-            <div class="pro__row">
-              <p class="pro__rowname">{state === 'p' ? 'Proposal' : 'Today'}</p>
-              <ul class="pro__strip" role="list">
-                {captures.map((cap) => (
-                  <li class="pro__page">
-                    <a class="pro__shot" href={at(named[cap.key]?.href ?? page(''), `ground=${state}`)} style={`--w:${THUMB}px;--h:${Math.round(cap.shown * scale)}px`}>
-                      <span class="pro__rail" aria-hidden="true">
-                        {cap[state].marks.map((m) => (
-                          <span class:list={['pro__mark', `pro__mark--${m.tone}`]} style={`top:${(m.top * scale).toFixed(1)}px;height:${((m.bottom - m.top) * scale).toFixed(1)}px`} />
-                        ))}
-                      </span>
-                      <img src={withBase(`/proposals-media/grounds/${cap[state].file}`)} width={THUMB} height={Math.round(cap.shown * scale)} loading="lazy" decoding="async" alt={`${named[cap.key]?.name ?? cap.key}, ${state === 'p' ? 'with the proposal' : 'today'}`} />
-                    </a>
-                    <p class="pro__pagename">{named[cap.key]?.name ?? cap.key}{cap.shown < cap.height && <span>, top of the page</span>}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <p class="pro__note pro__legend">
-            <span><span class="pro__key pro__key--f7f7f4" aria-hidden="true"></span>#F7F7F4</span>
-            <span><span class="pro__key pro__key--fafaf8" aria-hidden="true"></span>#FAFAF8 gradients from Figma (today)</span>
-            <span>A click opens the page with these grounds.</span>
-          </p>
-        </div>
-      )}
+      <ul class="pro__swatches" role="list">
+        {swatches.map((s) => (
+          <li>
+            <span class="pro__swatch" style={`background:${s.hex}`} aria-hidden="true"></span>
+            <strong>{s.name}</strong>
+            <span class="pro__note">{s.note}</span>
+          </li>
+        ))}
+      </ul>
 
       <ul class="pro__pages" role="list">
         {pages.map((p) => (
           <li class="pro__card">
-            <p class="pro__label">{p.tone.length ? '#F7F7F4 and white' : 'White'}</p>
+            <p class="pro__label">#F7F7F4 and white</p>
             <h3>{p.name}</h3>
-            {p.tone.length > 0 && <p><strong>#F7F7F4:</strong> {p.tone.join('; ')}.</p>}
+            <p><strong>Tone:</strong> {p.tone.join('; ')}.</p>
             <p><strong>White:</strong> {p.white.join('; ')}.</p>
-            {p.note && <p class="pro__note">{p.note}</p>}
-            {p.tone.length > 0 && (
-              <p class="pro__links">
-                <a href={at(p.href, 'ground=p')}>See it on the page</a>
-              </p>
-            )}
+            <p class="pro__links">
+              {tones.map((t) => <a href={at(p.href, `tone=${t.k}`)}>{t.hex}</a>)}
+            </p>
           </li>
         ))}
+        <li class="pro__card">
+          <p class="pro__label">White</p>
+          <h3>Every other page</h3>
+          <p>
+            About us with «Unsere Partner», the team, the curriculum, the news and every post, contact and the legal
+            pages.
+          </p>
+        </li>
       </ul>
-      <p class="pro__note">
-        The individual expertise pages and «Expertise in Practice» and «Expertise Shared» are not on the website yet
-        (only in the sitemap in Figma). The same rule would apply to them: the introduction and the graphics on white,
-        the editorial chapters about clients and the testimonials on #F7F7F4.
-      </p>
     </section>
 
-    <section class="pro__section" id="pro-article" aria-labelledby="pro-article-t">
+    <section class="pro__section" id="pro-text" aria-labelledby="pro-text-t">
       <header>
-        <p class="pro__label">News post</p>
-        <h2 class="h2" id="pro-article-t">Spacing after the legal pages</h2>
+        <p class="pro__label">News posts</p>
+        <h2 class="h2" id="pro-text-t">A smaller text</h2>
         <p class="pro__text">
-          The legal pages set their buttons 60 px below the bar, the title 60 px below the buttons and the text 150 px
-          below the title (140 on phones). On a post, «‹ Aktuelles» takes the buttons’ place and the topic and date
-          the title’s: both 60 px apart on every screen (today 61 and 50; on phones 41 and 50). The title and the
-          introduction keep their places below the topic and date, as in Figma’s post frames. The two versions differ
-          in the main picture only: A sets it 150 px below the introduction (140 on phones), as the legal text below
-          its title; B leaves it 80 px below (60 on phones), where it is today. Nothing else on the post changes.
+          The next style down in your Figma typography, in the same font and weight, with nothing added: B2 (18/27
+          light) in place of B1 (22/33) on desktop, B4 (16/24 light) in place of Phone/B1 (18/27) on iPads and phones.
+          The subheadings follow the text; the title, the introduction, the quotations and the captions stay as they
+          are, so the introduction now stands clearly above the text. A keeps today’s column; B sets the text in the
+          legal pages’ column, 640 px wide, under the title and the main picture.
         </p>
         <p class="pro__links">
-          <a href={at(post, 'article=a')}>Version A on a post</a>
-          <a href={at(post, 'article=b')}>Version B</a>
-          <a href={at(post, 'article=today')}>Today</a>
+          {textOptions.map((o) => <a href={at(post, `text=${o.k}`)}>{o.k === 'today' ? 'Today' : `Version ${o.k.toUpperCase()} on a post`}</a>)}
         </p>
       </header>
-      <div class="pro__table" role="region" aria-label="The spaces, px" tabindex="0">
+      <div class="pro__table" role="region" aria-label="The text, today and in A and B" tabindex="0">
         <table>
           <thead>
-            <tr><th scope="col">Space, px (desktop and iPad / phones)</th><th scope="col">Legal pages</th><th scope="col">Today</th><th scope="col">A</th><th scope="col">B</th></tr>
+            <tr><th scope="col"></th><th scope="col">Today</th><th scope="col">A</th><th scope="col">B</th></tr>
           </thead>
           <tbody>
-            {spaces.map((s) => (
-              <tr><th scope="row">{s.gap}</th><td>{s.legal}</td><td>{s.today}</td><td>{s.a}</td><td>{s.b}</td></tr>
+            {text.map((r) => (
+              <tr><th scope="row">{r.row}</th><td>{r.today}</td><td>{r.a}</td><td>{r.b}</td></tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="pro__note">
-        Measured between what you see: a button’s edge, a text’s capitals or baseline, a picture’s edge. The title’s
-        and the introduction’s spaces are Figma’s, between their text boxes.
-      </p>
       <div class="pro__advice">
         <p class="pro__label">Our recommendation</p>
         <p class="pro__text">
-          A. It takes the legal pages’ rule whole: 60, 60, then 150 between a page’s opening and its content. The
-          wider space sets the picture with the text it belongs to (80 px below it), as the legal text stands apart
-          from its title, and every post opens as the legal pages do. B keeps the picture with the introduction and
-          shows 70 px more of it on the first screen.
+          B. At 18 px, today’s column holds about 100 characters a line, more than reads comfortably; 640 px brings it
+          back to about 75, a little fewer than today’s 80, which suits the smaller size, and gives the website’s long
+          texts one column, as the legal pages have. A is the smaller change, if you would rather keep the text as wide
+          as the title and the picture.
         </p>
       </div>
     </section>

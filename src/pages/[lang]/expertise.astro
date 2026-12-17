@@ -66,7 +66,9 @@ const reviews = { href: href(lang, '', 'kunden'), label: c.buttons.reviews };
   <Intro label={x.academy.title} id="academy" space={{ d: [180, 150], p: [120, 100] }}>
     <p class="intro__text">{x.academy.text}</p>
   </Intro>
-  <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 0] })} aria-label={x.academy.title}>
+  {/* From "Kunden" to the offices band, one chapter on #F7F7F4 (the client, 17 Dec; space.ts, `ground`): it fades in
+      over the white space below the Academy card, half of the 180 px (phones 120) between the card and "Kunden" */}
+  <section class="cards-section sp gutter" style={spaceStyle({ d: [0, 90], p: [0, 60], ground: 'into' })} aria-label={x.academy.title}>
     <div class="cards cards--solo" data-rise>
       <article class="card">
         <span class="line"></span>
@@ -80,27 +82,27 @@ const reviews = { href: href(lang, '', 'kunden'), label: c.buttons.reviews };
 
   {/* a client's words below the text, then the button to the client quotes on the home page (Figma "Zitat", 15 Dec:
       150 px below the text, 120 above the logos; phones 120 and 80 since 19:15 UTC, 100 and 90 before). Since then the
-      quote has a section of its own, 60 px above and below it (phones 40), on #FAFAF8 fading to white from the top
-      (space.ts); without a quote (Studio) the button follows the text, 40 px below it, as before */}
+      quote has a section of its own, 60 px above and below it (phones 40); without a quote (Studio) the button follows
+      the text, 40 px below it, as before */}
   {x.clients.quote ? (
     <>
-      <Intro label={x.clients.title} id="kunden" space={{ d: [180, 90], p: [120, 80] }}>
+      <Intro label={x.clients.title} id="kunden" space={{ d: [90, 90], p: [60, 80], ground: 'chapter' }}>
         <p class="intro__text">{x.clients.text}</p>
       </Intro>
-      <QuoteBlock lang={lang} quote={x.clients.quote} by={x.clients.quoteBy} button={reviews} space={{ d: [60, 60], p: [40, 40], ground: { d: 'bottom' } }} />
+      <QuoteBlock lang={lang} quote={x.clients.quote} by={x.clients.quoteBy} button={reviews} space={{ d: [60, 60], p: [40, 40], ground: 'chapter' }} />
     </>
   ) : (
-    <Intro label={x.clients.title} id="kunden" space={{ d: [180, 120], p: [120, 100] }}>
+    <Intro label={x.clients.title} id="kunden" space={{ d: [90, 120], p: [60, 100], ground: 'chapter' }}>
       <p class="intro__text">{x.clients.text}</p>
       <Button {...reviews} />
     </Intro>
   )}
-  <Clients label={x.clients.title} space={{ d: [60, 0], p: [x.clients.quote ? 40 : 0, 0] }} />
+  <Clients label={x.clients.title} space={{ d: [60, 0], p: [x.clients.quote ? 40 : 0, 0], ground: 'chapter' }} />
 
   {/* the enquiry that ends the PRS Academy page, here after the logos (refinement A3, the client, 15 Dec; Studio:
       Expertise › Enquiry): as there 180 px above it (phones 120) and 120 px above the offices (phones 90), which the
-      logos had until then */}
-  <Intro label={x.enquiry.label} largeLabel space={{ d: [180, 120], p: [120, 90] }}>
+      logos had until then; the chapter's ground down to the offices band (17 Dec) */}
+  <Intro label={x.enquiry.label} largeLabel space={{ d: [180, 120], p: [120, 90], ground: 'chapter' }}>
     <p class="intro__text">{x.enquiry.text}</p>
     <Button href={href(lang, 'contact', 'anfrage')} label={c.buttons.enquiry} />
   </Intro>

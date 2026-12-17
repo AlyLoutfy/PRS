@@ -1,36 +1,33 @@
 ---
 // The open proposals on the website's own pages, on the preview only (Base.astro renders this on every page, after
-// the skip link and before the header, when lib/proposals.ts allows): the grounds page by page (?ground=p,
-// styles/proposals-ground.css) and, on a news post, its spaces after the legal page (?article=a|b,
-// styles/proposals-article.css). A choice is kept for the visit (sessionStorage), so the client can go from page to
-// page and follow the rhythm; ?ground=today and ?article=today return to today's. Before the page is drawn, the script
-// sets html[data-page] (the page: home, expertise, …) and the choices as html[data-ground] and html[data-article]. The
-// switch (ProposalBar) shows while a choice is on, or one is asked for, and changes it in place, where the page is
-// scrolled to. Its styles and scripts are written into the page (inline), so nothing of it reaches the website's own
-// files.
+// the skip link and before the header, when lib/proposals.ts allows): the chapters' tone (?tone=f5f5f1|f3f3ef,
+// styles/proposals-tone.css) and, on a news post, a smaller text (?text=a|b, styles/proposals-text.css). A choice is
+// kept for the visit (sessionStorage), so the client can go from page to page; ?tone=today and ?text=today return to
+// today's. Before the page is drawn, the script sets the choices as html[data-tone] and html[data-text]. The switch
+// (ProposalBar) shows while a choice is on, or one is asked for, and changes it in place, where the page is scrolled
+// to. Its styles and scripts are written into the page (inline), so nothing of it reaches the website's own files.
 import ProposalBar from './ProposalBar.astro';
 import barCss from '../../styles/proposal-bar.css?raw';
-import groundCss from '../../styles/proposals-ground.css?raw';
-import articleCss from '../../styles/proposals-article.css?raw';
-import { articleOptions, groundOptions, proposalHref } from '../../lib/proposals';
+import toneCss from '../../styles/proposals-tone.css?raw';
+import textCss from '../../styles/proposals-text.css?raw';
+import { proposalHref, textOptions, toneOptions } from '../../lib/proposals';
 import type { Locale } from '../../i18n';
 
-interface Props { lang: Locale; page: string; post: boolean }
-const { lang, page, post } = Astro.props;
-const grounds = groundOptions.map((o) => o.k).filter((k) => k !== 'today');
-const articles = articleOptions.map((o) => o.k).filter((k) => k !== 'today');
+interface Props { lang: Locale; post: boolean }
+const { lang, post } = Astro.props;
+const tones = toneOptions.map((o) => o.k).filter((k) => k !== 'today');
+const texts = textOptions.map((o) => o.k).filter((k) => k !== 'today');
 const rows = [
-  { label: 'Grounds', items: groundOptions.map((o) => ({ text: o.short, href: `?ground=${o.k}` })) },
-  ...(post ? [{ label: 'Article', items: articleOptions.map((o) => ({ text: o.short, href: `?article=${o.k}` })) }] : []),
+  { label: 'Tone', items: toneOptions.map((o) => ({ text: o.short, href: `?tone=${o.k}` })) },
+  ...(post ? [{ label: 'Text', items: textOptions.map((o) => ({ text: o.short, href: `?text=${o.k}` })) }] : []),
 ];
 ---
-<Fragment set:html={`<style>${barCss}\n${groundCss}${post ? `\n${articleCss}` : ''}</style>`} />
-<script is:inline define:vars={{ page: page || 'home', grounds, articles, post }}>
-  // before the page is drawn: the page's name and the choices (from the address, or kept from an earlier page)
+<Fragment set:html={`<style>${barCss}\n${toneCss}${post ? `\n${textCss}` : ''}</style>`} />
+<script is:inline define:vars={{ tones, texts, post }}>
+  // before the page is drawn: the choices (from the address, or kept from an earlier page)
   (() => {
     const h = document.documentElement;
     const q = new URLSearchParams(location.search);
-    h.dataset.page = page;
     const take = (name, keys) => {
       const store = `prs-proposal-${name}`;
       let k = q.get(name);
@@ -40,17 +37,17 @@ const rows = [
       } catch {}
       if (keys.includes(k)) h.dataset[name] = k;
     };
-    take('ground', grounds);
-    if (post) take('article', articles);
+    take('tone', tones);
+    if (post) take('text', texts);
   })();
 </script>
-<ProposalBar hidden back={proposalHref(lang) + (post ? '#pro-article' : '#pro-grounds')} rows={rows} />
-<script is:inline define:vars={{ grounds, articles }}>
+<ProposalBar hidden back={proposalHref(lang) + (post ? '#pro-text' : '#pro-tone')} rows={rows} />
+<script is:inline define:vars={{ tones, texts }}>
   (() => {
     const h = document.documentElement;
     const q = new URLSearchParams(location.search);
     const bar = document.querySelector('.pbar');
-    if (!bar || !(h.dataset.ground || h.dataset.article || q.has('ground') || q.has('article'))) return;
+    if (!bar || !(h.dataset.tone || h.dataset.text || q.has('tone') || q.has('text'))) return;
     bar.hidden = false;
     const links = [...bar.querySelectorAll('a[href^="?"]')];
     const mark = () =>
@@ -67,7 +64,7 @@ const rows = [
       if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       const [name, k] = a.getAttribute('href').slice(1).split('=');
-      const keys = name === 'ground' ? grounds : articles;
+      const keys = name === 'tone' ? tones : texts;
       try {
         if (keys.includes(k)) sessionStorage.setItem(`prs-proposal-${name}`, k);
         else sessionStorage.removeItem(`prs-proposal-${name}`);

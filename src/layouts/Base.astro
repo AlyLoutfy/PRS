@@ -178,7 +178,7 @@ const addressed = site && !notFound && !preview;
     <a class="skip-link" href="#main">{c.ui.skip}</a>
     {/* the open proposals on the page itself, on the preview only (lib/proposals.ts): before the header and the page,
         so they apply before the page is drawn, and after the skip link, which stays the first thing to reach */}
-    {proposals && !preview && !notFound && <SiteOptions lang={lang} page={page} post={!!published} />}
+    {proposals && !preview && !notFound && <SiteOptions lang={lang} post={!!published} />}
     <Header lang={lang} page={page} alternates={alternates} />
     <main id="main" tabindex="-1">
       <slot />

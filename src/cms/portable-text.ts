@@ -1,7 +1,8 @@
-// Rich text from the Studio as HTML: paragraphs, subheadings, bullet and numbered lists, bold, italic and links —
-// exactly what the Studio offers (studio/schemaTypes/fields.ts, localeBlock; studio/schemaTypes/news.ts for the
-// news posts, which add a second subheading level, passages marked as another language, and pictures, galleries,
-// videos and files, rendered by the caller through `custom`).
+// Rich text from the Studio as HTML: paragraphs, subheadings, bullet and numbered lists, bold and links — exactly
+// what the Studio offers (studio/schemaTypes/fields.ts, localeBlock; studio/schemaTypes/news.ts for the news posts,
+// which add a second subheading level, passages marked as another language, and pictures, galleries, videos and
+// files, rendered by the caller through `custom`). No italics (the client, 17 Dec: they are not part of the visual
+// identity): a passage still marked italic from before is written upright, as the rest.
 import { esc, safeHref } from '../lib/html';
 
 export interface Span { _type: 'span'; text: string; marks?: string[] }
@@ -37,9 +38,8 @@ function inline(block: Block, skip: string | undefined, options: RenderOptions):
     .map((span) => {
       let html = esc(span.text ?? '').replace(/\n/g, '<br />');
       for (const mark of span.marks ?? []) {
-        if (mark === skip) continue;
+        if (mark === skip || mark === 'em') continue;
         if (mark === 'strong') html = `<strong>${html}</strong>`;
-        else if (mark === 'em') html = `<em>${html}</em>`;
         else {
           const def = defs.get(mark);
           // a link of an unsafe kind (javascript: …) stays plain text, as does one the caller takes away

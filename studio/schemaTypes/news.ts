@@ -104,7 +104,7 @@ export const news = defineType({
       title: 'Text',
       type: 'array',
       description:
-        'Paragraphs, subheadings, lists, bold, italic and links. The buttons on the right of the toolbar add a picture, a picture gallery, a YouTube video, a quotation or a file to download (on a narrow screen some are under “…”); each appears where it is placed in the text. Shift + Enter starts a new line inside a paragraph.',
+        'Paragraphs, subheadings, lists, bold and links (no italics: they are not part of the visual identity). The buttons on the right of the toolbar add a picture, a picture gallery, a YouTube video, a quotation or a file to download (on a narrow screen some are under “…”); each appears where it is placed in the text. Shift + Enter starts a new line inside a paragraph.',
       validation: (r) => r.required(),
       of: [
         defineArrayMember({
@@ -121,7 +121,6 @@ export const news = defineType({
           marks: {
             decorators: [
               {title: 'Bold', value: 'strong'},
-              {title: 'Italic', value: 'em'},
             ],
             annotations: [
               {

@@ -3,6 +3,36 @@
 The Figma revisions and review rounds applied to the site, newest first. The hourly Figma sync
 (`tools/figma-sync`) adds an entry at the top for each revision it applies.
 
+**The client's message of 17 Dec**
+- Chapters on #F7F7F4 in place of the file's #FAFAF8 grounds (`--chapter`; `--warm` removed): the tone marks a page's
+  thematic chapters, the rest is white. Home: the method («Genau in der Methode…», the file's words) with the three
+  services below it, and the audience with «Unsere Kunden», its quotes and logos. Expertise: from «Unsere Kunden» to
+  the offices band, the enquiry included. PRS Academy: from «Unser Lehrplan» through its topics and the next course;
+  the quotes and the enquiry white. About us white throughout, «Unsere Partner» too; the other pages as they were. The
+  tone fades in over the bottom space of the section before a chapter and out over the top space of the one after it
+  (smoothstep in five stops, 60–120 px on desktop, 40–80 on phones), so no edge shows (`ground` in `space.ts`:
+  `chapter`, `into`, `out`). The tone stays #F7F7F4; a darker one can be compared on the preview.
+- News post: spacing A, the legal pages' spaces: 60 px from the bar to the way back's capitals, 60 px from its line
+  to the topic and date, the main picture 150 px below the introduction (phones 140; 80 and 60 before).
+- The way back on a post («← Aktuelles») and on the curriculum («← PRS Academy») in the design of the home page's
+  «Alle Beiträge»: its font and size (16/24) in the ink colour, its arrow pointing left, 10 px from the text, green
+  under the pointer without moving (the caret before), in the same place on both: its capitals 60 px below the bar and 60 px
+  above the next capitals. The curriculum's title so 132 px below the bar on every size (120, phones 100, before).
+- Share links: LinkedIn and E-Mail keep their arrow; «Link kopieren» has a small copy icon instead, which turns into
+  a tick for 2 s with «Link kopiert».
+- No italics anywhere (the visual identity has none): em, i, cite and the like set upright in the text's own font
+  and weight, the Studio's text editor without its italic button, the italic marks in the older posts removed (11,
+  the words as they were).
+- «PRS Academy» in the older posts too, for «Prime Re Academy» (45 places in 22 posts: titles, introductions and
+  texts; «Prime Re e-Academy» became «PRS e-Academy»); web addresses and hashtags unchanged.
+- Proposals (preview only): the chapters' tone, #F7F7F4 or a hair or a step darker (`?tone=f5f5f1|f3f3ef`), and a
+  smaller text for the posts from the file's styles (`?text=a|b`: B2 18/27 on desktop, B4 16/24 on iPads and phones;
+  B in the legal text's 640 px column). The proposals of 16 Dec (each page's grounds, the post's spaces) and their
+  captures removed.
+- Figma: the file still uses #FAFAF8 in 15 layers (gradients in «Text + Bild», the Expertise quote and the Academy's
+  testimonials and introduction, on desktop, iPad and phone); the connected account can only view the file, so their
+  replacement with #F7F7F4 is left to an editor of the file.
+
 **Figma, 16 Dec, 13:26 UTC** (no change to the site)
 - The «Gastbereich» component without its e-mail field and «Passwort vergessen?»: the site's guest area already has
   only the password field (the client, 16 Dec); it stays a second version of the search, as the client asked, not

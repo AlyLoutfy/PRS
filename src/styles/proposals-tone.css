@@ -1,0 +1,7 @@
+/* The chapters' tone, the client's question of 17 Dec ("#F7F7F4 is still extremely light. I am wondering whether we
+   could go a tiny bit darker, although perhaps this is not necessary"), on the preview only: html[data-tone]
+   (SiteOptions.astro, ?tone=) sets --chapter, which the chapters and their fades take (global.css, lib/space.ts).
+   Written into every page by SiteOptions.astro, so nothing of it is in the website's own styles. The two darker tones
+   keep #F7F7F4's warmth; the next grey of the palette is #F2F2F2 (the graphics' panels, the offices band). */
+html[data-tone='f5f5f1'] { --chapter: #f5f5f1; }
+html[data-tone='f3f3ef'] { --chapter: #f3f3ef; }

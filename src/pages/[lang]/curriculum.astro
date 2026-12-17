@@ -27,8 +27,10 @@ const areas = COURSE_AREAS.map((a) => ({ key: a, label: c.ui.areas[a], n: course
 const [one, many] = c.ui.view.count;
 ---
 <Base lang={lang} page="curriculum" title={k.title} description={k.description}>
-  {/* the way back to the PRS Academy, 40 px above the title (refinement A2, the client, 15 Dec) */}
-  <Intro label={k.label} labelTag="h1" back={{ href: href(lang, 'academy'), label: c.academy.title }}>
+  {/* the way back to the PRS Academy (refinement A2, the client, 15 Dec) where a post has its way back (17 Dec): its
+      capitals 60 px below the bar and the title's 60 px below its baseline, 132 px below the bar on every size (120,
+      phones 100, until then); below the text as on every opening intro */}
+  <Intro label={k.label} labelTag="h1" back={{ href: href(lang, 'academy'), label: c.academy.title }} space={{ d: [132, 147], t: [132, 180], p: [132, 140] }}>
     <p class="intro__text">{k.text}</p>
   </Intro>
 
